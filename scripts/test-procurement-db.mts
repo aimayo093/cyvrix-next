@@ -540,9 +540,15 @@ try {
   check("every completed run is audited (8, with the Contracts Finder runs)", await prisma.auditLog.count({ where: { action: "procurement.sync" } }), 8);
 
   console.log("\n  Agent access: organisations and roles only (D4)");
-  const listed = await agentApi.listOpportunitiesForAgents({ after: null, kind: null, status: null, limit: 200 });
+  const agentNow = new Date("2026-12-05T00:00:00Z");
+  const openTender = uuid();
+  await prisma.opportunity.create({ data: { id: openTender, kind: "tender", status: "Discovered", title: "Open IT support tender", origin: "fts", deadlineAt: new Date("2027-01-15T12:00:00Z") } });
+  const openLead = uuid();
+  await prisma.opportunity.create({ data: { id: openLead, kind: "commercial", status: "Discovered", title: "Open commercial lead", origin: "paperclip" } });
+  const listed = await agentApi.listOpportunitiesForAgents({ after: null, kind: null, status: null, limit: 200, now: agentNow });
   const wire = JSON.stringify(listed);
-  check("agents see the feed opportunities", listed.opportunities.some((o) => o.title === "Managed IT Support Services"), true);
+  check("agents see open opportunities", listed.opportunities.some((o) => o.id === openTender) && listed.opportunities.some((o) => o.id === openLead), true);
+  check("a tender whose deadline has passed is not served to agents", listed.opportunities.some((o) => o.title === "Managed IT Support Services"), false);
   check("no email address reaches an agent", /@/.test(wire), false);
   check("no contact name reaches an agent", wire.includes("Pat Example"), false);
   check("no notice description reaches an agent", wire.includes("Synthetic notice"), false);
@@ -602,17 +608,18 @@ try {
   await prisma.$executeRaw`UPDATE "public"."Opportunity" SET "updatedAt" = ${stamp} WHERE "id" = ANY(${tied.map((t) => t.id)})`;
   const seen = new Set<string>();
   let cursor: string | null = `${new Date(stamp.getTime() - 1).toISOString()}`;
+  const pagingNow = new Date("2026-11-01T00:00:00Z");
   for (let page = 0; page < 6 && cursor; page++) {
-    const r = await agentApi.listOpportunitiesForAgents({ after: agentApi.parseCursor(cursor, null), kind: null, status: null, limit: 1 });
+    const r = await agentApi.listOpportunitiesForAgents({ after: agentApi.parseCursor(cursor, null), kind: null, status: null, limit: 1, now: pagingNow });
     r.opportunities.forEach((o) => seen.add(o.id));
     cursor = r.more ? r.next : null;
   }
   check("three rows with one timestamp, paged one at a time: none skipped", tied.every((t) => seen.has(t.id)), true);
   // Within the 200-row page cap, a page exactly as long as what is left is the last.
-  const everything = await prisma.opportunity.count();
-  const lastPage = await agentApi.listOpportunitiesForAgents({ after: null, kind: null, status: null, limit: Math.min(everything, 200) });
+  const everything = await prisma.opportunity.count({ where: { OR: [{ deadlineAt: null }, { deadlineAt: { gte: pagingNow } }] } });
+  const lastPage = await agentApi.listOpportunitiesForAgents({ after: null, kind: null, status: null, limit: Math.min(everything, 200), now: pagingNow });
   check("a full last page says there is no more", lastPage.more, everything > 200);
-  check("an empty page keeps the caller's position", (await agentApi.listOpportunitiesForAgents({ after: { at: new Date("2099-01-01T00:00:00Z"), id: null }, kind: null, status: null, limit: 5 })).next, "2099-01-01T00:00:00.000Z");
+  check("an empty page keeps the caller's position", (await agentApi.listOpportunitiesForAgents({ after: { at: new Date("2099-01-01T00:00:00Z"), id: null }, kind: null, status: null, limit: 5, now: pagingNow })).next, "2099-01-01T00:00:00.000Z");
 
   // CYVRIX clients are not listed to agents.
   await prisma.$executeRaw`INSERT INTO "public"."ClientCompany" (id, name) VALUES ('client-1', 'Example Client Ltd')`;
@@ -622,8 +629,10 @@ try {
   // Titles from the pasted ChatGPT report are withheld.
   const reportLead = uuid();
   await prisma.opportunity.create({ data: { id: reportLead, kind: "commercial", status: "Discovered", title: "Jo Bloggs at Example Ltd is hiring", origin: "chatgpt_task" } });
-  const listedAgain = await agentApi.listOpportunitiesForAgents({ after: null, kind: null, status: null, limit: 200 });
+  const listedAgain = await agentApi.listOpportunitiesForAgents({ after: null, kind: null, status: null, limit: 200, now: agentNow });
   check("a ChatGPT report title never reaches an agent", JSON.stringify(listedAgain).includes("Jo Bloggs"), false);
+  check("a lead without a deadline is served to agents", listedAgain.opportunities.some((o) => o.id === reportLead), true);
+  check("the closed feed tender is still not served", listedAgain.opportunities.some((o) => o.title === "Managed IT Support Services"), false);
 
   // ------------------------------------------------------------ Phase 3
   console.log("\n  Supplier portals and accounts");

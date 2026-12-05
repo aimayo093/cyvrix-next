@@ -29,9 +29,10 @@ export function parseCursor(cursor: string | null, since: string | null): PageCu
   return null;
 }
 
-export async function listOpportunitiesForAgents(params: { after: PageCursor | null; kind: string | null; status: string | null; limit: number }) {
+export async function listOpportunitiesForAgents(params: { after: PageCursor | null; kind: string | null; status: string | null; limit: number; now?: Date }) {
   const take = Math.min(Math.max(Math.floor(params.limit) || 100, 1), 200);
   const after = params.after;
+  const now = params.now ?? new Date();
   const rows = await prisma.opportunity.findMany({
     where: {
       ...(after
@@ -41,6 +42,10 @@ export async function listOpportunitiesForAgents(params: { after: PageCursor | n
         : {}),
       ...(params.kind ? { kind: params.kind } : {}),
       ...(params.status ? { status: params.status } : {}),
+      // An agent gets live opportunities only. A tender whose submission
+      // deadline has passed is not work; it is history for the admin. Leads
+      // with no deadline stay visible.
+      AND: [{ OR: [{ deadlineAt: null }, { deadlineAt: { gte: now } }] }],
     },
     orderBy: [{ updatedAt: "asc" }, { id: "asc" }],
     // One row beyond the page tells whether another page exists.
