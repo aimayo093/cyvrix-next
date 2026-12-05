@@ -1,7 +1,8 @@
 # Paperclip activation checklist
 
-Status: **5 December 2026**. The procurement path is live and tested. The
-marketing agent is not yet activated. The website/API side is built.
+Status: **5 December 2026**. The procurement and marketing connection paths
+are live and tested. The website/API side is built; the remaining work is
+privacy sign-off, the other agents, and the read-scope decision.
 
 The latest recorded state of the Paperclip company is its own implementation
 record, outside this repository. Confirm the agent states in the Paperclip
@@ -54,17 +55,18 @@ December 2026; the sandbox kubeconfig was refreshed after a Docker restart.
 
 ## 3. Marketing agent (15)
 
-Created and approved, but still paused and not connected.
+Live and ready.
 
-- [ ] `PAPERCLIP_DRAFT_TOKEN` is **not set** in Vercel or Paperclip. Create one,
-  add it to Vercel, and create the matching Paperclip secret.
-- [ ] The live `cyvrix-website` skill is still the 10 November version. It
-  names the wrong secrets (`CYVRIX_DRAFT_TOKEN`) and has no firewall fallback.
-  Update it from the current `docs/paperclip-skill.md` before attaching it.
-- [ ] Attach the updated `cyvrix-website` skill to Agent 15.
-- [ ] Bind `PAPERCLIP_DRAFT_TOKEN` and `CYVRIX_SITE_ACCESS_KEY` only. Never bind
-  the read token. Add both binding IDs to its trust boundary.
-- [ ] Resume it and test a read-only `GET /drafts?since=…` first.
+- [x] `PAPERCLIP_DRAFT_TOKEN` is set in Vercel (Production) and as the Paperclip
+  secret `paperclip_draft_token`.
+- [x] The live `cyvrix-website` skill was replaced with the current
+  `docs/paperclip-skill.md`, including the firewall fallback and the corrected
+  secret names.
+- [x] The updated skill is attached to Agent 15.
+- [x] `PAPERCLIP_DRAFT_TOKEN` and `CYVRIX_SITE_ACCESS_KEY` are bound, and both
+  binding IDs are in its trust boundary.
+- [x] The read-only test (CYV-42) returned **HTTP 200 JSON** with 0 drafts; the
+  token was accepted and the agent-key header passed the firewall.
 - [ ] Submit one blog or email draft, approve it in **Admin → AI drafts**, and
   confirm the blog becomes an unpublished post (or the email opens in the Email
   page).
@@ -86,8 +88,8 @@ DeepSeek agent.
 
 ## 5. The rest of the 24-role workforce
 
-All 20 Phase 2 and Phase 3 agents were created and approved. Agents 13 and 14
-are now active; the other 18 are still paused and need their activation
+All 20 Phase 2 and Phase 3 agents were created and approved. Agents 13, 14 and
+15 are now active; the other 17 are still paused and need their activation
 checklist completed.
 
 - [ ] Give each agent its site-key binding, in its own boundary and its
