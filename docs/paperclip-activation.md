@@ -98,8 +98,9 @@ checklist completed.
 - [ ] Keep Agents 03, 12, 16, 19, 20 and 22 paused until a model provider for
   personal data is chosen, or until their inputs are anonymised.
 - [ ] Check Agent 12's lead register for named individuals before activation.
-- [ ] Fix the CEO's stuck execution workspace (the documented board-retry
-  workaround) before relying on it to delegate.
+- [x] The CEO is idle and its recent runs succeeded. CYV-33 is blocked on the
+  founder decisions CYV-37 and CYV-38, not a workspace fault. The board-retry
+  workaround is only needed if a run fails with `workspace_validation_failed`.
 
 ## 6. Not built by design
 
