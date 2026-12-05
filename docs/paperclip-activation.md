@@ -1,29 +1,26 @@
 # Paperclip activation checklist
 
-Status: **5 December 2026**. The website/API side is built and tested. This
-page tracks the live setup that is still outstanding.
+Status: **5 December 2026**. The procurement path is live and tested. The
+marketing agent is not yet activated. The website/API side is built.
 
-The latest recorded state of the Paperclip company is 23 November 2026 (its
-own implementation record, outside this repository). Confirm the agent states
-in the Paperclip board before acting; the website code cannot read them.
+The latest recorded state of the Paperclip company is its own implementation
+record, outside this repository. Confirm the agent states in the Paperclip
+board before acting; the website code cannot read them.
 
-The Paperclip instruction source files were updated on 5 December 2026 with
-the approved firewall fallback and Agent 13's research API instruction. Those
-changes still need to be applied to the live agents (`phase1-bundle.json` and
-`phase23-bundle.json` in the Paperclip platform, outside this repository).
+The Paperclip instruction source files were updated and applied on 5 December
+2026: the approved firewall fallback is on Agents 13, 14 and 15, and Agent 13's
+research API instruction is live.
 
 ## 1. Blockers
 
-- [ ] **Make the agents send the existing agent-key header.** The live Vercel
-  project already has a **Bypass** rule named "Cyvrix AI agents (read)" that
-  matches the `x-cyvrix-agent-key` header. No new firewall rule is needed. The
-  last recorded agent call to
-  `/api/integrations/paperclip/procurement/…` returned `429` with a "Vercel
-  Security Checkpoint" page because the request did not carry that header.
-  - Apply the updated instruction bundle to Agents 13, 14 and 15 (the source
-    was updated on 5 December 2026 with this fallback) and retry.
+- [x] **Make the agents send the existing agent-key header.** The live Vercel
+  project has a **Bypass** rule named "Cyvrix AI agents (read)" that matches
+  the `x-cyvrix-agent-key` header. No new firewall rule is needed. The live
+  test on 5 December 2026 (CYV-41) returned **HTTP 200 JSON** from
+  `/api/integrations/paperclip/procurement/opportunities` with both headers.
+  - The updated instructions are installed on Agents 13, 14 and 15.
   - The header only passes the firewall; the bearer token still authorises.
-  - If the header still fails, add the path rule in `docs/PAPERCLIP.md` step 3.
+  - If the header ever fails, add the path rule in `docs/PAPERCLIP.md` step 3.
 - [ ] **Publish the privacy text before switching on data sources.**
   - Before a read token is used, the published privacy policy must disclose
     that client enquiry and ticket details reach Paperclip's agents (DECISIONS
@@ -37,38 +34,40 @@ changes still need to be applied to the live agents (`phase1-bundle.json` and
 
 ## 2. Procurement agents (13 and 14)
 
-Recorded as created, approved, environment-tested and synthetically tested;
-both are paused.
+Live and ready: both are `idle`/`ready` with no error. The stale secret-binding
+IDs in their trust boundaries were replaced with the real bindings on 5
+December 2026; the sandbox kubeconfig was refreshed after a Docker restart.
 
-- [ ] Confirm the `PAPERCLIP_PROCUREMENT_TOKEN` secret is bound to Agents 13
-  and 14, and that the token in Vercel is the same one (the site answers `401`,
-  not `404`, when it is set).
-- [ ] Confirm both agents have the site-key secret if the header fallback is
-  used.
-- [ ] Resume one agent at a time.
-- [ ] Run one real read:
-
-  ```bash
-  curl -s "https://cyvrix.co.uk/api/integrations/paperclip/procurement/opportunities?limit=1" \
-    -H "Authorization: Bearer $PAPERCLIP_PROCUREMENT_TOKEN" \
-    -H "x-cyvrix-agent-key: $CYVRIX_SITE_ACCESS_KEY"
-  ```
-
+- [x] `PAPERCLIP_PROCUREMENT_TOKEN` and `CYVRIX_SITE_ACCESS_KEY` are bound to
+  both agents and allow-listed in their boundaries.
+- [x] Both agents are resumed.
+- [x] Agent 13 ran the real read: **HTTP 200 JSON**, one opportunity, title
+  "Runswick Bay Public wifi design and install", status `Discovered`, deadline
+  `2026-12-01T17:00:00Z`. Run cost $0.319447; task CYV-41 is `done`.
 - [ ] Record one research item through
   `POST /api/integrations/paperclip/procurement/research` and confirm it lands
   as `Discovered` for a person to review.
 - [ ] Confirm an agent cannot approve, submit, contact anyone, or move a
   record outside `Validated`, `Qualified` and research moves.
+- [ ] Run the same read with Agent 14, or accept the binding check above and
+  let its first real task prove the path.
 
 ## 3. Marketing agent (15)
 
-Recorded as created and approved; paused.
+Created and approved, but still paused and not connected.
 
-- [ ] Attach the `cyvrix-website` skill to Agent 15.
-- [ ] Bind `PAPERCLIP_DRAFT_TOKEN` only. Never bind the read token.
-- [ ] Resume it and submit one blog or email draft.
-- [ ] Approve it in **Admin → AI drafts** and confirm the blog becomes an
-  unpublished post (or the email opens in the Email page).
+- [ ] `PAPERCLIP_DRAFT_TOKEN` is **not set** in Vercel or Paperclip. Create one,
+  add it to Vercel, and create the matching Paperclip secret.
+- [ ] The live `cyvrix-website` skill is still the 10 November version. It
+  names the wrong secrets (`CYVRIX_DRAFT_TOKEN`) and has no firewall fallback.
+  Update it from the current `docs/paperclip-skill.md` before attaching it.
+- [ ] Attach the updated `cyvrix-website` skill to Agent 15.
+- [ ] Bind `PAPERCLIP_DRAFT_TOKEN` and `CYVRIX_SITE_ACCESS_KEY` only. Never bind
+  the read token. Add both binding IDs to its trust boundary.
+- [ ] Resume it and test a read-only `GET /drafts?since=…` first.
+- [ ] Submit one blog or email draft, approve it in **Admin → AI drafts**, and
+  confirm the blog becomes an unpublished post (or the email opens in the Email
+  page).
 - [ ] Confirm a draft with a claims finding cannot be approved until edited
   clean.
 
@@ -87,8 +86,9 @@ DeepSeek agent.
 
 ## 5. The rest of the 24-role workforce
 
-All 20 Phase 2 and Phase 3 agents were recorded as created and approved, then
-paused. Most still need their activation checklist completed.
+All 20 Phase 2 and Phase 3 agents were created and approved. Agents 13 and 14
+are now active; the other 18 are still paused and need their activation
+checklist completed.
 
 - [ ] Give each agent its site-key binding, in its own boundary and its
   manager's boundary, and add it to the manager's `allowedAgentIds`.
