@@ -541,6 +541,7 @@ try {
 
   console.log("\n  Agent access: organisations and roles only (D4)");
   const agentNow = new Date("2026-12-05T00:00:00Z");
+  const closedFeed = await prisma.opportunity.findFirstOrThrow({ where: { ocid: "ocds-h6vhtk-0aaaa1" }, select: { id: true } });
   const openTender = uuid();
   await prisma.opportunity.create({ data: { id: openTender, kind: "tender", status: "Discovered", title: "Open IT support tender", origin: "fts", deadlineAt: new Date("2027-01-15T12:00:00Z") } });
   const openLead = uuid();
@@ -548,7 +549,7 @@ try {
   const listed = await agentApi.listOpportunitiesForAgents({ after: null, kind: null, status: null, limit: 200, now: agentNow });
   const wire = JSON.stringify(listed);
   check("agents see open opportunities", listed.opportunities.some((o) => o.id === openTender) && listed.opportunities.some((o) => o.id === openLead), true);
-  check("a tender whose deadline has passed is not served to agents", listed.opportunities.some((o) => o.title === "Managed IT Support Services"), false);
+  check("a tender whose deadline has passed is not served to agents", listed.opportunities.some((o) => o.id === closedFeed.id), false);
   check("no email address reaches an agent", /@/.test(wire), false);
   check("no contact name reaches an agent", wire.includes("Pat Example"), false);
   check("no notice description reaches an agent", wire.includes("Synthetic notice"), false);
@@ -632,7 +633,7 @@ try {
   const listedAgain = await agentApi.listOpportunitiesForAgents({ after: null, kind: null, status: null, limit: 200, now: agentNow });
   check("a ChatGPT report title never reaches an agent", JSON.stringify(listedAgain).includes("Jo Bloggs"), false);
   check("a lead without a deadline is served to agents", listedAgain.opportunities.some((o) => o.id === reportLead), true);
-  check("the closed feed tender is still not served", listedAgain.opportunities.some((o) => o.title === "Managed IT Support Services"), false);
+  check("the closed feed tender is still not served", listedAgain.opportunities.some((o) => o.id === closedFeed.id), false);
 
   // ------------------------------------------------------------ Phase 3
   console.log("\n  Supplier portals and accounts");
