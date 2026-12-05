@@ -117,12 +117,12 @@ The founder answered in the Phase 0 follow-up:
 
 - **"Dry-run, then apply"** (Phase 1 migrations). Dry-run on production in a rolled-back transaction succeeded, then `procurement_foundation` and `procurement_target_organisations` were applied on 15 November 2026. Verified: 52 organisations (6 at priority 1), 10 sources all off, private bucket `company-documents` with no storage policies, RLS on all 16 new tables with no API-role grants, 4 guard triggers. The Supabase security advisor reports only the expected "RLS enabled, no policy" notes (server-only tables, as `AgentDraft`). (The code followed in PR 14, merged 15 November.)
 
-Still open after Phase 1: D3, D8, D13, D14. Since decided: D1, D4 and D12 for Phase 2, and D3, D8 and D13 for Phase 3 (below). Still open: D10 (the founder's answer was "not yet") and D14.
+Still open after Phase 1: D3, D8, D13, D14. Since decided: D1, D4 and D12 for Phase 2, and D3, D8 and D13 for Phase 3 (below). D10 was answered on 23 November 2026: all 20 Phase 2 and 3 agents were created and approved, then paused while their activation checklist is completed. D14 remains open.
 
 ### Phase 2 decisions (15–18 November 2026)
 
 - **D1:** paste-in import of the ChatGPT report. Built (Admin → Procurement → Import report). Email forwarding was not chosen.
-- **D10:** not yet. No Paperclip agent is created; agent 13 is to be decided once real data flows.
+- **D10:** all 20 Phase 2 and Phase 3 agents were created and approved on 23 November 2026 (Paperclip's implementation record). They remain paused until the activation checklist is complete. The procurement agents 13 and 14 have the procurement token and site key; the marketing agent 15 still needs its draft token and the `cyvrix-website` skill.
 - **D12:** store buyer contacts from published notices, and update the privacy notice. Contacts are stored on the buyer organisation and stay in the admin. Draft wording: [privacy-notice-draft.md](privacy-notice-draft.md). It must be published before a feed is switched on.
 - **D4:** first "allow agent full access"; on 18 November, after the transfer issue was explained (agents run on DeepSeek in China, no UK GDPR transfer basis: `DECISIONS.md` §15), the founder chose **organisations and roles only**. Built: a separate `PAPERCLIP_PROCUREMENT_TOKEN` scope; agents read opportunities and organisations through an allow-list with no contacts, notice text or personal links, may record research (refused if it holds personal data) and may only validate, qualify or research. Off until the founder sets the token.
 
@@ -135,7 +135,7 @@ Still open after Phase 1: D3, D8, D13, D14. Since decided: D1, D4 and D12 for Ph
 
 ### Decisions requested (Phase 0, as put to the founder)
 
-The table is the original request. Every row except D10 and D14 has since been decided; the outcome is recorded in the sections above (D1, D4, D12: Phase 2; D3, D8, D13: Phase 3; D2, D5, D6, D7, D9, D11: Phase 1). D10 was answered "not yet": no agent is created until real data flows.
+The table is the original request. Every row except D14 has since been decided; the outcome is recorded in the sections above (D1, D4, D10, D12: Phase 2; D3, D8, D13: Phase 3; D2, D5, D6, D7, D9, D11: Phase 1). D10 was answered on 23 November 2026: all 20 Phase 2 and 3 agents were created and approved, then paused for activation.
 
 | # | Decision | Options | Recommendation |
 | --- | --- | --- | --- |
