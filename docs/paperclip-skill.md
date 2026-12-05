@@ -59,6 +59,23 @@ Send your token as `Authorization: Bearer <token>`. Responses are JSON.
 | 422 | The draft failed validation; `issues` says which field and why |
 | 429 | Too many requests; wait for `Retry-After` seconds |
 
+If a `429` has an **HTML body saying "Vercel Security Checkpoint"**, the site's
+bot protection stopped the request before the API. Retry the same request once
+with the approved bypass header as well as the bearer token:
+
+```bash
+curl -s "https://cyvrix.co.uk/api/integrations/paperclip/procurement/opportunities?limit=1" \
+  -H "Authorization: Bearer $PAPERCLIP_PROCUREMENT_TOKEN" \
+  -H "x-cyvrix-agent-key: $CYVRIX_SITE_ACCESS_KEY"
+```
+
+The header only passes the firewall; the bearer token still authorises. This
+requires `CYVRIX_SITE_ACCESS_KEY` to be bound to your agent; if it is missing,
+report that instead of trying another route. A `429` with a JSON body is the
+site's own rate limit: wait for `Retry-After` seconds. If the header does not
+pass either, stop and report the block. Never use a proxy, scraper, cached copy
+or alternative host.
+
 ### Read (read token only)
 
 `GET /snapshot` gives the company at a glance: open enquiries and tickets, what
