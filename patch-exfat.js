@@ -58,7 +58,10 @@ if (process.platform === 'win32') {
   function isOutOfBounds(path) {
     if (typeof path !== 'string') return false;
     const normalized = path.toLowerCase().replace(/\//g, '\\');
-    return normalized.startsWith('c:\\') || (!normalized.startsWith(projectRoot) && !normalized.startsWith('.'));
+    // The project itself can live on C:. Allow it before the system-drive
+    // block; otherwise every app directory reads as empty on Windows.
+    if (normalized.startsWith(projectRoot)) return false;
+    return normalized.startsWith('c:\\') || !normalized.startsWith('.');
   }
 
   fs.readdirSync = function (path, options) {

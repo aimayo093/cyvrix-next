@@ -1,55 +1,38 @@
 "use client";
 
 import * as React from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Menu, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
+import { Menu, Palette, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { AdminAccountMenu, type AdminIdentity } from "@/components/admin/AdminHeaderMenus";
 import { AdminSidebar, type BadgeSlots } from "@/components/admin/AdminSidebar";
 import type { AdminBrand } from "@/lib/admin-brand";
 import { activeNavItem } from "@/lib/admin-nav";
+import { useAdminAppearance } from "@/components/admin/appearance/AdminAppearanceProvider";
 
 interface AdminLayoutClientProps {
   children: React.ReactNode;
-  /** The signed-in administrator, so the header stops claiming to be "AD". */
   identity: AdminIdentity;
-  /**
-   * The notification control, passed in already wrapped in its own Suspense
-   * boundary so a slow query cannot hold up the rest of the header.
-   */
   notificationsSlot: React.ReactNode;
-  /** Live sidebar counts, each in its own Suspense boundary for the same reason. */
   badgeSlots: BadgeSlots;
-  /** The sidebar logo, from Brand Assets. */
   brand: AdminBrand;
 }
 
-const COLLAPSED_KEY = "admin_sidebar_collapsed";
-
 /**
- * The admin frame: a light sidebar docked from `lg`, an off-canvas drawer
- * below it, and a header naming the current page. See DESIGN.md — the admin
- * is light; the public site is dark.
+ * The admin frame: a forest sidebar docked from `lg`, an off-canvas drawer
+ * below it, a compact workspace bar and a content surface. The sidebar state
+ * is a saved appearance preference, so it survives reloads and belongs to the
+ * signed-in user in this browser.
  */
 export function AdminLayoutClient({ children, identity, notificationsSlot, badgeSlots, brand }: AdminLayoutClientProps) {
   const pathname = usePathname();
   const active = activeNavItem(pathname);
-  const [collapsed, setCollapsed] = React.useState(false);
+  const { preferences, setPreferences, save } = useAdminAppearance();
   const [drawerOpen, setDrawerOpen] = React.useState(false);
   const menuButtonRef = React.useRef<HTMLButtonElement>(null);
   const firstDrawerLinkRef = React.useRef<HTMLAnchorElement>(null);
   const wasOpen = React.useRef(false);
-
-  React.useEffect(() => {
-    let saved = false;
-    try {
-      saved = localStorage.getItem(COLLAPSED_KEY) === "true";
-    } catch {
-      // Storage refused (private window); start expanded.
-    }
-    if (!saved) return;
-    const restore = window.setTimeout(() => setCollapsed(true), 0);
-    return () => window.clearTimeout(restore);
-  }, []);
+  const collapsed = preferences.sidebarCollapsed;
 
   // Navigating closes the drawer.
   React.useEffect(() => {
@@ -102,55 +85,44 @@ export function AdminLayoutClient({ children, identity, notificationsSlot, badge
       return () => document.removeEventListener("keydown", onKey);
     }
     if (wasOpen.current) {
-      // Back to the menu button, unless it is hidden because the window is now
-      // desktop width; then focus is left where the browser puts it.
       if (menuButtonRef.current?.offsetParent) menuButtonRef.current.focus();
       wasOpen.current = false;
     }
   }, [drawerOpen]);
 
   const toggleCollapsed = () => {
-    setCollapsed((previous) => {
-      const next = !previous;
-      try {
-        localStorage.setItem(COLLAPSED_KEY, String(next));
-      } catch {
-        // The toggle still works for this visit.
-      }
-      return next;
-    });
+    const next = { ...preferences, sidebarCollapsed: !collapsed };
+    setPreferences(next);
+    // Persist the state so the next server render starts collapsed. The visual
+    // change is immediate even if the write fails.
+    void save(next);
   };
 
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-50">
-      {/* Docked sidebar, lg and up */}
+    <div className="flex h-full overflow-hidden">
       <aside
-        className={`${
-          collapsed ? "w-16" : "w-64"
-        } hidden shrink-0 border-r border-slate-200 bg-white transition-[width] duration-300 lg:block`}
+        className="admin-sidebar hidden shrink-0 transition-[width] duration-300 lg:block"
+        style={{ width: collapsed ? "var(--admin-sidebar-collapsed-w)" : "var(--admin-sidebar-w)" }}
       >
-        <AdminSidebar pathname={pathname} activeHref={active?.href ?? null} collapsed={collapsed} badges={badgeSlots} brand={brand} />
+        <AdminSidebar
+          pathname={pathname}
+          activeHref={active?.href ?? null}
+          collapsed={collapsed}
+          badges={badgeSlots}
+          brand={brand}
+          identity={identity}
+        />
       </aside>
 
-      {/* Drawer, below lg */}
       {drawerOpen && (
-        // A modal: the page behind is inert while it is open (see <main>), so
-        // keyboard focus cannot leave the menu. The backdrop closes it on a
-        // click but is not a tab stop — the X button is the one close control.
-        <div
-          id="admin-drawer"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Admin menu"
-          className="fixed inset-0 z-40 lg:hidden"
-        >
-          <div aria-hidden="true" onClick={() => setDrawerOpen(false)} className="absolute inset-0 bg-[#041635]/40" />
-          <aside className="absolute inset-y-0 left-0 w-72 max-w-[85vw] border-r border-slate-200 bg-white shadow-xl">
+        <div id="admin-drawer" role="dialog" aria-modal="true" aria-label="Admin menu" className="fixed inset-0 z-40 lg:hidden">
+          <div aria-hidden="true" onClick={() => setDrawerOpen(false)} className="absolute inset-0 bg-black/40" />
+          <aside className="admin-sidebar absolute inset-y-0 left-0 w-72 max-w-[85vw] shadow-2xl">
             <button
               type="button"
               onClick={() => setDrawerOpen(false)}
               aria-label="Close menu"
-              className="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2691F0]"
+              className="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full bg-white/10 text-[var(--admin-sidebar-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--admin-accent)]"
             >
               <X className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -160,6 +132,7 @@ export function AdminLayoutClient({ children, identity, notificationsSlot, badge
               collapsed={false}
               badges={badgeSlots}
               brand={brand}
+              identity={identity}
               firstLinkRef={firstDrawerLinkRef}
               onNavigate={() => setDrawerOpen(false)}
             />
@@ -168,8 +141,8 @@ export function AdminLayoutClient({ children, identity, notificationsSlot, badge
       )}
 
       <main inert={drawerOpen} className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 lg:px-6">
-          <div className="flex min-w-0 items-center gap-2">
+        <header className="flex h-16 shrink-0 items-center justify-between gap-3 px-4 lg:px-6">
+          <div className="flex min-w-0 items-center gap-2.5">
             <button
               ref={menuButtonRef}
               type="button"
@@ -177,7 +150,7 @@ export function AdminLayoutClient({ children, identity, notificationsSlot, badge
               aria-label="Open menu"
               aria-expanded={drawerOpen}
               aria-controls="admin-drawer"
-              className="flex h-11 w-11 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-[#041635] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2691F0] lg:hidden"
+              className="flex h-11 w-11 items-center justify-center rounded-full text-[var(--admin-muted)] hover:bg-[var(--admin-surface)] hover:text-[var(--admin-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--admin-accent)] lg:hidden"
             >
               <Menu className="h-5 w-5" aria-hidden="true" />
             </button>
@@ -185,7 +158,7 @@ export function AdminLayoutClient({ children, identity, notificationsSlot, badge
               type="button"
               onClick={toggleCollapsed}
               aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-              className="hidden h-9 w-9 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-[#041635] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2691F0] lg:flex"
+              className="hidden h-9 w-9 items-center justify-center rounded-full text-[var(--admin-muted)] hover:bg-[var(--admin-surface)] hover:text-[var(--admin-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--admin-accent)] lg:flex"
             >
               {collapsed ? (
                 <PanelLeftOpen className="h-4 w-4" aria-hidden="true" />
@@ -193,15 +166,31 @@ export function AdminLayoutClient({ children, identity, notificationsSlot, badge
                 <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
               )}
             </button>
-            <p className="truncate font-outfit text-base font-black text-[#041635]">{active?.name ?? "Admin"}</p>
+            <div className="hidden h-7 w-px bg-[var(--admin-border)] sm:block" aria-hidden="true" />
+            <div className="min-w-0">
+              <p className="admin-eyebrow hidden sm:block">Cyvrix workspace</p>
+              <p className="truncate font-outfit text-base font-black text-[var(--admin-text)]">{active?.name ?? "Admin"}</p>
+            </div>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1 rounded-full border border-[var(--admin-border)] bg-[var(--admin-surface)] p-1 shadow-sm">
+            <Link
+              href="/admin/appearance"
+              aria-label="Appearance settings"
+              title="Appearance settings"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--admin-muted)] transition-colors hover:bg-[var(--admin-surface-2)] hover:text-[var(--admin-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--admin-accent)]"
+            >
+              <Palette className="h-4 w-4" aria-hidden="true" />
+            </Link>
             {notificationsSlot}
             <AdminAccountMenu identity={identity} />
           </div>
         </header>
 
-        <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 lg:p-8">{children}</div>
+        <div className="flex-1 overflow-y-auto overflow-x-hidden px-4 pb-10 pt-2 lg:px-6 xl:px-8">
+          <div key={pathname} className="admin-page-enter mx-auto w-full max-w-[1500px]">
+            {children}
+          </div>
+        </div>
       </main>
     </div>
   );

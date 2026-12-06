@@ -5,6 +5,8 @@ import { PUBLIC_CACHE_TAGS } from "@/lib/public-cache";
 export type AdminBrand = {
   /** Full logo for a light background. */
   logo: string;
+  /** Full logo for the forest sidebar. */
+  logoOnDark: string;
   /** Square mark for the collapsed sidebar. */
   icon: string;
   alt: string;
@@ -13,6 +15,7 @@ export type AdminBrand = {
 /** The bundled logo files, used whenever Brand Assets has nothing to say. */
 export const DEFAULT_ADMIN_BRAND: AdminBrand = {
   logo: "/brand/cyvrix-logo-color.png",
+  logoOnDark: "/brand/cyvrix-logo-white.png",
   icon: "/brand/cyvrix-icon.png",
   alt: "CYVRIX Technologies",
 };
@@ -48,7 +51,10 @@ export async function getAdminBrand(): Promise<AdminBrand> {
   const text = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
   return {
-    logo: url("logo_admin") || url("logo_dark") || url("logo_default") || text(brand.logoUrl) || DEFAULT_ADMIN_BRAND.logo,
+    logo: url("logo_admin") || url("logo_default") || text(brand.logoUrl) || DEFAULT_ADMIN_BRAND.logo,
+    // "Logo dark" is the asset intended for a dark background. The admin
+    // sidebar is forest in every appearance preset, so this is the one it uses.
+    logoOnDark: url("logo_dark") || DEFAULT_ADMIN_BRAND.logoOnDark,
     icon: url("logo_icon") || url("favicon") || DEFAULT_ADMIN_BRAND.icon,
     // The admin logo's own alt text wins, so editing it in Brand Assets
     // changes the sidebar's accessible name.

@@ -9,50 +9,62 @@ import { Bell, Menu } from "lucide-react";
  * and it is what an administrator sees whenever the database is slow.
  *
  * This keeps the frame in place and greys out only what is genuinely unknown.
+ * `admin-shell` supplies the same palette tokens as the resolved shell, so the
+ * loading frame does not flash from white to forest.
  */
 export function AdminChromeFallback() {
   return (
-    <div className="flex h-screen overflow-hidden bg-slate-50">
-      <aside className="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white lg:flex">
-        <div className="flex h-16 shrink-0 items-center border-b border-slate-200 px-5">
-          <div className="h-7 w-32 animate-pulse rounded bg-slate-100" />
+    <div className="admin-shell flex h-screen overflow-hidden">
+      <aside className="admin-sidebar hidden w-[var(--admin-sidebar-w)] shrink-0 flex-col lg:flex">
+        <div className="flex h-20 shrink-0 items-center px-5">
+          <div className="h-8 w-32 animate-pulse rounded-lg bg-white/10" />
         </div>
+        <div className="mx-3 mb-4 h-16 animate-pulse rounded-2xl border border-white/10 bg-white/[0.045]" />
         <nav className="flex-1 space-y-5 px-3 py-4">
           {[6, 6, 3, 2].map((count, group) => (
             <div key={group} className="space-y-1">
-              <div className="mx-3 mb-2 h-2 w-16 animate-pulse rounded bg-slate-100" />
+              <div className="mx-3 mb-2 h-2 w-16 animate-pulse rounded bg-white/10" />
               {Array.from({ length: count }).map((_, item) => (
-                <div key={item} className="mx-1 h-8 animate-pulse rounded-lg bg-slate-50" />
+                <div key={item} className="mx-1 h-9 animate-pulse rounded-full bg-white/[0.05]" />
               ))}
             </div>
           ))}
         </nav>
       </aside>
 
-      <main className="flex flex-1 flex-col overflow-hidden">
-        <header className="flex h-14 shrink-0 items-center justify-between border-b border-slate-200 bg-white px-4 lg:px-6">
+      <main className="flex min-w-0 flex-1 flex-col overflow-hidden">
+        <header className="flex h-16 shrink-0 items-center justify-between px-4 lg:px-6">
           <div className="flex items-center gap-3">
             {/* The size of the real menu button, so the header does not shift. */}
             <span className="flex h-11 w-11 items-center justify-center lg:hidden" aria-hidden="true">
-              <Menu className="h-5 w-5 text-slate-300" />
+              <Menu className="h-5 w-5 text-[var(--admin-muted)]" />
             </span>
-            <div className="h-4 w-28 animate-pulse rounded bg-slate-100" />
+            <div className="h-4 w-28 animate-pulse rounded bg-[var(--admin-surface-2)]" />
           </div>
           <div className="flex items-center gap-3">
-            <Bell className="h-4 w-4 text-slate-300" />
-            <div className="h-7 w-7 animate-pulse rounded-full bg-slate-200" />
+            <Bell className="h-4 w-4 text-[var(--admin-muted)]" />
+            <div className="h-8 w-8 animate-pulse rounded-full bg-[var(--admin-surface-2)]" />
           </div>
         </header>
 
-        <div className="flex-1 overflow-y-auto p-4 lg:p-8">
-          <div className="space-y-6">
-            <div className="h-8 w-56 animate-pulse rounded-lg bg-slate-200" />
-            <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              {[0, 1, 2].map((item) => (
-                <div key={item} className="h-28 animate-pulse rounded-2xl border border-slate-200 bg-white" />
-              ))}
+        <div className="flex-1 overflow-y-auto p-4 lg:px-8">
+          <div className="space-y-4">
+            <div className="h-9 w-56 animate-pulse rounded-lg bg-[var(--admin-surface-2)]" />
+            <div className="grid grid-cols-1 gap-[var(--admin-gap)] md:grid-cols-2 xl:grid-cols-12">
+              <div className="h-[410px] animate-pulse rounded-[var(--admin-radius)] border border-[var(--admin-border)] bg-[var(--admin-sidebar)] xl:col-span-7" />
+              <div className="grid grid-cols-2 gap-[var(--admin-gap)] xl:col-span-5">
+                {[0, 1, 2, 3].map((item) => (
+                  <div
+                    key={item}
+                    className="h-[190px] animate-pulse rounded-[var(--admin-radius)] border border-[var(--admin-border)] bg-[var(--admin-surface)]"
+                  />
+                ))}
+              </div>
             </div>
-            <div className="h-80 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+            <div className="grid grid-cols-1 gap-[var(--admin-gap)] xl:grid-cols-12">
+              <div className="h-64 animate-pulse rounded-[var(--admin-radius)] border border-[var(--admin-border)] bg-[var(--admin-surface)] xl:col-span-7" />
+              <div className="h-64 animate-pulse rounded-[var(--admin-radius)] border border-[var(--admin-border)] bg-[var(--admin-surface)] xl:col-span-5" />
+            </div>
           </div>
         </div>
       </main>

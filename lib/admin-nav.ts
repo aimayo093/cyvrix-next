@@ -37,7 +37,8 @@ export type AdminNavIcon =
   | "audit"
   | "status"
   | "profile"
-  | "settings";
+  | "settings"
+  | "appearance";
 
 export type AdminNavItem = {
   name: string;
@@ -56,7 +57,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   {
     group: "Work",
     primary: [
-      { name: "Today", href: "/admin", icon: "today" },
+      { name: "Dashboard", href: "/admin", icon: "today" },
       { name: "Enquiries", href: "/admin/leads-crm", icon: "inbox", badge: "enquiries" },
       { name: "Tickets", href: "/admin/ticket-management", icon: "ticket", badge: "tickets" },
       { name: "Clients", href: "/admin/client-management", icon: "building" },
@@ -103,6 +104,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
   {
     group: "Account",
     primary: [
+      { name: "Appearance", href: "/admin/appearance", icon: "appearance" },
       { name: "Profile", href: "/admin/profile", icon: "profile" },
       { name: "Settings", href: "/admin/settings", icon: "settings" },
     ],

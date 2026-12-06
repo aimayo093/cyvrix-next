@@ -1,0 +1,1 @@
+Cropped, upscaled stills from the user-supplied 9-second dashboard animation. Frames are visual references only, not application assets. Colours and fine typography are approximate due to the original 478x850 video resolution.
