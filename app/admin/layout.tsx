@@ -1,10 +1,14 @@
 import * as React from "react";
 import { Metadata } from "next";
+import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AdminLayoutClient } from "@/components/admin/AdminLayoutClient";
+import { AdminAppearanceProvider } from "@/components/admin/appearance/AdminAppearanceProvider";
+import { appearanceCookieName, parseAppearance } from "@/lib/admin-appearance";
 import { getAdminBrandWithin } from "@/lib/admin-brand";
+import "./admin-theme.css";
 import {
   AdminNotificationsMenu,
   AdminNotificationsButtonFallback,
@@ -49,37 +53,40 @@ async function AdminLayoutContent({
   // skeleton with no sidebar and no header. The logo is cached for hours,
   // and on a cache miss is waited on for at most 1.5 seconds before the
   // bundled file is used.
-  const [user, brand] = await Promise.all([requireAdmin(), getAdminBrandWithin()]);
+  const [user, brand, cookieStore] = await Promise.all([requireAdmin(), getAdminBrandWithin(), cookies()]);
+  const appearance = parseAppearance(cookieStore.get(appearanceCookieName(user.id))?.value);
 
   return (
-    <AdminLayoutClient
-      identity={{ name: user.name, email: user.email, role: user.role }}
-      brand={brand}
-      notificationsSlot={
-        <React.Suspense fallback={<AdminNotificationsButtonFallback />}>
-          <AdminNotifications userId={user.id} />
-        </React.Suspense>
-      }
-      badgeSlots={{
-        enquiries: (
-          <React.Suspense fallback={null}>
-            <EnquiriesBadge />
+    <AdminAppearanceProvider initial={appearance}>
+      <AdminLayoutClient
+        identity={{ name: user.name, email: user.email, role: user.role }}
+        brand={brand}
+        notificationsSlot={
+          <React.Suspense fallback={<AdminNotificationsButtonFallback />}>
+            <AdminNotifications userId={user.id} />
           </React.Suspense>
-        ),
-        tickets: (
-          <React.Suspense fallback={null}>
-            <TicketsBadge />
-          </React.Suspense>
-        ),
-        drafts: (
-          <React.Suspense fallback={null}>
-            <DraftsBadge />
-          </React.Suspense>
-        ),
-      }}
-    >
-      <React.Suspense fallback={<PrivateRouteFallback />}>{children}</React.Suspense>
-    </AdminLayoutClient>
+        }
+        badgeSlots={{
+          enquiries: (
+            <React.Suspense fallback={null}>
+              <EnquiriesBadge />
+            </React.Suspense>
+          ),
+          tickets: (
+            <React.Suspense fallback={null}>
+              <TicketsBadge />
+            </React.Suspense>
+          ),
+          drafts: (
+            <React.Suspense fallback={null}>
+              <DraftsBadge />
+            </React.Suspense>
+          ),
+        }}
+      >
+        <React.Suspense fallback={<PrivateRouteFallback />}>{children}</React.Suspense>
+      </AdminLayoutClient>
+    </AdminAppearanceProvider>
   );
 }
 

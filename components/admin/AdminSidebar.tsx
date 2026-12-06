@@ -2,6 +2,8 @@
 
 import * as React from "react";
 import Link from "next/link";
+import Image from "next/image";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   Activity,
   BadgeCheck,
@@ -9,6 +11,7 @@ import {
   Building2,
   ChevronDown,
   CircleUserRound,
+  ExternalLink,
   FileText,
   Footprints,
   Globe,
@@ -18,9 +21,7 @@ import {
   Image as ImageIcon,
   Inbox,
   LayoutDashboard,
-  ExternalLink,
   LogOut,
-  Sparkles,
   Mail,
   Menu as MenuIcon,
   MessageSquare,
@@ -31,15 +32,17 @@ import {
   ScrollText,
   Settings,
   ShieldCheck,
+  Sparkles,
   Star,
   Tags,
   Users,
   Wrench,
   type LucideIcon,
 } from "lucide-react";
-import Image from "next/image";
 import type { AdminBrand } from "@/lib/admin-brand";
+import type { AdminIdentity } from "@/components/admin/AdminHeaderMenus";
 import { ADMIN_NAV, isInMore, type AdminNavIcon, type AdminNavItem } from "@/lib/admin-nav";
+import { useAdminAppearance } from "@/components/admin/appearance/AdminAppearanceProvider";
 
 const ICONS: Record<AdminNavIcon, LucideIcon> = {
   today: LayoutDashboard,
@@ -73,11 +76,11 @@ const ICONS: Record<AdminNavIcon, LucideIcon> = {
   status: Activity,
   profile: CircleUserRound,
   settings: Settings,
+  appearance: Palette,
 };
 
 const MORE_KEY = "admin_nav_more_open";
 
-/** The saved choice: true, false, or null when nothing was saved. */
 function readMoreOpen(): boolean | null {
   try {
     const saved = localStorage.getItem(MORE_KEY);
@@ -87,11 +90,26 @@ function readMoreOpen(): boolean | null {
   }
 }
 
+function initialsFor(identity: AdminIdentity): string {
+  const source = identity.name?.trim() || identity.email;
+  const words = source.split(/[\s@._-]+/).filter(Boolean);
+  const letters = words.slice(0, 2).map((word) => word[0]).join("");
+  return (letters || source.slice(0, 2)).toUpperCase();
+}
+
+function readableRole(role: string): string {
+  const spaced = role.replace(/_/g, " ").toLowerCase();
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}
+
 export type BadgeSlots = { enquiries: React.ReactNode; tickets: React.ReactNode; drafts: React.ReactNode };
 
 /**
- * The admin navigation. Used twice by AdminLayoutClient: docked at `lg` and
- * up (collapsible to icons), and inside the off-canvas drawer below that.
+ * The admin navigation. Used twice by AdminLayoutClient: docked at `lg` and up
+ * (collapsible to icons), and inside the off-canvas drawer below that.
+ *
+ * The selected item is an off-white pill with an accent dot. Framer Motion's
+ * shared layout id slides the pill between items instead of redrawing it.
  */
 export function AdminSidebar({
   pathname,
@@ -101,21 +119,20 @@ export function AdminSidebar({
   firstLinkRef,
   onNavigate,
   brand,
+  identity,
 }: {
   pathname: string;
   activeHref: string | null;
   collapsed: boolean;
   badges: BadgeSlots;
   firstLinkRef?: React.Ref<HTMLAnchorElement>;
-  /** Called when a link is chosen, including the page already open (closes the drawer). */
   onNavigate?: () => void;
-  /** The logo from Brand Assets, or the bundled one. */
   brand: AdminBrand;
+  identity: AdminIdentity;
 }) {
-  // null until the person toggles: then the stored preference, or open when
-  // the current page lives under "More". Once they toggle, their choice wins —
-  // "Fewer" used to do nothing while on a "More" page.
   const [moreOpen, setMoreOpen] = React.useState<boolean | null>(null);
+  const { preferences } = useAdminAppearance();
+  const reduced = useReducedMotion();
 
   React.useEffect(() => {
     const restore = window.setTimeout(() => setMoreOpen((current) => current ?? readMoreOpen()), 0);
@@ -133,6 +150,11 @@ export function AdminSidebar({
     }
   };
 
+  const duration =
+    reduced || preferences.reducedMotion || preferences.motion === 0
+      ? 0
+      : Math.max(0.16, preferences.motion / 1000);
+
   const renderItem = (item: AdminNavItem, index: number) => {
     const Icon = ICONS[item.icon];
     const active = item.href === activeHref || (activeHref === null && item.href === pathname);
@@ -143,14 +165,27 @@ export function AdminSidebar({
         href={item.href}
         title={collapsed ? item.name : undefined}
         aria-current={active ? "page" : undefined}
+        data-active={active ? "true" : undefined}
         onClick={onNavigate}
-        className={`flex min-h-11 items-center rounded-lg text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2691F0] lg:min-h-9 ${
-          collapsed ? "justify-center px-2" : "gap-3 px-3"
-        } ${active ? "bg-[#2691F0]/10 text-[#0f5aab]" : "text-slate-600 hover:bg-slate-100 hover:text-[#041635]"}`}
+        className={`admin-nav-link ${collapsed ? "justify-center !px-0" : ""}`}
       >
-        <Icon className={`h-4 w-4 shrink-0 ${active ? "text-[#2691F0]" : "text-slate-400"}`} aria-hidden="true" />
-        {collapsed ? <span className="sr-only">{item.name}</span> : <span className="truncate">{item.name}</span>}
-        {!collapsed && item.badge && badges[item.badge]}
+        {active && (
+          <motion.span
+            layoutId="admin-active-nav"
+            className={`admin-nav-pill ${collapsed ? "rounded-xl" : ""}`}
+            transition={{ duration, ease: [0.16, 1, 0.3, 1] }}
+          />
+        )}
+        <span className="admin-nav-icon relative z-10">
+          <Icon className="h-4 w-4" aria-hidden="true" />
+        </span>
+        {collapsed ? (
+          <span className="sr-only">{item.name}</span>
+        ) : (
+          <span className="relative z-10 truncate">{item.name}</span>
+        )}
+        {!collapsed && item.badge && <span className="relative z-10 ml-auto">{badges[item.badge]}</span>}
+        {!collapsed && active && <span className="admin-nav-accent-dot relative z-10" aria-hidden="true" />}
       </Link>
     );
   };
@@ -158,26 +193,23 @@ export function AdminSidebar({
   let linkIndex = 0;
   return (
     <div className="flex h-full flex-col">
-      <div className={`flex shrink-0 items-center border-b border-slate-200 ${collapsed ? "h-14 justify-center" : "h-16 px-5"}`}>
+      <div className={`flex shrink-0 items-center ${collapsed ? "h-20 justify-center px-2" : "h-20 px-5"}`}>
         <Link
           href="/admin"
           onClick={onNavigate}
-          aria-label={`${brand.alt} admin, Today`}
-          className="flex items-center rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2691F0]"
+          aria-label={`${brand.alt} admin, Dashboard`}
+          className="flex items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--admin-accent)]"
         >
           {collapsed ? (
-            <Image src={brand.icon} alt="" width={32} height={32} unoptimized className="h-8 w-8 object-contain" />
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--admin-surface)] shadow-sm">
+              <Image src={brand.icon} alt="" width={28} height={28} unoptimized className="h-7 w-7 object-contain" />
+            </span>
           ) : (
-            // Sized to sit inside the 64px header: the old text placeholder was
-            // taller than the header and was clipped at the top.
             <Image
-              src={brand.logo}
+              src={brand.logoOnDark}
               alt=""
               width={176}
               height={40}
-              // Brand Assets URLs can be on any storage host; next/image would
-              // refuse a host missing from remotePatterns and the logo would
-              // vanish. The CSP allows https: images, and a logo needs no resizing.
               unoptimized
               className="h-9 w-auto max-w-[11rem] object-contain object-left"
             />
@@ -185,13 +217,39 @@ export function AdminSidebar({
         </Link>
       </div>
 
-      <nav aria-label="Admin" className="flex-1 space-y-5 overflow-y-auto overflow-x-hidden px-3 py-4">
+      <div className={`${collapsed ? "mx-2 mb-3" : "mx-3 mb-4"}`}>
+        <div
+          className={`rounded-2xl border border-white/10 bg-white/[0.045] ${
+            collapsed ? "flex justify-center px-1.5 py-2" : "px-3 py-3"
+          }`}
+        >
+          <div className={`flex items-center ${collapsed ? "justify-center" : "gap-3"}`}>
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[var(--admin-accent)] text-[11px] font-black tracking-wide text-[var(--admin-accent-contrast)] shadow-sm">
+              {initialsFor(identity)}
+            </span>
+            {!collapsed && (
+              <div className="min-w-0">
+                <p className="truncate text-sm font-black text-[var(--admin-sidebar-text)]">
+                  {identity.name?.trim() || identity.email.split("@")[0]}
+                </p>
+                <p className="truncate text-[10px] font-semibold uppercase tracking-[0.14em] text-[var(--admin-sidebar-muted)]">
+                  {readableRole(identity.role)}
+                </p>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <nav aria-label="Admin" className="admin-sidebar-nav flex-1 space-y-4 overflow-y-auto overflow-x-hidden px-3 py-1">
         {ADMIN_NAV.map((group) => (
           <div key={group.group} className="space-y-0.5">
             {collapsed ? (
-              <div className="mx-1 my-2 h-px bg-slate-200" aria-hidden="true" />
+              <div className="mx-2 my-2 h-px bg-white/10" aria-hidden="true" />
             ) : (
-              <p className="px-3 pb-1 text-xs font-bold uppercase tracking-wider text-slate-400">{group.group}</p>
+              <p className="px-3 pb-1 text-[9px] font-black uppercase tracking-[0.2em] text-[var(--admin-sidebar-muted)]">
+                {group.group}
+              </p>
             )}
             {group.primary.map((item) => renderItem(item, linkIndex++))}
             {group.more && (
@@ -202,13 +260,15 @@ export function AdminSidebar({
                     type="button"
                     onClick={toggleMore}
                     aria-expanded={showMore}
-                    className="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 text-sm font-semibold text-slate-500 transition-colors hover:bg-slate-100 hover:text-[#041635] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2691F0] lg:min-h-9"
+                    className="admin-nav-link w-full"
                   >
-                    <ChevronDown
-                      className={`h-4 w-4 shrink-0 text-slate-400 transition-transform ${showMore ? "rotate-180" : ""}`}
-                      aria-hidden="true"
-                    />
-                    {showMore ? "Fewer" : `${group.more.length} more`}
+                    <span className="admin-nav-icon">
+                      <ChevronDown
+                        className={`h-4 w-4 transition-transform ${showMore ? "rotate-180" : ""}`}
+                        aria-hidden="true"
+                      />
+                    </span>
+                    <span className="truncate">{showMore ? "Fewer pages" : `${group.more.length} more pages`}</span>
                   </button>
                 )}
               </>
@@ -217,19 +277,18 @@ export function AdminSidebar({
         ))}
       </nav>
 
-      <div className="space-y-0.5 border-t border-slate-200 p-3">
+      <div className="mt-auto space-y-0.5 border-t border-white/10 p-3">
         <Link
           href="/"
           target="_blank"
           rel="noopener"
-          // Closes the mobile drawer, so the admin tab is usable on return.
           onClick={onNavigate}
           title={collapsed ? "View website (opens in a new tab)" : undefined}
-          className={`flex min-h-11 w-full items-center rounded-lg text-sm font-semibold text-slate-500 transition-colors hover:bg-slate-100 hover:text-[#041635] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2691F0] lg:min-h-9 ${
-            collapsed ? "justify-center px-2" : "gap-3 px-3"
-          }`}
+          className={`admin-nav-link w-full ${collapsed ? "justify-center !px-0" : ""}`}
         >
-          <ExternalLink className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span className="admin-nav-icon">
+            <ExternalLink className="h-4 w-4" aria-hidden="true" />
+          </span>
           {collapsed ? (
             <span className="sr-only">View website (opens in a new tab)</span>
           ) : (
@@ -242,11 +301,13 @@ export function AdminSidebar({
           <button
             type="submit"
             title={collapsed ? "Sign out" : undefined}
-            className={`flex min-h-11 w-full items-center rounded-lg text-sm font-semibold text-slate-500 transition-colors hover:bg-rose-50 hover:text-rose-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2691F0] lg:min-h-9 ${
-              collapsed ? "justify-center px-2" : "gap-3 px-3"
+            className={`admin-nav-link w-full text-left hover:!bg-rose-500/10 hover:!text-rose-100 ${
+              collapsed ? "justify-center !px-0" : ""
             }`}
           >
-            <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="admin-nav-icon">
+              <LogOut className="h-4 w-4" aria-hidden="true" />
+            </span>
             {collapsed ? <span className="sr-only">Sign out</span> : <span>Sign out</span>}
           </button>
         </form>

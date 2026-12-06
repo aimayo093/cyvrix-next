@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
-import { Bell, CheckCheck, CircleUserRound, LogOut, Settings, ShieldCheck, Trash2, X } from "lucide-react";
+import { Bell, CheckCheck, CircleUserRound, LogOut, Palette, Settings, ShieldCheck, Trash2, X } from "lucide-react";
 import { clearAllNotifications, dismissNotification, markAllNotificationsRead } from "@/lib/admin-actions";
 
 export type AdminIdentity = {
@@ -94,7 +94,7 @@ export function AdminNotificationsButtonFallback() {
       type="button"
       disabled
       aria-label="Notifications, loading"
-      className="rounded-lg p-2 text-slate-300"
+      className="rounded-lg p-2 text-[var(--admin-muted)]"
     >
       <Bell className="h-4 w-4" />
     </button>
@@ -138,7 +138,7 @@ export function AdminNotificationsMenu({
             ? `Notifications, ${unreadCount} unread`
             : "Notifications, none unread"
         }
-        className="relative rounded-lg p-2 text-slate-400 transition-colors hover:bg-slate-100 hover:text-[#041635] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2691F0]"
+        className="relative rounded-lg p-2 text-[var(--admin-muted)] transition-colors hover:bg-[var(--admin-surface-2)] hover:text-[var(--admin-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--admin-accent)]"
       >
         <Bell className="h-4 w-4" />
         {unreadCount !== null && unreadCount > 0 && (
@@ -151,10 +151,10 @@ export function AdminNotificationsMenu({
       {open && (
         <div
           role="menu"
-          className="absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl"
+          className="absolute right-0 z-50 mt-2 w-80 overflow-hidden rounded-xl border border-[var(--admin-border)] bg-[var(--admin-surface)] shadow-xl"
         >
-          <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-            <p className="text-xs font-black uppercase tracking-widest text-slate-500">Notifications</p>
+          <div className="flex items-center justify-between border-b border-[var(--admin-border)] px-4 py-3">
+            <p className="text-xs font-black uppercase tracking-widest text-[var(--admin-muted)]">Notifications</p>
             {unreadCount !== null && unreadCount > 0 && (
               <span className="rounded-md bg-rose-50 px-2 py-0.5 text-[10px] font-black text-rose-700">
                 {unreadCount} unread
@@ -163,12 +163,12 @@ export function AdminNotificationsMenu({
           </div>
 
           {notifications.length > 0 && (
-            <div className="flex items-center justify-end gap-1 border-b border-slate-100 px-2 py-1.5">
+            <div className="flex items-center justify-end gap-1 border-b border-[var(--admin-border)] px-2 py-1.5">
               {unreadCount !== 0 && (
                 <form action={markAllNotificationsRead}>
                   <button
                     type="submit"
-                    className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold text-[#0f5aab] hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2691F0]"
+                    className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold text-[var(--admin-accent-strong)] hover:bg-[var(--admin-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--admin-accent)]"
                   >
                     <CheckCheck className="h-3.5 w-3.5" aria-hidden="true" />
                     Mark all read
@@ -178,7 +178,7 @@ export function AdminNotificationsMenu({
               <form action={clearAllNotifications}>
                 <button
                   type="submit"
-                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold text-slate-500 hover:bg-slate-100 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2691F0]"
+                  className="inline-flex min-h-9 items-center gap-1.5 rounded-lg px-2.5 text-xs font-bold text-[var(--admin-muted)] hover:bg-[var(--admin-surface-2)] hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--admin-accent)]"
                 >
                   <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                   Clear all
@@ -189,31 +189,31 @@ export function AdminNotificationsMenu({
 
           {notifications.length === 0 ? (
             <div className="px-4 py-8 text-center">
-              <ShieldCheck className="mx-auto h-6 w-6 text-slate-300" />
-              <p className="mt-3 text-sm font-semibold text-slate-600">Nothing to report.</p>
-              <p className="mt-1 text-xs font-medium leading-relaxed text-slate-500">
+              <ShieldCheck className="mx-auto h-6 w-6 text-[var(--admin-muted)]" />
+              <p className="mt-3 text-sm font-semibold text-[var(--admin-muted)]">Nothing to report.</p>
+              <p className="mt-1 text-xs font-medium leading-relaxed text-[var(--admin-muted)]">
                 Security scans and system alerts appear here when they have something to say.
               </p>
             </div>
           ) : (
-            <ul className="max-h-96 divide-y divide-slate-100 overflow-y-auto">
+            <ul className="max-h-96 divide-y divide-[var(--admin-border)] overflow-y-auto">
               {notifications.map((notification) => (
                 <li
                   key={notification.id}
-                  className={`px-4 py-3 ${notification.read ? "" : "bg-sky-50/60"}`}
+                  className={`px-4 py-3 ${notification.read ? "" : "bg-[var(--admin-surface-2)]"}`}
                 >
                   <div className="flex items-start gap-2.5">
                     {!notification.read && (
-                      <span aria-hidden="true" className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#2691F0]" />
+                      <span aria-hidden="true" className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--admin-accent)]" />
                     )}
                     <div className={`min-w-0 flex-1 ${notification.read ? "pl-4" : ""}`}>
-                      <p className="text-sm font-bold leading-snug text-[#041635]">{notification.title}</p>
+                      <p className="text-sm font-bold leading-snug text-[var(--admin-text)]">{notification.title}</p>
                       {notification.body && (
-                        <p className="mt-1 text-xs font-medium leading-relaxed text-slate-600">
+                        <p className="mt-1 text-xs font-medium leading-relaxed text-[var(--admin-muted)]">
                           {notification.body}
                         </p>
                       )}
-                      <p className="mt-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                      <p className="mt-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--admin-muted)]">
                         {relativeTime(notification.createdAt, openedAt)}
                       </p>
                     </div>
@@ -222,7 +222,7 @@ export function AdminNotificationsMenu({
                       <button
                         type="submit"
                         aria-label={`Dismiss: ${notification.title}`}
-                        className="-mr-1 flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-[#041635] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2691F0]"
+                        className="-mr-1 flex h-8 w-8 items-center justify-center rounded-lg text-[var(--admin-muted)] hover:bg-[var(--admin-surface-2)] hover:text-[var(--admin-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--admin-accent)]"
                       >
                         <X className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
@@ -236,7 +236,7 @@ export function AdminNotificationsMenu({
           <Link
             href="/admin/security-center"
             onClick={close}
-            className="block border-t border-slate-100 px-4 py-3 text-center text-xs font-black text-[#0f5aab] transition-colors hover:bg-slate-50"
+            className="block border-t border-[var(--admin-border)] px-4 py-3 text-center text-xs font-black text-[var(--admin-accent-strong)] transition-colors hover:bg-[var(--admin-surface-2)]"
           >
             Open Security Center
           </Link>
@@ -265,7 +265,7 @@ export function AdminAccountMenu({ identity }: { identity: AdminIdentity }) {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`Account menu for ${identity.name || identity.email}`}
-        className="flex h-7 w-7 items-center justify-center rounded-full bg-[#2691F0] text-[10px] font-black text-white transition-shadow hover:ring-2 hover:ring-[#2691F0]/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2691F0]"
+        className="flex h-8 w-8 items-center justify-center rounded-full bg-[var(--admin-accent)] text-[10px] font-black text-[var(--admin-accent-contrast)] transition-shadow hover:ring-2 hover:ring-[var(--admin-accent)]/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--admin-accent)]"
       >
         {initialsFor(identity)}
       </button>
@@ -273,14 +273,14 @@ export function AdminAccountMenu({ identity }: { identity: AdminIdentity }) {
       {open && (
         <div
           role="menu"
-          className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl"
+          className="absolute right-0 z-50 mt-2 w-64 overflow-hidden rounded-xl border border-[var(--admin-border)] bg-[var(--admin-surface)] shadow-xl"
         >
-          <div className="border-b border-slate-100 px-4 py-3">
-            <p className="truncate text-sm font-black text-[#041635]">
+          <div className="border-b border-[var(--admin-border)] px-4 py-3">
+            <p className="truncate text-sm font-black text-[var(--admin-text)]">
               {identity.name || "Signed in"}
             </p>
-            <p className="mt-0.5 truncate text-xs font-medium text-slate-500">{identity.email}</p>
-            <span className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-slate-100 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-slate-600">
+            <p className="mt-0.5 truncate text-xs font-medium text-[var(--admin-muted)]">{identity.email}</p>
+            <span className="mt-2 inline-flex items-center gap-1.5 rounded-md bg-[var(--admin-surface-2)] px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-[var(--admin-muted)]">
               <ShieldCheck className="h-3 w-3" />
               {readableRole(identity.role)}
             </span>
@@ -290,27 +290,35 @@ export function AdminAccountMenu({ identity }: { identity: AdminIdentity }) {
             <Link
               href="/admin/profile"
               onClick={close}
-              className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 hover:text-[#041635]"
+              className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-[var(--admin-text)] transition-colors hover:bg-[var(--admin-surface-2)] hover:text-[var(--admin-text)]"
             >
-              <CircleUserRound className="h-4 w-4 text-slate-400" />
+              <CircleUserRound className="h-4 w-4 text-[var(--admin-muted)]" />
               Your profile
+            </Link>
+            <Link
+              href="/admin/appearance"
+              onClick={close}
+              className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-[var(--admin-text)] transition-colors hover:bg-[var(--admin-surface-2)] hover:text-[var(--admin-text)]"
+            >
+              <Palette className="h-4 w-4 text-[var(--admin-muted)]" />
+              Appearance
             </Link>
             <Link
               href="/admin/settings"
               onClick={close}
-              className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-slate-50 hover:text-[#041635]"
+              className="flex items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-[var(--admin-text)] transition-colors hover:bg-[var(--admin-surface-2)] hover:text-[var(--admin-text)]"
             >
-              <Settings className="h-4 w-4 text-slate-400" />
+              <Settings className="h-4 w-4 text-[var(--admin-muted)]" />
               Settings
             </Link>
           </div>
 
-          <form action="/api/auth/logout" method="POST" className="border-t border-slate-100">
+          <form action="/api/auth/logout" method="POST" className="border-t border-[var(--admin-border)]">
             <button
               type="submit"
-              className="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-slate-700 transition-colors hover:bg-rose-50 hover:text-rose-700"
+              className="flex w-full items-center gap-2.5 px-4 py-2.5 text-sm font-semibold text-[var(--admin-text)] transition-colors hover:bg-rose-50 hover:text-rose-700"
             >
-              <LogOut className="h-4 w-4 text-slate-400" />
+              <LogOut className="h-4 w-4 text-[var(--admin-muted)]" />
               Sign out
             </button>
           </form>

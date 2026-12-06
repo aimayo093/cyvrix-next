@@ -1,5 +1,4 @@
 import "server-only";
-import { Prisma } from "@/generated/prisma";
 import { prisma } from "@/lib/prisma";
 import { buildAnalystReport } from "@/lib/security-analyst";
 import { readScanResult } from "@/lib/security-scan";
@@ -92,17 +91,21 @@ export type NavCounts = { enquiries: number; tickets: number; overdueTickets: nu
 
 export function loadNavCounts(now: Date): Promise<Loaded<NavCounts>> {
   return load("Sidebar counts", async () => {
-    // One round trip for all four counts: these run on every admin page, and
-    // the pool allows three connections per client (DECISIONS §7).
+    // One aggregate round trip on every admin page. The status lists are
+    // literals because `Prisma.join`/`Prisma.raw` are `Sql` objects from the
+    // Prisma namespace; after a hot reload that namespace can be a different
+    // module instance from the client, and the list is sent as one bind
+    // parameter (`IN ($1)`) which Postgres rejects. The lists mirror
+    // STAFF_TICKET_STATUSES and OVERDUE_TICKET_STATUSES in ./queue.
     const [row] = await prisma.$queryRaw<
       { enquiries: bigint; staffTickets: bigint; overdueTickets: bigint; overdueInProgress: bigint }[]
     >`
       SELECT
         (SELECT count(*) FROM "public"."Lead" WHERE "status" = 'NEW') AS "enquiries",
         (SELECT count(*) FROM "public"."Ticket"
-          WHERE "status"::text IN (${Prisma.join([...STAFF_TICKET_STATUSES])})) AS "staffTickets",
+          WHERE "status"::text IN ('NEW','OPEN','ESCALATED')) AS "staffTickets",
         (SELECT count(*) FROM "public"."Ticket"
-          WHERE "status"::text IN (${Prisma.join([...OVERDUE_TICKET_STATUSES])}) AND "slaDueAt" < ${now}) AS "overdueTickets",
+          WHERE "status"::text IN ('NEW','OPEN','ESCALATED','IN_PROGRESS') AND "slaDueAt" < ${now}) AS "overdueTickets",
         (SELECT count(*) FROM "public"."Ticket" WHERE "status" = 'IN_PROGRESS' AND "slaDueAt" < ${now}) AS "overdueInProgress"`;
     if (!row) throw new Error("Sidebar counts returned no row.");
     // Queue tickets = new/open/escalated, plus in-progress ones once overdue.
@@ -114,25 +117,45 @@ export function loadNavCounts(now: Date): Promise<Loaded<NavCounts>> {
   });
 }
 
-/** Tables a per-day series may be drawn from. A fixed map, never input. */
-const SERIES_TABLES = {
-  Lead: Prisma.raw('"public"."Lead"'),
-  Ticket: Prisma.raw('"public"."Ticket"'),
-  NewsletterSubscriber: Prisma.raw('"public"."NewsletterSubscriber"'),
-} as const;
+/** Tables a per-day series may be drawn from. A fixed set, never input. */
+export type SeriesTable = "Lead" | "Ticket" | "NewsletterSubscriber";
 
+/**
+ * One table per branch instead of interpolating the table name with
+ * `Prisma.raw`. The raw marker is a `Sql` object from the Prisma namespace;
+ * after a hot reload the client can come from a different module instance and
+ * treats that object as a value, producing `FROM $1`. A literal table name in
+ * each branch cannot be parameterised, and the table is a closed union anyway.
+ */
 export async function loadDailyCounts(
-  table: keyof typeof SERIES_TABLES,
+  table: SeriesTable,
   keys: string[]
 ): Promise<{ day: string; count: bigint }[]> {
   // A day before the first key, so London's offset cannot drop early rows.
   const since = new Date(Date.parse(`${keys[0]}T00:00:00Z`) - 86_400_000);
-  return prisma.$queryRaw<{ day: string; count: bigint }[]>`
-    SELECT to_char(("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Europe/London', 'YYYY-MM-DD') AS day,
-           count(*) AS count
-    FROM ${SERIES_TABLES[table]}
-    WHERE "createdAt" >= ${since}
-    GROUP BY 1`;
+  switch (table) {
+    case "Lead":
+      return prisma.$queryRaw<{ day: string; count: bigint }[]>`
+        SELECT to_char(("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Europe/London', 'YYYY-MM-DD') AS day,
+               count(*) AS count
+        FROM "public"."Lead"
+        WHERE "createdAt" >= ${since}
+        GROUP BY 1`;
+    case "Ticket":
+      return prisma.$queryRaw<{ day: string; count: bigint }[]>`
+        SELECT to_char(("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Europe/London', 'YYYY-MM-DD') AS day,
+               count(*) AS count
+        FROM "public"."Ticket"
+        WHERE "createdAt" >= ${since}
+        GROUP BY 1`;
+    case "NewsletterSubscriber":
+      return prisma.$queryRaw<{ day: string; count: bigint }[]>`
+        SELECT to_char(("createdAt" AT TIME ZONE 'UTC') AT TIME ZONE 'Europe/London', 'YYYY-MM-DD') AS day,
+               count(*) AS count
+        FROM "public"."NewsletterSubscriber"
+        WHERE "createdAt" >= ${since}
+        GROUP BY 1`;
+  }
 }
 
 export type TileData = {

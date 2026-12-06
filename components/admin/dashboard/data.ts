@@ -3,7 +3,8 @@ import * as React from "react";
 import { connection } from "next/server";
 import { getSession } from "@/lib/auth";
 import { canManageSecurityCenter } from "@/lib/roles";
-import { loadQueue, loadTiles } from "@/lib/dashboard/loaders";
+import { pendingDraftCount } from "@/lib/agent-drafts";
+import { loadQueue, loadSecuritySummary, loadTiles } from "@/lib/dashboard/loaders";
 import type { RangeDays } from "@/lib/dashboard/time";
 import { getSiteTraffic } from "@/lib/site-traffic";
 
@@ -36,4 +37,13 @@ export const todayTiles = React.cache(async (range: RangeDays) => {
 export const todayTraffic = React.cache(async (range: RangeDays) => {
   await connection();
   return getSiteTraffic(range, new Date());
+});
+
+/** The AI review queue count, shared by the toolbar and every panel. */
+export const todayDrafts = React.cache(async () => pendingDraftCount().catch(() => null));
+
+/** The latest security scan, shared by the hero and the pulse. */
+export const todaySecurity = React.cache(async () => {
+  await connection();
+  return loadSecuritySummary();
 });

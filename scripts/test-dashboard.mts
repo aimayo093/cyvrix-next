@@ -205,7 +205,7 @@ const missingAdminPages = () => {
 };
 check("every admin page in nav once", allNavHrefs().length, new Set(allNavHrefs()).size);
 check("nav covers all pages", missingAdminPages(), []);
-check("active exact", activeNavItem("/admin")?.name, "Today");
+check("active exact", activeNavItem("/admin")?.name, "Dashboard");
 check("active prefix", activeNavItem("/admin/leads-crm")?.name, "Enquiries");
 check("dashboard not prefix of all", activeNavItem("/admin/unknown"), null);
 
