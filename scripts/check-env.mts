@@ -135,13 +135,14 @@ console.log(`    VERCEL_ANALYTICS_TEAM_ID: ${firstSet("VERCEL_ANALYTICS_TEAM_ID"
 
 // Optional: the Paperclip integration (DECISIONS section 15).
 console.log("\n  Paperclip integration (optional)");
-for (const key of ["PAPERCLIP_READ_TOKEN", "PAPERCLIP_DRAFT_TOKEN", "EXECUTIVE_OS_FEED_TOKEN"]) {
+for (const key of ["PAPERCLIP_READ_TOKEN", "PAPERCLIP_DRAFT_TOKEN", "PAPERCLIP_PROCUREMENT_TOKEN", "EXECUTIVE_OS_FEED_TOKEN"]) {
   const entry = firstSet(key);
   const length = entry?.value.trim().length ?? 0;
   console.log(
     `    ${key}: ${entry ? `set in ${entry.file} (value hidden${length < 32 ? ", but shorter than 32 characters, so ignored" : ""})` : "not set locally"}`
   );
 }
+console.log("    The read, draft and procurement tokens must all differ; the Security Center reports a conflict.");
 
 // Optional: lets the Security Center's own scan past the firewall's bot challenge.
 console.log("\n  Security Center scan bypass (optional)");

@@ -557,11 +557,18 @@ agents call the website, never the other way round. Setup is
   switched off: one leaked secret must not grant both. `EXECUTIVE_OS_FEED_TOKEN`
   still opens the read scope, and `/api/integrations/executive-os/feed` is kept
   as an alias.
-- **Agents never change a record.** In this version they submit blog posts,
-  emails, social posts and proposals into `AgentDraft`. Approving a blog draft
-  creates an *unpublished* post; approving an email fills in the Email page;
-  social posts are copied and posted by hand; proposals are carried out by a
-  person. Nothing an agent sends is public without a person's action.
+- **A third, procurement scope.** Added 18 November 2026 and described in
+  §20: `PAPERCLIP_PROCUREMENT_TOKEN` reads opportunities and organisations
+  with no personal data, records research, and may validate or qualify a
+  record. It cannot approve, submit, contact anyone or change a record outside
+  those moves.
+- **Marketing agents never change a record.** In this version they submit blog
+  posts, emails, social posts and proposals into `AgentDraft`. Approving a blog
+  draft creates an *unpublished* post; approving an email fills in the Email
+  page; social posts are copied and posted by hand; proposals are carried out
+  by a person. Nothing an agent sends is public without a person's action. The
+  procurement scope above is the only exception, and it is limited to the
+  pipeline moves in §20.
 - **The claims rules block approval.** `lib/claim-rules.ts` is the single list
   used by `npm run check:claims` and by every draft. A blog, email or social
   draft with a finding cannot be approved until it is edited clean; there is
