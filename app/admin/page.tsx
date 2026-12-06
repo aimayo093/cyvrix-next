@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import * as React from "react";
 import { AdminStatusNotice } from "@/components/admin/AdminStatusNotice";
 import { PrivateRouteFallback } from "@/components/shared/PrivateRouteFallback";
-import { pendingDraftCount } from "@/lib/agent-drafts";
 import { parseRange } from "@/lib/dashboard/time";
 import {
   ActivityPanel,
@@ -15,7 +14,7 @@ import {
   WorkQueuePanel,
 } from "@/components/admin/dashboard/premium";
 import { DashboardToolbar, type DashboardFocus } from "@/components/admin/dashboard/toolbar";
-import { todayQueue } from "@/components/admin/dashboard/data";
+import { todayDrafts, todayQueue } from "@/components/admin/dashboard/data";
 
 export const metadata: Metadata = {
   // This page sits at the same segment as the admin layout, so the layout's
@@ -33,6 +32,28 @@ function focusFrom(value: string | undefined): DashboardFocus {
 
 function PanelSkeleton({ className = "h-64" }: { className?: string }) {
   return <div className={`admin-card ${className} animate-pulse`} aria-hidden="true" />;
+}
+
+function ToolbarSkeleton() {
+  return (
+    <div className="admin-card flex h-[58px] items-center gap-2.5 p-2.5" aria-hidden="true">
+      <div className="h-9 flex-1 animate-pulse rounded-full bg-[var(--admin-surface-2)]" />
+      <div className="hidden h-9 w-44 animate-pulse rounded-full bg-[var(--admin-surface-2)] sm:block" />
+      <div className="h-9 w-24 animate-pulse rounded-full bg-[var(--admin-surface-2)]" />
+    </div>
+  );
+}
+
+async function ToolbarCounts({ range, focus }: { range: number; focus: DashboardFocus }) {
+  const [drafts, queue] = await Promise.all([todayDrafts(), todayQueue()]);
+  return (
+    <DashboardToolbar
+      range={range}
+      focus={focus}
+      drafts={drafts}
+      queueCount={queue.ok ? queue.data.length : null}
+    />
+  );
 }
 
 /**
@@ -53,14 +74,15 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<TodayS
   const sp = await searchParams;
   const range = parseRange(sp.range);
   const focus = focusFrom(sp.focus);
-  const [drafts, queue] = await Promise.all([pendingDraftCount().catch(() => null), todayQueue()]);
-  const queueCount = queue.ok ? queue.data.length : null;
+  const reviewHref = focus === "website" ? `/admin?range=${range}&focus=work` : "#needs-you";
 
   return (
     <div className="space-y-[var(--admin-gap)] pb-16">
       <AdminStatusNotice status={sp.status} message={sp.message} />
 
-      <DashboardToolbar range={range} focus={focus} drafts={drafts} queueCount={queueCount} />
+      <React.Suspense fallback={<ToolbarSkeleton />}>
+        <ToolbarCounts range={range} focus={focus} />
+      </React.Suspense>
 
       <React.Suspense fallback={<div className="h-24 animate-pulse rounded-2xl bg-[var(--admin-surface)]" aria-hidden="true" />}>
         <DashboardHeader />
@@ -69,7 +91,7 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<TodayS
       <div className="grid grid-cols-1 gap-[var(--admin-gap)] xl:grid-cols-12">
         <div className="xl:col-span-7">
           <React.Suspense fallback={<PanelSkeleton className="h-[410px]" />}>
-            <OperationsHero range={range} />
+            <OperationsHero range={range} reviewHref={reviewHref} />
           </React.Suspense>
         </div>
         <div className="xl:col-span-5">

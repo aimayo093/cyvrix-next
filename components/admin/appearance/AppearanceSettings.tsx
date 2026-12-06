@@ -352,6 +352,10 @@ function LivePreview({ identity }: { identity: PreviewIdentity }) {
 export function AppearanceSettings({ identity }: { identity: PreviewIdentity }) {
   const { preferences, setPreference, setPreferences, save, cancel, reset, dirty, saving, savedAt, error } = useAdminAppearance();
   const [pending, startTransition] = React.useTransition();
+  // Remount the hex inputs when the saved values are restored. Without this,
+  // a cancelled edit leaves the old draft text in the input even though the
+  // palette and preview have reverted.
+  const [fieldNonce, setFieldNonce] = React.useState(0);
   const warnings = contrastWarnings(preferences);
   const canSave = dirty && warnings.length === 0 && !saving && !pending;
   const custom = preferences.custom;
@@ -371,8 +375,19 @@ export function AppearanceSettings({ identity }: { identity: PreviewIdentity }) 
 
   const onSave = () => {
     startTransition(async () => {
-      await save();
+      const ok = await save();
+      if (ok) setFieldNonce((current) => current + 1);
     });
+  };
+
+  const onCancel = () => {
+    cancel();
+    setFieldNonce((current) => current + 1);
+  };
+
+  const onReset = () => {
+    reset();
+    setFieldNonce((current) => current + 1);
   };
 
   return (
@@ -440,11 +455,11 @@ export function AppearanceSettings({ identity }: { identity: PreviewIdentity }) 
           icon={Sparkles}
         >
           <div className="grid gap-3 sm:grid-cols-2">
-            <HexField key={`accent-${preferences.palette}`} label="Primary action" value={seed.accent} onChange={(accent) => updateCustom({ accent })} />
-            <HexField key={`sidebar-${preferences.palette}`} label="Navigation" value={seed.sidebar} onChange={(sidebar) => updateCustom({ sidebar })} />
-            <HexField key={`background-${preferences.palette}`} label="Application background" value={seed.background} onChange={(background) => updateCustom({ background })} />
-            <HexField key={`surface-${preferences.palette}`} label="Card background" value={seed.surface} onChange={(surface) => updateCustom({ surface })} />
-            <HexField key={`text-${preferences.palette}`} label="Body text" value={seed.text} onChange={(text) => updateCustom({ text })} />
+            <HexField key={`accent-${preferences.palette}-${fieldNonce}`} label="Primary action" value={seed.accent} onChange={(accent) => updateCustom({ accent })} />
+            <HexField key={`sidebar-${preferences.palette}-${fieldNonce}`} label="Navigation" value={seed.sidebar} onChange={(sidebar) => updateCustom({ sidebar })} />
+            <HexField key={`background-${preferences.palette}-${fieldNonce}`} label="Application background" value={seed.background} onChange={(background) => updateCustom({ background })} />
+            <HexField key={`surface-${preferences.palette}-${fieldNonce}`} label="Card background" value={seed.surface} onChange={(surface) => updateCustom({ surface })} />
+            <HexField key={`text-${preferences.palette}-${fieldNonce}`} label="Body text" value={seed.text} onChange={(text) => updateCustom({ text })} />
             <div className="flex items-end">
               <button
                 type="button"
@@ -632,12 +647,12 @@ export function AppearanceSettings({ identity }: { identity: PreviewIdentity }) 
               <Save className="h-4 w-4" aria-hidden="true" />
               {saving || pending ? "Saving…" : "Save appearance"}
             </button>
-            <button type="button" onClick={cancel} disabled={!dirty || saving} className="admin-button admin-button-quiet flex-1 disabled:cursor-not-allowed disabled:opacity-50">
+            <button type="button" onClick={onCancel} disabled={!dirty || saving} className="admin-button admin-button-quiet flex-1 disabled:cursor-not-allowed disabled:opacity-50">
               <Undo2 className="h-4 w-4" aria-hidden="true" />
               Cancel
             </button>
           </div>
-          <button type="button" onClick={reset} disabled={saving} className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full px-3 py-2 text-xs font-bold text-[var(--admin-muted)] hover:bg-[var(--admin-surface-2)] hover:text-[var(--admin-text)] disabled:opacity-50">
+          <button type="button" onClick={onReset} disabled={saving} className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-full px-3 py-2 text-xs font-bold text-[var(--admin-muted)] hover:bg-[var(--admin-surface-2)] hover:text-[var(--admin-text)] disabled:opacity-50">
             <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
             Reset to Cyvrix defaults
           </button>

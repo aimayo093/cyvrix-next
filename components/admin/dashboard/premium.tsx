@@ -18,12 +18,11 @@ import {
   Sparkles,
   TrendingUp,
 } from "lucide-react";
-import { pendingDraftCount } from "@/lib/agent-drafts";
-import { loadRecentActivity, loadSecuritySummary, loadWebsiteActivity } from "@/lib/dashboard/loaders";
+import { loadRecentActivity, loadWebsiteActivity } from "@/lib/dashboard/loaders";
 import { summarySentence, type QueueKind } from "@/lib/dashboard/queue";
 import { seriesTotal, type DayCount } from "@/lib/dashboard/series";
 import { ageLabel, greeting, type RangeDays } from "@/lib/dashboard/time";
-import { todayQueue, todayTiles, todayTraffic, todayViewer } from "./data";
+import { todayDrafts, todayQueue, todaySecurity, todayTiles, todayTraffic, todayViewer } from "./data";
 
 const number = (value: number | null | undefined) =>
   typeof value === "number" && Number.isFinite(value) ? value.toLocaleString("en-GB") : "—";
@@ -91,7 +90,12 @@ const QUEUE_STYLE: Record<QueueKind, { label: string; className: string }> = {
 export async function DashboardHeader() {
   const [viewer, queue] = await Promise.all([todayViewer(), todayQueue()]);
   const now = new Date();
-  const date = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long" }).format(now);
+  const date = new Intl.DateTimeFormat("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    timeZone: "Europe/London",
+  }).format(now);
   return (
     <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
@@ -111,10 +115,10 @@ export async function DashboardHeader() {
   );
 }
 
-type HeroNode = { label: string; value: number | null; note: string; href: string; attention?: boolean };
+type HeroNode = { label: string; value: number | null; note: string; attention?: boolean };
 
-function networkPoint(label: string, value: number | null, note: string, href: string, attention = false): HeroNode {
-  return { label, value, note, href, attention };
+function networkPoint(label: string, value: number | null, note: string, attention = false): HeroNode {
+  return { label, value, note, attention };
 }
 
 function NetworkGraph({ nodes }: { nodes: HeroNode[] }) {
@@ -202,45 +206,51 @@ function NetworkGraph({ nodes }: { nodes: HeroNode[] }) {
   );
 }
 
-function HeroStat({ label, value, note, href }: { label: string; value: number | null; note: string; href: string }) {
-  return (
-    <Link
-      href={href}
-      className="group rounded-xl border border-white/10 bg-white/[0.055] p-3 transition-colors hover:border-[var(--admin-accent)]/50 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--admin-accent)]"
-    >
+function HeroStat({ label, value, note, href }: { label: string; value: number | null; note: string; href?: string }) {
+  const body = (
+    <>
       <p className="text-[9px] font-black uppercase tracking-[0.14em] text-[var(--admin-sidebar-muted)]">{label}</p>
       <p className="mt-1 font-outfit text-xl font-black tabular-nums text-[var(--admin-sidebar-text)]">{display(value)}</p>
       <p className="mt-0.5 flex items-center gap-1 text-[10px] font-semibold text-[var(--admin-sidebar-muted)]">
         {note}
-        <ArrowUpRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />
+        {href && <ArrowUpRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />}
       </p>
+    </>
+  );
+  const className =
+    "group rounded-xl border border-white/10 bg-white/[0.055] p-3 transition-colors hover:border-[var(--admin-accent)]/50 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--admin-accent)]";
+  if (!href) return <div className={className}>{body}</div>;
+  return (
+    <Link href={href} className={className}>
+      {body}
     </Link>
   );
 }
 
-export async function OperationsHero({ range }: { range: RangeDays }) {
+export async function OperationsHero({ range, reviewHref }: { range: RangeDays; reviewHref: string }) {
+  const viewer = await todayViewer();
   const [queue, tiles, traffic, security, drafts] = await Promise.all([
     todayQueue(),
     todayTiles(range),
     todayTraffic(range),
-    loadSecuritySummary(),
-    pendingDraftCount().catch(() => null),
+    viewer.canSeeSecurity ? todaySecurity() : Promise.resolve(null),
+    todayDrafts(),
   ]);
   const data = tiles.ok ? tiles.data : null;
-  const openEnquiries = data?.enquiries.total ?? null;
+  const newEnquiries = data?.enquiries.total ?? null;
   const openTickets = data?.openTickets.now ?? null;
   const overdue = queue.ok ? queue.data.filter((item) => item.kind === "overdue").length : null;
-  const securityScore = security.ok && security.data ? security.data.score : null;
+  const securityScore = viewer.canSeeSecurity && security?.ok && security.data ? security.data.score : null;
   const visitors = traffic.state === "ok" ? traffic.traffic.visitors : null;
   const draftCount = drafts;
   const attention = overdue !== null && overdue > 0;
 
   const nodes = [
-    networkPoint("Enquiries", openEnquiries, "New enquiries", "/admin/leads-crm", false),
-    networkPoint("Tickets", openTickets, "Open tickets", "/admin/ticket-management", attention),
-    networkPoint("Security", securityScore, "Latest score", "/admin/security-center", false),
-    networkPoint("Website", visitors, "Visitors", "/admin", false),
-    networkPoint("AI drafts", draftCount, "Waiting for review", "/admin/ai-drafts", false),
+    networkPoint("Enquiries", newEnquiries, "New enquiries", false),
+    networkPoint("Tickets", openTickets, "Open tickets", attention),
+    networkPoint("Security", securityScore, viewer.canSeeSecurity ? "Latest score" : "Restricted", false),
+    networkPoint("Website", visitors, "Visitors", false),
+    networkPoint("AI drafts", draftCount, draftCount === null ? "Could not be read" : "Waiting for review", false),
   ];
 
   return (
@@ -276,21 +286,28 @@ export async function OperationsHero({ range }: { range: RangeDays }) {
             <NetworkGraph nodes={nodes} />
           </div>
           <div className="order-1 grid grid-cols-2 gap-2 lg:order-2">
-            <HeroStat label="Open enquiries" value={openEnquiries} note="Needs a first reply" href="/admin/leads-crm" />
+            <HeroStat label="New enquiries" value={newEnquiries} note={`Last ${range} days`} href="/admin/leads-crm" />
             <HeroStat label="Open tickets" value={openTickets} note="Staff queue" href="/admin/ticket-management" />
-            <HeroStat label="Overdue" value={overdue} note={attention ? "Needs attention today" : "Nothing overdue"} href="#needs-you" />
-            <HeroStat label="Security score" value={securityScore} note="Latest scan" href="/admin/security-center" />
+            <HeroStat label="Overdue" value={overdue} note={attention ? "Needs attention today" : "Nothing overdue"} href={reviewHref} />
+            <HeroStat
+              label="Security score"
+              value={securityScore}
+              note={viewer.canSeeSecurity ? "Latest scan" : "Restricted"}
+              href={viewer.canSeeSecurity ? "/admin/security-center" : undefined}
+            />
           </div>
         </div>
 
         <div className="mt-5 flex flex-wrap items-center gap-2.5">
-          <Link href="#needs-you" className="admin-button admin-button-primary">
+          <Link href={reviewHref} className="admin-button admin-button-primary">
             Review work
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </Link>
-          <Link href="/admin/security-center" className="admin-button admin-button-secondary">
-            Security Centre
-          </Link>
+          {viewer.canSeeSecurity && (
+            <Link href="/admin/security-center" className="admin-button admin-button-secondary">
+              Security Centre
+            </Link>
+          )}
           <Link href="/admin/ai-drafts" className="admin-button admin-button-secondary">
             AI drafts{draftCount ? ` · ${draftCount}` : ""}
           </Link>
@@ -359,6 +376,7 @@ function MetricCard({
 export async function MetricGrid({ range }: { range: RangeDays }) {
   const [tiles, traffic, viewer] = await Promise.all([todayTiles(range), todayTraffic(range), todayViewer()]);
   const data = tiles.ok ? tiles.data : null;
+  const drafts = await todayDrafts();
   const trafficNote =
     traffic.state === "not_configured"
       ? "Not connected"
@@ -395,7 +413,7 @@ export async function MetricGrid({ range }: { range: RangeDays }) {
           label="Security score"
           value={data?.security.score ?? null}
           series={data && data.security.history.length > 1 ? data.security.history : []}
-          note={data?.security.score === null ? "No scan in this period" : "Latest scan"}
+          note={!data ? "Could not be read" : data.security.score === null ? "No scan in this period" : "Latest scan"}
           href="/admin/security-center"
           icon={ShieldCheck}
           tone="dark"
@@ -405,9 +423,9 @@ export async function MetricGrid({ range }: { range: RangeDays }) {
       ) : (
         <MetricCard
           label="AI drafts"
-          value={await pendingDraftCount().catch(() => null)}
+          value={drafts}
           series={[]}
-          note="Waiting for review"
+          note={drafts === null ? "Could not be read" : "Waiting for review"}
           href="/admin/ai-drafts"
           icon={Sparkles}
           tone="dark"
@@ -525,16 +543,18 @@ function PulseRow({
 }
 
 export async function OperationalPulse({ range }: { range: RangeDays }) {
+  const viewer = await todayViewer();
   const [security, drafts, traffic, tiles, activity] = await Promise.all([
-    loadSecuritySummary(),
-    pendingDraftCount().catch(() => null),
+    viewer.canSeeSecurity ? todaySecurity() : Promise.resolve(null),
+    todayDrafts(),
     todayTraffic(range),
     todayTiles(range),
     loadWebsiteActivity(),
   ]);
   const data = tiles.ok ? tiles.data : null;
-  const score = security.ok && security.data ? security.data.score : null;
-  const highest = security.ok && security.data ? security.data.highestSeverity : null;
+  const securityData = viewer.canSeeSecurity && security?.ok ? security.data : null;
+  const score = securityData?.score ?? null;
+  const highest = securityData?.highestSeverity ?? null;
   const urgent = highest === "critical" || highest === "high";
   const visitors = traffic.state === "ok" ? traffic.traffic.visitors : null;
   const blogDrafts = activity.ok ? activity.data.blogDrafts : null;
@@ -554,14 +574,16 @@ export async function OperationalPulse({ range }: { range: RangeDays }) {
         </span>
       </div>
       <div className="mt-3 divide-y divide-[var(--admin-border)]/60">
-        <PulseRow
-          icon={urgent ? ShieldAlert : ShieldCheck}
-          label="Security"
-          value={score === null ? "—" : String(score)}
-          note={security.ok && security.data ? `Scanned ${formatDistanceToNow(security.data.ranAt, { addSuffix: true })}` : "No scan yet"}
-          href="/admin/security-center"
-          tone={urgent ? "danger" : "success"}
-        />
+        {viewer.canSeeSecurity && (
+          <PulseRow
+            icon={urgent ? ShieldAlert : ShieldCheck}
+            label="Security"
+            value={score === null ? "—" : String(score)}
+            note={securityData ? `Scanned ${formatDistanceToNow(securityData.ranAt, { addSuffix: true })}` : "No scan yet"}
+            href="/admin/security-center"
+            tone={urgent ? "danger" : "success"}
+          />
+        )}
         <PulseRow
           icon={Bot}
           label="AI drafts"
@@ -602,7 +624,7 @@ export async function WebsiteFocus({ range }: { range: RangeDays }) {
   const [activity, traffic, drafts, tiles] = await Promise.all([
     loadWebsiteActivity(),
     todayTraffic(range),
-    pendingDraftCount().catch(() => null),
+    todayDrafts(),
     todayTiles(range),
   ]);
   const data = tiles.ok ? tiles.data : null;

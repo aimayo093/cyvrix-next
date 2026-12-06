@@ -37,8 +37,16 @@ export function DashboardToolbar({
   const reduced = useReducedMotion();
   const [query, setQuery] = React.useState("");
   const [noMatch, setNoMatch] = React.useState(false);
-  const duration = reduced || preferences.reducedMotion ? 0 : Math.max(0.16, preferences.motion / 1000);
-  const actionHref = drafts !== null && drafts > 0 ? "/admin/ai-drafts" : "#needs-you";
+  const duration =
+    reduced || preferences.reducedMotion || preferences.motion === 0
+      ? 0
+      : Math.max(0.16, preferences.motion / 1000);
+  const actionHref =
+    drafts !== null && drafts > 0
+      ? "/admin/ai-drafts"
+      : focus === "website"
+        ? `/admin?range=${range}&focus=work`
+        : "#needs-you";
   const actionLabel =
     drafts !== null && drafts > 0
       ? `Review ${drafts} draft${drafts === 1 ? "" : "s"}`

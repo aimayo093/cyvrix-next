@@ -7,7 +7,7 @@ import {
   parseAppearance,
   type AppearancePreferences,
 } from "@/lib/admin-appearance";
-import { saveAppearancePreferences } from "@/lib/admin-appearance-actions";
+import { saveAppearancePreferences, saveSidebarCollapsed as saveSidebarCollapsedAction } from "@/lib/admin-appearance-actions";
 
 type AdminAppearanceContextValue = {
   preferences: AppearancePreferences;
@@ -19,6 +19,7 @@ type AdminAppearanceContextValue = {
   setPreference: <K extends keyof AppearancePreferences>(key: K, value: AppearancePreferences[K]) => void;
   setPreferences: (next: AppearancePreferences) => void;
   save: (next?: AppearancePreferences) => Promise<boolean>;
+  saveSidebarCollapsed: (collapsed: boolean) => Promise<boolean>;
   cancel: () => void;
   reset: () => void;
 };
@@ -68,7 +69,9 @@ export function AdminAppearanceProvider({
       setError(null);
       try {
         const result = await saveAppearancePreferences(value);
-        setPreferencesState(result.preferences);
+        // Keep edits made while the request was in flight; only adopt the
+        // server-normalised value if the draft has not moved on.
+        setPreferencesState((current) => (same(current, value) ? result.preferences : current));
         setSaved(result.preferences);
         setSavedAt(Date.now());
         return true;
@@ -81,6 +84,20 @@ export function AdminAppearanceProvider({
     },
     [preferences],
   );
+
+  const saveSidebarCollapsed = React.useCallback(async (collapsed: boolean) => {
+    try {
+      await saveSidebarCollapsedAction(collapsed);
+      // The action updates only the sidebar flag in the cookie; keep any
+      // staged appearance draft untouched.
+      setSaved((current) => ({ ...current, sidebarCollapsed: collapsed }));
+      setSavedAt(Date.now());
+      return true;
+    } catch {
+      setError("The sidebar state could not be saved.");
+      return false;
+    }
+  }, []);
 
   const cancel = React.useCallback(() => {
     setPreferencesState(saved);
@@ -104,10 +121,11 @@ export function AdminAppearanceProvider({
       setPreference,
       setPreferences,
       save,
+      saveSidebarCollapsed,
       cancel,
       reset,
     }),
-    [preferences, saved, dirty, saving, savedAt, error, setPreference, setPreferences, save, cancel, reset],
+    [preferences, saved, dirty, saving, savedAt, error, setPreference, setPreferences, save, saveSidebarCollapsed, cancel, reset],
   );
 
   return (

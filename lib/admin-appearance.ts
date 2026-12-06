@@ -261,6 +261,10 @@ export function contrastWarnings(prefs: AppearancePreferences): string[] {
   if (contrastRatio(readableOn(accent), accent) < 3) {
     warnings.push("Text on the primary action colour is below the 3:1 interface minimum.");
   }
+  const sidebar = custom?.sidebar ?? palette.sidebar;
+  if (contrastRatio("#F5F9FF", sidebar) < 4.5) {
+    warnings.push("Sidebar text on the navigation colour is below WCAG AA (4.5:1).");
+  }
   return warnings;
 }
 
@@ -298,7 +302,10 @@ export function parseAppearance(raw: string | null | undefined): AppearancePrefe
   const palette = PALETTE_IDS.includes(input.palette as PaletteId) ? (input.palette as PaletteId) : "cyvrix";
   const customRaw = input.custom;
   let custom: AppearanceCustom | null = null;
-  if (customRaw && typeof customRaw === "object" && !Array.isArray(customRaw)) {
+  // Custom overrides only exist for the Custom palette. A stale cookie that
+  // names a preset but carries custom colours would otherwise render one
+  // palette while the settings UI reports another.
+  if (palette === "custom" && customRaw && typeof customRaw === "object" && !Array.isArray(customRaw)) {
     const c = customRaw as Record<string, unknown>;
     const accent = validHexOrNull(c.accent);
     const sidebar = validHexOrNull(c.sidebar);

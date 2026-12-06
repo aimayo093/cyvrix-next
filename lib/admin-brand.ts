@@ -5,7 +5,7 @@ import { PUBLIC_CACHE_TAGS } from "@/lib/public-cache";
 export type AdminBrand = {
   /** Full logo for a light background. */
   logo: string;
-  /** Full logo for the forest sidebar. */
+  /** Full logo for the dark sidebar. */
   logoOnDark: string;
   /** Square mark for the collapsed sidebar. */
   icon: string;
@@ -40,7 +40,7 @@ export async function getAdminBrand(): Promise<AdminBrand> {
 
   const [assets, brandSetting] = await Promise.all([
     prisma.brandAsset.findMany({
-      where: { isActive: true, assetKey: { in: ["logo_admin", "logo_dark", "logo_default", "logo_icon", "favicon"] } },
+      where: { isActive: true, assetKey: { in: ["logo_admin", "logo_white", "logo_default", "logo_icon", "favicon"] } },
       select: { assetKey: true, mediaUrl: true, altText: true },
     }),
     prisma.siteSetting.findUnique({ where: { key: "brand" } }),
@@ -52,9 +52,10 @@ export async function getAdminBrand(): Promise<AdminBrand> {
 
   return {
     logo: url("logo_admin") || url("logo_default") || text(brand.logoUrl) || DEFAULT_ADMIN_BRAND.logo,
-    // "Logo dark" is the asset intended for a dark background. The admin
-    // sidebar is forest in every appearance preset, so this is the one it uses.
-    logoOnDark: url("logo_dark") || DEFAULT_ADMIN_BRAND.logoOnDark,
+    // The sidebar surface is dark in every preset. "Logo white" is the
+    // monochrome asset intended for that surface; "Logo dark" is the dark-ink
+    // logo used on light backgrounds and would disappear here.
+    logoOnDark: url("logo_white") || DEFAULT_ADMIN_BRAND.logoOnDark,
     icon: url("logo_icon") || url("favicon") || DEFAULT_ADMIN_BRAND.icon,
     // The admin logo's own alt text wins, so editing it in Brand Assets
     // changes the sidebar's accessible name.

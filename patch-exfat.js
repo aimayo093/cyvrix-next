@@ -1,4 +1,5 @@
 const fs = require('fs');
+const nodePath = require('path');
 
 // Only apply filesystem patches on Windows environments
 if (process.platform === 'win32') {
@@ -58,9 +59,12 @@ if (process.platform === 'win32') {
   function isOutOfBounds(path) {
     if (typeof path !== 'string') return false;
     const normalized = path.toLowerCase().replace(/\//g, '\\');
-    // The project itself can live on C:. Allow it before the system-drive
-    // block; otherwise every app directory reads as empty on Windows.
-    if (normalized.startsWith(projectRoot)) return false;
+    // Resolve both sides so `..` cannot step outside the project and a sibling
+    // such as `cyvrix-next-old` is not mistaken for the project root. The
+    // project itself can live on C:, so allow it before the system-drive block.
+    const resolvedRoot = nodePath.win32.resolve(projectRoot).toLowerCase();
+    const resolved = nodePath.win32.resolve(path).toLowerCase();
+    if (resolved === resolvedRoot || resolved.startsWith(`${resolvedRoot}\\`)) return false;
     return normalized.startsWith('c:\\') || !normalized.startsWith('.');
   }
 

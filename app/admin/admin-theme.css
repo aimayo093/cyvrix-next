@@ -38,7 +38,7 @@
   --admin-active-pill: #ffffff;
   --admin-active-text: #041635;
   --admin-success: #2f7d5a;
-  --admin-warning: #a8751d;
+  --admin-warning: #8a5f15;
   --admin-error: #b04a4a;
   --admin-info: #1e6fb8;
   --admin-chart-1: var(--admin-accent);
@@ -142,6 +142,7 @@
   --admin-deep: var(--admin-sidebar-deep);
   --admin-text: var(--admin-text-override, #f2f7ff);
   --admin-muted: #9fb3cb;
+  --admin-warning: #e0b15a;
   --admin-border: #22324b;
   --admin-active-pill: #f2f7ff;
   --admin-active-text: #101a2e;
@@ -152,20 +153,22 @@
 
 @media (prefers-color-scheme: dark) {
   .admin-shell[data-admin-mode="system"] {
-    --admin-bg: var(--admin-bg-override, #0f1713);
-    --admin-surface: var(--admin-surface-override, #16221c);
+    --admin-bg: var(--admin-bg-override, #08111f);
+    --admin-surface: var(--admin-surface-override, #101a2e);
     --admin-surface-2: color-mix(in srgb, var(--admin-surface) 72%, var(--admin-bg));
     --admin-surface-3: color-mix(in srgb, var(--admin-surface) 52%, var(--admin-bg));
-    --admin-sidebar: var(--admin-sidebar-override, color-mix(in srgb, var(--admin-sidebar-base) 62%, #08100c));
-    --admin-sidebar-deep: color-mix(in srgb, var(--admin-sidebar) 86%, #050b08);
+    --admin-sidebar: var(--admin-sidebar-override, color-mix(in srgb, var(--admin-sidebar-base) 62%, #02070f));
+    --admin-sidebar-deep: color-mix(in srgb, var(--admin-sidebar) 86%, #02070f);
     --admin-deep: var(--admin-sidebar-deep);
-    --admin-text: var(--admin-text-override, #f2f7f4);
-    --admin-muted: #a7b9ae;
-    --admin-border: #2a3a32;
-    --admin-active-pill: #f2f7f4;
-    --admin-active-text: #16221c;
-    --admin-chart-2: color-mix(in srgb, #a7b9ae 68%, #2a3a32);
-    --admin-chart-3: #a7b9ae;
+    --admin-text: var(--admin-text-override, #f2f7ff);
+    --admin-muted: #9fb3cb;
+    --admin-warning: #e0b15a;
+    --admin-border: #22324b;
+    --admin-active-pill: #f2f7ff;
+    --admin-active-text: #101a2e;
+    --admin-accent-strong: color-mix(in srgb, var(--admin-accent) 64%, #ffffff);
+    --admin-chart-2: color-mix(in srgb, #9fb3cb 68%, #22324b);
+    --admin-chart-3: #9fb3cb;
   }
 }
 
@@ -219,7 +222,7 @@
   background: var(--admin-surface);
   box-shadow:
     0 1px 0 color-mix(in srgb, #ffffff 60%, transparent),
-    0 18px 40px -30px rgb(20 38 29 / calc(var(--admin-shadow-alpha) * 0.42));
+    0 18px 40px -30px rgb(4 22 53 / calc(var(--admin-shadow-alpha) * 0.42));
 }
 
 .admin-card-quiet {
@@ -236,7 +239,7 @@
   color: var(--admin-sidebar-text);
   box-shadow:
     0 1px 0 color-mix(in srgb, #ffffff 12%, transparent) inset,
-    0 26px 60px -36px rgb(8 22 16 / 0.8);
+    0 26px 60px -36px rgb(3 10 24 / 0.8);
 }
 
 .admin-card-dark .admin-eyebrow,
@@ -372,7 +375,7 @@
 .admin-pill-active {
   background: var(--admin-active-pill);
   color: var(--admin-active-text);
-  box-shadow: 0 2px 8px -4px rgb(16 35 25 / 0.35);
+  box-shadow: 0 2px 8px -4px rgb(4 22 53 / 0.35);
 }
 
 .admin-chip {
@@ -482,7 +485,7 @@
   z-index: 0;
   border-radius: 999px;
   background: var(--admin-active-pill);
-  box-shadow: 0 3px 12px -7px rgb(17 39 27 / 0.55);
+  box-shadow: 0 3px 12px -7px rgb(4 22 53 / 0.55);
 }
 
 .admin-nav-accent-dot {
@@ -546,7 +549,9 @@
 
 .admin-chart-line {
   stroke-dasharray: 1;
-  stroke-dashoffset: 1;
+  /* Visible by default; the entrance animation moves from 1 to 0. Reduced
+     motion disables the animation, so the static value must be the visible one. */
+  stroke-dashoffset: 0;
   animation: admin-draw-line 900ms var(--ease-entrance) forwards;
 }
 
@@ -607,6 +612,105 @@
 .admin-shell ::selection {
   background: color-mix(in srgb, var(--admin-accent) 32%, transparent);
   color: var(--admin-text);
+}
+
+/* ── Legacy admin content in dark mode ──────────────────────────────────── */
+
+/*
+ * The dashboard is the redesigned surface; older admin pages still use their
+ * original light utility classes. These variables are the exact Tailwind
+ * values in light mode, so those pages do not change there. In dark mode they
+ * resolve to the semantic dark surfaces, keeping legacy text readable instead
+ * of leaving white cards with hard-coded dark text.
+ */
+.admin-shell {
+  --legacy-card: #ffffff;
+  --legacy-card-2: #f8fafc;
+  --legacy-card-3: #f1f5f9;
+  --legacy-border: #e2e8f0;
+  --legacy-border-soft: #f1f5f9;
+  --legacy-text: #0f172a;
+  --legacy-text-800: #1e293b;
+  --legacy-text-700: #334155;
+  --legacy-muted-strong: #475569;
+  --legacy-muted: #64748b;
+}
+
+.admin-shell[data-admin-mode="dark"] {
+  --legacy-card: var(--admin-surface);
+  --legacy-card-2: var(--admin-surface-2);
+  --legacy-card-3: var(--admin-surface-3);
+  --legacy-border: var(--admin-border);
+  --legacy-border-soft: color-mix(in srgb, var(--admin-border) 58%, transparent);
+  --legacy-text: var(--admin-text);
+  --legacy-text-800: var(--admin-text);
+  --legacy-text-700: var(--admin-text);
+  --legacy-muted-strong: var(--admin-muted);
+  --legacy-muted: var(--admin-muted);
+}
+
+@media (prefers-color-scheme: dark) {
+  .admin-shell[data-admin-mode="system"] {
+    --legacy-card: var(--admin-surface);
+    --legacy-card-2: var(--admin-surface-2);
+    --legacy-card-3: var(--admin-surface-3);
+    --legacy-border: var(--admin-border);
+    --legacy-border-soft: color-mix(in srgb, var(--admin-border) 58%, transparent);
+    --legacy-text: var(--admin-text);
+    --legacy-text-800: var(--admin-text);
+    --legacy-text-700: var(--admin-text);
+    --legacy-muted-strong: var(--admin-muted);
+    --legacy-muted: var(--admin-muted);
+  }
+}
+
+.admin-shell .bg-white {
+  background-color: var(--legacy-card);
+}
+
+.admin-shell .bg-slate-50 {
+  background-color: var(--legacy-card-2);
+}
+
+.admin-shell .bg-slate-100 {
+  background-color: var(--legacy-card-3);
+}
+
+.admin-shell .border-slate-200,
+.admin-shell .border-slate-300 {
+  border-color: var(--legacy-border);
+}
+
+.admin-shell .border-slate-100 {
+  border-color: var(--legacy-border-soft);
+}
+
+.admin-shell .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--legacy-border-soft);
+}
+
+.admin-shell .divide-slate-200 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--legacy-border);
+}
+
+.admin-shell .text-slate-900 {
+  color: var(--legacy-text);
+}
+
+.admin-shell .text-slate-800 {
+  color: var(--legacy-text-800);
+}
+
+.admin-shell .text-slate-700 {
+  color: var(--legacy-text-700);
+}
+
+.admin-shell .text-slate-600 {
+  color: var(--legacy-muted-strong);
+}
+
+.admin-shell .text-slate-500 {
+  color: var(--legacy-muted);
 }
 
 /* ── Appearance preview ─────────────────────────────────────────────────── */

@@ -27,7 +27,7 @@ interface AdminLayoutClientProps {
 export function AdminLayoutClient({ children, identity, notificationsSlot, badgeSlots, brand }: AdminLayoutClientProps) {
   const pathname = usePathname();
   const active = activeNavItem(pathname);
-  const { preferences, setPreferences, save } = useAdminAppearance();
+  const { preferences, setPreferences, saveSidebarCollapsed } = useAdminAppearance();
   const [drawerOpen, setDrawerOpen] = React.useState(false);
   const menuButtonRef = React.useRef<HTMLButtonElement>(null);
   const firstDrawerLinkRef = React.useRef<HTMLAnchorElement>(null);
@@ -93,9 +93,9 @@ export function AdminLayoutClient({ children, identity, notificationsSlot, badge
   const toggleCollapsed = () => {
     const next = { ...preferences, sidebarCollapsed: !collapsed };
     setPreferences(next);
-    // Persist the state so the next server render starts collapsed. The visual
-    // change is immediate even if the write fails.
-    void save(next);
+    // Persist only the sidebar flag so this does not commit an unrelated
+    // appearance draft. The visual change is immediate even if the write fails.
+    void saveSidebarCollapsed(!collapsed);
   };
 
   return (

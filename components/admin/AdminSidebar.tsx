@@ -150,7 +150,10 @@ export function AdminSidebar({
     }
   };
 
-  const duration = reduced || preferences.reducedMotion ? 0 : Math.max(0.16, preferences.motion / 1000);
+  const duration =
+    reduced || preferences.reducedMotion || preferences.motion === 0
+      ? 0
+      : Math.max(0.16, preferences.motion / 1000);
 
   const renderItem = (item: AdminNavItem, index: number) => {
     const Icon = ICONS[item.icon];

@@ -91,43 +91,28 @@ export type NavCounts = { enquiries: number; tickets: number; overdueTickets: nu
 
 export function loadNavCounts(now: Date): Promise<Loaded<NavCounts>> {
   return load("Sidebar counts", async () => {
-    // Aggregate, never row-loading. Three grouped counts are cheaper than
-    // four separate count queries and keep the pool budget intact (DECISIONS §7).
-    //
-    // This used one `$queryRaw` with `Prisma.join` for the status list. That
-    // breaks after a hot reload, when the Prisma namespace and the client are
-    // different module instances: the joined status values become one bind
-    // parameter and Postgres reports a syntax error at `$1`. ORM groupBy has
-    // the same indexed plan and no cross-module SQL object.
-    const allTicketStatuses = [...new Set([...STAFF_TICKET_STATUSES, ...OVERDUE_TICKET_STATUSES])];
-    const [enquiries, ticketGroups, overdueGroups] = await Promise.all([
-      prisma.lead.count({ where: { status: "NEW" } }),
-      prisma.ticket.groupBy({
-        by: ["status"],
-        _count: { _all: true },
-        where: { status: { in: allTicketStatuses } },
-      }),
-      prisma.ticket.groupBy({
-        by: ["status"],
-        _count: { _all: true },
-        where: {
-          status: { in: [...OVERDUE_TICKET_STATUSES] },
-          slaDueAt: { lt: now },
-        },
-      }),
-    ]);
-    const staffTickets = ticketGroups
-      .filter((group) => (STAFF_TICKET_STATUSES as readonly string[]).includes(group.status))
-      .reduce((sum, group) => sum + group._count._all, 0);
-    const overdueTickets = overdueGroups.reduce((sum, group) => sum + group._count._all, 0);
-    const overdueInProgress = overdueGroups
-      .filter((group) => group.status === "IN_PROGRESS")
-      .reduce((sum, group) => sum + group._count._all, 0);
+    // One aggregate round trip on every admin page. The status lists are
+    // literals because `Prisma.join`/`Prisma.raw` are `Sql` objects from the
+    // Prisma namespace; after a hot reload that namespace can be a different
+    // module instance from the client, and the list is sent as one bind
+    // parameter (`IN ($1)`) which Postgres rejects. The lists mirror
+    // STAFF_TICKET_STATUSES and OVERDUE_TICKET_STATUSES in ./queue.
+    const [row] = await prisma.$queryRaw<
+      { enquiries: bigint; staffTickets: bigint; overdueTickets: bigint; overdueInProgress: bigint }[]
+    >`
+      SELECT
+        (SELECT count(*) FROM "public"."Lead" WHERE "status" = 'NEW') AS "enquiries",
+        (SELECT count(*) FROM "public"."Ticket"
+          WHERE "status"::text IN ('NEW','OPEN','ESCALATED')) AS "staffTickets",
+        (SELECT count(*) FROM "public"."Ticket"
+          WHERE "status"::text IN ('NEW','OPEN','ESCALATED','IN_PROGRESS') AND "slaDueAt" < ${now}) AS "overdueTickets",
+        (SELECT count(*) FROM "public"."Ticket" WHERE "status" = 'IN_PROGRESS' AND "slaDueAt" < ${now}) AS "overdueInProgress"`;
+    if (!row) throw new Error("Sidebar counts returned no row.");
     // Queue tickets = new/open/escalated, plus in-progress ones once overdue.
     return {
-      enquiries,
-      tickets: staffTickets + overdueInProgress,
-      overdueTickets,
+      enquiries: Number(row.enquiries),
+      tickets: Number(row.staffTickets) + Number(row.overdueInProgress),
+      overdueTickets: Number(row.overdueTickets),
     };
   });
 }
