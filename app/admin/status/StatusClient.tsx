@@ -348,7 +348,11 @@ function EmptyScan({
   );
 }
 
-function RouteAvailability({ result }: { result: SecurityScanResult | null }) {
+function RouteAvailability({
+  result,
+  scanRecorded,
+  scanReadFailed,
+}: Pick<StatusProps, "result" | "scanRecorded" | "scanReadFailed">) {
   const routeCheck =
     result?.checks.find((check) => check.id === "website_routes") ??
     result?.checks.find((check) => check.id === "website_base_url") ??
@@ -373,9 +377,13 @@ function RouteAvailability({ result }: { result: SecurityScanResult | null }) {
       <p className="mt-3 text-sm font-medium leading-relaxed text-[var(--admin-text)]">
         {routeCheck
           ? routeCheck.detail
-          : result
-            ? "The latest scan did not include a public-route check. Website monitoring may be turned off, or the configured routes were not checked on this run."
-            : "No public-route result yet. A route check runs as part of the Security Center scan."}
+          : scanReadFailed
+            ? "The audit log could not be read, so route availability cannot be checked. Nothing is inferred from the failure."
+            : scanRecorded
+              ? "A scan entry exists, but its stored result is incomplete or unreadable, so the route check cannot be shown."
+              : result
+                ? "The latest scan did not include a public-route check. Website monitoring may be turned off, or the configured routes were not checked on this run."
+                : "No public-route result yet. A route check runs as part of the Security Center scan."}
       </p>
 
       {result && routeCheck && (
@@ -507,12 +515,18 @@ function Findings({
   result,
   analyst,
   canSeeSecurity,
-}: Pick<StatusProps, "result" | "analyst" | "canSeeSecurity">) {
+  scanRecorded,
+  scanReadFailed,
+}: Pick<StatusProps, "result" | "analyst" | "canSeeSecurity" | "scanRecorded" | "scanReadFailed">) {
   const band = analyst ? BAND[analyst.band] : null;
   const heading = !canSeeSecurity
     ? "Security findings are restricted"
     : !result
-      ? "No findings to report"
+      ? scanReadFailed
+        ? "Findings could not be read"
+        : scanRecorded
+          ? "The latest scan result could not be read"
+          : "No findings to report"
       : !analyst
         ? "The analyst report could not be built"
         : analyst.triage.length > 0
@@ -538,7 +552,11 @@ function Findings({
             {!canSeeSecurity
               ? "Findings and alert details are shown only to roles that can access the Security Center."
               : !result
-                ? "Findings appear after a completed Security Center scan records a result."
+                ? scanReadFailed
+                  ? "The audit log could not be read, so this panel cannot report findings."
+                  : scanRecorded
+                    ? "A scan entry exists, but its stored result is unreadable, so no findings can be reported."
+                    : "Findings appear after a completed Security Center scan records a result."
                 : !analyst
                   ? "The scan was readable but could not be analysed. The raw checks remain in the Security Center."
                   : `${analyst.passing} check${analyst.passing === 1 ? "" : "s"} clear · assessed ${
@@ -561,10 +579,17 @@ function Findings({
         </RestrictedNotice>
       ) : !result ? (
         <div className="flex items-start gap-3 px-5 py-5 sm:px-6">
-          <Activity className="mt-0.5 h-4 w-4 shrink-0 text-[var(--admin-muted)]" aria-hidden="true" />
+          {scanReadFailed || scanRecorded ? (
+            <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--admin-warning)]" aria-hidden="true" />
+          ) : (
+            <Activity className="mt-0.5 h-4 w-4 shrink-0 text-[var(--admin-muted)]" aria-hidden="true" />
+          )}
           <p className="text-sm font-medium leading-relaxed text-[var(--admin-muted)]">
-            There is no completed scan to analyse yet. Findings appear here after a Security Center scan records a
-            result.
+            {scanReadFailed
+              ? "The audit log could not be read, so findings cannot be shown. Reload to try again; this is not a report that there are no findings."
+              : scanRecorded
+                ? "A scan entry exists, but its stored result is incomplete or unreadable. Findings cannot be shown, and no pass is inferred."
+                : "There is no completed scan to analyse yet. Findings appear here after a Security Center scan records a result."}
           </p>
         </div>
       ) : !analyst ? (
@@ -671,11 +696,21 @@ export function StatusClient({
       )}
 
       <div className="grid grid-cols-1 gap-[var(--admin-gap)] xl:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
-        <RouteAvailability result={result} />
+        <RouteAvailability
+          result={result}
+          scanRecorded={scanRecorded}
+          scanReadFailed={scanReadFailed}
+        />
         <AlertDelivery alert={alert} alertReadFailed={alertReadFailed} canSeeSecurity={canSeeSecurity} />
       </div>
 
-      <Findings result={result} analyst={analyst} canSeeSecurity={canSeeSecurity} />
+      <Findings
+        result={result}
+        analyst={analyst}
+        canSeeSecurity={canSeeSecurity}
+        scanRecorded={scanRecorded}
+        scanReadFailed={scanReadFailed}
+      />
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-bold">
         {canSeeSecurity && (
