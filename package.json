@@ -67,7 +67,6 @@
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4.3.5",
-    "@types/mailparser": "^3.9.0",
     "@types/node": "^24.19.5",
     "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
