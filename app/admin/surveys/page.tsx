@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { PrivateRouteFallback } from "@/components/shared/PrivateRouteFallback";
 import { connection } from "next/server";
 import * as React from "react";
@@ -140,12 +141,12 @@ async function SurveysAdminPageContent({
               Action Required: There are {unreviewedLowRatings.length} low satisfaction score response alerts that have not been reviewed.
             </span>
           </div>
-          <a
+          <Link
             href={`/admin/surveys?tab=responses`}
             className="text-xs font-black bg-rose-600 text-white px-3 py-1.5 rounded-xl hover:bg-rose-700 transition-colors"
           >
             Review Alerts
-          </a>
+          </Link>
         </div>
       )}
 

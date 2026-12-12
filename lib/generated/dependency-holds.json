@@ -54,6 +54,11 @@
         "maxMajor": 19
       },
       {
+        "by": "@radix-ui/utils",
+        "range": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc",
+        "maxMajor": 19
+      },
+      {
         "by": "@sentry/react",
         "range": "17.x || 18.x || 19.x",
         "maxMajor": 19
@@ -122,6 +127,11 @@
       },
       {
         "by": "@radix-ui/react-toggle",
+        "range": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc",
+        "maxMajor": 19
+      },
+      {
+        "by": "@radix-ui/utils",
         "range": "^16.8 || ^17.0 || ^18.0 || ^19.0 || ^19.0.0-rc",
         "maxMajor": 19
       },
@@ -230,6 +240,11 @@
       },
       {
         "by": "@typescript-eslint/utils",
+        "range": ">=4.8.4 <6.1.0",
+        "maxMajor": 6
+      },
+      {
+        "by": "eslint-config-next",
         "range": ">=4.8.4 <6.1.0",
         "maxMajor": 6
       },

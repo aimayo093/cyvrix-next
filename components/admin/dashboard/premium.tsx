@@ -438,6 +438,7 @@ export async function MetricGrid({ range }: { range: RangeDays }) {
         value={traffic.state === "ok" ? traffic.traffic.visitors : null}
         series={traffic.state === "ok" ? traffic.traffic.daily.map((day) => day.count) : []}
         note={trafficNote}
+        href={`/admin?range=${range}&focus=website`}
         icon={Globe2}
         index={3}
         trendLabel={`Website visitors per day over ${range} days`}
