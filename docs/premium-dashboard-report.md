@@ -122,7 +122,8 @@ Changed:
 
 - `npx tsc --noEmit` — passed.
 - `npm run lint` — passed.
-- `npm run test:dashboard` — 68/68 passed, including nav coverage.
+- `npm run test:dashboard` — 72/72 passed, including nav coverage and the
+  normalized 7-day period change.
 - `npm run test:appsec` — passed.
 - `npm run check:claims` — passed.
 - `npm run audit:gate` — passed.

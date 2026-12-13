@@ -24,7 +24,7 @@ import {
 } from "lucide-react";
 import { loadRecentActivity, loadWebsiteActivity } from "@/lib/dashboard/loaders";
 import { summarySentence, type QueueKind } from "@/lib/dashboard/queue";
-import { seriesTotal, type DayCount } from "@/lib/dashboard/series";
+import { halfPeriodChange, seriesTotal, type DayCount } from "@/lib/dashboard/series";
 import { ageLabel, greeting, type RangeDays } from "@/lib/dashboard/time";
 import {
   todayDrafts,
@@ -92,16 +92,6 @@ function Sparkline({
       />
     </svg>
   );
-}
-
-/** Percentage change between the two halves of a series, or null when it is not meaningful. */
-function seriesChange(values: number[]): number | null {
-  if (values.length < 4) return null;
-  const half = Math.floor(values.length / 2);
-  const first = values.slice(0, half).reduce((sum, value) => sum + value, 0);
-  const second = values.slice(half).reduce((sum, value) => sum + value, 0);
-  if (first === 0) return null;
-  return Math.round(((second - first) / first) * 100);
 }
 
 function ChangeLine({
@@ -531,7 +521,7 @@ export async function MetricGrid({ range }: { range: RangeDays }) {
         index={0}
         trendLabel={`Enquiries per day over ${range} days`}
         status="Period"
-        change={data ? seriesChange(data.enquiries.daily.map((day) => day.count)) : null}
+        change={data ? halfPeriodChange(data.enquiries.daily.map((day) => day.count)) : null}
         changeLabel="vs first half"
       />
       <MetricCard
@@ -588,7 +578,7 @@ export async function MetricGrid({ range }: { range: RangeDays }) {
         index={3}
         trendLabel={`Website visitors per day over ${range} days`}
         status="Analytics"
-        change={traffic.state === "ok" ? seriesChange(traffic.traffic.daily.map((day) => day.count)) : null}
+        change={traffic.state === "ok" ? halfPeriodChange(traffic.traffic.daily.map((day) => day.count)) : null}
         changeLabel="vs first half"
       />
     </div>
@@ -883,10 +873,11 @@ export async function WebsiteFocus({ range }: { range: RangeDays }) {
   );
 }
 
-const PRIORITY_ORDER = ["CRITICAL", "HIGH", "STANDARD", "LOW"] as const;
+const PRIORITY_ORDER = ["CRITICAL", "HIGH", "MEDIUM", "STANDARD", "LOW"] as const;
 const PRIORITY_CHIP: Record<string, string> = {
   CRITICAL: "admin-chip-danger",
   HIGH: "admin-chip-warning",
+  MEDIUM: "admin-chip-info",
   STANDARD: "admin-chip-info",
   LOW: "admin-chip-sage",
 };

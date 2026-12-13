@@ -12,7 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { ADMIN_NAV, activeNavItem } from "../lib/admin-nav";
 import { ageLabel, greeting, londonDayKey, londonDayKeys, parseRange } from "../lib/dashboard/time";
-import { fillDailySeries, scoreHistory, seriesTotal, sparklinePoints } from "../lib/dashboard/series";
+import { fillDailySeries, halfPeriodChange, scoreHistory, seriesTotal, sparklinePoints } from "../lib/dashboard/series";
 import { canManageSecurityCenter } from "../lib/roles";
 import {
   buildQueue,
@@ -64,6 +64,10 @@ check("ignore outside", seriesTotal(fillDailySeries([{ day: "2026-01-01", count:
 check("flat line no NaN", sparklinePoints([0, 0, 0], 80, 20).includes("NaN"), false);
 check("single point", sparklinePoints([5], 80, 20), "0,10 80,10");
 check("scaled", sparklinePoints([0, 10], 80, 20), "0,20 80,0");
+check("fewer than four points has no period change", halfPeriodChange([1, 2, 3]), null);
+check("steady seven-day series has no change", halfPeriodChange([10, 10, 10, 10, 10, 10, 10]), 0);
+check("seven-day change uses daily averages", halfPeriodChange([10, 10, 10, 10, 10, 10, 20]), 25);
+check("zero first half has no period change", halfPeriodChange([0, 0, 0, 10, 10, 10]), null);
 
 // ── Work queue ─────────────────────────────────────────────────────────────
 const now = new Date("2026-11-09T10:00:00Z");
