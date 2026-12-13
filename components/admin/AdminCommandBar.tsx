@@ -42,6 +42,11 @@ export function AdminCommandBar() {
   }, [pathname]);
 
   React.useEffect(() => {
+    if (!open) return;
+    document.getElementById(`admin-command-option-${active}`)?.scrollIntoView({ block: "nearest" });
+  }, [active, open]);
+
+  React.useEffect(() => {
     function onPointerDown(event: MouseEvent) {
       if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) setOpen(false);
     }
@@ -88,9 +93,6 @@ export function AdminCommandBar() {
     } else if (event.key === "Enter" && open && results[active]) {
       event.preventDefault();
       choose(results[active]);
-    } else if (event.key === "Escape") {
-      setOpen(false);
-      inputRef.current?.blur();
     }
   };
 
@@ -98,7 +100,21 @@ export function AdminCommandBar() {
   const activeId = open && results[active] ? `admin-command-option-${active}` : undefined;
 
   return (
-    <div ref={wrapperRef} className="relative min-w-0 flex-1 lg:max-w-2xl">
+    <div
+      ref={wrapperRef}
+      className="relative min-w-0 flex-1 lg:max-w-2xl"
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setOpen(false);
+      }}
+      onKeyDown={(event) => {
+        // Escape works from the input and from a focused result button.
+        if (event.key === "Escape") {
+          event.preventDefault();
+          setOpen(false);
+          inputRef.current?.focus();
+        }
+      }}
+    >
       <Search
         className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--admin-muted)]"
         aria-hidden="true"
@@ -118,7 +134,7 @@ export function AdminCommandBar() {
         onKeyDown={onKeyDown}
         role="combobox"
         aria-expanded={open}
-        aria-controls={listId}
+        aria-controls={open && results.length > 0 ? listId : undefined}
         aria-autocomplete="list"
         aria-haspopup="listbox"
         aria-activedescendant={activeId}
@@ -130,14 +146,12 @@ export function AdminCommandBar() {
         className="pointer-events-none absolute right-3 top-1/2 hidden -translate-y-1/2 items-center gap-1 rounded-full border border-[var(--admin-border)] bg-[var(--admin-surface-2)] px-2 py-0.5 text-[9px] font-black uppercase tracking-[0.08em] text-[var(--admin-muted)] sm:inline-flex"
         aria-hidden="true"
       >
-        Ctrl K
+        Ctrl / ⌘ K
       </span>
 
       {open && (
         <div
           className="fixed left-3 right-3 top-[74px] z-50 overflow-hidden rounded-2xl border border-[var(--admin-border)] bg-[var(--admin-surface)] shadow-2xl sm:absolute sm:left-0 sm:right-0 sm:top-full sm:mt-2"
-          role="dialog"
-          aria-label="Workspace search"
         >
           <div className="flex items-center justify-between border-b border-[var(--admin-border)] px-4 py-2.5">
             <p className="admin-eyebrow">{needle ? "Matching pages" : "All workspace pages"}</p>
@@ -162,8 +176,10 @@ export function AdminCommandBar() {
                       id={`admin-command-option-${index}`}
                       type="button"
                       role="option"
+                      tabIndex={-1}
                       aria-selected={selected}
                       onMouseEnter={() => setActive(index)}
+                      onMouseDown={(event) => event.preventDefault()}
                       onClick={() => choose(destination)}
                       className={`flex min-h-10 w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--admin-accent)] ${
                         selected ? "bg-[var(--admin-surface-2)] text-[var(--admin-text)]" : "text-[var(--admin-text)] hover:bg-[var(--admin-surface-2)]"

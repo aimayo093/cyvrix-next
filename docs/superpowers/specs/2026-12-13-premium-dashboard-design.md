@@ -13,7 +13,7 @@ has:
 - a deep navy sidebar with a light active item that curves into the workspace;
 - a large pill command panel across the top;
 - a two-column dashboard: a large deep-green intelligence card with a map-like
-  field and a vertical stack of four narrow KPI cards;
+  field and a 2×2 stack of four compact KPI cards;
 - service performance bars, a compact chronological activity feed, and white
   content containers with small status chips;
 - appearance settings with a live preview, segmented theme controls, palette
@@ -43,8 +43,8 @@ support, field engineering, threat monitoring, vulnerability management,
 compliance reports, projects, contracts, SLAs, billing, AI workforce,
 automation, analytics reports, team management, integrations and Cyvrix Nexus.
 The redesign does not add dead navigation for them. The closest existing routes
-are documented in the final report; any of these modules is a separate
-engineering requirement.
+are documented in `docs/premium-dashboard-report.md`; any of these modules is a
+separate engineering requirement.
 
 ## 3. Scope
 
@@ -82,7 +82,7 @@ generic SaaS pattern of a flat header over four equal stat cards.
 screenshot values: sidebar `#041635`, accent `#1678CC`, public accent
 `#2691F0`. The surface hierarchy is made crisper: workspace `#F1F5F9`, cards
 `#FFFFFF`, border `#DCE4EF`, muted `#64748B`, highlight `#DBEAFE`. Dark mode:
-workspace `#070D18`, surface `#0B1730`, border `#22324B`, text `#F2F7FF`.
+workspace `#08111F`, surface `#101A2E`, border `#22324B`, text `#F2F7FF`.
 Green/amber/red are status colours only.
 
 **Type.** Keep Outfit for headings and Inter for body/data, self-hosted.

@@ -22,12 +22,15 @@ import {
   Sparkles,
   type LucideIcon,
 } from "lucide-react";
+import { PRIORITY_BUCKETS, type PriorityBucket } from "@/lib/dashboard/priority";
 import { loadRecentActivity, loadWebsiteActivity } from "@/lib/dashboard/loaders";
 import { summarySentence, type QueueKind } from "@/lib/dashboard/queue";
 import { halfPeriodChange, seriesTotal, type DayCount } from "@/lib/dashboard/series";
 import { ageLabel, greeting, type RangeDays } from "@/lib/dashboard/time";
 import {
+  todayActiveClients,
   todayDrafts,
+  todayOverdue,
   todayQueue,
   todaySecurity,
   todayTicketPriorities,
@@ -135,7 +138,7 @@ export async function DashboardHeader() {
     month: "long",
     timeZone: "Europe/London",
   }).format(now);
-  const summary = queue.ok ? summarySentence(queue.data, now) : "The live work queue could not be read.";
+  const summary = queue.ok ? summarySentence(queue.data, now) : "The work queue could not be read.";
 
   return (
     <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
@@ -143,14 +146,14 @@ export async function DashboardHeader() {
         <p className="admin-eyebrow">{date}</p>
         <h1 className="admin-title mt-1">Operations dashboard</h1>
         <p className="admin-subtitle mt-1 max-w-2xl">
-          {greeting(now, viewer.name)}. {summary}
+          {greeting(now, viewer.name)}{viewer.name ? "." : ""} {summary}
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-2">
         <RefreshButton />
         <span className="admin-pill">
           <span className="h-1.5 w-1.5 rounded-full bg-[var(--admin-success)]" aria-hidden="true" />
-          Live workspace
+          Workspace snapshot
         </span>
       </div>
     </header>
@@ -278,19 +281,22 @@ function HeroStat({ label, value, note, href }: { label: string; value: number |
 
 export async function OperationsHero({ range, reviewHref }: { range: RangeDays; reviewHref: string }) {
   const viewer = await todayViewer();
-  const [queue, tiles, traffic, security, drafts] = await Promise.all([
-    todayQueue(),
+  const [clients, overdueResult, tiles, traffic, security, drafts] = await Promise.all([
+    todayActiveClients(),
+    todayOverdue(),
     todayTiles(range),
     todayTraffic(range),
     viewer.canSeeSecurity ? todaySecurity() : Promise.resolve(null),
     todayDrafts(),
   ]);
   const data = tiles.ok ? tiles.data : null;
-  const activeClients = data?.activeClients ?? null;
+  const activeClients = clients.ok ? clients.data : null;
   const newEnquiries = data?.enquiries.total ?? null;
   const openTickets = data?.openTickets.now ?? null;
-  const overdue = queue.ok ? queue.data.filter((item) => item.kind === "overdue").length : null;
-  const securityScore = viewer.canSeeSecurity && security?.ok && security.data ? security.data.score : null;
+  const overdue = overdueResult.ok ? overdueResult.data : null;
+  const securityReadable = viewer.canSeeSecurity && security?.ok === true;
+  const securityData = securityReadable ? security.data : null;
+  const securityScore = securityData?.score ?? null;
   const visitors = traffic.state === "ok" ? traffic.traffic.visitors : null;
   const draftCount = drafts;
   const attention = overdue !== null && overdue > 0;
@@ -299,7 +305,12 @@ export async function OperationsHero({ range, reviewHref }: { range: RangeDays; 
     networkPoint("Enquiries", newEnquiries, "New enquiries", false),
     networkPoint("Clients", activeClients, "Active clients", false),
     networkPoint("Tickets", openTickets, "Open tickets", attention),
-    networkPoint("Security", securityScore, viewer.canSeeSecurity ? "Latest score" : "Restricted", securityScore !== null && securityScore < 85),
+    networkPoint(
+      "Security",
+      securityScore,
+      !viewer.canSeeSecurity ? "Restricted" : securityReadable ? "Latest score" : "Could not be read",
+      securityScore !== null && securityScore < 85,
+    ),
     networkPoint("Website", visitors, "Visitors", false),
     networkPoint(
       "AI drafts",
@@ -331,7 +342,7 @@ export async function OperationsHero({ range, reviewHref }: { range: RangeDays; 
               Network and service overview
             </h2>
             <p className="mt-1 max-w-xl text-xs font-medium leading-relaxed text-[var(--admin-sidebar-muted)]">
-              A live view of the client book, service queue, security posture, website and AI review queue.
+              A current view of the client book, service queue, security posture, website and AI review queue.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -356,7 +367,7 @@ export async function OperationsHero({ range, reviewHref }: { range: RangeDays; 
           <HeroStat
             label="Active clients"
             value={activeClients}
-            note={data ? "Client book" : "Could not be read"}
+            note={clients.ok ? "Client book" : "Could not be read"}
             href="/admin/client-management"
           />
           <div className="sm:pl-5">
@@ -391,7 +402,7 @@ export async function OperationsHero({ range, reviewHref }: { range: RangeDays; 
             AI drafts{draftCount ? ` · ${draftCount}` : ""}
           </Link>
           <p className="ml-auto hidden text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--admin-sidebar-muted)] sm:block">
-            Live workspace data
+            Request-time workspace data
           </p>
         </div>
       </div>
@@ -485,15 +496,15 @@ function MetricCard({
 }
 
 export async function MetricGrid({ range }: { range: RangeDays }) {
-  const [tiles, traffic, viewer, queue, drafts] = await Promise.all([
+  const [tiles, traffic, viewer, overdueResult, drafts] = await Promise.all([
     todayTiles(range),
     todayTraffic(range),
     todayViewer(),
-    todayQueue(),
+    todayOverdue(),
     todayDrafts(),
   ]);
   const data = tiles.ok ? tiles.data : null;
-  const overdue = queue.ok ? queue.data.filter((item) => item.kind === "overdue").length : null;
+  const overdue = overdueResult.ok ? overdueResult.data : null;
   const trafficNote =
     traffic.state === "not_configured"
       ? "Vercel Analytics is not connected"
@@ -687,18 +698,34 @@ function PulseRow({
 
 export async function OperationalPulse({ range }: { range: RangeDays }) {
   const viewer = await todayViewer();
-  const [security, drafts, traffic, tiles, activity] = await Promise.all([
+  const [security, drafts, traffic, tiles, activity, clients] = await Promise.all([
     viewer.canSeeSecurity ? todaySecurity() : Promise.resolve(null),
     todayDrafts(),
     todayTraffic(range),
     todayTiles(range),
     loadWebsiteActivity(),
+    todayActiveClients(),
   ]);
   const data = tiles.ok ? tiles.data : null;
-  const securityData = viewer.canSeeSecurity && security?.ok ? security.data : null;
+  const securityReadable = viewer.canSeeSecurity && security?.ok === true;
+  const securityData = securityReadable ? security.data : null;
   const score = securityData?.score ?? null;
   const highest = securityData?.highestSeverity ?? null;
   const urgent = highest === "critical" || highest === "high";
+  const securityTone: "success" | "warning" | "danger" | "info" = !securityReadable
+    ? "warning"
+    : urgent
+      ? "danger"
+      : highest === "medium"
+        ? "warning"
+        : securityData
+          ? "success"
+          : "info";
+  const securityNote = !securityReadable
+    ? "Security could not be read"
+    : securityData
+      ? `Scanned ${formatDistanceToNow(securityData.ranAt, { addSuffix: true })}${highest ? ` · highest ${highest}` : " · no open findings"}`
+      : "No scan yet";
   const visitors = traffic.state === "ok" ? traffic.traffic.visitors : null;
   const blogDrafts = activity.ok ? activity.data.blogDrafts : null;
 
@@ -713,25 +740,25 @@ export async function OperationalPulse({ range }: { range: RangeDays }) {
         </div>
         <span className="admin-pill">
           <Activity className="h-3 w-3" aria-hidden="true" />
-          Live
+          Snapshot
         </span>
       </div>
       <div className="mt-3 divide-y divide-[var(--admin-border)]/60">
         {viewer.canSeeSecurity && (
           <PulseRow
-            icon={urgent ? ShieldAlert : ShieldCheck}
+            icon={urgent || highest === "medium" ? ShieldAlert : ShieldCheck}
             label="Security"
             value={score === null ? "—" : String(score)}
-            note={securityData ? `Scanned ${formatDistanceToNow(securityData.ranAt, { addSuffix: true })}` : "No scan yet"}
+            note={securityNote}
             href="/admin/security-center"
-            tone={urgent ? "danger" : "success"}
+            tone={securityTone}
           />
         )}
         <PulseRow
           icon={Building2}
           label="Clients"
-          value={data ? number(data.activeClients) : "—"}
-          note={data ? "Active client book" : "Could not be read"}
+          value={clients.ok ? number(clients.data) : "—"}
+          note={clients.ok ? "Active client book" : "Could not be read"}
           href="/admin/client-management"
           tone="info"
         />
@@ -786,6 +813,12 @@ export async function WebsiteFocus({ range }: { range: RangeDays }) {
     todayTiles(range),
   ]);
   const data = tiles.ok ? tiles.data : null;
+  const trafficNote =
+    traffic.state === "ok"
+      ? `Last ${range} days`
+      : traffic.state === "not_configured"
+        ? "Analytics not connected"
+        : "Analytics unavailable";
   return (
     <section aria-labelledby="website-heading" className="admin-card admin-card-pad">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -811,21 +844,23 @@ export async function WebsiteFocus({ range }: { range: RangeDays }) {
           <p className="mt-1 font-outfit text-2xl font-black tabular-nums text-[var(--admin-text)]">
             {display(traffic.state === "ok" ? traffic.traffic.visitors : null)}
           </p>
-          <p className="mt-1 text-[11px] font-semibold text-[var(--admin-muted)]">Last {range} days</p>
+          <p className="mt-1 text-[11px] font-semibold text-[var(--admin-muted)]">{trafficNote}</p>
         </div>
         <div className="rounded-2xl bg-[var(--admin-surface-2)] p-4">
           <p className="admin-eyebrow">Page views</p>
           <p className="mt-1 font-outfit text-2xl font-black tabular-nums text-[var(--admin-text)]">
             {display(traffic.state === "ok" ? traffic.traffic.pageviews : null)}
           </p>
-          <p className="mt-1 text-[11px] font-semibold text-[var(--admin-muted)]">Last {range} days</p>
+          <p className="mt-1 text-[11px] font-semibold text-[var(--admin-muted)]">{trafficNote}</p>
         </div>
         <div className="rounded-2xl bg-[var(--admin-surface-2)] p-4">
           <p className="admin-eyebrow">Blog drafts</p>
           <p className="mt-1 font-outfit text-2xl font-black tabular-nums text-[var(--admin-text)]">
             {display(activity.ok ? activity.data.blogDrafts : null)}
           </p>
-          <p className="mt-1 text-[11px] font-semibold text-[var(--admin-muted)]">Not published</p>
+          <p className="mt-1 text-[11px] font-semibold text-[var(--admin-muted)]">
+            {activity.ok ? "Not published" : "Could not be read"}
+          </p>
         </div>
       </div>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
@@ -842,6 +877,10 @@ export async function WebsiteFocus({ range }: { range: RangeDays }) {
                 </li>
               ))}
             </ol>
+          ) : traffic.state !== "ok" ? (
+            <p className="mt-2 text-xs font-semibold text-[var(--admin-muted)]">
+              {traffic.state === "not_configured" ? "Analytics is not connected." : "Analytics is unavailable."}
+            </p>
           ) : (
             <p className="mt-2 text-xs font-semibold text-[var(--admin-muted)]">No page data available.</p>
           )}
@@ -859,6 +898,10 @@ export async function WebsiteFocus({ range }: { range: RangeDays }) {
                 </li>
               ))}
             </ul>
+          ) : !activity.ok ? (
+            <div className="mt-2">
+              <PanelError what="Recent content changes" />
+            </div>
           ) : (
             <p className="mt-2 text-xs font-semibold text-[var(--admin-muted)]">No content changes recorded yet.</p>
           )}
@@ -873,12 +916,10 @@ export async function WebsiteFocus({ range }: { range: RangeDays }) {
   );
 }
 
-const PRIORITY_ORDER = ["CRITICAL", "HIGH", "MEDIUM", "STANDARD", "LOW"] as const;
-const PRIORITY_CHIP: Record<string, string> = {
+const PRIORITY_CHIP: Record<PriorityBucket, string> = {
   CRITICAL: "admin-chip-danger",
   HIGH: "admin-chip-warning",
   MEDIUM: "admin-chip-info",
-  STANDARD: "admin-chip-info",
   LOW: "admin-chip-sage",
 };
 
@@ -913,8 +954,8 @@ function BarChart({
     <div className="overflow-x-auto">
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        preserveAspectRatio="none"
-        className="h-56 w-full min-w-[520px]"
+        preserveAspectRatio="xMidYMid meet"
+        className="h-auto w-full min-w-[520px]"
         role="img"
         aria-label={`${totalTickets} tickets opened and ${totalEnquiries} enquiries received over the last ${range} days. ${
           busiest === 0 ? "No activity in the period." : `Busiest day had ${busiest}.`
@@ -981,9 +1022,9 @@ function BarChart({
 }
 
 export async function ServicePerformance({ range }: { range: RangeDays }) {
-  const [tiles, queue, priorities] = await Promise.all([
+  const [tiles, overdueResult, priorities] = await Promise.all([
     todayTiles(range),
-    todayQueue(),
+    todayOverdue(),
     todayTicketPriorities(),
   ]);
   if (!tiles.ok) {
@@ -1001,7 +1042,7 @@ export async function ServicePerformance({ range }: { range: RangeDays }) {
   const tickets = tiles.data.openTickets.daily;
   const totalTickets = seriesTotal(tickets);
   const totalEnquiries = seriesTotal(enquiries);
-  const overdue = queue.ok ? queue.data.filter((item) => item.kind === "overdue").length : null;
+  const overdue = overdueResult.ok ? overdueResult.data : null;
   const priorityCounts = priorities.ok ? priorities.data : null;
 
   return (
@@ -1013,7 +1054,7 @@ export async function ServicePerformance({ range }: { range: RangeDays }) {
             Service performance
           </h2>
           <p className="mt-1 text-xs font-medium text-[var(--admin-muted)]">
-            Tickets opened and enquiries received, with the live queue.
+            Tickets opened and enquiries received, with the current queue.
           </p>
         </div>
         <p className="flex items-center gap-3 text-[10px] font-black uppercase tracking-[0.1em] text-[var(--admin-muted)]">
@@ -1054,8 +1095,12 @@ export async function ServicePerformance({ range }: { range: RangeDays }) {
       <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--admin-border)]/60 pt-3">
         <span className="text-[9px] font-black uppercase tracking-[0.14em] text-[var(--admin-muted)]">Open by priority</span>
         {priorityCounts ? (
-          PRIORITY_ORDER.map((priority) => (
-            <span key={priority} className={`admin-chip ${PRIORITY_CHIP[priority]}`}>
+          PRIORITY_BUCKETS.map((priority) => (
+            <span
+              key={priority}
+              className={`admin-chip ${PRIORITY_CHIP[priority]}`}
+              title={priority === "MEDIUM" ? "Includes tickets recorded as STANDARD or NORMAL" : undefined}
+            >
               {priority} {priorityCounts[priority] ?? 0}
             </span>
           ))

@@ -14,6 +14,7 @@ export function RefreshButton() {
       type="button"
       onClick={() => startTransition(() => router.refresh())}
       disabled={pending}
+      aria-busy={pending}
       aria-label="Refresh dashboard data"
       className="admin-button admin-button-quiet disabled:cursor-wait disabled:opacity-70"
     >

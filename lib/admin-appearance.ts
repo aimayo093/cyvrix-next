@@ -69,8 +69,6 @@ export type PalettePreset = {
   surface: string;
   /** Base body text, used to seed a custom palette. */
   text: string;
-  /** Text that is readable on the accent. Checked again in contrastWarnings. */
-  accentContrast: string;
 };
 
 export const PALETTES: PalettePreset[] = [
@@ -84,7 +82,6 @@ export const PALETTES: PalettePreset[] = [
     background: "#F1F5F9",
     surface: "#FFFFFF",
     text: "#0B1F3A",
-    accentContrast: "#FFFFFF",
   },
   {
     id: "deep",
@@ -96,7 +93,6 @@ export const PALETTES: PalettePreset[] = [
     background: "#EDF2F9",
     surface: "#FFFFFF",
     text: "#071A33",
-    accentContrast: "#FFFFFF",
   },
   {
     id: "ice",
@@ -108,7 +104,6 @@ export const PALETTES: PalettePreset[] = [
     background: "#F5F8FC",
     surface: "#FFFFFF",
     text: "#0B1F3A",
-    accentContrast: "#FFFFFF",
   },
   {
     id: "slate",
@@ -120,7 +115,6 @@ export const PALETTES: PalettePreset[] = [
     background: "#F1F5F9",
     surface: "#FFFFFF",
     text: "#0F172A",
-    accentContrast: "#FFFFFF",
   },
 ];
 
@@ -148,6 +142,18 @@ const THEME_MODES: ThemeMode[] = ["light", "dark", "system"];
 const TEXT_SCALES: TextScale[] = ["small", "medium", "large", "xlarge"];
 const DENSITIES: InterfaceDensity[] = ["compact", "comfortable", "roomy"];
 const PALETTE_IDS: PaletteId[] = ["cyvrix", "deep", "ice", "slate", "custom"];
+
+/**
+ * The four non-brand presets that older cookies can still name. Each maps to
+ * the closest surviving brand preset, so an existing administrator keeps a
+ * deliberate palette instead of silently falling back to the default.
+ */
+const LEGACY_PALETTES: Record<string, PaletteId> = {
+  harbour: "cyvrix",
+  terracotta: "deep",
+  runway: "slate",
+  lagoon: "ice",
+};
 
 export const FONT_OPTIONS: Array<{ id: FontChoice; name: string; description: string }> = [
   { id: "outfit", name: "Outfit", description: "Geometric display face. Used by the reference headings." },
@@ -240,7 +246,13 @@ export function shadeHex(hex: string, factor: number): string {
 
 /** The more readable of the two brand inks on a coloured surface. */
 export function readableOn(hex: string): string {
-  return contrastRatio(hex, "#FAFCFB") >= contrastRatio(hex, "#24352E") ? "#FAFCFB" : "#24352E";
+  return contrastRatio(hex, "#FFFFFF") >= contrastRatio(hex, "#041635") ? "#FFFFFF" : "#041635";
+}
+
+/** Animation duration in seconds, from the 0–100 intensity preference. */
+export function motionSeconds(intensity: number): number {
+  if (!Number.isFinite(intensity) || intensity <= 0) return 0;
+  return 0.12 + (Math.min(100, intensity) / 100) * 0.24;
 }
 
 export function contrastWarnings(prefs: AppearancePreferences): string[] {
@@ -298,7 +310,10 @@ export function parseAppearance(raw: string | null | undefined): AppearancePrefe
   }
   if (!value || typeof value !== "object" || Array.isArray(value)) return { ...DEFAULT_APPEARANCE };
   const input = value as Record<string, unknown>;
-  const palette = PALETTE_IDS.includes(input.palette as PaletteId) ? (input.palette as PaletteId) : "cyvrix";
+  const namedPalette = typeof input.palette === "string" ? input.palette : "";
+  const palette = PALETTE_IDS.includes(namedPalette as PaletteId)
+    ? (namedPalette as PaletteId)
+    : (LEGACY_PALETTES[namedPalette] ?? "cyvrix");
   const customRaw = input.custom;
   let custom: AppearanceCustom | null = null;
   // Custom overrides only exist for the Custom palette. A stale cookie that
@@ -359,7 +374,7 @@ export function appearanceStyle(prefs: AppearancePreferences): Record<string, st
   const style: Record<string, string> = {
     "--admin-radius": `${prefs.radius}px`,
     "--admin-sidebar-w": `${prefs.sidebarWidth}px`,
-    "--admin-motion": `${Math.round(240 * (prefs.motion / 60))}ms`,
+    "--admin-motion": `${Math.round(motionSeconds(prefs.motion) * 1000)}ms`,
     "--admin-font-heading": fontFamily(prefs.headingFont),
     "--admin-font-body": fontFamily(prefs.bodyFont),
     "--admin-type-scale": String(textScaleFactor(prefs.textScale)),

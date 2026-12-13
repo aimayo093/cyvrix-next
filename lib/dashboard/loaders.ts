@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { buildAnalystReport } from "@/lib/security-analyst";
 import { readScanResult } from "@/lib/security-scan";
 import { fillDailySeries, scoreHistory, type DayCount } from "./series";
+import { countPriorities, type PriorityCounts } from "./priority";
 import { londonDayKeys, type RangeDays } from "./time";
 import {
   buildQueue,
@@ -162,7 +163,6 @@ export type TileData = {
   enquiries: { total: number; daily: DayCount[] };
   openTickets: { now: number; daily: DayCount[] };
   newsletter: { now: number; daily: DayCount[] };
-  activeClients: number;
   security: { score: number | null; history: number[] };
 };
 
@@ -170,12 +170,11 @@ export function loadTiles(range: RangeDays, now: Date): Promise<Loaded<TileData>
   return load("Dashboard figures", async () => {
     const keys = londonDayKeys(range, now);
     const since = new Date(Date.parse(`${keys[0]}T00:00:00Z`) - 86_400_000);
-    const [leadRows, ticketRows, subscriberRows, openTickets, activeClients, subscribers, scans] = await Promise.all([
+    const [leadRows, ticketRows, subscriberRows, openTickets, subscribers, scans] = await Promise.all([
       loadDailyCounts("Lead", keys),
       loadDailyCounts("Ticket", keys),
       loadDailyCounts("NewsletterSubscriber", keys),
       prisma.ticket.count({ where: { status: { notIn: ["RESOLVED", "CLOSED"] } } }),
-      prisma.clientCompany.count({ where: { status: "active" } }),
       prisma.newsletterSubscriber.count({ where: { status: "subscribed" } }),
       prisma.auditLog.findMany({
         where: { action: "SECURITY_SCAN_RUN", createdAt: { gte: since } },
@@ -191,15 +190,31 @@ export function loadTiles(range: RangeDays, now: Date): Promise<Loaded<TileData>
       enquiries: { total: enquiryDaily.reduce((sum, day) => sum + day.count, 0), daily: enquiryDaily },
       openTickets: { now: openTickets, daily: fillDailySeries(ticketRows, keys) },
       newsletter: { now: subscribers, daily: fillDailySeries(subscriberRows, keys) },
-      activeClients,
       security: { score: history.at(-1) ?? null, history },
     };
   });
 }
 
-export type TicketPriorityCounts = Record<string, number>;
+/** Active client companies. Isolated so its failure cannot blank the other tiles. */
+export function loadActiveClients(): Promise<Loaded<number>> {
+  return load("Active clients", () => prisma.clientCompany.count({ where: { status: "active" } }));
+}
 
-/** Open tickets grouped by their recorded priority. One aggregate query. */
+/** Open tickets past their recorded SLA. One uncapped aggregate, not the queue page. */
+export function loadOverdueTickets(now: Date): Promise<Loaded<number>> {
+  return load("Overdue tickets", () =>
+    prisma.ticket.count({
+      where: {
+        status: { in: [...OVERDUE_TICKET_STATUSES] },
+        slaDueAt: { lt: now },
+      },
+    }),
+  );
+}
+
+export type TicketPriorityCounts = PriorityCounts;
+
+/** Open tickets grouped by the normalised priority buckets. One aggregate query. */
 export function loadTicketPriorities(): Promise<Loaded<TicketPriorityCounts>> {
   return load("Ticket priorities", async () => {
     const rows = await prisma.ticket.groupBy({
@@ -207,7 +222,7 @@ export function loadTicketPriorities(): Promise<Loaded<TicketPriorityCounts>> {
       where: { status: { notIn: ["RESOLVED", "CLOSED"] } },
       _count: { _all: true },
     });
-    return Object.fromEntries(rows.map((row) => [row.priority, row._count._all]));
+    return countPriorities(rows.map((row) => ({ priority: row.priority, count: row._count._all })));
   });
 }
 

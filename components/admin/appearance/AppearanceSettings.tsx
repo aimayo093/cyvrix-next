@@ -565,7 +565,7 @@ export function AppearanceSettings({ identity }: { identity: PreviewIdentity }) 
 
         <Section
           title="Interface"
-          description="Card geometry, sidebar width and shadow depth. Changes apply immediately across the admin."
+          description="Card geometry, sidebar width and shadow depth. Changes preview immediately on the redesigned dashboard; legacy CMS tables keep their existing geometry."
           icon={LayoutPanelLeft}
         >
           <div className="grid gap-5 sm:grid-cols-2">

@@ -136,6 +136,7 @@ export function AdminLayoutClient({ children, identity, notificationsSlot, badge
               identity={identity}
               firstLinkRef={firstDrawerLinkRef}
               onNavigate={() => setDrawerOpen(false)}
+              layoutId="admin-active-nav-drawer"
             />
           </aside>
         </div>

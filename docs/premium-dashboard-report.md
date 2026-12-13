@@ -13,8 +13,8 @@ and black:
 
 - A 244px navy sidebar with a light active tab that curves into the workspace.
 - A global `Ctrl/Cmd+K` command bar over the real admin routes.
-- A wider 8/4 operations dashboard: live service topology, four real KPI cards,
-  service performance, audit activity, work queue and business pulse.
+- A wider 8/4 operations dashboard: request-time service topology, four real KPI
+  cards, service performance, audit activity, work queue and business pulse.
 - A brand-safe appearance centre with four blue/navy/white/black presets,
   live preview, custom colours, type/density/radius, dark mode, reduced motion,
   sidebar collapse and dashboard-widget visibility.
@@ -45,7 +45,7 @@ are labelled):
 - `design-references/verification/premium/preview-sidebar-curve.png`
 - `design-references/verification/premium/preview-390-light.png`
 
-Live production captures are added after deployment:
+Live production captures will be added after deployment:
 
 - `design-references/verification/premium/live-dashboard-1440.png`
 - `design-references/verification/premium/live-dashboard-1920.png`
@@ -74,7 +74,7 @@ Changed:
 - `components/admin/dashboard/toolbar.tsx` — focus/period/action bar; global
   search moved to the shell.
 - `components/admin/dashboard/data.ts` and `lib/dashboard/loaders.ts` — active
-  clients and open-ticket priority aggregates.
+  clients, overdue tickets and open-ticket priority aggregates.
 - `components/admin/appearance/AppearanceSettings.tsx` — widget visibility,
   sidebar collapse, brand presets.
 - `lib/admin-appearance.ts` — four brand-safe presets, widget preference,
@@ -91,9 +91,10 @@ Changed:
 - **Real data only.** Existing loaders and Vercel Analytics supply every value.
   `{ok:false}` and absent data render `—`, never zero. The topology is a service
   graph because the app has no geographic client/endpoint data.
-- **One extra aggregate each.** Active clients and ticket priorities are isolated
-  queries; ticket priorities use their own loader/Suspense so a failure does not
-  blank the KPI figures.
+- **Isolated aggregates.** Active clients, overdue tickets and ticket priorities
+  each use their own count/groupBy query and per-request cache, so one failed
+  read cannot blank the KPI figures. Overdue is counted by the database, not
+  truncated from the work-queue page.
 - **Official brand first.** The official `#041635` navy and `#1678CC` admin
   accent remain; the reference's surface hierarchy is applied through
   `#F1F5F9`, `#FFFFFF`, `#DCE4EF` and `#DBEAFE`.
@@ -110,7 +111,7 @@ Changed:
 
 - Authentication, session handling, 2FA setup, role checks and `inert` mobile
   drawer behaviour.
-- Every existing admin route and nav item, including the 14 Website pages,
+- Every existing admin route and nav item, including the 20 Website pages,
   Security Centre, audit log, status, profile and settings.
 - All dashboard data: work queue, enquiries, tickets, newsletter, website
   traffic, security scans, AI drafts and audit activity.
@@ -122,12 +123,14 @@ Changed:
 
 - `npx tsc --noEmit` — passed.
 - `npm run lint` — passed.
-- `npm run test:dashboard` — 72/72 passed, including nav coverage and the
+- `npm run test:dashboard` — 91/91 passed, including nav coverage in both
+  directions, ticket-priority vocabulary merging, appearance defaults and the
   normalized 7-day period change.
 - `npm run test:appsec` — passed.
 - `npm run check:claims` — passed.
 - `npm run audit:gate` — passed.
-- `npm run build` — passed (130 routes).
+- `npm run build` — passed; `/admin` and `/admin/appearance` are in the route
+  manifest.
 - Preview harness measured no horizontal overflow at 1920, 1440, 1280, 1024,
   768 or 390; light, dark and collapsed checked. 2560 is checked live after
   deployment.
@@ -136,8 +139,8 @@ Changed:
 
 ## 7. Security
 
-- Security posture remains gated by `canManageSecurityCenter`; other roles see
-  the restricted state, not scan findings.
+- Security posture remains gated by `canManageSecurityCenter`; other roles are
+  redirected to `/admin` and never receive scan findings.
 - Settings remains `requireSuperAdmin`; no permission was widened.
 - The command bar searches route names only; it does not expose record data.
 - No secrets or tokens are placed in client components. The appearance cookie

@@ -53,7 +53,7 @@ Dark-first. There is one accent and it is used sparingly.
 | Muted | `text-slate-500` | Legal lines, timestamps, disclaimers |
 | Emphasis on dark | `text-slate-200` | Body copy that needs slight lift |
 
-**Admin surfaces invert:** white cards on `bg-slate-50`, ink `#041635`, with the
+**Admin surfaces invert:** white cards on `bg-slate-50`, ink `#0B1F3A`, with the
 same accent. The public site is dark; the admin is light. Do not mix them.
 
 **Semantic colour is separate from the accent.** Emerald for clear, amber for
@@ -169,6 +169,11 @@ bars), where it is `shadow-2xl shadow-black/50`.
 The codebase currently has strays at `md` and `lg` — bring them onto the scale
 rather than adding another step.
 
+**Admin exception.** The authenticated admin workspace uses a 20px card radius
+(`--admin-radius`, adjustable 8–24px in Appearance) because it is the reference
+dashboard's card geometry. It is scoped to `.admin-shell`; it is a documented
+token, not a public-site radius step.
+
 ---
 
 ## 7. Guardrails
@@ -180,7 +185,7 @@ rather than adding another step.
   `docs/DECISIONS.md`.
 - Put a `<label>` next to an input without `htmlFor` and a matching `id`.
 - Nest a bordered card inside a bordered card.
-- Add a fifth corner radius.
+- Add a fifth corner radius outside the documented admin `--admin-radius` token.
 - Use emoji as section markers.
 - Use `font-black` on running body copy.
 - Add a transition without letting `prefers-reduced-motion` reduce it.
@@ -235,9 +240,10 @@ rather than disappearing, so state still changes but stops moving.
 The admin is an **Operate** surface: the task leads, the brand lives in the
 details. It is light-first with a dark navy frame.
 
-- **Shell.** 244px sidebar, 76px collapsed, 68px header, 20px card radius,
-  16px card gap, 24–32px content padding. The active navigation item is a light
-  tab that reaches the sidebar edge with concave dark notches above and below.
+- **Shell.** 244px sidebar, 76px collapsed, 68px header, 20px card radius
+  (admin-only exception, adjustable 8–24px), 16px card gap, 24-32px content
+  padding. The active navigation item is a light tab that reaches the sidebar
+  edge with concave dark notches above and below.
   It glides between items with Framer Motion; the mobile drawer keeps its focus
   trap and `inert` background.
 - **Surfaces.** Workspace `#F1F5F9`, cards `#FFFFFF`, border `#DCE4EF`, muted
@@ -271,3 +277,6 @@ details. It is light-first with a dark navy frame.
 > xl, 2xl, 3xl, full. Every input needs a real label with `htmlFor`. Every
 > interactive element needs a visible `focus-visible` ring. No claim goes on the
 > page that cannot be evidenced — `npm run check:claims` will fail the build.
+> The authenticated `/admin` workspace is the exception: it is light-first on
+> `#F1F5F9` with its own tokens and radius in section 10; do not apply the dark
+> public-site palette there.

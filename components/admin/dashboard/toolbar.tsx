@@ -5,6 +5,7 @@ import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { useAdminAppearance } from "@/components/admin/appearance/AdminAppearanceProvider";
+import { motionSeconds } from "@/lib/admin-appearance";
 
 export type DashboardFocus = "overview" | "work" | "website";
 
@@ -30,9 +31,7 @@ export function DashboardToolbar({
   const { preferences } = useAdminAppearance();
   const reduced = useReducedMotion();
   const duration =
-    reduced || preferences.reducedMotion || preferences.motion === 0
-      ? 0
-      : Math.max(0.16, preferences.motion / 1000);
+    reduced || preferences.reducedMotion ? 0 : motionSeconds(preferences.motion);
   const actionHref =
     drafts !== null && drafts > 0
       ? "/admin/ai-drafts"

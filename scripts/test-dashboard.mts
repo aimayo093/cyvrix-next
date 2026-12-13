@@ -13,6 +13,8 @@ import path from "node:path";
 import { ADMIN_NAV, activeNavItem } from "../lib/admin-nav";
 import { ageLabel, greeting, londonDayKey, londonDayKeys, parseRange } from "../lib/dashboard/time";
 import { fillDailySeries, halfPeriodChange, scoreHistory, seriesTotal, sparklinePoints } from "../lib/dashboard/series";
+import { countPriorities, priorityBucket } from "../lib/dashboard/priority";
+import { DEFAULT_APPEARANCE, PALETTES, motionSeconds, parseAppearance, readableOn } from "../lib/admin-appearance";
 import { canManageSecurityCenter } from "../lib/roles";
 import {
   buildQueue,
@@ -67,7 +69,7 @@ check("scaled", sparklinePoints([0, 10], 80, 20), "0,20 80,0");
 check("fewer than four points has no period change", halfPeriodChange([1, 2, 3]), null);
 check("steady seven-day series has no change", halfPeriodChange([10, 10, 10, 10, 10, 10, 10]), 0);
 check("seven-day change uses daily averages", halfPeriodChange([10, 10, 10, 10, 10, 10, 20]), 25);
-check("zero first half has no period change", halfPeriodChange([0, 0, 0, 10, 10, 10]), null);
+check("zero first half has no period change", halfPeriodChange([0, 0, 0, 10, 10, 10]) === null, true);
 
 // ── Work queue ─────────────────────────────────────────────────────────────
 const now = new Date("2026-11-09T10:00:00Z");
@@ -209,9 +211,47 @@ const missingAdminPages = () => {
 };
 check("every admin page in nav once", allNavHrefs().length, new Set(allNavHrefs()).size);
 check("nav covers all pages", missingAdminPages(), []);
+check(
+  "every nav link resolves to a page",
+  allNavHrefs().filter((href) => {
+    if (href === "/admin") return false;
+    return !fs.existsSync(path.join(process.cwd(), "app", ...href.split("/").filter(Boolean), "page.tsx"));
+  }),
+  [],
+);
 check("active exact", activeNavItem("/admin")?.name, "Dashboard");
 check("active prefix", activeNavItem("/admin/leads-crm")?.name, "Enquiries");
 check("dashboard not prefix of all", activeNavItem("/admin/unknown"), null);
+
+// ── Ticket priorities and appearance ───────────────────────────────────────
+check("NORMAL is a medium ticket", priorityBucket("NORMAL"), "MEDIUM");
+check("STANDARD is a medium ticket", priorityBucket("STANDARD"), "MEDIUM");
+check("MEDIUM stays medium", priorityBucket("MEDIUM"), "MEDIUM");
+check("lowercase priority is accepted", priorityBucket("high"), "HIGH");
+check("unknown priority is ignored", priorityBucket("WHENEVER"), null);
+check("priority counts merge vocabularies", countPriorities([
+  { priority: "MEDIUM", count: 2 },
+  { priority: "STANDARD", count: 3 },
+  { priority: "NORMAL", count: 1 },
+  { priority: "HIGH", count: 4 },
+  { priority: "WHENEVER", count: 9 },
+]), { CRITICAL: 0, HIGH: 4, MEDIUM: 6, LOW: 0 });
+
+check("four brand presets", PALETTES.map((palette) => palette.id), ["cyvrix", "deep", "ice", "slate"]);
+check("legacy harbour maps to cyvrix", parseAppearance(JSON.stringify({ palette: "harbour" })).palette, "cyvrix");
+check("legacy terracotta maps to deep", parseAppearance(JSON.stringify({ palette: "terracotta" })).palette, "deep");
+check("appearance defaults include every widget", parseAppearance(null).dashboardWidgets, DEFAULT_APPEARANCE.dashboardWidgets);
+check("one widget preference keeps the rest", parseAppearance(JSON.stringify({ dashboardWidgets: { workQueue: false } })).dashboardWidgets, {
+  ...DEFAULT_APPEARANCE.dashboardWidgets,
+  workQueue: false,
+});
+check("custom palette without colours falls back", parseAppearance(JSON.stringify({ palette: "custom" })).palette, "cyvrix");
+check("motion zero disables animation", motionSeconds(0), 0);
+check("motion slider reaches its maximum", Math.round(motionSeconds(100) * 1000), 360);
+check("motion slider is not inert in the middle", Math.round(motionSeconds(60) * 1000), 264);
+check("white surface gets navy ink", readableOn("#FFFFFF"), "#041635");
+check("navy surface gets white ink", readableOn("#041635"), "#FFFFFF");
+check("radius clamps to the card range", parseAppearance(JSON.stringify({ radius: 999 })).radius, 24);
 
 // Review follow-ups.
 check("an impossible calendar date is rejected", parseDaily({ data: [{ timestamp: "2026-13-01T00:00:00Z", visitors: 1, pageviews: 1 }] }, ["2026-11-10"]), null);

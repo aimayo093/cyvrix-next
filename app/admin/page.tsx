@@ -62,7 +62,7 @@ async function ToolbarCounts({
       focus={focus}
       drafts={drafts}
       queueCount={queue.ok ? queue.data.length : null}
-      queueHref={queueVisible ? "#needs-you" : "/admin/ticket-management"}
+      queueHref={queueVisible ? "#needs-you" : `/admin?range=${range}&focus=work`}
     />
   );
 }

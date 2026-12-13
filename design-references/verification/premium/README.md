@@ -11,7 +11,7 @@ The previous shell is recorded in the parent folder:
 
 - `../01-dashboard-1440.png` — dashboard, expanded sidebar
 - `../05-appearance-dark-1440.png` — appearance, dark mode
-- `../19-production-appearance-1440.png` — production appearance
+- `../19-production-appearance-1440.png` - pre-redesign production appearance
 
 ## After (design preview)
 
@@ -29,7 +29,8 @@ The previous shell is recorded in the parent folder:
 
 The preview had no horizontal page overflow at any captured width. It was
 checked in light, dark and collapsed modes; the production dashboard and
-appearance page are captured after deployment in this folder.
+appearance page will be captured after deployment. Until then, the pre-redesign
+captures in the parent folder are the production references.
 
 ## Data note
 

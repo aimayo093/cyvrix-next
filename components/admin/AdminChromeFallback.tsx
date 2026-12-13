@@ -41,7 +41,7 @@ export function AdminChromeFallback() {
             </span>
             <div className="hidden h-4 w-28 animate-pulse rounded bg-[var(--admin-surface-2)] md:block" />
           </div>
-          <div className="mx-2 hidden h-10 max-w-2xl flex-1 animate-pulse rounded-full bg-[var(--admin-surface-2)] sm:block" />
+          <div className="mx-2 h-10 max-w-2xl flex-1 animate-pulse rounded-full bg-[var(--admin-surface-2)]" />
           <div className="flex items-center gap-3">
             <Bell className="h-4 w-4 text-[var(--admin-muted)]" />
             <div className="h-8 w-8 animate-pulse rounded-full bg-[var(--admin-surface-2)]" />

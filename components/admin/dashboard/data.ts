@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { getSession } from "@/lib/auth";
 import { canManageSecurityCenter } from "@/lib/roles";
 import { pendingDraftCount } from "@/lib/agent-drafts";
-import { loadQueue, loadSecuritySummary, loadTicketPriorities, loadTiles } from "@/lib/dashboard/loaders";
+import { loadActiveClients, loadOverdueTickets, loadQueue, loadSecuritySummary, loadTicketPriorities, loadTiles } from "@/lib/dashboard/loaders";
 import type { RangeDays } from "@/lib/dashboard/time";
 import { getSiteTraffic } from "@/lib/site-traffic";
 
@@ -38,6 +38,18 @@ export const todayTiles = React.cache(async (range: RangeDays) => {
 export const todayTraffic = React.cache(async (range: RangeDays) => {
   await connection();
   return getSiteTraffic(range, new Date());
+});
+
+/** Active clients, read separately so one failed count does not blank the tiles. */
+export const todayActiveClients = React.cache(async () => {
+  await connection();
+  return loadActiveClients();
+});
+
+/** Uncapped overdue-ticket count for the KPI and service panel. */
+export const todayOverdue = React.cache(async () => {
+  await connection();
+  return loadOverdueTickets(new Date());
 });
 
 /** The AI review queue count, shared by the toolbar and every panel. */
