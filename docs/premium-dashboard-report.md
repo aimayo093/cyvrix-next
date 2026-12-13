@@ -1,10 +1,12 @@
 # Premium admin redesign — engineering report
 
-**Date:** 2026-12-13  
-**Branch:** `feat/premium-dashboard`  
-**Scope:** Cyvrix admin workspace, dashboard and appearance centre  
-**Reference:** supplied 9-second dashboard video and extracted stills in
-`design-references/cyvrix-dashboard/`
+| | |
+| --- | --- |
+| **Date** | 2026-12-13 |
+| **Status** | deployed to production (`cebb81e`, 13 December 2026) |
+| **Branch** | `feat/premium-dashboard`, plus follow-ups `fix/admin-nav-fade` and `fix/admin-tab-flare` |
+| **Scope** | Cyvrix admin workspace, dashboard and appearance centre |
+| **Reference** | supplied 9-second dashboard video and extracted stills in `design-references/cyvrix-dashboard/` |
 
 ## 1. Summary
 
@@ -35,22 +37,21 @@ Before (previous production design):
 - `design-references/verification/05-appearance-dark-1440.png`
 - `design-references/verification/19-production-appearance-1440.png`
 
-After (preview harness using the real shell and theme CSS; synthetic figures
-are labelled):
+After (live production, 13 December 2026):
 
-- `design-references/verification/premium/preview-1920-light.png`
-- `design-references/verification/premium/preview-1440-dark.png`
-- `design-references/verification/premium/preview-1440-collapsed.png`
-- `design-references/verification/premium/preview-1440-command.png`
-- `design-references/verification/premium/preview-sidebar-curve.png`
-- `design-references/verification/premium/preview-390-light.png`
-
-Live production captures will be added after deployment:
-
-- `design-references/verification/premium/live-dashboard-1440.png`
 - `design-references/verification/premium/live-dashboard-1920.png`
+- `design-references/verification/premium/live-dashboard-1440.png`
+- `design-references/verification/premium/live-dashboard-2560.png`
 - `design-references/verification/premium/live-dashboard-390.png`
+- `design-references/verification/premium/live-dashboard-dark-1440.png`
+- `design-references/verification/premium/live-dashboard-collapsed-1440.png`
+- `design-references/verification/premium/live-sidebar-1440.png`
 - `design-references/verification/premium/live-appearance-1440.png`
+- `design-references/verification/premium/live-appearance-dark-1440.png`
+- `design-references/verification/premium/live-mobile-drawer-390.png`
+
+The design-stage preview captures in the same folder use the real shell with
+explicitly labelled synthetic figures; they are superseded by the live set above.
 
 ## 3. Modified files and components
 
@@ -132,8 +133,13 @@ Changed:
 - `npm run build` — passed; `/admin` and `/admin/appearance` are in the route
   manifest.
 - Preview harness measured no horizontal overflow at 1920, 1440, 1280, 1024,
-  768 or 390; light, dark and collapsed checked. 2560 is checked live after
-  deployment.
+  768 or 390; light, dark and collapsed checked.
+- Live production: no horizontal overflow at 1920, 1440, 2560 or 390; 76px
+  collapsed sidebar and the 390px drawer checked. The active tab and sidebar
+  both end at x=244.
+- Live console: 0 errors on the dashboard, appearance page and dark mode; two
+  font-preload warnings only.
+- Unauthenticated `/admin` redirects to `/login?next=%2Fadmin`.
 - Command palette tested with text input, one result, keyboard selection and
   `aria-expanded`/`aria-selected`.
 
@@ -158,10 +164,17 @@ Changed:
   source; they are deliberately absent rather than simulated.
 - The production system still has the firewall/route-check issue documented in
   the Security Center; unrelated to this redesign.
+- A dedicated website-visitors page is paused pending a choice between
+  aggregate Vercel Web Analytics and first-party IP/location logging. The
+  dashboard currently shows Vercel visitor/page-view totals and top pages only.
+- ICO registration renews by 6 January 2027; update
+  `icoRegistrationExpiresIso` after renewal.
 
 ## 9. Deployment and rollback
 
-- Merge the PR into `main`; Vercel builds and deploys production.
-- Verify `/admin` and `/admin/appearance` with the signed-in admin session.
+- Merged PRs #33 (redesign), #34 (nav scroll affordance) and #35 (active-tab
+  flare). Production commit `cebb81e`; Vercel deployed it successfully.
+- Verified `/admin` and `/admin/appearance` with the signed-in admin session,
+  plus the unauthenticated redirect.
 - Rollback: redeploy the previous successful Vercel deployment or revert the
   merge commit. No database migration means rollback is code-only.
