@@ -38,7 +38,7 @@ remain in `../cyvrix-dashboard/` for layout comparison only.
 The admin shell and dashboard were refined again against the supplied video: curved active
 navigation, a Ctrl-K command bar, a wider 8/4 operations grid, service-performance and priority
 panels, and brand-safe appearance presets. The pre-redesign screenshots in this folder are the
-**before** set; `premium/README.md` records the synthetic preview captures; production after-captures are pending deployment.
+**before** set; `premium/README.md` records the final live production captures and the superseded design-stage previews.
 
 ## Data
 
