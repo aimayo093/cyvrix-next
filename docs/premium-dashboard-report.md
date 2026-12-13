@@ -1,12 +1,12 @@
 # Premium admin redesign — engineering report
 
-**Date:** 2026-12-13
-**Status:** deployed to production (`cebb81e`, 13 December 2026)
-**Branch:** `feat/premium-dashboard`, plus follow-ups `fix/admin-nav-fade` and
-`fix/admin-tab-flare`
-**Scope:** Cyvrix admin workspace, dashboard and appearance centre  
-**Reference:** supplied 9-second dashboard video and extracted stills in
-`design-references/cyvrix-dashboard/`
+| | |
+| --- | --- |
+| **Date** | 2026-12-13 |
+| **Status** | deployed to production (`cebb81e`, 13 December 2026) |
+| **Branch** | `feat/premium-dashboard`, plus follow-ups `fix/admin-nav-fade` and `fix/admin-tab-flare` |
+| **Scope** | Cyvrix admin workspace, dashboard and appearance centre |
+| **Reference** | supplied 9-second dashboard video and extracted stills in `design-references/cyvrix-dashboard/` |
 
 ## 1. Summary
 
@@ -165,8 +165,8 @@ Changed:
 - The production system still has the firewall/route-check issue documented in
   the Security Center; unrelated to this redesign.
 - A dedicated website-visitors page is paused pending a choice between
-  aggregate Vercel Insights and first-party IP/location logging. The dashboard
-  currently shows Vercel visitor/page-view totals and top pages only.
+  aggregate Vercel Web Analytics and first-party IP/location logging. The
+  dashboard currently shows Vercel visitor/page-view totals and top pages only.
 - ICO registration renews by 6 January 2027; update
   `icoRegistrationExpiresIso` after renewal.
 
