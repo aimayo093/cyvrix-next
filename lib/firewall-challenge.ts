@@ -102,6 +102,6 @@ export function firewallBlockedDetail(what: string, headerSent: boolean, status?
     `Not assessed. The hosting platform's firewall stopped the scan's request${code} before it reached the site, so ${what} could not be checked. ` +
     (headerSent
       ? "The scan sent its bypass header, but the firewall still challenged it. In the firewall settings, the firewall rule for x-cyvrix-scan-key must use the Bypass action, be published, and sit above every rate-limit rule (including API rate limit and Login rate limit). Also confirm its value matches SECURITY_SCAN_BYPASS_KEY and NEXT_PUBLIC_SITE_URL names this site."
-      : "Set SECURITY_SCAN_BYPASS_KEY and add a matching Bypass rule above the rate-limit rules (DEPLOYMENT.md), then re-run the scan.")
+      : "Set SECURITY_SCAN_BYPASS_KEY and confirm NEXT_PUBLIC_SITE_URL names this site, then add a matching Bypass rule above the rate-limit rules (DEPLOYMENT.md) and re-run the scan.")
   );
 }
