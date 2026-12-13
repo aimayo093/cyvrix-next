@@ -120,6 +120,7 @@ export function AdminCommandBar() {
         aria-expanded={open}
         aria-controls={listId}
         aria-autocomplete="list"
+        aria-haspopup="listbox"
         aria-activedescendant={activeId}
         aria-label="Search admin pages"
         placeholder="Search workspace..."

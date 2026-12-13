@@ -495,14 +495,14 @@ function MetricCard({
 }
 
 export async function MetricGrid({ range }: { range: RangeDays }) {
-  const [tiles, traffic, viewer, queue] = await Promise.all([
+  const [tiles, traffic, viewer, queue, drafts] = await Promise.all([
     todayTiles(range),
     todayTraffic(range),
     todayViewer(),
     todayQueue(),
+    todayDrafts(),
   ]);
   const data = tiles.ok ? tiles.data : null;
-  const drafts = await todayDrafts();
   const overdue = queue.ok ? queue.data.filter((item) => item.kind === "overdue").length : null;
   const trafficNote =
     traffic.state === "not_configured"
