@@ -4,7 +4,7 @@ import { connection } from "next/server";
 import { getSession } from "@/lib/auth";
 import { canManageSecurityCenter } from "@/lib/roles";
 import { pendingDraftCount } from "@/lib/agent-drafts";
-import { loadQueue, loadSecuritySummary, loadTiles } from "@/lib/dashboard/loaders";
+import { loadQueue, loadSecuritySummary, loadTicketPriorities, loadTiles } from "@/lib/dashboard/loaders";
 import type { RangeDays } from "@/lib/dashboard/time";
 import { getSiteTraffic } from "@/lib/site-traffic";
 
@@ -17,6 +17,7 @@ import { getSiteTraffic } from "@/lib/site-traffic";
 export const todayViewer = React.cache(async () => {
   const session = await getSession();
   return {
+    id: session?.user.id ?? null,
     name: session?.user.name ?? null,
     // Same rule as the Security Centre page: other roles are sent away from
     // it, so the dashboard does not show them its findings either.
@@ -46,4 +47,10 @@ export const todayDrafts = React.cache(async () => pendingDraftCount().catch(() 
 export const todaySecurity = React.cache(async () => {
   await connection();
   return loadSecuritySummary();
+});
+
+/** Open tickets grouped by priority, used by the service desk panel. */
+export const todayTicketPriorities = React.cache(async () => {
+  await connection();
+  return loadTicketPriorities();
 });

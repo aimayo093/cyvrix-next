@@ -162,6 +162,7 @@ export type TileData = {
   enquiries: { total: number; daily: DayCount[] };
   openTickets: { now: number; daily: DayCount[] };
   newsletter: { now: number; daily: DayCount[] };
+  activeClients: number;
   security: { score: number | null; history: number[] };
 };
 
@@ -169,11 +170,12 @@ export function loadTiles(range: RangeDays, now: Date): Promise<Loaded<TileData>
   return load("Dashboard figures", async () => {
     const keys = londonDayKeys(range, now);
     const since = new Date(Date.parse(`${keys[0]}T00:00:00Z`) - 86_400_000);
-    const [leadRows, ticketRows, subscriberRows, openTickets, subscribers, scans] = await Promise.all([
+    const [leadRows, ticketRows, subscriberRows, openTickets, activeClients, subscribers, scans] = await Promise.all([
       loadDailyCounts("Lead", keys),
       loadDailyCounts("Ticket", keys),
       loadDailyCounts("NewsletterSubscriber", keys),
       prisma.ticket.count({ where: { status: { notIn: ["RESOLVED", "CLOSED"] } } }),
+      prisma.clientCompany.count({ where: { status: "active" } }),
       prisma.newsletterSubscriber.count({ where: { status: "subscribed" } }),
       prisma.auditLog.findMany({
         where: { action: "SECURITY_SCAN_RUN", createdAt: { gte: since } },
@@ -189,8 +191,23 @@ export function loadTiles(range: RangeDays, now: Date): Promise<Loaded<TileData>
       enquiries: { total: enquiryDaily.reduce((sum, day) => sum + day.count, 0), daily: enquiryDaily },
       openTickets: { now: openTickets, daily: fillDailySeries(ticketRows, keys) },
       newsletter: { now: subscribers, daily: fillDailySeries(subscriberRows, keys) },
+      activeClients,
       security: { score: history.at(-1) ?? null, history },
     };
+  });
+}
+
+export type TicketPriorityCounts = Record<string, number>;
+
+/** Open tickets grouped by their recorded priority. One aggregate query. */
+export function loadTicketPriorities(): Promise<Loaded<TicketPriorityCounts>> {
+  return load("Ticket priorities", async () => {
+    const rows = await prisma.ticket.groupBy({
+      by: ["priority"],
+      where: { status: { notIn: ["RESOLVED", "CLOSED"] } },
+      _count: { _all: true },
+    });
+    return Object.fromEntries(rows.map((row) => [row.priority, row._count._all]));
   });
 }
 

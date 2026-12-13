@@ -166,13 +166,14 @@ export function AdminSidebar({
         title={collapsed ? item.name : undefined}
         aria-current={active ? "page" : undefined}
         data-active={active ? "true" : undefined}
+        data-collapsed={collapsed ? "true" : undefined}
         onClick={onNavigate}
         className={`admin-nav-link ${collapsed ? "justify-center !px-0" : ""}`}
       >
         {active && (
           <motion.span
             layoutId="admin-active-nav"
-            className={`admin-nav-pill ${collapsed ? "rounded-xl" : ""}`}
+            className="admin-nav-pill"
             transition={{ duration, ease: [0.16, 1, 0.3, 1] }}
           />
         )}
@@ -184,8 +185,9 @@ export function AdminSidebar({
         ) : (
           <span className="relative z-10 truncate">{item.name}</span>
         )}
-        {!collapsed && item.badge && <span className="relative z-10 ml-auto">{badges[item.badge]}</span>}
-        {!collapsed && active && <span className="admin-nav-accent-dot relative z-10" aria-hidden="true" />}
+        {!collapsed && item.badge && (
+          <span className={`relative z-10 ml-auto ${active ? "mr-3" : ""}`}>{badges[item.badge]}</span>
+        )}
       </Link>
     );
   };

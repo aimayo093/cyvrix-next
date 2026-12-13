@@ -9,18 +9,28 @@
 
 export const APPEARANCE_VERSION = 1;
 export const APPEARANCE_COOKIE_PREFIX = "cyvrix_admin_appearance";
-export const DEFAULT_RADIUS = 16;
-export const DEFAULT_SIDEBAR_WIDTH = 220;
+export const DEFAULT_RADIUS = 20;
+export const DEFAULT_SIDEBAR_WIDTH = 244;
 export const MIN_RADIUS = 8;
 export const MAX_RADIUS = 24;
-export const MIN_SIDEBAR_WIDTH = 200;
-export const MAX_SIDEBAR_WIDTH = 260;
+export const MIN_SIDEBAR_WIDTH = 220;
+export const MAX_SIDEBAR_WIDTH = 264;
 
 export type ThemeMode = "light" | "dark" | "system";
-export type PaletteId = "cyvrix" | "harbour" | "terracotta" | "runway" | "lagoon" | "custom";
+export type PaletteId = "cyvrix" | "deep" | "ice" | "slate" | "custom";
 export type FontChoice = "outfit" | "inter" | "system";
 export type TextScale = "small" | "medium" | "large" | "xlarge";
 export type InterfaceDensity = "compact" | "comfortable" | "roomy";
+
+export type DashboardWidgetId = "servicePerformance" | "workQueue" | "activity" | "businessPulse";
+export type DashboardWidgets = Record<DashboardWidgetId, boolean>;
+
+export const DEFAULT_DASHBOARD_WIDGETS: DashboardWidgets = {
+  servicePerformance: true,
+  workQueue: true,
+  activity: true,
+  businessPulse: true,
+};
 
 export type AppearanceCustom = {
   accent: string;
@@ -45,6 +55,7 @@ export type AppearancePreferences = {
   shadow: number;
   motion: number;
   reducedMotion: boolean;
+  dashboardWidgets: DashboardWidgets;
 };
 
 export type PalettePreset = {
@@ -66,63 +77,50 @@ export const PALETTES: PalettePreset[] = [
   {
     id: "cyvrix",
     name: "Cyvrix Blue",
-    description: "The Cyvrix IT default: deep navy, signal blue and cool grey.",
+    description: "The Cyvrix IT default: deep navy, signal blue and crisp white.",
     accent: "#1678CC",
     accentHover: "#0F5AAB",
     sidebar: "#041635",
-    background: "#E8EEF7",
-    surface: "#FBFDFF",
+    background: "#F1F5F9",
+    surface: "#FFFFFF",
     text: "#0B1F3A",
     accentContrast: "#FFFFFF",
   },
   {
-    id: "harbour",
-    name: "Harbour",
-    description: "Deep blue with a warm harbour-orange accent.",
-    accent: "#DF8C3C",
-    accentHover: "#C8782A",
-    sidebar: "#284A66",
-    background: "#E4E8EC",
-    surface: "#F8FAFC",
-    text: "#1F3140",
-    accentContrast: "#24352E",
+    id: "deep",
+    name: "Cyvrix Deep",
+    description: "A deeper signal blue and near-black navy for high-focus work.",
+    accent: "#0057D9",
+    accentHover: "#0047B3",
+    sidebar: "#020B1C",
+    background: "#EDF2F9",
+    surface: "#FFFFFF",
+    text: "#071A33",
+    accentContrast: "#FFFFFF",
   },
   {
-    id: "terracotta",
-    name: "Terracotta",
-    description: "Warm clay and soft charcoal for a quieter workspace.",
-    // Deeper than the reference swatch so the white action label clears AA.
-    accent: "#A85F49",
-    accentHover: "#8F4C39",
-    sidebar: "#4A3B36",
-    background: "#F0E9E3",
-    surface: "#FCFAF7",
-    text: "#3C2E28",
-    accentContrast: "#FAFCFB",
+    id: "ice",
+    name: "Cyvrix Ice",
+    description: "The brightest Cyvrix blue on a cooler, quieter workspace.",
+    accent: "#2563EB",
+    accentHover: "#1D4ED8",
+    sidebar: "#081B36",
+    background: "#F5F8FC",
+    surface: "#FFFFFF",
+    text: "#0B1F3A",
+    accentContrast: "#FFFFFF",
   },
   {
-    id: "runway",
-    name: "Runway",
-    description: "Charcoal and signal red for high-focus operations.",
-    accent: "#B5463A",
-    accentHover: "#9C3A30",
-    sidebar: "#2F333A",
-    background: "#E9ECEF",
-    surface: "#FAFBFC",
-    text: "#2A302D",
-    accentContrast: "#FAFCFB",
-  },
-  {
-    id: "lagoon",
-    name: "Lagoon",
-    description: "Teal and sea-glass, the coolest of the presets.",
-    accent: "#1B7F71",
-    accentHover: "#16695E",
-    sidebar: "#1E4A56",
-    background: "#E6F0F2",
-    surface: "#F8FCFD",
-    text: "#1D3B3F",
-    accentContrast: "#FAFCFB",
+    id: "slate",
+    name: "Cyvrix Slate",
+    description: "A muted steel blue with a graphite sidebar for long sessions.",
+    accent: "#1E6FB8",
+    accentHover: "#185A96",
+    sidebar: "#111827",
+    background: "#F1F5F9",
+    surface: "#FFFFFF",
+    text: "#0F172A",
+    accentContrast: "#FFFFFF",
   },
 ];
 
@@ -141,6 +139,7 @@ export const DEFAULT_APPEARANCE: AppearancePreferences = {
   shadow: 55,
   motion: 60,
   reducedMotion: false,
+  dashboardWidgets: DEFAULT_DASHBOARD_WIDGETS,
 };
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
@@ -148,7 +147,7 @@ const FONT_CHOICES: FontChoice[] = ["outfit", "inter", "system"];
 const THEME_MODES: ThemeMode[] = ["light", "dark", "system"];
 const TEXT_SCALES: TextScale[] = ["small", "medium", "large", "xlarge"];
 const DENSITIES: InterfaceDensity[] = ["compact", "comfortable", "roomy"];
-const PALETTE_IDS: PaletteId[] = ["cyvrix", "harbour", "terracotta", "runway", "lagoon", "custom"];
+const PALETTE_IDS: PaletteId[] = ["cyvrix", "deep", "ice", "slate", "custom"];
 
 export const FONT_OPTIONS: Array<{ id: FontChoice; name: string; description: string }> = [
   { id: "outfit", name: "Outfit", description: "Geometric display face. Used by the reference headings." },
@@ -249,7 +248,7 @@ export function contrastWarnings(prefs: AppearancePreferences): string[] {
   const custom = prefs.custom;
   const background = custom?.background ?? palette.background;
   const surface = custom?.surface ?? palette.surface;
-  const text = custom?.text ?? "#24352E";
+  const text = custom?.text ?? palette.text;
   const accent = custom?.accent ?? palette.accent;
   const warnings: string[] = [];
   if (contrastRatio(text, background) < 4.5) {
@@ -316,6 +315,14 @@ export function parseAppearance(raw: string | null | undefined): AppearancePrefe
       custom = { accent, sidebar, background, surface, text };
     }
   }
+  const widgetsRaw = input.dashboardWidgets;
+  const dashboardWidgets = { ...DEFAULT_DASHBOARD_WIDGETS };
+  if (widgetsRaw && typeof widgetsRaw === "object" && !Array.isArray(widgetsRaw)) {
+    const widgets = widgetsRaw as Record<string, unknown>;
+    for (const key of Object.keys(dashboardWidgets) as DashboardWidgetId[]) {
+      if (typeof widgets[key] === "boolean") dashboardWidgets[key] = widgets[key];
+    }
+  }
   return {
     version: APPEARANCE_VERSION,
     mode: THEME_MODES.includes(input.mode as ThemeMode) ? (input.mode as ThemeMode) : "light",
@@ -331,6 +338,7 @@ export function parseAppearance(raw: string | null | undefined): AppearancePrefe
     shadow: clamp(input.shadow, 0, 100, 55),
     motion: clamp(input.motion, 0, 100, 60),
     reducedMotion: input.reducedMotion === true,
+    dashboardWidgets,
   };
 }
 

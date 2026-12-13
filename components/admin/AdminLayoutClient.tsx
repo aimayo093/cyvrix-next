@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Menu, Palette, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { AdminAccountMenu, type AdminIdentity } from "@/components/admin/AdminHeaderMenus";
+import { AdminCommandBar } from "@/components/admin/AdminCommandBar";
 import { AdminSidebar, type BadgeSlots } from "@/components/admin/AdminSidebar";
 import type { AdminBrand } from "@/lib/admin-brand";
 import { activeNavItem } from "@/lib/admin-nav";
@@ -141,8 +142,8 @@ export function AdminLayoutClient({ children, identity, notificationsSlot, badge
       )}
 
       <main inert={drawerOpen} className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <header className="flex h-16 shrink-0 items-center justify-between gap-3 px-4 lg:px-6">
-          <div className="flex min-w-0 items-center gap-2.5">
+        <header className="flex h-[68px] shrink-0 items-center justify-between gap-3 px-4 lg:px-6">
+          <div className="flex min-w-0 shrink-0 items-center gap-2.5">
             <button
               ref={menuButtonRef}
               type="button"
@@ -166,18 +167,21 @@ export function AdminLayoutClient({ children, identity, notificationsSlot, badge
                 <PanelLeftClose className="h-4 w-4" aria-hidden="true" />
               )}
             </button>
-            <div className="hidden h-7 w-px bg-[var(--admin-border)] sm:block" aria-hidden="true" />
-            <div className="min-w-0">
-              <p className="admin-eyebrow hidden sm:block">Cyvrix workspace</p>
+            <div className="hidden h-7 w-px bg-[var(--admin-border)] md:block" aria-hidden="true" />
+            <div className="hidden min-w-0 md:block">
+              <p className="admin-eyebrow">Cyvrix workspace</p>
               <p className="truncate font-outfit text-base font-black text-[var(--admin-text)]">{active?.name ?? "Admin"}</p>
             </div>
           </div>
+
+          <AdminCommandBar />
+
           <div className="flex shrink-0 items-center gap-1 rounded-full border border-[var(--admin-border)] bg-[var(--admin-surface)] p-1 shadow-sm">
             <Link
               href="/admin/appearance"
               aria-label="Appearance settings"
               title="Appearance settings"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-[var(--admin-muted)] transition-colors hover:bg-[var(--admin-surface-2)] hover:text-[var(--admin-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--admin-accent)]"
+              className="hidden h-9 w-9 items-center justify-center rounded-full text-[var(--admin-muted)] transition-colors hover:bg-[var(--admin-surface-2)] hover:text-[var(--admin-text)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--admin-accent)] sm:flex"
             >
               <Palette className="h-4 w-4" aria-hidden="true" />
             </Link>
@@ -186,8 +190,8 @@ export function AdminLayoutClient({ children, identity, notificationsSlot, badge
           </div>
         </header>
 
-        <div className="flex-1 overflow-y-auto overflow-x-hidden px-4 pb-10 pt-2 lg:px-6 xl:px-8">
-          <div key={pathname} className="admin-page-enter mx-auto w-full max-w-[1500px]">
+        <div className="flex-1 overflow-y-auto overflow-x-hidden px-4 pb-10 pt-3 lg:px-6 xl:px-8">
+          <div key={pathname} className="admin-page-enter mx-auto w-full max-w-[1600px]">
             {children}
           </div>
         </div>

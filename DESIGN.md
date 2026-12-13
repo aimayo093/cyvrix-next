@@ -230,6 +230,39 @@ rather than disappearing, so state still changes but stops moving.
 
 ---
 
+## 10. Admin workspace (premium redesign)
+
+The admin is an **Operate** surface: the task leads, the brand lives in the
+details. It is light-first with a dark navy frame.
+
+- **Shell.** 244px sidebar, 76px collapsed, 68px header, 20px card radius,
+  16px card gap, 24–32px content padding. The active navigation item is a light
+  tab that reaches the sidebar edge with concave dark notches above and below.
+  It glides between items with Framer Motion; the mobile drawer keeps its focus
+  trap and `inert` background.
+- **Surfaces.** Workspace `#F1F5F9`, cards `#FFFFFF`, border `#DCE4EF`, muted
+  `#64748B`, ink `#0B1F3A`, sidebar `#041635`, accent `#1678CC`. Dark mode:
+  workspace `#08111F`, card `#101A2E`, border `#22324B`, text `#F2F7FF`, with
+  brighter success/error/info tokens for contrast.
+- **Command bar.** A real search over the admin routes and actions, with
+  `Ctrl/Cmd+K`, keyboard options and honest “pages only” wording. It never
+  claims to search records that each module owns.
+- **Dashboard.** A 12-column grid: 8-column service-topology card, 4-column
+  2×2 KPI stack, then service performance/activity and queue/business pulse.
+  The topology uses real counts; there is no map because the app has no
+  geographic data. Unavailable values are “—”, never zero.
+- **Appearance.** Theme, four blue/navy/white/black brand presets, custom
+  colours, type, density, radius, sidebar width, shadow, motion, reduced motion
+  and dashboard-widget visibility. Preferences are per user, per browser, in
+  the existing `cyvrix_admin_appearance_<userId>` cookie.
+- **Scope.** Only existing routes and real data. The proposed asset, incident,
+  network-monitoring, field-engineering, project, contract, SLA, billing, team,
+  integration and Nexus modules do not exist in this repository and are not
+  linked. Legacy CMS pages inherit the shell and token bridge; a deep table and
+  form redesign is a separate phase.
+
+---
+
 ## Agent prompt
 
 > Follow `DESIGN.md` in the project root. Dark UI on `#020817`, one accent

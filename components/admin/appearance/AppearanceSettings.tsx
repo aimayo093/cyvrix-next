@@ -5,6 +5,7 @@ import {
   AlertTriangle,
   Check,
   CheckCircle2,
+  LayoutDashboard,
   LayoutPanelLeft,
   Monitor,
   Moon,
@@ -20,6 +21,8 @@ import {
 import {
   DENSITY_OPTIONS,
   FONT_OPTIONS,
+  MAX_SIDEBAR_WIDTH,
+  MIN_SIDEBAR_WIDTH,
   PALETTES,
   TEXT_SCALE_OPTIONS,
   appearanceStyle,
@@ -29,6 +32,7 @@ import {
   paletteLabel,
   type AppearanceCustom,
   type AppearancePreferences,
+  type DashboardWidgetId,
   type FontChoice,
   type InterfaceDensity,
   type TextScale,
@@ -256,6 +260,29 @@ function customSeed(prefs: AppearancePreferences): AppearanceCustom {
 }
 
 type PreviewIdentity = { name: string | null; email: string; role: string };
+
+const DASHBOARD_WIDGET_OPTIONS: Array<{ id: DashboardWidgetId; name: string; description: string }> = [
+  {
+    id: "servicePerformance",
+    name: "Service performance",
+    description: "Tickets opened and enquiries received over the selected period.",
+  },
+  {
+    id: "activity",
+    name: "Recent activity",
+    description: "The latest security, ticket, enquiry and content events from the audit log.",
+  },
+  {
+    id: "workQueue",
+    name: "Work queue",
+    description: "Overdue tickets, staff queue items and follow-ups that need a person.",
+  },
+  {
+    id: "businessPulse",
+    name: "Business pulse",
+    description: "Security, clients, drafts, website, newsletter and content at a glance.",
+  },
+];
 
 function previewInitials(identity: PreviewIdentity): string {
   const source = identity.name?.trim() || identity.email;
@@ -553,8 +580,8 @@ export function AppearanceSettings({ identity }: { identity: PreviewIdentity }) 
             <RangeField
               label="Expanded sidebar width"
               value={preferences.sidebarWidth}
-              min={200}
-              max={260}
+              min={MIN_SIDEBAR_WIDTH}
+              max={MAX_SIDEBAR_WIDTH}
               suffix="px"
               onChange={(value) => setPreference("sidebarWidth", value)}
             />
@@ -575,7 +602,13 @@ export function AppearanceSettings({ identity }: { identity: PreviewIdentity }) 
               onChange={(value) => setPreference("motion", value)}
             />
           </div>
-          <div className="mt-5">
+          <div className="mt-5 space-y-4">
+            <Toggle
+              label="Collapse sidebar"
+              description="Show the navigation as icons only. The header toggle stays in sync and saves immediately."
+              checked={preferences.sidebarCollapsed}
+              onChange={(value) => setPreference("sidebarCollapsed", value)}
+            />
             <Toggle
               label="Reduce motion"
               description="Disable the active-navigation glide, card entrances and chart draw animations."
@@ -597,6 +630,32 @@ export function AppearanceSettings({ identity }: { identity: PreviewIdentity }) 
               {preferences.textScale === "xlarge" ? "extra large" : preferences.textScale}
             </span>
           </div>
+        </Section>
+
+        <Section
+          title="Dashboard widgets"
+          description="Choose which optional overview panels appear. The operations card and KPI cards are always visible."
+          icon={LayoutDashboard}
+        >
+          <div className="space-y-4">
+            {DASHBOARD_WIDGET_OPTIONS.map((widget) => (
+              <Toggle
+                key={widget.id}
+                label={widget.name}
+                description={widget.description}
+                checked={preferences.dashboardWidgets[widget.id]}
+                onChange={(value) =>
+                  setPreference("dashboardWidgets", {
+                    ...preferences.dashboardWidgets,
+                    [widget.id]: value,
+                  })
+                }
+              />
+            ))}
+          </div>
+          <p className="mt-3 text-[11px] font-medium text-[var(--admin-muted)]">
+            Saved widget choices apply to the overview. Focus views still show the panel you opened.
+          </p>
         </Section>
       </div>
 
