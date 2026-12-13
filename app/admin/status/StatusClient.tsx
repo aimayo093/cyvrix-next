@@ -357,7 +357,23 @@ function RouteAvailability({
     result?.checks.find((check) => check.id === "website_routes") ??
     result?.checks.find((check) => check.id === "website_base_url") ??
     null;
-  const state = checkState(routeCheck);
+  const state = routeCheck
+    ? checkState(routeCheck)
+    : scanReadFailed || (scanRecorded && !result)
+      ? {
+          label: "Not readable",
+          chip: "admin-chip-warning",
+          icon: AlertCircle,
+          tone: "text-[var(--admin-warning)]",
+        }
+      : result
+        ? {
+            label: "Not in scan",
+            chip: "admin-chip-sage",
+            icon: Clock,
+            tone: "text-[var(--admin-muted)]",
+          }
+        : checkState(null);
 
   return (
     <section className="admin-card admin-card-pad" aria-labelledby="route-availability-heading">
@@ -379,10 +395,10 @@ function RouteAvailability({
           ? routeCheck.detail
           : scanReadFailed
             ? "The audit log could not be read, so route availability cannot be checked. Nothing is inferred from the failure."
-            : scanRecorded
-              ? "A scan entry exists, but its stored result is incomplete or unreadable, so the route check cannot be shown."
-              : result
-                ? "The latest scan did not include a public-route check. Website monitoring may be turned off, or the configured routes were not checked on this run."
+            : result
+              ? "The latest scan did not include a public-route check. Website monitoring may be turned off, or the configured routes were not checked on this run."
+              : scanRecorded
+                ? "A scan entry exists, but its stored result is incomplete or unreadable, so the route check cannot be shown."
                 : "No public-route result yet. A route check runs as part of the Security Center scan."}
       </p>
 
@@ -542,12 +558,12 @@ function Findings({
       : !analyst
         ? "The analyst report could not be built"
         : analyst.triage.length > 0
-          ? `${analyst.triage.length} finding${analyst.triage.length === 1 ? "" : "s"} from this scan`
+          ? `${analyst.triage.length} finding${analyst.triage.length === 1 ? "" : "s"} to review`
           : analyst.blindSpots.length > 0
             ? `No open findings, but ${analyst.blindSpots.length} blind spot${
                 analyst.blindSpots.length === 1 ? "" : "s"
               }`
-            : "No open findings from this scan";
+            : "No open findings";
 
   return (
     <section className="admin-card overflow-hidden" aria-labelledby="findings-heading">
@@ -676,6 +692,11 @@ function Findings({
               ))}
             </div>
           )}
+
+          <p className="border-t border-[var(--admin-border)] px-5 py-3 text-[11px] font-semibold leading-relaxed text-[var(--admin-muted)] sm:px-6">
+            Scan checks come from the recorded run. Account-hygiene and authentication findings are read when this
+            page loads, not from the scan timestamp.
+          </p>
         </>
       )}
     </section>
