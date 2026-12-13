@@ -500,9 +500,10 @@
   box-shadow: 0 3px 12px -7px rgb(4 22 53 / 0.55);
 }
 
-/* Dark quarter-circles inside the tab's right corners. They merge with the
-   sidebar above and below, leaving the light tab with a concave flare that
-   meets the workspace. */
+/* The inverse-radius fillets above and below the tab. The transparent
+   quarter-circle shows the sidebar through the element, while the solid
+   shadow continues the tab's colour into the workspace, so the light tab
+   flares smoothly instead of ending in a point. */
 .admin-nav-pill::before,
 .admin-nav-pill::after {
   content: "";
@@ -510,19 +511,20 @@
   right: 0;
   width: 0.75rem;
   height: 0.75rem;
+  background: transparent;
   pointer-events: none;
 }
 
 .admin-nav-pill::before {
-  top: 0;
-  border-bottom-left-radius: 0.75rem;
-  background: var(--admin-sidebar);
+  top: -0.75rem;
+  border-bottom-right-radius: 0.75rem;
+  box-shadow: 0.45rem 0.45rem 0 0.45rem var(--admin-active-pill);
 }
 
 .admin-nav-pill::after {
-  bottom: 0;
-  border-top-left-radius: 0.75rem;
-  background: var(--admin-sidebar);
+  bottom: -0.75rem;
+  border-top-right-radius: 0.75rem;
+  box-shadow: 0.45rem -0.45rem 0 0.45rem var(--admin-active-pill);
 }
 
 .admin-nav-link[data-collapsed="true"] .admin-nav-pill {
