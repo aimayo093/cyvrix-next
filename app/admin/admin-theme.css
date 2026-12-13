@@ -427,17 +427,22 @@
 }
 
 .admin-sidebar-nav {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--admin-sidebar-text) 24%, transparent) transparent;
+  scrollbar-width: none;
 }
 
 .admin-sidebar-nav::-webkit-scrollbar {
-  width: 4px;
+  display: none;
 }
 
-.admin-sidebar-nav::-webkit-scrollbar-thumb {
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--admin-sidebar-text) 24%, transparent);
+/* The fade is the persistent scroll affordance. The nav reserves 24px of
+   bottom padding, so the last item can scroll clear of it. */
+.admin-nav-fade {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 1.5rem;
+  pointer-events: none;
+  background: linear-gradient(to top, var(--admin-sidebar), transparent);
 }
 
 .admin-nav-link {
