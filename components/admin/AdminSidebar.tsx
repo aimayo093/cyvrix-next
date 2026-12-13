@@ -246,41 +246,47 @@ export function AdminSidebar({
         </div>
       </div>
 
-      <nav aria-label="Admin" className="admin-sidebar-nav flex-1 space-y-4 overflow-y-auto overflow-x-hidden px-3 py-1">
-        {ADMIN_NAV.map((group) => (
-          <div key={group.group} className="space-y-0.5">
-            {collapsed ? (
-              <div className="mx-2 my-2 h-px bg-white/10" aria-hidden="true" />
-            ) : (
-              <p className="px-3 pb-1 text-[9px] font-black uppercase tracking-[0.2em] text-[var(--admin-sidebar-muted)]">
-                {group.group}
-              </p>
-            )}
-            {group.primary.map((item) => renderItem(item, linkIndex++))}
-            {group.more && (
-              <>
-                {showMore && group.more.map((item) => renderItem(item, linkIndex++))}
-                {!collapsed && (
-                  <button
-                    type="button"
-                    onClick={toggleMore}
-                    aria-expanded={showMore}
-                    className="admin-nav-link w-full"
-                  >
-                    <span className="admin-nav-icon">
-                      <ChevronDown
-                        className={`h-4 w-4 transition-transform ${showMore ? "rotate-180" : ""}`}
-                        aria-hidden="true"
-                      />
-                    </span>
-                    <span className="truncate">{showMore ? "Fewer pages" : `${group.more.length} more pages`}</span>
-                  </button>
-                )}
-              </>
-            )}
-          </div>
-        ))}
-      </nav>
+      <div className="relative min-h-0 flex-1">
+        <nav
+          aria-label="Admin"
+          className="admin-sidebar-nav h-full space-y-4 overflow-y-auto overflow-x-hidden px-3 pb-6 pt-1"
+        >
+          {ADMIN_NAV.map((group) => (
+            <div key={group.group} className="space-y-0.5">
+              {collapsed ? (
+                <div className="mx-2 my-2 h-px bg-white/10" aria-hidden="true" />
+              ) : (
+                <p className="px-3 pb-1 text-[9px] font-black uppercase tracking-[0.2em] text-[var(--admin-sidebar-muted)]">
+                  {group.group}
+                </p>
+              )}
+              {group.primary.map((item) => renderItem(item, linkIndex++))}
+              {group.more && (
+                <>
+                  {showMore && group.more.map((item) => renderItem(item, linkIndex++))}
+                  {!collapsed && (
+                    <button
+                      type="button"
+                      onClick={toggleMore}
+                      aria-expanded={showMore}
+                      className="admin-nav-link w-full"
+                    >
+                      <span className="admin-nav-icon">
+                        <ChevronDown
+                          className={`h-4 w-4 transition-transform ${showMore ? "rotate-180" : ""}`}
+                          aria-hidden="true"
+                        />
+                      </span>
+                      <span className="truncate">{showMore ? "Fewer pages" : `${group.more.length} more pages`}</span>
+                    </button>
+                  )}
+                </>
+              )}
+            </div>
+          ))}
+        </nav>
+        <div className="admin-nav-fade" aria-hidden="true" />
+      </div>
 
       <div className="mt-auto space-y-0.5 border-t border-white/10 p-3">
         <Link
