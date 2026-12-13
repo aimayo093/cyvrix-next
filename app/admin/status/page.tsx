@@ -37,18 +37,24 @@ async function AdminStatusPageContent() {
   const user = await requireAdmin();
   const canSeeSecurity = canManageSecurityCenter(user.role);
 
+  // seq is the tamper-evident audit chain's indexed insertion order. Ordering
+  // by it walks the unique index backwards and stops at the first match,
+  // instead of sorting the append-only table by the unindexed createdAt.
   const alertQuery = canSeeSecurity
     ? prisma.auditLog.findFirst({
-        where: { action: { in: ["SECURITY_SCAN_ALERT_SENT", "SECURITY_SCAN_ALERT_SKIPPED"] } },
-        orderBy: { createdAt: "desc" },
+        where: {
+          action: { in: ["SECURITY_SCAN_ALERT_SENT", "SECURITY_SCAN_ALERT_SKIPPED"] },
+          seq: { not: null },
+        },
+        orderBy: { seq: "desc" },
         select: { action: true, metadata: true, createdAt: true },
       })
     : Promise.resolve(null);
 
   const [scanQuery, alertResult] = await Promise.allSettled([
     prisma.auditLog.findFirst({
-      where: { action: "SECURITY_SCAN_RUN" },
-      orderBy: { createdAt: "desc" },
+      where: { action: "SECURITY_SCAN_RUN", seq: { not: null } },
+      orderBy: { seq: "desc" },
       select: { metadata: true, createdAt: true },
     }),
     alertQuery,

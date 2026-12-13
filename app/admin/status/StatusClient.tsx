@@ -430,7 +430,13 @@ function AlertDelivery({
             id="alert-delivery-heading"
             className="mt-1 font-outfit text-xl font-black tracking-[-0.02em] text-[var(--admin-text)]"
           >
-            {canSeeSecurity ? (meta ? meta.heading : "No alert event recorded") : "Alert details are restricted"}
+            {!canSeeSecurity
+              ? "Alert details are restricted"
+              : alertReadFailed
+                ? "Alert event could not be read"
+                : meta
+                  ? meta.heading
+                  : "No alert event recorded"}
           </h2>
         </div>
         {canSeeSecurity && meta && (
@@ -519,6 +525,12 @@ function Findings({
   scanReadFailed,
 }: Pick<StatusProps, "result" | "analyst" | "canSeeSecurity" | "scanRecorded" | "scanReadFailed">) {
   const band = analyst ? BAND[analyst.band] : null;
+  // analyst.passing also counts clear account, authentication and compliance
+  // findings, which are not scan checks. Label the scan's own passes instead.
+  const passedChecks =
+    result?.checks.filter(
+      (check) => check.assessed !== false && !check.notApplicable && check.status === "pass",
+    ).length ?? 0;
   const heading = !canSeeSecurity
     ? "Security findings are restricted"
     : !result
@@ -559,7 +571,7 @@ function Findings({
                     : "Findings appear after a completed Security Center scan records a result."
                 : !analyst
                   ? "The scan was readable but could not be analysed. The raw checks remain in the Security Center."
-                  : `${analyst.passing} check${analyst.passing === 1 ? "" : "s"} clear · assessed ${
+                  : `${passedChecks} scan check${passedChecks === 1 ? "" : "s"} clear · assessed ${
                       analyst.freshness.label
                     }. Ordered by severity; not a penetration test or security certification.`}
           </p>
