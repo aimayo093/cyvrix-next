@@ -33,6 +33,13 @@ remain in `../cyvrix-dashboard/` for layout comparison only.
 | `18-notifications-1440.png` | Notifications menu empty state |
 | `19-production-appearance-1440.png` | Appearance Centre served by the production build |
 
+## Premium redesign (December 2026)
+
+The admin shell and dashboard were refined again against the supplied video: curved active
+navigation, a Ctrl-K command bar, a wider 8/4 operations grid, service-performance and priority
+panels, and brand-safe appearance presets. The pre-redesign screenshots in this folder are the
+**before** set; `premium/README.md` records the after captures and the synthetic preview harness.
+
 ## Data
 
 The local database contains the application seed (admin identity, services, FAQs, legal pages,
