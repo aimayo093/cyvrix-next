@@ -256,6 +256,9 @@ check("client is not required to", needsSecondFactor("CLIENT", null), false);
   check("whitespace around the key is trimmed", scanRequestHeaders({ SECURITY_SCAN_BYPASS_KEY: ` ${key}\n` }), { [SCAN_BYPASS_HEADER]: key });
   check("blocked detail says not assessed", firewallBlockedDetail("x", false).startsWith("Not assessed."), true);
   check("blocked detail points at the rule once the key is set", firewallBlockedDetail("x", true).includes("firewall rule"), true);
+  check("blocked detail names the Bypass action", firewallBlockedDetail("x", true).includes("Bypass action"), true);
+  check("blocked detail names the rule order", firewallBlockedDetail("x", true).includes("above every rate-limit rule"), true);
+  check("blocked detail names the trusted site when no header was sent", firewallBlockedDetail("x", false).includes("NEXT_PUBLIC_SITE_URL"), true);
   check("blocked detail reports the real status", firewallBlockedDetail("x", false, 403).includes("HTTP 403"), true);
   check("blocked detail does not invent a status", /HTTP d/.test(firewallBlockedDetail("x", false)), false);
 

@@ -102,6 +102,11 @@ export async function BotProtectionCard() {
         Search engines and other verified bots are let through. For an active attack, Vercel&apos;s Attack Challenge
         Mode challenges every visitor; it is in the Vercel dashboard under Firewall.
       </p>
+      <p className="mt-2 text-[11px] font-medium leading-relaxed text-slate-400">
+        Security Center scans send <code className="font-mono">x-cyvrix-scan-key</code>. If a scan reports a firewall
+        block, that rule in Vercel Firewall must be first, use{" "}
+        <strong className="font-black">Bypass</strong>, and be published.
+      </p>
     </section>
   );
 }

@@ -61,6 +61,10 @@ async function SecurityCenterPageContent({ searchParams }: { searchParams: Promi
   ]);
 
   const settings = parseSecurityCenterSettings(securitySetting?.value);
+  // The Vercel Cron sends CRON_SECRET automatically. The admin can see whether
+  // this deployment received it, so the setup note only appears when it is
+  // genuinely missing rather than on every visit.
+  const cronSecretConfigured = Boolean(process.env.CRON_SECRET?.trim());
   const lastResult = readScanResult(lastScan?.metadata);
   const statusMeta = lastResult ? STATUS_META[lastResult.overallStatus] : null;
   const failures = lastResult?.checks.filter((check) => check.status === "fail") ?? [];
@@ -113,7 +117,12 @@ async function SecurityCenterPageContent({ searchParams }: { searchParams: Promi
             <div className="border-b border-slate-100 px-6 py-4">
               <h2 className="font-outfit font-black text-[#041635]">Automatic Protection Settings</h2>
               <p className="mt-1 text-xs font-semibold text-slate-500">
-                The Vercel daily schedule needs `CRON_SECRET`; alert email also needs a recipient and working email transport. Treat these settings as configuration until a completed scan is recorded below.
+                {settings.automaticScanEnabled
+                  ? cronSecretConfigured
+                    ? "The Vercel daily schedule is authenticated with CRON_SECRET."
+                    : "The Vercel daily schedule needs CRON_SECRET."
+                  : "Automatic background scans are turned off."}{" "}
+                Alert email also needs a recipient and working email transport. Changes apply to the next scan.
               </p>
             </div>
 
@@ -182,9 +191,13 @@ async function SecurityCenterPageContent({ searchParams }: { searchParams: Promi
                 />
               </label>
 
-              <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold leading-relaxed text-amber-800">
-                Set `CRON_SECRET` in Vercel environment variables. Vercel Cron calls `/api/cron/security-scan` daily with `Authorization: Bearer CRON_SECRET`.
-              </div>
+              {settings.automaticScanEnabled && !cronSecretConfigured && (
+                <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold leading-relaxed text-amber-800">
+                  This deployment does not see `CRON_SECRET`. Add it to the Vercel project&apos;s Production
+                  environment variables, then redeploy. Vercel Cron calls `/api/cron/security-scan` daily with
+                  `Authorization: Bearer CRON_SECRET`.
+                </div>
+              )}
 
               <Button type="submit" className="flex items-center gap-2 rounded-xl bg-[#041635] px-6 py-2.5 font-bold text-white hover:bg-[#2691F0]">
                 <Save className="h-4 w-4" />
