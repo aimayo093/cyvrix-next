@@ -694,8 +694,8 @@ function Findings({
           )}
 
           <p className="border-t border-[var(--admin-border)] px-5 py-3 text-[11px] font-semibold leading-relaxed text-[var(--admin-muted)] sm:px-6">
-            Scan checks come from the recorded run. Account-hygiene and authentication findings are read when this
-            page loads, not from the scan timestamp.
+            Scan checks come from the recorded run. Account-hygiene, authentication and compliance findings are
+            calculated when this page loads, not from the scan timestamp.
           </p>
         </>
       )}
