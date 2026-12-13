@@ -148,12 +148,12 @@ const PALETTE_IDS: PaletteId[] = ["cyvrix", "deep", "ice", "slate", "custom"];
  * the closest surviving brand preset, so an existing administrator keeps a
  * deliberate palette instead of silently falling back to the default.
  */
-const LEGACY_PALETTES: Record<string, PaletteId> = {
-  harbour: "cyvrix",
-  terracotta: "deep",
-  runway: "slate",
-  lagoon: "ice",
-};
+const LEGACY_PALETTES = new Map<string, PaletteId>([
+  ["harbour", "cyvrix"],
+  ["terracotta", "deep"],
+  ["runway", "slate"],
+  ["lagoon", "ice"],
+]);
 
 export const FONT_OPTIONS: Array<{ id: FontChoice; name: string; description: string }> = [
   { id: "outfit", name: "Outfit", description: "Geometric display face. Used by the reference headings." },
@@ -313,7 +313,7 @@ export function parseAppearance(raw: string | null | undefined): AppearancePrefe
   const namedPalette = typeof input.palette === "string" ? input.palette : "";
   const palette = PALETTE_IDS.includes(namedPalette as PaletteId)
     ? (namedPalette as PaletteId)
-    : (LEGACY_PALETTES[namedPalette] ?? "cyvrix");
+    : (LEGACY_PALETTES.get(namedPalette) ?? "cyvrix");
   const customRaw = input.custom;
   let custom: AppearanceCustom | null = null;
   // Custom overrides only exist for the Custom palette. A stale cookie that

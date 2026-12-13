@@ -123,7 +123,7 @@ Changed:
 
 - `npx tsc --noEmit` — passed.
 - `npm run lint` — passed.
-- `npm run test:dashboard` — 91/91 passed, including nav coverage in both
+- `npm run test:dashboard` — 93/93 passed, including nav coverage in both
   directions, ticket-priority vocabulary merging, appearance defaults and the
   normalized 7-day period change.
 - `npm run test:appsec` — passed.

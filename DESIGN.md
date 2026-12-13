@@ -54,7 +54,8 @@ Dark-first. There is one accent and it is used sparingly.
 | Emphasis on dark | `text-slate-200` | Body copy that needs slight lift |
 
 **Admin surfaces invert:** white cards on `bg-slate-50`, ink `#0B1F3A`, with the
-same accent. The public site is dark; the admin is light. Do not mix them.
+admin accent `#1678CC` (a separate token from the public `#2691F0`). The public
+site is dark; the admin is light. Do not mix them.
 
 **Semantic colour is separate from the accent.** Emerald for clear, amber for
 attention, rose for failure. These never stand in for the brand blue and the

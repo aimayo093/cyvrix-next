@@ -308,7 +308,7 @@ export async function OperationsHero({ range, reviewHref }: { range: RangeDays; 
     networkPoint(
       "Security",
       securityScore,
-      !viewer.canSeeSecurity ? "Restricted" : securityReadable ? "Latest score" : "Could not be read",
+      !viewer.canSeeSecurity ? "Restricted" : securityData ? "Latest score" : securityReadable ? "No scan yet" : "Could not be read",
       securityScore !== null && securityScore < 85,
     ),
     networkPoint("Website", visitors, "Visitors", false),

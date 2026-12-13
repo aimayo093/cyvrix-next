@@ -246,6 +246,8 @@ check("one widget preference keeps the rest", parseAppearance(JSON.stringify({ d
   workQueue: false,
 });
 check("custom palette without colours falls back", parseAppearance(JSON.stringify({ palette: "custom" })).palette, "cyvrix");
+check("prototype key is not a palette", parseAppearance(JSON.stringify({ palette: "__proto__" })).palette, "cyvrix");
+check("constructor key is not a palette", parseAppearance(JSON.stringify({ palette: "constructor" })).palette, "cyvrix");
 check("motion zero disables animation", motionSeconds(0), 0);
 check("motion slider reaches its maximum", Math.round(motionSeconds(100) * 1000), 360);
 check("motion slider is not inert in the middle", Math.round(motionSeconds(60) * 1000), 264);

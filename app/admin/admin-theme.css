@@ -676,6 +676,7 @@
   --legacy-text-700: #334155;
   --legacy-muted-strong: #475569;
   --legacy-muted: #64748b;
+  --legacy-slate-300: #cbd5e1;
   --tw-ring-offset-color: var(--admin-surface);
 }
 
@@ -690,6 +691,7 @@
   --legacy-text-700: var(--admin-text);
   --legacy-muted-strong: var(--admin-muted);
   --legacy-muted: var(--admin-muted);
+  --legacy-slate-300: color-mix(in srgb, var(--legacy-border) 70%, var(--legacy-muted));
 }
 
 @media (prefers-color-scheme: dark) {
@@ -704,6 +706,7 @@
     --legacy-text-700: var(--admin-text);
     --legacy-muted-strong: var(--admin-muted);
     --legacy-muted: var(--admin-muted);
+    --legacy-slate-300: color-mix(in srgb, var(--legacy-border) 70%, var(--legacy-muted));
   }
 }
 
@@ -763,7 +766,7 @@
 }
 
 .admin-shell .bg-slate-300 {
-  background-color: color-mix(in srgb, var(--legacy-border) 70%, var(--legacy-muted));
+  background-color: var(--legacy-slate-300);
 }
 
 .admin-shell .bg-slate-50\/20,
@@ -791,7 +794,7 @@
 }
 
 .admin-shell .hover\:bg-slate-300:hover {
-  background-color: color-mix(in srgb, var(--legacy-border) 70%, var(--legacy-muted));
+  background-color: var(--legacy-slate-300);
 }
 
 /* Transitional bridge for the 32 legacy CMS pages that still use the old
@@ -869,7 +872,7 @@
 }
 
 .admin-shell .disabled\:bg-slate-300:disabled {
-  background-color: color-mix(in srgb, var(--legacy-border) 70%, var(--legacy-muted));
+  background-color: var(--legacy-slate-300);
 }
 
 .admin-shell .border-\[\#bae6fd\] {
