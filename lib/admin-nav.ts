@@ -48,16 +48,22 @@ export type AdminNavItem = {
 };
 
 export type AdminNavGroup = {
-  group: "Work" | "Website" | "Security" | "Account";
+  group: "Overview" | "Operations" | "Website" | "Security" | "Account";
   primary: AdminNavItem[];
   more?: AdminNavItem[];
 };
 
 export const ADMIN_NAV: AdminNavGroup[] = [
   {
-    group: "Work",
+    group: "Overview",
     primary: [
       { name: "Dashboard", href: "/admin", icon: "today" },
+      { name: "Status", href: "/admin/status", icon: "status" },
+    ],
+  },
+  {
+    group: "Operations",
+    primary: [
       { name: "Enquiries", href: "/admin/leads-crm", icon: "inbox", badge: "enquiries" },
       { name: "Tickets", href: "/admin/ticket-management", icon: "ticket", badge: "tickets" },
       { name: "Clients", href: "/admin/client-management", icon: "building" },
@@ -98,7 +104,6 @@ export const ADMIN_NAV: AdminNavGroup[] = [
     primary: [
       { name: "Security Centre", href: "/admin/security-center", icon: "shield" },
       { name: "Audit log", href: "/admin/audit-logs", icon: "audit" },
-      { name: "Status", href: "/admin/status", icon: "status" },
     ],
   },
   {

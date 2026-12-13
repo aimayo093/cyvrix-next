@@ -43,6 +43,7 @@ import type { AdminBrand } from "@/lib/admin-brand";
 import type { AdminIdentity } from "@/components/admin/AdminHeaderMenus";
 import { ADMIN_NAV, isInMore, type AdminNavIcon, type AdminNavItem } from "@/lib/admin-nav";
 import { useAdminAppearance } from "@/components/admin/appearance/AdminAppearanceProvider";
+import { motionSeconds } from "@/lib/admin-appearance";
 
 const ICONS: Record<AdminNavIcon, LucideIcon> = {
   today: LayoutDashboard,
@@ -108,8 +109,9 @@ export type BadgeSlots = { enquiries: React.ReactNode; tickets: React.ReactNode;
  * The admin navigation. Used twice by AdminLayoutClient: docked at `lg` and up
  * (collapsible to icons), and inside the off-canvas drawer below that.
  *
- * The selected item is an off-white pill with an accent dot. Framer Motion's
- * shared layout id slides the pill between items instead of redrawing it.
+ * The selected item is an off-white tab that reaches the sidebar edge, with
+ * concave notches above and below. Framer Motion's shared layout id slides the
+ * tab between items instead of redrawing it.
  */
 export function AdminSidebar({
   pathname,
@@ -120,6 +122,7 @@ export function AdminSidebar({
   onNavigate,
   brand,
   identity,
+  layoutId = "admin-active-nav",
 }: {
   pathname: string;
   activeHref: string | null;
@@ -129,6 +132,8 @@ export function AdminSidebar({
   onNavigate?: () => void;
   brand: AdminBrand;
   identity: AdminIdentity;
+  /** Unique per mounted sidebar so docked and drawer pills never merge. */
+  layoutId?: string;
 }) {
   const [moreOpen, setMoreOpen] = React.useState<boolean | null>(null);
   const { preferences } = useAdminAppearance();
@@ -151,9 +156,7 @@ export function AdminSidebar({
   };
 
   const duration =
-    reduced || preferences.reducedMotion || preferences.motion === 0
-      ? 0
-      : Math.max(0.16, preferences.motion / 1000);
+    reduced || preferences.reducedMotion ? 0 : motionSeconds(preferences.motion);
 
   const renderItem = (item: AdminNavItem, index: number) => {
     const Icon = ICONS[item.icon];
@@ -166,13 +169,14 @@ export function AdminSidebar({
         title={collapsed ? item.name : undefined}
         aria-current={active ? "page" : undefined}
         data-active={active ? "true" : undefined}
+        data-collapsed={collapsed ? "true" : undefined}
         onClick={onNavigate}
         className={`admin-nav-link ${collapsed ? "justify-center !px-0" : ""}`}
       >
         {active && (
           <motion.span
-            layoutId="admin-active-nav"
-            className={`admin-nav-pill ${collapsed ? "rounded-xl" : ""}`}
+            layoutId={layoutId}
+            className="admin-nav-pill"
             transition={{ duration, ease: [0.16, 1, 0.3, 1] }}
           />
         )}
@@ -184,8 +188,9 @@ export function AdminSidebar({
         ) : (
           <span className="relative z-10 truncate">{item.name}</span>
         )}
-        {!collapsed && item.badge && <span className="relative z-10 ml-auto">{badges[item.badge]}</span>}
-        {!collapsed && active && <span className="admin-nav-accent-dot relative z-10" aria-hidden="true" />}
+        {!collapsed && item.badge && (
+          <span className={`relative z-10 ml-auto ${active ? "mr-3" : ""}`}>{badges[item.badge]}</span>
+        )}
       </Link>
     );
   };

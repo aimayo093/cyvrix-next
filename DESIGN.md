@@ -53,8 +53,9 @@ Dark-first. There is one accent and it is used sparingly.
 | Muted | `text-slate-500` | Legal lines, timestamps, disclaimers |
 | Emphasis on dark | `text-slate-200` | Body copy that needs slight lift |
 
-**Admin surfaces invert:** white cards on `bg-slate-50`, ink `#041635`, with the
-same accent. The public site is dark; the admin is light. Do not mix them.
+**Admin surfaces invert:** white cards on `bg-slate-50`, ink `#0B1F3A`, with the
+admin accent `#1678CC` (a separate token from the public `#2691F0`). The public
+site is dark; the admin is light. Do not mix them.
 
 **Semantic colour is separate from the accent.** Emerald for clear, amber for
 attention, rose for failure. These never stand in for the brand blue and the
@@ -169,6 +170,11 @@ bars), where it is `shadow-2xl shadow-black/50`.
 The codebase currently has strays at `md` and `lg` — bring them onto the scale
 rather than adding another step.
 
+**Admin exception.** The authenticated admin workspace uses a 20px card radius
+(`--admin-radius`, adjustable 8–24px in Appearance) because it is the reference
+dashboard's card geometry. It is scoped to `.admin-shell`; it is a documented
+token, not a public-site radius step.
+
 ---
 
 ## 7. Guardrails
@@ -180,7 +186,7 @@ rather than adding another step.
   `docs/DECISIONS.md`.
 - Put a `<label>` next to an input without `htmlFor` and a matching `id`.
 - Nest a bordered card inside a bordered card.
-- Add a fifth corner radius.
+- Add a fifth corner radius outside the documented admin `--admin-radius` token.
 - Use emoji as section markers.
 - Use `font-black` on running body copy.
 - Add a transition without letting `prefers-reduced-motion` reduce it.
@@ -230,6 +236,40 @@ rather than disappearing, so state still changes but stops moving.
 
 ---
 
+## 10. Admin workspace (premium redesign)
+
+The admin is an **Operate** surface: the task leads, the brand lives in the
+details. It is light-first with a dark navy frame.
+
+- **Shell.** 244px sidebar, 76px collapsed, 68px header, 20px card radius
+  (admin-only exception, adjustable 8–24px), 16px card gap, 24-32px content
+  padding. The active navigation item is a light tab that reaches the sidebar
+  edge with concave dark notches above and below.
+  It glides between items with Framer Motion; the mobile drawer keeps its focus
+  trap and `inert` background.
+- **Surfaces.** Workspace `#F1F5F9`, cards `#FFFFFF`, border `#DCE4EF`, muted
+  `#64748B`, ink `#0B1F3A`, sidebar `#041635`, accent `#1678CC`. Dark mode:
+  workspace `#08111F`, card `#101A2E`, border `#22324B`, text `#F2F7FF`, with
+  brighter success/error/info tokens for contrast.
+- **Command bar.** A real search over the admin routes and actions, with
+  `Ctrl/Cmd+K`, keyboard options and honest “pages only” wording. It never
+  claims to search records that each module owns.
+- **Dashboard.** A 12-column grid: 8-column service-topology card, 4-column
+  2×2 KPI stack, then service performance/activity and queue/business pulse.
+  The topology uses real counts; there is no map because the app has no
+  geographic data. Unavailable values are “—”, never zero.
+- **Appearance.** Theme, four blue/navy/white/black brand presets, custom
+  colours, type, density, radius, sidebar width, shadow, motion, reduced motion
+  and dashboard-widget visibility. Preferences are per user, per browser, in
+  the existing `cyvrix_admin_appearance_<userId>` cookie.
+- **Scope.** Only existing routes and real data. The proposed asset, incident,
+  network-monitoring, field-engineering, project, contract, SLA, billing, team,
+  integration and Nexus modules do not exist in this repository and are not
+  linked. Legacy CMS pages inherit the shell and token bridge; a deep table and
+  form redesign is a separate phase.
+
+---
+
 ## Agent prompt
 
 > Follow `DESIGN.md` in the project root. Dark UI on `#020817`, one accent
@@ -238,3 +278,6 @@ rather than disappearing, so state still changes but stops moving.
 > xl, 2xl, 3xl, full. Every input needs a real label with `htmlFor`. Every
 > interactive element needs a visible `focus-visible` ring. No claim goes on the
 > page that cannot be evidenced — `npm run check:claims` will fail the build.
+> The authenticated `/admin` workspace is the exception: it is light-first on
+> `#F1F5F9` with its own tokens and radius in section 10; do not apply the dark
+> public-site palette there.

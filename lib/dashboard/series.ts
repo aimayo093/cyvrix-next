@@ -30,6 +30,24 @@ export function seriesTotal(series: DayCount[]): number {
   return series.reduce((sum, point) => sum + point.count, 0);
 }
 
+/**
+ * Average-daily change between the two halves of a series.
+ *
+ * The halves can have different lengths (7 days splits 3/4), so each average is
+ * divided by its own length. Comparing the sums would report a steady series as
+ * +33% or +25%.
+ */
+export function halfPeriodChange(values: number[]): number | null {
+  if (values.length < 4) return null;
+  const half = Math.floor(values.length / 2);
+  const first = values.slice(0, half);
+  const second = values.slice(half);
+  const firstAverage = first.reduce((sum, value) => sum + value, 0) / first.length;
+  const secondAverage = second.reduce((sum, value) => sum + value, 0) / second.length;
+  if (firstAverage === 0) return null;
+  return Math.round(((secondAverage - firstAverage) / firstAverage) * 100);
+}
+
 const round = (value: number) => Number(value.toFixed(1));
 
 /**

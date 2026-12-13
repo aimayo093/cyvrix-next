@@ -1,12 +1,16 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { formatDistanceToNow } from "date-fns";
 import {
   Activity,
   AlertCircle,
+  ArrowDownRight,
   ArrowRight,
   ArrowUpRight,
   Bot,
+  Building2,
   CheckCircle2,
+  CircleUserRound,
   Clock3,
   FileText,
   Globe2,
@@ -16,18 +20,31 @@ import {
   ShieldAlert,
   ShieldCheck,
   Sparkles,
-  TrendingUp,
+  type LucideIcon,
 } from "lucide-react";
+import { PRIORITY_BUCKETS, type PriorityBucket } from "@/lib/dashboard/priority";
 import { loadRecentActivity, loadWebsiteActivity } from "@/lib/dashboard/loaders";
 import { summarySentence, type QueueKind } from "@/lib/dashboard/queue";
-import { seriesTotal, type DayCount } from "@/lib/dashboard/series";
+import { halfPeriodChange, seriesTotal, type DayCount } from "@/lib/dashboard/series";
 import { ageLabel, greeting, type RangeDays } from "@/lib/dashboard/time";
-import { todayDrafts, todayQueue, todaySecurity, todayTiles, todayTraffic, todayViewer } from "./data";
+import {
+  todayActiveClients,
+  todayDrafts,
+  todayOverdue,
+  todayQueue,
+  todaySecurity,
+  todayTicketPriorities,
+  todayTiles,
+  todayTraffic,
+  todayViewer,
+} from "./data";
+import { RefreshButton } from "./RefreshButton";
 
 const number = (value: number | null | undefined) =>
   typeof value === "number" && Number.isFinite(value) ? value.toLocaleString("en-GB") : "—";
 
-const display = (value: number | null | undefined) => (typeof value === "number" && Number.isFinite(value) ? number(value) : "—");
+const display = (value: number | null | undefined) =>
+  typeof value === "number" && Number.isFinite(value) ? number(value) : "—";
 
 function PanelError({ what }: { what: string }) {
   return (
@@ -50,8 +67,8 @@ function Sparkline({
   fill?: boolean;
 }) {
   if (values.length === 0) return null;
-  const width = 100;
-  const height = 28;
+  const width = 120;
+  const height = 30;
   const max = Math.max(1, ...values);
   const min = Math.min(...values);
   const span = Math.max(1, max - min);
@@ -63,7 +80,7 @@ function Sparkline({
   const line = points.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(" ");
   const area = `0,${height} ${line} ${width},${height}`;
   return (
-    <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" className="mt-3 h-8 w-full" role="img" aria-label={label}>
+    <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" className="mt-2 h-8 w-full" role="img" aria-label={label}>
       {fill && <polygon points={area} fill={color} opacity="0.1" />}
       <polyline
         points={line}
@@ -77,6 +94,31 @@ function Sparkline({
         className="admin-chart-line"
       />
     </svg>
+  );
+}
+
+function ChangeLine({
+  change,
+  label,
+  dark = false,
+}: {
+  change: number | null;
+  label: string;
+  dark?: boolean;
+}) {
+  if (change === null) return null;
+  const Icon = change > 0 ? ArrowUpRight : change < 0 ? ArrowDownRight : Activity;
+  return (
+    <p
+      className={`mt-1 inline-flex items-center gap-1 text-[10px] font-bold ${
+        dark ? "text-[var(--admin-sidebar-muted)]" : "text-[var(--admin-muted)]"
+      }`}
+    >
+      <Icon className="h-3 w-3" aria-hidden="true" />
+      {change > 0 ? "+" : ""}
+      {change}%
+      <span className="font-semibold opacity-80">{label}</span>
+    </p>
   );
 }
 
@@ -96,19 +138,22 @@ export async function DashboardHeader() {
     month: "long",
     timeZone: "Europe/London",
   }).format(now);
+  const summary = queue.ok ? summarySentence(queue.data, now) : "The work queue could not be read.";
+
   return (
     <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0">
         <p className="admin-eyebrow">{date}</p>
-        <h1 className="admin-title mt-1">{greeting(now, viewer.name)}</h1>
+        <h1 className="admin-title mt-1">Operations dashboard</h1>
         <p className="admin-subtitle mt-1 max-w-2xl">
-          {queue.ok ? summarySentence(queue.data, now) : "The live work queue could not be read."}
+          {greeting(now, viewer.name)}{viewer.name ? "." : ""} {summary}
         </p>
       </div>
       <div className="flex shrink-0 items-center gap-2">
+        <RefreshButton />
         <span className="admin-pill">
           <span className="h-1.5 w-1.5 rounded-full bg-[var(--admin-success)]" aria-hidden="true" />
-          Live workspace
+          Workspace snapshot
         </span>
       </div>
     </header>
@@ -123,13 +168,14 @@ function networkPoint(label: string, value: number | null, note: string, attenti
 
 function NetworkGraph({ nodes }: { nodes: HeroNode[] }) {
   const positions = [
-    { x: 72, y: 82 },
-    { x: 448, y: 76 },
-    { x: 458, y: 218 },
-    { x: 272, y: 276 },
-    { x: 78, y: 220 },
+    { x: 120, y: 45 },
+    { x: 90, y: 120 },
+    { x: 120, y: 195 },
+    { x: 780, y: 45 },
+    { x: 810, y: 120 },
+    { x: 780, y: 195 },
   ];
-  const centre = { x: 264, y: 150 };
+  const centre = { x: 450, y: 120 };
   const summary = nodes
     .map((node) => `${node.label}: ${node.value === null ? "unavailable" : node.value}`)
     .join(". ");
@@ -137,15 +183,18 @@ function NetworkGraph({ nodes }: { nodes: HeroNode[] }) {
   return (
     <div className="relative">
       <svg
-        viewBox="0 0 540 310"
-        className="h-auto max-h-[250px] w-full min-w-[340px] lg:max-h-none"
+        viewBox="0 0 900 240"
+        preserveAspectRatio="xMidYMid meet"
+        className="h-[240px] w-full"
         role="img"
-        aria-label={`Operations network. ${summary}.`}
+        aria-label={`Service topology. ${summary}.`}
       >
+        <circle cx={centre.x} cy={centre.y} r="72" fill="none" stroke="var(--admin-sidebar-text)" strokeOpacity="0.08" />
+        <circle cx={centre.x} cy={centre.y} r="48" fill="none" stroke="var(--admin-accent)" strokeOpacity="0.18" />
         {nodes.map((node, index) => {
           const position = positions[index] ?? positions[0];
           const midX = (centre.x + position.x) / 2;
-          const midY = (centre.y + position.y) / 2 - (index % 2 === 0 ? 28 : 18);
+          const midY = (centre.y + position.y) / 2 - (index % 2 === 0 ? 26 : 16);
           return (
             <path
               key={`path-${node.label}`}
@@ -158,8 +207,8 @@ function NetworkGraph({ nodes }: { nodes: HeroNode[] }) {
           );
         })}
 
-        <circle cx={centre.x} cy={centre.y} r="38" fill="none" stroke="var(--admin-accent)" strokeOpacity="0.24" />
-        <circle cx={centre.x} cy={centre.y} r="25" fill="var(--admin-accent)" />
+        <circle cx={centre.x} cy={centre.y} r="27" fill="var(--admin-accent)" />
+        <circle cx={centre.x} cy={centre.y} r="39" fill="none" stroke="var(--admin-accent)" strokeOpacity="0.24" />
         <text x={centre.x} y={centre.y + 3} textAnchor="middle" fontSize="10" fontWeight="900" fill="var(--admin-accent-contrast)">
           CYVRIX
         </text>
@@ -209,19 +258,22 @@ function NetworkGraph({ nodes }: { nodes: HeroNode[] }) {
 function HeroStat({ label, value, note, href }: { label: string; value: number | null; note: string; href?: string }) {
   const body = (
     <>
-      <p className="text-[9px] font-black uppercase tracking-[0.14em] text-[var(--admin-sidebar-muted)]">{label}</p>
-      <p className="mt-1 font-outfit text-xl font-black tabular-nums text-[var(--admin-sidebar-text)]">{display(value)}</p>
-      <p className="mt-0.5 flex items-center gap-1 text-[10px] font-semibold text-[var(--admin-sidebar-muted)]">
+      <p className="text-[9px] font-black uppercase tracking-[0.16em] text-[var(--admin-sidebar-muted)]">{label}</p>
+      <p className="mt-1 font-outfit text-3xl font-black tabular-nums leading-none text-[var(--admin-sidebar-text)]">
+        {display(value)}
+      </p>
+      <p className="mt-1 flex items-center gap-1 text-[10px] font-semibold text-[var(--admin-sidebar-muted)]">
         {note}
         {href && <ArrowUpRight className="h-3 w-3 opacity-0 transition-opacity group-hover:opacity-100" aria-hidden="true" />}
       </p>
     </>
   );
-  const className =
-    "group rounded-xl border border-white/10 bg-white/[0.055] p-3 transition-colors hover:border-[var(--admin-accent)]/50 hover:bg-white/[0.08] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--admin-accent)]";
-  if (!href) return <div className={className}>{body}</div>;
+  if (!href) return <div className="min-w-0">{body}</div>;
   return (
-    <Link href={href} className={className}>
+    <Link
+      href={href}
+      className="group min-w-0 rounded-xl transition-colors hover:bg-white/[0.04] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--admin-accent)]"
+    >
       {body}
     </Link>
   );
@@ -229,28 +281,43 @@ function HeroStat({ label, value, note, href }: { label: string; value: number |
 
 export async function OperationsHero({ range, reviewHref }: { range: RangeDays; reviewHref: string }) {
   const viewer = await todayViewer();
-  const [queue, tiles, traffic, security, drafts] = await Promise.all([
-    todayQueue(),
+  const [clients, overdueResult, tiles, traffic, security, drafts] = await Promise.all([
+    todayActiveClients(),
+    todayOverdue(),
     todayTiles(range),
     todayTraffic(range),
     viewer.canSeeSecurity ? todaySecurity() : Promise.resolve(null),
     todayDrafts(),
   ]);
   const data = tiles.ok ? tiles.data : null;
+  const activeClients = clients.ok ? clients.data : null;
   const newEnquiries = data?.enquiries.total ?? null;
   const openTickets = data?.openTickets.now ?? null;
-  const overdue = queue.ok ? queue.data.filter((item) => item.kind === "overdue").length : null;
-  const securityScore = viewer.canSeeSecurity && security?.ok && security.data ? security.data.score : null;
+  const overdue = overdueResult.ok ? overdueResult.data : null;
+  const securityReadable = viewer.canSeeSecurity && security?.ok === true;
+  const securityData = securityReadable ? security.data : null;
+  const securityScore = securityData?.score ?? null;
   const visitors = traffic.state === "ok" ? traffic.traffic.visitors : null;
   const draftCount = drafts;
   const attention = overdue !== null && overdue > 0;
 
   const nodes = [
     networkPoint("Enquiries", newEnquiries, "New enquiries", false),
+    networkPoint("Clients", activeClients, "Active clients", false),
     networkPoint("Tickets", openTickets, "Open tickets", attention),
-    networkPoint("Security", securityScore, viewer.canSeeSecurity ? "Latest score" : "Restricted", false),
+    networkPoint(
+      "Security",
+      securityScore,
+      !viewer.canSeeSecurity ? "Restricted" : securityData ? "Latest score" : securityReadable ? "No scan yet" : "Could not be read",
+      securityScore !== null && securityScore < 85,
+    ),
     networkPoint("Website", visitors, "Visitors", false),
-    networkPoint("AI drafts", draftCount, draftCount === null ? "Could not be read" : "Waiting for review", false),
+    networkPoint(
+      "AI drafts",
+      draftCount,
+      draftCount === null ? "Could not be read" : "Waiting for review",
+      false,
+    ),
   ];
 
   return (
@@ -267,33 +334,56 @@ export async function OperationsHero({ range, reviewHref }: { range: RangeDays; 
       <div className="relative">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <p className="admin-eyebrow text-[var(--admin-sidebar-muted)]">Group operations</p>
-            <h2 id="operations-hero-heading" className="mt-1 font-outfit text-2xl font-black tracking-[-0.03em] text-[var(--admin-sidebar-text)]">
-              Here is the business.
+            <p className="admin-eyebrow text-[var(--admin-sidebar-muted)]">Operations intelligence</p>
+            <h2
+              id="operations-hero-heading"
+              className="mt-1 font-outfit text-2xl font-black tracking-[-0.03em] text-[var(--admin-sidebar-text)]"
+            >
+              Network and service overview
             </h2>
             <p className="mt-1 max-w-xl text-xs font-medium leading-relaxed text-[var(--admin-sidebar-muted)]">
-              Live counts from the work queue, security centre, website analytics and the AI draft review queue.
+              A current view of the client book, service queue, security posture, website and AI review queue.
             </p>
           </div>
-          <span className="admin-chip border border-white/10 bg-white/[0.06] text-[var(--admin-sidebar-text)]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[var(--admin-accent)]" aria-hidden="true" />
-            Last {range} days
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            {viewer.canSeeSecurity && (
+              <span className="admin-chip border border-white/10 bg-white/[0.06] text-[var(--admin-sidebar-text)]">
+                <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+                Security {display(securityScore)}
+              </span>
+            )}
+            <span className="admin-chip border border-white/10 bg-white/[0.06] text-[var(--admin-sidebar-text)]">
+              <span className="h-1.5 w-1.5 rounded-full bg-[var(--admin-accent)]" aria-hidden="true" />
+              Last {range} days
+            </span>
+          </div>
         </div>
 
-        <div className="mt-5 grid items-center gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-          <div className="order-2 hidden sm:block lg:order-1">
-            <NetworkGraph nodes={nodes} />
-          </div>
-          <div className="order-1 grid grid-cols-2 gap-2 lg:order-2">
-            <HeroStat label="New enquiries" value={newEnquiries} note={`Last ${range} days`} href="/admin/leads-crm" />
-            <HeroStat label="Open tickets" value={openTickets} note="Staff queue" href="/admin/ticket-management" />
-            <HeroStat label="Overdue" value={overdue} note={attention ? "Needs attention today" : "Nothing overdue"} href={reviewHref} />
+        <div className="mt-4 hidden sm:block">
+          <NetworkGraph nodes={nodes} />
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-4 border-t border-white/10 pt-4 sm:grid-cols-3 sm:divide-x sm:divide-white/10">
+          <HeroStat
+            label="Active clients"
+            value={activeClients}
+            note={clients.ok ? "Client book" : "Could not be read"}
+            href="/admin/client-management"
+          />
+          <div className="sm:pl-5">
             <HeroStat
-              label="Security score"
-              value={securityScore}
-              note={viewer.canSeeSecurity ? "Latest scan" : "Restricted"}
-              href={viewer.canSeeSecurity ? "/admin/security-center" : undefined}
+              label="Open tickets"
+              value={openTickets}
+              note={data ? `${seriesTotal(data.openTickets.daily)} opened · ${overdue ?? "—"} overdue` : "Could not be read"}
+              href="/admin/ticket-management"
+            />
+          </div>
+          <div className="sm:pl-5">
+            <HeroStat
+              label="Overdue"
+              value={overdue}
+              note={overdue === null ? "Could not be read" : attention ? "Needs attention today" : "Nothing overdue"}
+              href={reviewHref}
             />
           </div>
         </div>
@@ -312,7 +402,7 @@ export async function OperationsHero({ range, reviewHref }: { range: RangeDays; 
             AI drafts{draftCount ? ` · ${draftCount}` : ""}
           </Link>
           <p className="ml-auto hidden text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--admin-sidebar-muted)] sm:block">
-            Genuine workspace data
+            Request-time workspace data
           </p>
         </div>
       </div>
@@ -330,64 +420,108 @@ function MetricCard({
   tone = "light",
   index,
   trendLabel,
+  status,
+  change,
+  changeLabel,
 }: {
   label: string;
   value: number | null;
   series: number[];
-  note: React.ReactNode;
+  note: ReactNode;
   href?: string;
-  icon: typeof Inbox;
+  icon: LucideIcon;
   tone?: "light" | "dark";
   index: number;
   trendLabel: string;
+  status: string;
+  change: number | null;
+  changeLabel: string;
 }) {
   const dark = tone === "dark";
   const body = (
     <>
-      <div className="flex items-center gap-2">
+      <div className="flex items-start justify-between gap-2">
         <span
-          className={`flex h-8 w-8 items-center justify-center rounded-full ${
+          className={`flex h-9 w-9 items-center justify-center rounded-xl ${
             dark ? "bg-white/10 text-[var(--admin-accent)]" : "bg-[var(--admin-surface-2)] text-[var(--admin-accent)]"
           }`}
         >
           <Icon className="h-4 w-4" aria-hidden="true" />
         </span>
-        <p className={`text-[10px] font-black uppercase tracking-[0.13em] ${dark ? "text-[var(--admin-sidebar-muted)]" : "text-[var(--admin-muted)]"}`}>
-          {label}
-        </p>
+        <span
+          className={`admin-chip ${
+            dark ? "border border-white/10 bg-white/[0.06] text-[var(--admin-sidebar-text)]" : "admin-chip-sage"
+          }`}
+        >
+          {status}
+        </span>
       </div>
-      <p className={`mt-2 font-outfit text-3xl font-black tabular-nums ${dark ? "text-[var(--admin-sidebar-text)]" : "text-[var(--admin-text)]"}`}>
+      <p
+        className={`mt-3 text-[10px] font-black uppercase tracking-[0.14em] ${
+          dark ? "text-[var(--admin-sidebar-muted)]" : "text-[var(--admin-muted)]"
+        }`}
+      >
+        {label}
+      </p>
+      <p
+        className={`mt-1 font-outfit text-3xl font-black tabular-nums leading-none ${
+          dark ? "text-[var(--admin-sidebar-text)]" : "text-[var(--admin-text)]"
+        }`}
+      >
         {display(value)}
       </p>
+      <ChangeLine change={change} label={changeLabel} dark={dark} />
       <Sparkline values={series} label={trendLabel} color={dark ? "var(--admin-accent)" : "var(--admin-chart-1)"} />
-      <p className={`mt-1 text-[11px] font-semibold leading-snug ${dark ? "text-[var(--admin-sidebar-muted)]" : "text-[var(--admin-muted)]"}`}>{note}</p>
+      <p
+        className={`mt-auto pt-1 text-[10px] font-semibold leading-snug ${
+          dark ? "text-[var(--admin-sidebar-muted)]" : "text-[var(--admin-muted)]"
+        }`}
+      >
+        {note}
+      </p>
     </>
   );
-  const className = `${dark ? "admin-card-dark" : "admin-card"} admin-card-pad admin-rise block transition-transform hover:-translate-y-0.5`;
+  const className = `${dark ? "admin-card-dark" : "admin-card"} admin-card-pad admin-rise flex min-h-[196px] flex-col transition-transform hover:-translate-y-0.5`;
   const style = { animationDelay: `${index * 45}ms` };
   if (!href) return <div className={className} style={style}>{body}</div>;
   return (
-    <Link href={href} className={`${className} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--admin-accent)]`} style={style}>
+    <Link
+      href={href}
+      className={`${className} focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--admin-accent)]`}
+      style={style}
+    >
       {body}
     </Link>
   );
 }
 
 export async function MetricGrid({ range }: { range: RangeDays }) {
-  const [tiles, traffic, viewer] = await Promise.all([todayTiles(range), todayTraffic(range), todayViewer()]);
+  const [tiles, traffic, viewer, overdueResult, drafts] = await Promise.all([
+    todayTiles(range),
+    todayTraffic(range),
+    todayViewer(),
+    todayOverdue(),
+    todayDrafts(),
+  ]);
   const data = tiles.ok ? tiles.data : null;
-  const drafts = await todayDrafts();
+  const overdue = overdueResult.ok ? overdueResult.data : null;
   const trafficNote =
     traffic.state === "not_configured"
-      ? "Not connected"
+      ? "Vercel Analytics is not connected"
       : traffic.state === "unavailable"
-        ? "Analytics unavailable"
+        ? "Vercel Analytics is unavailable"
         : traffic.traffic.availableDays === 0
           ? "No visits recorded yet"
           : `Vercel Analytics · ${traffic.traffic.availableDays} days available`;
+  const securityHistory = data?.security.history ?? [];
+  const previousScore = securityHistory.length > 1 ? securityHistory[securityHistory.length - 2] : null;
+  const scoreChange =
+    data?.security.score != null && previousScore != null && previousScore !== 0
+      ? Math.round(((data.security.score - previousScore) / previousScore) * 100)
+      : null;
 
   return (
-    <div className="grid grid-cols-1 gap-[var(--admin-gap)] sm:grid-cols-2">
+    <div className="grid content-start grid-cols-1 gap-[var(--admin-gap)] sm:grid-cols-2">
       <MetricCard
         label="New enquiries"
         value={data?.enquiries.total ?? null}
@@ -397,28 +531,37 @@ export async function MetricGrid({ range }: { range: RangeDays }) {
         icon={Inbox}
         index={0}
         trendLabel={`Enquiries per day over ${range} days`}
+        status="Period"
+        change={data ? halfPeriodChange(data.enquiries.daily.map((day) => day.count)) : null}
+        changeLabel="vs first half"
       />
       <MetricCard
         label="Open tickets"
         value={data?.openTickets.now ?? null}
         series={data ? data.openTickets.daily.map((day) => day.count) : []}
-        note={data ? "Now · opened per day" : "Could not be read"}
+        note={data ? `${seriesTotal(data.openTickets.daily)} opened · ${overdue ?? "—"} overdue` : "Could not be read"}
         href="/admin/ticket-management"
         icon={MessageSquare}
         index={1}
         trendLabel={`Tickets opened per day over ${range} days`}
+        status="Now"
+        change={null}
+        changeLabel=""
       />
       {viewer.canSeeSecurity ? (
         <MetricCard
           label="Security score"
           value={data?.security.score ?? null}
-          series={data && data.security.history.length > 1 ? data.security.history : []}
-          note={!data ? "Could not be read" : data.security.score === null ? "No scan in this period" : "Latest scan"}
+          series={securityHistory.length > 1 ? securityHistory : []}
+          note={!data ? "Could not be read" : data.security.score === null ? "No scan in this period" : "Latest completed scan"}
           href="/admin/security-center"
           icon={ShieldCheck}
           tone="dark"
           index={2}
           trendLabel={`Security score of each scan over ${range} days`}
+          status="Latest"
+          change={scoreChange}
+          changeLabel="vs previous scan"
         />
       ) : (
         <MetricCard
@@ -431,6 +574,9 @@ export async function MetricGrid({ range }: { range: RangeDays }) {
           tone="dark"
           index={2}
           trendLabel="AI drafts waiting for review"
+          status="Review"
+          change={null}
+          changeLabel=""
         />
       )}
       <MetricCard
@@ -442,6 +588,9 @@ export async function MetricGrid({ range }: { range: RangeDays }) {
         icon={Globe2}
         index={3}
         trendLabel={`Website visitors per day over ${range} days`}
+        status="Analytics"
+        change={traffic.state === "ok" ? halfPeriodChange(traffic.traffic.daily.map((day) => day.count)) : null}
+        changeLabel="vs first half"
       />
     </div>
   );
@@ -487,6 +636,7 @@ export async function WorkQueuePanel({ limit = 8 }: { limit?: number }) {
                   {item.detail && <span className="block truncate text-xs font-medium text-[var(--admin-muted)]">{item.detail}</span>}
                 </span>
                 <span className="shrink-0 text-[10px] font-bold tabular-nums text-[var(--admin-muted)]">{ageLabel(item.since, new Date())}</span>
+                <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[var(--admin-muted)]" aria-hidden="true" />
               </Link>
             </li>
           ))}
@@ -515,7 +665,7 @@ function PulseRow({
   href,
   tone = "info",
 }: {
-  icon: typeof ShieldCheck;
+  icon: LucideIcon;
   label: string;
   value: string;
   note: string;
@@ -537,7 +687,10 @@ function PulseRow({
   );
   if (!href) return <div className="flex items-center gap-2.5 py-2">{body}</div>;
   return (
-    <Link href={href} className="flex items-center gap-2.5 rounded-xl py-2 transition-colors hover:bg-[var(--admin-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--admin-accent)]">
+    <Link
+      href={href}
+      className="flex items-center gap-2.5 rounded-xl py-2 transition-colors hover:bg-[var(--admin-surface-2)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--admin-accent)]"
+    >
       {body}
     </Link>
   );
@@ -545,18 +698,34 @@ function PulseRow({
 
 export async function OperationalPulse({ range }: { range: RangeDays }) {
   const viewer = await todayViewer();
-  const [security, drafts, traffic, tiles, activity] = await Promise.all([
+  const [security, drafts, traffic, tiles, activity, clients] = await Promise.all([
     viewer.canSeeSecurity ? todaySecurity() : Promise.resolve(null),
     todayDrafts(),
     todayTraffic(range),
     todayTiles(range),
     loadWebsiteActivity(),
+    todayActiveClients(),
   ]);
   const data = tiles.ok ? tiles.data : null;
-  const securityData = viewer.canSeeSecurity && security?.ok ? security.data : null;
+  const securityReadable = viewer.canSeeSecurity && security?.ok === true;
+  const securityData = securityReadable ? security.data : null;
   const score = securityData?.score ?? null;
   const highest = securityData?.highestSeverity ?? null;
   const urgent = highest === "critical" || highest === "high";
+  const securityTone: "success" | "warning" | "danger" | "info" = !securityReadable
+    ? "warning"
+    : urgent
+      ? "danger"
+      : highest === "medium"
+        ? "warning"
+        : securityData
+          ? "success"
+          : "info";
+  const securityNote = !securityReadable
+    ? "Security could not be read"
+    : securityData
+      ? `Scanned ${formatDistanceToNow(securityData.ranAt, { addSuffix: true })}${highest ? ` · highest ${highest}` : " · no open findings"}`
+      : "No scan yet";
   const visitors = traffic.state === "ok" ? traffic.traffic.visitors : null;
   const blogDrafts = activity.ok ? activity.data.blogDrafts : null;
 
@@ -564,27 +733,35 @@ export async function OperationalPulse({ range }: { range: RangeDays }) {
     <section aria-labelledby="pulse-heading" className="admin-card admin-card-pad">
       <div className="flex items-center justify-between gap-2">
         <div>
-          <p className="admin-eyebrow">Operational pulse</p>
+          <p className="admin-eyebrow">Operations pulse</p>
           <h2 id="pulse-heading" className="mt-1 font-outfit text-xl font-black tracking-[-0.02em] text-[var(--admin-text)]">
-            Across the business
+            Business pulse
           </h2>
         </div>
         <span className="admin-pill">
           <Activity className="h-3 w-3" aria-hidden="true" />
-          Live
+          Snapshot
         </span>
       </div>
       <div className="mt-3 divide-y divide-[var(--admin-border)]/60">
         {viewer.canSeeSecurity && (
           <PulseRow
-            icon={urgent ? ShieldAlert : ShieldCheck}
+            icon={urgent || highest === "medium" ? ShieldAlert : ShieldCheck}
             label="Security"
             value={score === null ? "—" : String(score)}
-            note={securityData ? `Scanned ${formatDistanceToNow(securityData.ranAt, { addSuffix: true })}` : "No scan yet"}
+            note={securityNote}
             href="/admin/security-center"
-            tone={urgent ? "danger" : "success"}
+            tone={securityTone}
           />
         )}
+        <PulseRow
+          icon={Building2}
+          label="Clients"
+          value={clients.ok ? number(clients.data) : "—"}
+          note={clients.ok ? "Active client book" : "Could not be read"}
+          href="/admin/client-management"
+          tone="info"
+        />
         <PulseRow
           icon={Bot}
           label="AI drafts"
@@ -597,13 +774,20 @@ export async function OperationalPulse({ range }: { range: RangeDays }) {
           icon={Globe2}
           label="Website"
           value={visitors === null ? "—" : number(visitors)}
-          note={traffic.state === "ok" ? `Visitors · last ${range} days` : traffic.state === "not_configured" ? "Analytics not connected" : "Analytics unavailable"}
+          note={
+            traffic.state === "ok"
+              ? `Visitors · last ${range} days`
+              : traffic.state === "not_configured"
+                ? "Analytics not connected"
+                : "Analytics unavailable"
+          }
+          href={`/admin?range=${range}&focus=website`}
           tone="info"
         />
         <PulseRow
           icon={Mail}
           label="Newsletter"
-          value={data?.newsletter.now === null || data?.newsletter.now === undefined ? "—" : number(data.newsletter.now)}
+          value={data?.newsletter.now == null ? "—" : number(data.newsletter.now)}
           note="Subscribed now"
           href="/admin/email"
           tone="success"
@@ -629,6 +813,12 @@ export async function WebsiteFocus({ range }: { range: RangeDays }) {
     todayTiles(range),
   ]);
   const data = tiles.ok ? tiles.data : null;
+  const trafficNote =
+    traffic.state === "ok"
+      ? `Last ${range} days`
+      : traffic.state === "not_configured"
+        ? "Analytics not connected"
+        : "Analytics unavailable";
   return (
     <section aria-labelledby="website-heading" className="admin-card admin-card-pad">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -651,18 +841,26 @@ export async function WebsiteFocus({ range }: { range: RangeDays }) {
       <div className="mt-4 grid gap-3 sm:grid-cols-3">
         <div className="rounded-2xl bg-[var(--admin-surface-2)] p-4">
           <p className="admin-eyebrow">Visitors</p>
-          <p className="mt-1 font-outfit text-2xl font-black tabular-nums text-[var(--admin-text)]">{display(traffic.state === "ok" ? traffic.traffic.visitors : null)}</p>
-          <p className="mt-1 text-[11px] font-semibold text-[var(--admin-muted)]">Last {range} days</p>
+          <p className="mt-1 font-outfit text-2xl font-black tabular-nums text-[var(--admin-text)]">
+            {display(traffic.state === "ok" ? traffic.traffic.visitors : null)}
+          </p>
+          <p className="mt-1 text-[11px] font-semibold text-[var(--admin-muted)]">{trafficNote}</p>
         </div>
         <div className="rounded-2xl bg-[var(--admin-surface-2)] p-4">
           <p className="admin-eyebrow">Page views</p>
-          <p className="mt-1 font-outfit text-2xl font-black tabular-nums text-[var(--admin-text)]">{display(traffic.state === "ok" ? traffic.traffic.pageviews : null)}</p>
-          <p className="mt-1 text-[11px] font-semibold text-[var(--admin-muted)]">Last {range} days</p>
+          <p className="mt-1 font-outfit text-2xl font-black tabular-nums text-[var(--admin-text)]">
+            {display(traffic.state === "ok" ? traffic.traffic.pageviews : null)}
+          </p>
+          <p className="mt-1 text-[11px] font-semibold text-[var(--admin-muted)]">{trafficNote}</p>
         </div>
         <div className="rounded-2xl bg-[var(--admin-surface-2)] p-4">
           <p className="admin-eyebrow">Blog drafts</p>
-          <p className="mt-1 font-outfit text-2xl font-black tabular-nums text-[var(--admin-text)]">{display(activity.ok ? activity.data.blogDrafts : null)}</p>
-          <p className="mt-1 text-[11px] font-semibold text-[var(--admin-muted)]">Not published</p>
+          <p className="mt-1 font-outfit text-2xl font-black tabular-nums text-[var(--admin-text)]">
+            {display(activity.ok ? activity.data.blogDrafts : null)}
+          </p>
+          <p className="mt-1 text-[11px] font-semibold text-[var(--admin-muted)]">
+            {activity.ok ? "Not published" : "Could not be read"}
+          </p>
         </div>
       </div>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
@@ -673,10 +871,16 @@ export async function WebsiteFocus({ range }: { range: RangeDays }) {
               {traffic.traffic.topPages.map((page) => (
                 <li key={page.path} className="flex items-center justify-between gap-3 text-xs">
                   <span className="truncate font-mono text-[var(--admin-text)]">{page.path}</span>
-                  <span className="shrink-0 font-bold tabular-nums text-[var(--admin-muted)]">{page.pageviews.toLocaleString("en-GB")} views</span>
+                  <span className="shrink-0 font-bold tabular-nums text-[var(--admin-muted)]">
+                    {page.pageviews.toLocaleString("en-GB")} views
+                  </span>
                 </li>
               ))}
             </ol>
+          ) : traffic.state !== "ok" ? (
+            <p className="mt-2 text-xs font-semibold text-[var(--admin-muted)]">
+              {traffic.state === "not_configured" ? "Analytics is not connected." : "Analytics is unavailable."}
+            </p>
           ) : (
             <p className="mt-2 text-xs font-semibold text-[var(--admin-muted)]">No page data available.</p>
           )}
@@ -694,6 +898,10 @@ export async function WebsiteFocus({ range }: { range: RangeDays }) {
                 </li>
               ))}
             </ul>
+          ) : !activity.ok ? (
+            <div className="mt-2">
+              <PanelError what="Recent content changes" />
+            </div>
           ) : (
             <p className="mt-2 text-xs font-semibold text-[var(--admin-muted)]">No content changes recorded yet.</p>
           )}
@@ -708,132 +916,213 @@ export async function WebsiteFocus({ range }: { range: RangeDays }) {
   );
 }
 
-function chartPoints(series: DayCount[], max: number, width: number, height: number) {
-  const step = series.length > 1 ? width / (series.length - 1) : 0;
-  return series.map((day, index) => {
-    const x = index * step;
-    const y = height - (max === 0 ? 0 : (day.count / max) * (height - 12)) - 6;
-    return { x, y, day: day.day, count: day.count };
-  });
+const PRIORITY_CHIP: Record<PriorityBucket, string> = {
+  CRITICAL: "admin-chip-danger",
+  HIGH: "admin-chip-warning",
+  MEDIUM: "admin-chip-info",
+  LOW: "admin-chip-sage",
+};
+
+function BarChart({
+  enquiries,
+  tickets,
+  range,
+}: {
+  enquiries: DayCount[];
+  tickets: DayCount[];
+  range: RangeDays;
+}) {
+  const width = 760;
+  const height = 226;
+  const left = 6;
+  const right = 6;
+  const top = 12;
+  const bottom = 26;
+  const plotWidth = width - left - right;
+  const plotHeight = height - top - bottom;
+  const max = Math.max(1, ...tickets.map((day) => day.count), ...enquiries.map((day) => day.count));
+  const group = plotWidth / Math.max(1, tickets.length);
+  const barWidth = Math.max(2, group * 0.28);
+  const gap = Math.max(1, group * 0.08);
+  const totalTickets = seriesTotal(tickets);
+  const totalEnquiries = seriesTotal(enquiries);
+  const busiest = Math.max(0, ...tickets.map((day) => day.count), ...enquiries.map((day) => day.count));
+  const middle = tickets[Math.floor(tickets.length / 2)];
+  const last = tickets[tickets.length - 1];
+
+  return (
+    <div className="overflow-x-auto">
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        preserveAspectRatio="xMidYMid meet"
+        className="h-auto w-full min-w-[520px]"
+        role="img"
+        aria-label={`${totalTickets} tickets opened and ${totalEnquiries} enquiries received over the last ${range} days. ${
+          busiest === 0 ? "No activity in the period." : `Busiest day had ${busiest}.`
+        }`}
+      >
+        {[0, 0.25, 0.5, 0.75, 1].map((fraction) => (
+          <line
+            key={fraction}
+            x1={left}
+            y1={top + plotHeight - fraction * plotHeight}
+            x2={width - right}
+            y2={top + plotHeight - fraction * plotHeight}
+            stroke="var(--admin-border)"
+            strokeOpacity="0.65"
+            strokeDasharray="2 6"
+            vectorEffect="non-scaling-stroke"
+          />
+        ))}
+        {tickets.map((day, index) => {
+          const ticketHeight = (day.count / max) * plotHeight;
+          const enquiryHeight = ((enquiries[index]?.count ?? 0) / max) * plotHeight;
+          const x = left + index * group + Math.max(0, (group - (barWidth * 2 + gap)) / 2);
+          return (
+            <g key={day.day}>
+              <rect
+                x={x}
+                y={top + plotHeight - ticketHeight}
+                width={barWidth}
+                height={Math.max(0, ticketHeight)}
+                rx="2"
+                fill="var(--admin-chart-1)"
+                className="admin-chart-bar"
+                style={{ animationDelay: `${index * 5}ms` }}
+              >
+                <title>{`${day.day}: ${day.count} tickets opened`}</title>
+              </rect>
+              <rect
+                x={x + barWidth + gap}
+                y={top + plotHeight - enquiryHeight}
+                width={barWidth}
+                height={Math.max(0, enquiryHeight)}
+                rx="2"
+                fill="var(--admin-chart-2)"
+                className="admin-chart-bar"
+                style={{ animationDelay: `${index * 5 + 30}ms` }}
+              >
+                <title>{`${day.day}: ${enquiries[index]?.count ?? 0} enquiries`}</title>
+              </rect>
+            </g>
+          );
+        })}
+        <text x={left} y={height - 6} fontSize="10" fill="var(--admin-muted)">
+          {dayLabel(tickets[0]?.day)}
+        </text>
+        <text x={width / 2} y={height - 6} textAnchor="middle" fontSize="10" fill="var(--admin-muted)">
+          {dayLabel(middle?.day)}
+        </text>
+        <text x={width - right} y={height - 6} textAnchor="end" fontSize="10" fill="var(--admin-muted)">
+          {dayLabel(last?.day)}
+        </text>
+      </svg>
+    </div>
+  );
 }
 
-export async function TrendPanel({ range }: { range: RangeDays }) {
-  const tiles = await todayTiles(range);
+export async function ServicePerformance({ range }: { range: RangeDays }) {
+  const [tiles, overdueResult, priorities] = await Promise.all([
+    todayTiles(range),
+    todayOverdue(),
+    todayTicketPriorities(),
+  ]);
   if (!tiles.ok) {
     return (
       <section className="admin-card admin-card-pad">
-        <p className="admin-eyebrow">Trend</p>
-        <h2 className="mt-1 font-outfit text-xl font-black text-[var(--admin-text)]">Enquiries and tickets</h2>
+        <p className="admin-eyebrow">Service desk</p>
+        <h2 className="mt-1 font-outfit text-xl font-black text-[var(--admin-text)]">Service performance</h2>
         <div className="mt-4">
-          <PanelError what="The daily figures" />
+          <PanelError what="The daily service figures" />
         </div>
       </section>
     );
   }
   const enquiries = tiles.data.enquiries.daily;
   const tickets = tiles.data.openTickets.daily;
-  const width = 720;
-  const height = 200;
-  const peak = Math.max(0, ...enquiries.map((d) => d.count), ...tickets.map((d) => d.count));
-  const max = Math.max(1, peak);
-  const ePoints = chartPoints(enquiries, max, width, height);
-  const tPoints = chartPoints(tickets, max, width, height);
-  const toLine = (points: Array<{ x: number; y: number }>) => points.map((point) => `${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(" ");
-  const eLine = toLine(ePoints);
-  const tLine = toLine(tPoints);
-  const eArea = `0,${height} ${eLine} ${width},${height}`;
-  const middle = enquiries[Math.floor(enquiries.length / 2)];
+  const totalTickets = seriesTotal(tickets);
+  const totalEnquiries = seriesTotal(enquiries);
+  const overdue = overdueResult.ok ? overdueResult.data : null;
+  const priorityCounts = priorities.ok ? priorities.data : null;
 
   return (
-    <section aria-labelledby="trend-heading" className="admin-card admin-card-pad">
+    <section aria-labelledby="service-heading" className="admin-card admin-card-pad">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <p className="admin-eyebrow">Last {range} days</p>
-          <h2 id="trend-heading" className="mt-1 font-outfit text-xl font-black tracking-[-0.02em] text-[var(--admin-text)]">
-            Enquiries and tickets
+          <p className="admin-eyebrow">Service desk</p>
+          <h2 id="service-heading" className="mt-1 font-outfit text-xl font-black tracking-[-0.02em] text-[var(--admin-text)]">
+            Service performance
           </h2>
+          <p className="mt-1 text-xs font-medium text-[var(--admin-muted)]">
+            Tickets opened and enquiries received, with the current queue.
+          </p>
         </div>
         <p className="flex items-center gap-3 text-[10px] font-black uppercase tracking-[0.1em] text-[var(--admin-muted)]">
           <span className="flex items-center gap-1.5">
-            <span className="h-1.5 w-4 rounded-full bg-[var(--admin-chart-1)]" aria-hidden="true" /> Enquiries
+            <span className="h-1.5 w-4 rounded-full bg-[var(--admin-chart-1)]" aria-hidden="true" /> Tickets
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="h-1.5 w-4 rounded-full bg-[var(--admin-chart-2)]" aria-hidden="true" /> Tickets
+            <span className="h-1.5 w-4 rounded-full bg-[var(--admin-chart-2)]" aria-hidden="true" /> Enquiries
           </span>
         </p>
       </div>
-      <svg
-        viewBox={`0 0 ${width} ${height}`}
-        preserveAspectRatio="none"
-        className="mt-4 h-48 w-full"
-        role="img"
-        aria-label={`${seriesTotal(enquiries)} enquiries and ${seriesTotal(tickets)} tickets opened over the last ${range} days. ${peak === 0 ? "No activity in the period." : `Busiest day had ${peak}.`}`}
-      >
-        <defs>
-          <linearGradient id="enquiry-area" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--admin-chart-1)" stopOpacity="0.2" />
-            <stop offset="100%" stopColor="var(--admin-chart-1)" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-        {[0.25, 0.5, 0.75, 1].map((fraction) => (
-          <line
-            key={fraction}
-            x1="0"
-            y1={height - fraction * (height - 12) - 6}
-            x2={width}
-            y2={height - fraction * (height - 12) - 6}
-            stroke="var(--admin-border)"
-            strokeOpacity="0.55"
-            strokeDasharray="2 6"
-            vectorEffect="non-scaling-stroke"
-          />
-        ))}
-        <polygon points={eArea} fill="url(#enquiry-area)" />
-        <polyline
-          points={tLine}
-          fill="none"
-          stroke="var(--admin-chart-2)"
-          strokeWidth="1.5"
-          strokeLinejoin="round"
-          vectorEffect="non-scaling-stroke"
-          pathLength={1}
-          className="admin-chart-line"
-        />
-        <polyline
-          points={eLine}
-          fill="none"
-          stroke="var(--admin-chart-1)"
-          strokeWidth="2"
-          strokeLinejoin="round"
-          vectorEffect="non-scaling-stroke"
-          pathLength={1}
-          className="admin-chart-line"
-        />
-        {ePoints.map((point) => (
-          <circle key={`e-${point.day}`} cx={point.x} cy={point.y} r="2.4" fill="var(--admin-chart-1)" opacity="0">
-            <title>{`${point.day}: ${point.count} enquiries`}</title>
-          </circle>
-        ))}
-      </svg>
-      <div className="mt-1 flex justify-between text-[10px] font-bold tabular-nums text-[var(--admin-muted)]" aria-hidden="true">
-        <span>{dayLabel(enquiries[0]?.day)}</span>
-        <span>{dayLabel(middle?.day)}</span>
-        <span>{dayLabel(enquiries[enquiries.length - 1]?.day)}</span>
+
+      <div className="mt-3">
+        {totalTickets + totalEnquiries === 0 ? (
+          <div className="flex min-h-48 items-center justify-center rounded-xl border border-dashed border-[var(--admin-border)]">
+            <p className="text-sm font-semibold text-[var(--admin-muted)]">No tickets or enquiries in this period.</p>
+          </div>
+        ) : (
+          <BarChart enquiries={enquiries} tickets={tickets} range={range} />
+        )}
       </div>
-      <div className="mt-4 flex flex-wrap gap-4 border-t border-[var(--admin-border)]/60 pt-3 text-xs font-semibold text-[var(--admin-muted)]">
-        <span>
-          <strong className="text-[var(--admin-text)]">{number(seriesTotal(enquiries))}</strong> enquiries
-        </span>
-        <span>
-          <strong className="text-[var(--admin-text)]">{number(seriesTotal(tickets))}</strong> tickets opened
-        </span>
-        <span className="ml-auto inline-flex items-center gap-1">
-          <TrendingUp className="h-3 w-3 text-[var(--admin-accent)]" aria-hidden="true" />
-          {peak === 0 ? "No activity in the period" : `Busiest day: ${peak}`}
-        </span>
+
+      <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {[
+          { label: "Open now", value: tiles.data.openTickets.now, note: "Staff queue" },
+          { label: "Overdue", value: overdue, note: overdue === null ? "Could not be read" : overdue === 0 ? "Nothing overdue" : "Needs attention" },
+          { label: "Tickets opened", value: totalTickets, note: `Last ${range} days` },
+          { label: "Enquiries", value: totalEnquiries, note: `Last ${range} days` },
+        ].map((item) => (
+          <div key={item.label} className="rounded-xl bg-[var(--admin-surface-2)] px-3 py-2.5">
+            <p className="text-[9px] font-black uppercase tracking-[0.14em] text-[var(--admin-muted)]">{item.label}</p>
+            <p className="mt-1 font-outfit text-xl font-black tabular-nums text-[var(--admin-text)]">{display(item.value)}</p>
+            <p className="mt-0.5 text-[10px] font-semibold text-[var(--admin-muted)]">{item.note}</p>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--admin-border)]/60 pt-3">
+        <span className="text-[9px] font-black uppercase tracking-[0.14em] text-[var(--admin-muted)]">Open by priority</span>
+        {priorityCounts ? (
+          PRIORITY_BUCKETS.map((priority) => (
+            <span
+              key={priority}
+              className={`admin-chip ${PRIORITY_CHIP[priority]}`}
+              title={priority === "MEDIUM" ? "Includes tickets recorded as STANDARD or NORMAL" : undefined}
+            >
+              {priority} {priorityCounts[priority] ?? 0}
+            </span>
+          ))
+        ) : (
+          <span className="text-[11px] font-semibold text-[var(--admin-muted)]">Priority breakdown could not be read.</span>
+        )}
+        <Link href="/admin/ticket-management" className="ml-auto inline-flex items-center gap-1 text-xs font-bold text-[var(--admin-accent-strong)] hover:underline">
+          Open tickets <ArrowRight className="h-3 w-3" aria-hidden="true" />
+        </Link>
       </div>
     </section>
   );
+}
+
+function activityIcon(action: string): LucideIcon {
+  const value = action.toLowerCase();
+  if (value.includes("security")) return ShieldCheck;
+  if (value.includes("ticket")) return MessageSquare;
+  if (value.includes("lead") || value.includes("enquir")) return Inbox;
+  if (value.includes("blog") || value.includes("page") || value.includes("content")) return FileText;
+  if (value.includes("user") || value.includes("auth") || value.includes("profile")) return CircleUserRound;
+  return Clock3;
 }
 
 export async function ActivityPanel() {
@@ -859,20 +1148,23 @@ export async function ActivityPanel() {
         <p className="mt-4 text-sm font-semibold text-[var(--admin-muted)]">No activity recorded yet.</p>
       ) : (
         <ul className="mt-2 divide-y divide-[var(--admin-border)]/60">
-          {activity.data.slice(0, 7).map((entry) => (
-            <li key={entry.id} className="flex items-start gap-2.5 py-2.5">
-              <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--admin-surface-2)] text-[var(--admin-muted)]">
-                <Clock3 className="h-3 w-3" aria-hidden="true" />
-              </span>
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-xs font-bold text-[var(--admin-text)]">{entry.action}</span>
-                <span className="block text-[10px] font-medium text-[var(--admin-muted)]">{entry.who}</span>
-              </span>
-              <span className="shrink-0 text-[10px] font-semibold text-[var(--admin-muted)]">
-                {formatDistanceToNow(entry.when, { addSuffix: true })}
-              </span>
-            </li>
-          ))}
+          {activity.data.slice(0, 7).map((entry) => {
+            const Icon = activityIcon(entry.action);
+            return (
+              <li key={entry.id} className="flex items-start gap-2.5 py-2.5">
+                <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--admin-surface-2)] text-[var(--admin-muted)]">
+                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-xs font-bold text-[var(--admin-text)]">{entry.action}</span>
+                  <span className="block text-[10px] font-medium text-[var(--admin-muted)]">{entry.who}</span>
+                </span>
+                <span className="shrink-0 text-[10px] font-semibold text-[var(--admin-muted)]">
+                  {formatDistanceToNow(entry.when, { addSuffix: true })}
+                </span>
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

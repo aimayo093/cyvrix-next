@@ -11,11 +11,11 @@
   --admin-accent-base: #1678cc;
   --admin-accent-hover-base: #0f5aab;
   --admin-sidebar-base: #041635;
-  --admin-bg-base: #e8eef7;
-  --admin-surface-base: #fbfdff;
+  --admin-bg-base: #f1f5f9;
+  --admin-surface-base: #ffffff;
   --admin-text-base: #0b1f3a;
-  --admin-muted-base: #52677d;
-  --admin-border-base: #d3deec;
+  --admin-muted-base: #64748b;
+  --admin-border-base: #dce4ef;
   --admin-accent-contrast: #ffffff;
 
   --admin-accent: var(--admin-accent-override, var(--admin-accent-base));
@@ -44,11 +44,11 @@
   --admin-chart-1: var(--admin-accent);
   --admin-chart-2: color-mix(in srgb, var(--admin-muted) 62%, #d7e2f0);
   --admin-chart-3: var(--admin-muted);
-  --admin-radius: 16px;
-  --admin-sidebar-w: 220px;
-  --admin-sidebar-collapsed-w: 72px;
-  --admin-card-pad: 1.1rem;
-  --admin-gap: 0.9rem;
+  --admin-radius: 20px;
+  --admin-sidebar-w: 244px;
+  --admin-sidebar-collapsed-w: 76px;
+  --admin-card-pad: 1.25rem;
+  --admin-gap: 1rem;
   --admin-motion: 240ms;
   --admin-shadow-alpha: 0.55;
   --admin-font-heading: var(--font-outfit);
@@ -67,6 +67,7 @@
   min-height: 100vh;
   background: var(--admin-bg);
   color: var(--admin-text);
+  color-scheme: light;
   font-family: var(--admin-font-body);
   transition:
     background-color 340ms var(--ease-move),
@@ -79,55 +80,44 @@
   --admin-accent-base: #1678cc;
   --admin-accent-hover-base: #0f5aab;
   --admin-sidebar-base: #041635;
-  --admin-bg-base: #e8eef7;
-  --admin-surface-base: #fbfdff;
+  --admin-bg-base: #f1f5f9;
+  --admin-surface-base: #ffffff;
   --admin-text-base: #0b1f3a;
-  --admin-muted-base: #52677d;
-  --admin-border-base: #d3deec;
+  --admin-muted-base: #64748b;
+  --admin-border-base: #dce4ef;
 }
 
-.admin-shell[data-palette="harbour"] {
-  --admin-accent-base: #df8c3c;
-  --admin-accent-hover-base: #c8782a;
-  --admin-sidebar-base: #284a66;
-  --admin-bg-base: #e4e8ec;
-  --admin-surface-base: #f8fafc;
-  --admin-text-base: #1f3140;
-  --admin-muted-base: #52677d;
-  --admin-border-base: #d3dbe3;
+.admin-shell[data-palette="deep"] {
+  --admin-accent-base: #0057d9;
+  --admin-accent-hover-base: #0047b3;
+  --admin-sidebar-base: #020b1c;
+  --admin-bg-base: #edf2f9;
+  --admin-surface-base: #ffffff;
+  --admin-text-base: #071a33;
+  --admin-muted-base: #5b6b80;
+  --admin-border-base: #d8e1ee;
 }
 
-.admin-shell[data-palette="terracotta"] {
-  --admin-accent-base: #a85f49;
-  --admin-accent-hover-base: #8f4c39;
-  --admin-sidebar-base: #4a3b36;
-  --admin-bg-base: #f0e9e3;
-  --admin-surface-base: #fcfaf7;
-  --admin-text-base: #3c2e28;
-  --admin-muted-base: #6b5a50;
-  --admin-border-base: #e3d5cb;
+.admin-shell[data-palette="ice"] {
+  --admin-accent-base: #2563eb;
+  --admin-accent-hover-base: #1d4ed8;
+  --admin-sidebar-base: #081b36;
+  --admin-bg-base: #f5f8fc;
+  --admin-surface-base: #ffffff;
+  --admin-text-base: #0b1f3a;
+  --admin-muted-base: #64748b;
+  --admin-border-base: #dce4ef;
 }
 
-.admin-shell[data-palette="runway"] {
-  --admin-accent-base: #b5463a;
-  --admin-accent-hover-base: #9c3a30;
-  --admin-sidebar-base: #2f333a;
-  --admin-bg-base: #e9ecef;
-  --admin-surface-base: #fafbfc;
-  --admin-text-base: #2a302d;
-  --admin-muted-base: #5c6661;
-  --admin-border-base: #d5dbd7;
-}
-
-.admin-shell[data-palette="lagoon"] {
-  --admin-accent-base: #1b7f71;
-  --admin-accent-hover-base: #16695e;
-  --admin-sidebar-base: #1e4a56;
-  --admin-bg-base: #e6f0f2;
-  --admin-surface-base: #f8fcfd;
-  --admin-text-base: #1d3b3f;
-  --admin-muted-base: #4e6a70;
-  --admin-border-base: #cde0e4;
+.admin-shell[data-palette="slate"] {
+  --admin-accent-base: #1e6fb8;
+  --admin-accent-hover-base: #185a96;
+  --admin-sidebar-base: #111827;
+  --admin-bg-base: #f1f5f9;
+  --admin-surface-base: #ffffff;
+  --admin-text-base: #0f172a;
+  --admin-muted-base: #64748b;
+  --admin-border-base: #dce4ef;
 }
 
 /* ── Dark mode ──────────────────────────────────────────────────────────── */
@@ -143,12 +133,16 @@
   --admin-text: var(--admin-text-override, #f2f7ff);
   --admin-muted: #9fb3cb;
   --admin-warning: #e0b15a;
+  --admin-success: #5ecb9b;
+  --admin-error: #f08a8a;
+  --admin-info: #6bb8ff;
   --admin-border: #22324b;
   --admin-active-pill: #f2f7ff;
   --admin-active-text: #101a2e;
   --admin-accent-strong: color-mix(in srgb, var(--admin-accent) 64%, #ffffff);
   --admin-chart-2: color-mix(in srgb, #9fb3cb 68%, #22324b);
   --admin-chart-3: #9fb3cb;
+  color-scheme: dark;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -163,12 +157,16 @@
     --admin-text: var(--admin-text-override, #f2f7ff);
     --admin-muted: #9fb3cb;
     --admin-warning: #e0b15a;
+    --admin-success: #5ecb9b;
+    --admin-error: #f08a8a;
+    --admin-info: #6bb8ff;
     --admin-border: #22324b;
     --admin-active-pill: #f2f7ff;
     --admin-active-text: #101a2e;
     --admin-accent-strong: color-mix(in srgb, var(--admin-accent) 64%, #ffffff);
     --admin-chart-2: color-mix(in srgb, #9fb3cb 68%, #22324b);
     --admin-chart-3: #9fb3cb;
+    color-scheme: dark;
   }
 }
 
@@ -422,15 +420,24 @@
 /* ── Sidebar ───────────────────────────────────────────────────────────── */
 
 .admin-sidebar {
-  background:
-    radial-gradient(110% 60% at 0% 0%, color-mix(in srgb, #ffffff 8%, transparent), transparent 54%),
-    linear-gradient(180deg, var(--admin-sidebar) 0%, var(--admin-sidebar-deep) 100%);
+  /* Flat on purpose: the curved active-tab notches are painted in this exact
+     colour, so a gradient here would leave visible seams around them. */
+  background: var(--admin-sidebar);
   color: var(--admin-sidebar-text);
 }
 
 .admin-sidebar-nav {
   scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--admin-sidebar-text) 18%, transparent) transparent;
+  scrollbar-color: color-mix(in srgb, var(--admin-sidebar-text) 24%, transparent) transparent;
+}
+
+.admin-sidebar-nav::-webkit-scrollbar {
+  width: 4px;
+}
+
+.admin-sidebar-nav::-webkit-scrollbar-thumb {
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--admin-sidebar-text) 24%, transparent);
 }
 
 .admin-nav-link {
@@ -481,31 +488,46 @@
 
 .admin-nav-pill {
   position: absolute;
-  inset: 0;
+  inset: 0 -0.75rem 0 0;
   z-index: 0;
-  border-radius: 999px;
+  border-radius: 0.9rem 0 0 0.9rem;
   background: var(--admin-active-pill);
   box-shadow: 0 3px 12px -7px rgb(4 22 53 / 0.55);
 }
 
-.admin-nav-accent-dot {
-  height: 0.32rem;
-  width: 0.32rem;
-  flex: 0 0 auto;
-  border-radius: 999px;
-  background: var(--admin-accent);
+/* Dark quarter-circles inside the tab's right corners. They merge with the
+   sidebar above and below, leaving the light tab with a concave flare that
+   meets the workspace. */
+.admin-nav-pill::before,
+.admin-nav-pill::after {
+  content: "";
+  position: absolute;
+  right: 0;
+  width: 0.75rem;
+  height: 0.75rem;
+  pointer-events: none;
 }
 
-.admin-nav-notch {
-  position: absolute;
-  right: -0.78rem;
-  top: 50%;
-  height: 1.25rem;
-  width: 0.8rem;
-  transform: translateY(-50%);
-  border-radius: 0 999px 999px 0;
-  background: var(--admin-bg);
-  box-shadow: 0 0 0 1px color-mix(in srgb, var(--admin-bg) 50%, transparent);
+.admin-nav-pill::before {
+  top: 0;
+  border-bottom-left-radius: 0.75rem;
+  background: var(--admin-sidebar);
+}
+
+.admin-nav-pill::after {
+  bottom: 0;
+  border-top-left-radius: 0.75rem;
+  background: var(--admin-sidebar);
+}
+
+.admin-nav-link[data-collapsed="true"] .admin-nav-pill {
+  inset: 0;
+  border-radius: 0.9rem;
+}
+
+.admin-nav-link[data-collapsed="true"] .admin-nav-pill::before,
+.admin-nav-link[data-collapsed="true"] .admin-nav-pill::after {
+  display: none;
 }
 
 /* ── Motion ─────────────────────────────────────────────────────────────── */
@@ -586,6 +608,26 @@
   animation: admin-soft-pulse 5s ease-in-out infinite;
 }
 
+.admin-chart-bar {
+  transform-box: fill-box;
+  transform-origin: bottom;
+  animation: admin-bar-rise 600ms var(--ease-entrance) both;
+  transition: filter 140ms var(--ease-move);
+}
+
+.admin-chart-bar:hover {
+  filter: brightness(1.18);
+}
+
+@keyframes admin-bar-rise {
+  from {
+    transform: scaleY(0.02);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
 .admin-shell[data-reduced-motion="true"] *,
 .admin-shell[data-reduced-motion="true"] *::before,
 .admin-shell[data-reduced-motion="true"] *::after {
@@ -634,6 +676,8 @@
   --legacy-text-700: #334155;
   --legacy-muted-strong: #475569;
   --legacy-muted: #64748b;
+  --legacy-slate-300: #cbd5e1;
+  --tw-ring-offset-color: var(--admin-surface);
 }
 
 .admin-shell[data-admin-mode="dark"] {
@@ -647,6 +691,7 @@
   --legacy-text-700: var(--admin-text);
   --legacy-muted-strong: var(--admin-muted);
   --legacy-muted: var(--admin-muted);
+  --legacy-slate-300: color-mix(in srgb, var(--legacy-border) 70%, var(--legacy-muted));
 }
 
 @media (prefers-color-scheme: dark) {
@@ -661,6 +706,7 @@
     --legacy-text-700: var(--admin-text);
     --legacy-muted-strong: var(--admin-muted);
     --legacy-muted: var(--admin-muted);
+    --legacy-slate-300: color-mix(in srgb, var(--legacy-border) 70%, var(--legacy-muted));
   }
 }
 
@@ -711,6 +757,134 @@
 
 .admin-shell .text-slate-500 {
   color: var(--legacy-muted);
+}
+
+/* Legacy status surfaces. Without these, a dark-mode row could keep a light
+   slate background while its text is bridged to the light ink. */
+.admin-shell .bg-slate-200 {
+  background-color: var(--legacy-border);
+}
+
+.admin-shell .bg-slate-300 {
+  background-color: var(--legacy-slate-300);
+}
+
+.admin-shell .bg-slate-50\/20,
+.admin-shell .bg-slate-50\/30 {
+  background-color: color-mix(in srgb, var(--legacy-card-2) 40%, transparent);
+}
+
+.admin-shell .bg-blue-50\/50,
+.admin-shell .bg-blue-50\/60 {
+  background-color: color-mix(in srgb, var(--admin-accent) 12%, var(--admin-surface));
+}
+
+.admin-shell .hover\:bg-slate-50:hover,
+.admin-shell .hover\:bg-slate-50\/50:hover,
+.admin-shell .hover\:bg-slate-50\/70:hover {
+  background-color: var(--legacy-card-2);
+}
+
+.admin-shell .hover\:bg-slate-100:hover {
+  background-color: var(--legacy-card-3);
+}
+
+.admin-shell .hover\:bg-slate-200:hover {
+  background-color: var(--legacy-border);
+}
+
+.admin-shell .hover\:bg-slate-300:hover {
+  background-color: var(--legacy-slate-300);
+}
+
+/* Transitional bridge for the 32 legacy CMS pages that still use the old
+   arbitrary brand utilities. New work must use the semantic tokens above. */
+.admin-shell .text-\[\#041635\] {
+  color: var(--admin-text);
+}
+
+.admin-shell .text-\[\#2691F0\],
+.admin-shell .text-\[\#0f5aab\] {
+  color: var(--admin-accent-strong);
+}
+
+.admin-shell .border-\[\#2691F0\] {
+  border-color: var(--admin-accent);
+}
+
+.admin-shell .border-\[\#041635\] {
+  border-color: var(--admin-sidebar);
+}
+
+.admin-shell .bg-\[\#2691F0\],
+.admin-shell .bg-\[\#0f5aab\] {
+  background-color: var(--admin-accent);
+}
+
+.admin-shell .bg-\[\#041635\] {
+  background-color: var(--admin-sidebar);
+}
+
+.admin-shell .bg-\[\#2691F0\]\/5 {
+  background-color: color-mix(in srgb, var(--admin-accent) 8%, transparent);
+}
+
+.admin-shell .bg-\[\#2691F0\]\/10 {
+  background-color: color-mix(in srgb, var(--admin-accent) 14%, transparent);
+}
+
+.admin-shell .border-\[\#2691F0\]\/20 {
+  border-color: color-mix(in srgb, var(--admin-accent) 26%, transparent);
+}
+
+.admin-shell .border-\[\#2691F0\]\/30 {
+  border-color: color-mix(in srgb, var(--admin-accent) 38%, transparent);
+}
+
+.admin-shell .hover\:border-\[\#2691F0\]\/40:hover {
+  border-color: color-mix(in srgb, var(--admin-accent) 50%, transparent);
+}
+
+.admin-shell .hover\:bg-\[\#2691F0\]:hover {
+  background-color: var(--admin-accent);
+}
+
+.admin-shell .focus\:border-\[\#2691F0\]:focus {
+  border-color: var(--admin-accent);
+}
+
+.admin-shell .focus\:ring-\[\#2691F0\]\/20:focus {
+  --tw-ring-color: color-mix(in srgb, var(--admin-accent) 26%, transparent);
+}
+
+.admin-shell .focus-visible\:ring-\[\#2691F0\]:focus-visible,
+.admin-shell .ring-\[\#2691F0\] {
+  --tw-ring-color: var(--admin-accent);
+}
+
+.admin-shell .hover\:bg-\[\#1678CC\]:hover,
+.admin-shell .hover\:bg-\[\#1a7fd9\]:hover {
+  background-color: var(--admin-accent-hover);
+}
+
+.admin-shell .bg-\[\#1678CC\] {
+  background-color: var(--admin-accent);
+}
+
+.admin-shell .disabled\:bg-slate-300:disabled {
+  background-color: var(--legacy-slate-300);
+}
+
+.admin-shell .border-\[\#bae6fd\] {
+  border-color: color-mix(in srgb, var(--admin-accent) 34%, transparent);
+}
+
+.admin-shell .bg-\[\#e0f2fe\] {
+  background-color: color-mix(in srgb, var(--admin-accent) 12%, var(--admin-surface));
+}
+
+.admin-shell .hover\:text-\[\#041635\]:hover {
+  color: var(--admin-text);
 }
 
 /* ── Appearance preview ─────────────────────────────────────────────────── */
