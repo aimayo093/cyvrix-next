@@ -213,7 +213,7 @@ export async function purgeFinished(
           await audit(tx, null, "engineer.deleted_after_retention", id, { status: p.status, documents: p.Document.length });
           return true;
         },
-        { timeout: 20_000 }
+        { timeout: 10_000 }
       );
       if (gone) result.deleted += 1;
     } catch (error) {

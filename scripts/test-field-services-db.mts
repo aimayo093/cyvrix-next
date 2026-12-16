@@ -225,16 +225,17 @@ check("with its emails", await prisma.outboxEmail.count({ where: { dedupeKey: { 
 console.log("\n  Deleting what has been kept long enough");
 {
   const removed: string[] = [];
-  const remove = async (path: string) => Boolean(removed.push(path));
+  const remove = async (path: string, bucket?: string) => Boolean(removed.push(`${bucket}/${path}`));
   const inMonths = (n: number) => { const d = new Date(); d.setUTCMonth(d.getUTCMonth() + n); d.setUTCDate(d.getUTCDate() + 1); return d; };
   const people = () => prisma.user.count({ where: { role: "ENGINEER" } });
   await prisma.engineerProfile.update({ where: { id: sam.id }, data: { status: "archived" } });
   await prisma.engineerStatusHistory.create({ data: { id: "closed-sam", profileId: sam.id, toStatus: "archived", actorKind: "staff" } });
-  const files = await prisma.engineerDocument.count({ where: { profileId: sam.id } });
+  const paths = (await prisma.engineerDocument.findMany({ where: { profileId: sam.id } })).map((d) => `engineer-documents/${d.storagePath}`).sort();
+  const files = paths.length;
   check("there is a file to delete", files > 0, true);
   check("nothing goes early", [await service.purgeFinished({ now: inMonths(11), remove }), removed.length, await people()], [{ deleted: 0, failed: 0 }, 0, 2]);
   check("if a file cannot be deleted the record stays", [await service.purgeFinished({ now: inMonths(12), remove: async () => false }), await people()], [{ deleted: 0, failed: 1 }, 2]);
-  check("at 12 months the closed one goes and the one in review stays", [await service.purgeFinished({ now: inMonths(12), remove }), removed.length, (await prisma.user.findMany({ where: { role: "ENGINEER" } })).map((u) => u.id)], [{ deleted: 1, failed: 0 }, files, [race.userId]]);
+  check("at 12 months the closed one goes and the one in review stays", [await service.purgeFinished({ now: inMonths(12), remove }), [...removed].sort(), (await prisma.user.findMany({ where: { role: "ENGINEER" } })).map((u) => u.id)], [{ deleted: 1, failed: 0 }, paths, [race.userId]]);
   check("with its history, skills, documents and emails", await Promise.all([
     prisma.engineerStatusHistory.count({ where: { profileId: sam.id } }),
     prisma.engineerSkill.count({ where: { profileId: sam.id } }),

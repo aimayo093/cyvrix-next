@@ -322,5 +322,7 @@ export function deletionDue(p: { status: string; updatedAt: Date; history: { toS
   if (!from) return null;
   const due = new Date(from);
   due.setUTCMonth(due.getUTCMonth() + APPLICATION_RETENTION_MONTHS);
+  // 29 February has no anniversary most years: the 28th, not 1 March.
+  if (due.getUTCDate() !== from.getUTCDate()) due.setUTCDate(0);
   return due;
 }

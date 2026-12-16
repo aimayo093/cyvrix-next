@@ -48,12 +48,13 @@ check("reminders are on unless switched off", [installRemindersEnabled({}), inst
 const draft = fs.readFileSync("docs/field-services/privacy-notice-draft.md", "utf8");
 check("the drafted privacy section opens registration once published", privacyNoticeCoversEngineers({ status: "PUBLISHED", body: draft }), true);
 check("published with a note to the founder still in, it does not", privacyNoticeCoversEngineers({ status: "PUBLISHED", body: `${draft}\n[FOUNDER TO CONFIRM: a period]` }), false);
-check("the wording gives the period the software uses", draft.includes(`documents ${APPLICATION_RETENTION_MONTHS} months\nafter that`), true);
+check("the wording gives the period the software uses", draft.replace(/\s+/g, " ").includes(`documents ${APPLICATION_RETENTION_MONTHS} months after that`), true);
 {
   const day = (s: string) => new Date(`${s}T09:00:00Z`);
   const due = (status: string, ...moves: [string, string][]) =>
     deletionDue({ status, updatedAt: day("2026-05-01"), history: moves.map(([toStatus, at]) => ({ toStatus, createdAt: day(at) })) })?.toISOString().slice(0, 10) ?? null;
   check("a refused application goes 12 months on", due("rejected", ["under_review", "2026-01-01"], ["rejected", "2026-02-01"]), "2027-02-01");
+  check("29 February goes on the 28th", due("rejected", ["rejected", "2028-02-29"]), "2029-02-28");
   check("archiving it later does not restart the clock", due("archived", ["under_review", "2026-01-01"], ["rejected", "2026-02-01"], ["archived", "2026-08-01"]), "2027-02-01");
   check("reopening it does", due("archived", ["rejected", "2025-02-01"], ["under_review", "2025-03-01"], ["archived", "2026-08-01"]), "2027-08-01");
   check("an unfinished one goes 12 months after its last change", [due("draft"), due("info_requested")], ["2027-05-01", "2027-05-01"]);

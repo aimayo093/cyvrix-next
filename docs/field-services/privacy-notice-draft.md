@@ -41,7 +41,8 @@ How long we keep it: if you never confirm your email address, your registration
 is deleted after 30 days. If you withdraw, or we do not accept your application
 or later close it, we delete your account, application and documents 12 months
 after that. If you do not finish your application, we delete it 12 months after
-it was last changed. You can ask us to delete it sooner.
+it was last changed. While we are reviewing your application, and while you are
+accepted to work with us, we keep it. You can ask us to delete it sooner.
 
 Your rights: you can ask for a copy of what we hold, ask us to correct or
 delete it, or ask for a decision about you to be looked at again, using the

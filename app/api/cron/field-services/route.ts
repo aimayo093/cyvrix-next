@@ -36,7 +36,7 @@ export async function GET(req: Request) {
     console.error("[cron/field-services] purge failed", error instanceof Error ? error.name : "error");
   }
   try {
-    finished = await purgeFinished({ stopAt: startedAt + 10_000 });
+    finished = await purgeFinished({ stopAt: startedAt + 5_000 });
     if (finished.failed) problems.push("retention");
   } catch (error) {
     problems.push("retention");
@@ -51,7 +51,8 @@ export async function GET(req: Request) {
   if (availableTransports().length === 0) problems.push("no email transport");
   try {
     // One email can take 30 seconds (two transports, 15 each), so none starts
-    // after 25. What is left waits for the next run.
+    // after 25 of the 60 allowed. The deletions above end by about 15, so there
+    // is always time for some; what is left waits for the next run.
     total = await drainOutbox({ limit: 500, stopAt: startedAt + 25_000 });
   } catch (error) {
     problems.push("outbox");
