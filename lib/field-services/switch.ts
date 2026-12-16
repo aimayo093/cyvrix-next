@@ -2,8 +2,10 @@
  * The field services launch switch (docs/field-services/01-assessment.md).
  *
  * An ON switch, unlike procurement's: unset means off, so merging this code
- * opens nothing. Only FIELD_SERVICES_ENABLED=true (or "1" / "on") opens the
- * partner page, registration, the engineer app and the daily job.
+ * starts no recruitment. Only FIELD_SERVICES_ENABLED=true (or "1" / "on") opens
+ * the partner page and the engineer app, and lets emails go out. Registration
+ * also needs the privacy policy below. Not affected: /engineer-network, which only
+ * explains how joining works, the admin pages, and the daily job's deletions.
  * Pure, so it is tested without a database.
  */
 export function fieldServicesEnabled(env: Record<string, string | undefined> = process.env): boolean {

@@ -93,7 +93,7 @@ what the browser reports. A link click is never counted.
 | Phase | Scope | State |
 | --- | --- | --- |
 | 0 | Assessment, security model, plan | Done: this document |
-| 1 | Recruitment pages, registration, profile, documents, approval, invitation | Built, switched off. Not built: agreements (stage 9), references, interview scheduling, phone verification, photo uploads |
+| 1 | Recruitment pages, registration, profile, documents, approval, invitation | Built, switched off except the public `/engineer-network` page and the admin. Not built: agreements (stage 9), references, interview scheduling, phone verification, photo uploads |
 | 2 | Engineer app | Part built with Phase 1: identity, install page, home, application, availability. Not built: push notifications, calendar exceptions and leave |
 | 3 | Partner portal | Not started |
 | 4 | Service catalogue, rate cards, quotations, margins | Not started. The skills catalogue exists |

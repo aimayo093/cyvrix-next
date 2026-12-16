@@ -19,7 +19,7 @@ step 2, the phone tests or the navigation links.
 
 | Variable | Effect | Unset |
 | --- | --- | --- |
-| `FIELD_SERVICES_ENABLED` | `true`, `1` or `on` opens registration, `/field-services`, the app, uploads and emails | Off |
+| `FIELD_SERVICES_ENABLED` | `true`, `1` or `on` opens `/field-services`, the app, uploads and emails. Registration also needs the privacy policy section | Off |
 | `FIELD_SERVICES_REMINDERS` | `off` stops install reminders not yet sent | On |
 
 It also uses `CRON_SECRET`, the email settings, `NEXT_PUBLIC_SUPABASE_URL`,
