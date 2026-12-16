@@ -268,6 +268,19 @@ details. It is light-first with a dark navy frame.
   linked. Legacy CMS pages inherit the shell and token bridge; a deep table and
   form redesign is a separate phase.
 
+## 11. Cyvrix Engineer app
+
+From the founder's design of 16 December 2026. Only under `/engineer-app`.
+
+- **Surfaces.** Ground `#0A1322`, panels `#17243A` with a 12px radius and no border,
+  available-for-work panel `#14303A`, fields `#0A1322` with a `white/20` border.
+- **Accent.** Solid buttons and the logo square are `#1F5FC8`, which carries white
+  text at 5.9:1. Links, icons and the current tab stay `#7AB8F4`.
+- **Type.** Inter, 24px bold page titles, 18px bold panel titles, 16px body, 14px
+  labels. Outfit only on the pages before signing in.
+- **Bottom bar.** Five items, icon over label, 64px high, clear of the phone's
+  home indicator.
+
 ---
 
 ## Agent prompt

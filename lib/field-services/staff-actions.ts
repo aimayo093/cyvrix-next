@@ -30,7 +30,6 @@ const text = (fd: FormData, key: string, max = 2000) => {
 
 async function reviewer() {
   const user = await requireAdmin();
-  if (!fieldServicesEnabled()) return go(HOME, "error", "Field services is switched off (FIELD_SERVICES_ENABLED).");
   return { id: user.id, role: user.role };
 }
 
@@ -86,7 +85,7 @@ export async function resendEmailAction(fd: FormData) {
   const { path } = recordPath(fd);
   const result = await resendEmail(who, text(fd, "outboxId", 64));
   if (result.ok) after(drainQuietly);
-  done(path, result, "The email is being sent again.");
+  done(path, result, fieldServicesEnabled() ? "The email is being sent again." : "The email will go once field services is switched on.");
 }
 
 export async function addSkillAction(fd: FormData) {

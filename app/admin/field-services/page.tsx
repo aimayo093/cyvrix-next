@@ -9,8 +9,10 @@ import { requireAdmin } from "@/lib/auth";
 import { ENGINEER_STATUSES, installState, STATUS_LABEL, type EngineerStatus } from "@/lib/field-services/core";
 import { addSkillAction, setSkillActiveAction } from "@/lib/field-services/staff-actions";
 import { recruitmentClosedReason } from "@/lib/field-services/session";
-import { fieldServicesEnabled, installRemindersEnabled } from "@/lib/field-services/switch";
+import { fieldServicesEnabled, installRemindersEnabled, privacyNoticeCoversEngineers } from "@/lib/field-services/switch";
+import { malwareScannerConfigured } from "@/lib/document-scan";
 import { prisma } from "@/lib/prisma";
+import { storageConfigured } from "@/lib/procurement/storage";
 import { availableTransports } from "@/lib/send-email";
 import { canReviewEngineers } from "@/lib/roles";
 
@@ -20,6 +22,7 @@ type Search = { tab?: string; view?: string; q?: string; status?: string; messag
 type Props = { searchParams: Promise<Search> };
 
 const TABS = [
+  { key: "overview", label: "Overview" },
   { key: "engineers", label: "Engineers" },
   { key: "skills", label: "Skills catalogue" },
   { key: "emails", label: "Emails" },
@@ -39,31 +42,19 @@ async function Content({ searchParams }: Props) {
   if (!canReviewEngineers(user.role)) forbidden();
   const sp = await searchParams;
 
-  if (!fieldServicesEnabled()) {
-    return (
-      <div className="space-y-6">
-        <Heading />
-        <AdminStatusNotice status={sp.status} message={sp.message} />
-        <section className={`${card} max-w-3xl space-y-3 text-sm leading-relaxed text-slate-700`}>
-          <h2 className="font-outfit text-lg font-black text-[#041635]">Switched off</h2>
-          <p>Engineer recruitment is built but not open. Nothing about it is visible on the website. To open it:</p>
-          <ol className="list-decimal space-y-1 pl-5">
-            <li>Have the recruitment terms and engagement models reviewed (<code>docs/field-services/01-assessment.md</code>, section 6).</li>
-            <li>Publish the engineer section of the privacy policy in Legal pages. The wording is in <code>docs/field-services/privacy-notice-draft.md</code>.</li>
-            <li>Set <code>FIELD_SERVICES_ENABLED</code> to <code>true</code> in Vercel and redeploy.</li>
-          </ol>
-        </section>
-      </div>
-    );
-  }
-
-  const tab = TABS.find((t) => t.key === sp.tab)?.key ?? "engineers";
-  const closed = await recruitmentClosedReason();
+  const tab = TABS.find((t) => t.key === sp.tab)?.key ?? "overview";
+  const on = fieldServicesEnabled();
+  const closed = on ? await recruitmentClosedReason() : null;
   return (
     <div className="space-y-6">
       <Heading />
       <AdminStatusNotice status={sp.status} message={sp.message} />
-      {closed && (
+      {!on && (
+        <p role="status" className="max-w-3xl rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold leading-relaxed text-amber-900">
+          Field services is switched off, so nobody can register or use the engineer app, and no email goes out. You can look around and prepare here. Emails caused by changes you make now wait until it is switched on.
+        </p>
+      )}
+      {on && closed && (
         <p role="status" className="max-w-3xl rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold leading-relaxed text-amber-900">
           Registration is closed. {closed}
         </p>
@@ -80,6 +71,7 @@ async function Content({ searchParams }: Props) {
           </Link>
         ))}
       </nav>
+      {tab === "overview" && <Overview />}
       {tab === "engineers" && <Engineers view={sp.view} q={sp.q} />}
       {tab === "skills" && <Skills />}
       {tab === "emails" && <Emails />}
@@ -87,10 +79,13 @@ async function Content({ searchParams }: Props) {
   );
 }
 
+const adminLink = "font-bold text-[#0f5aab] hover:underline";
+const adminH2 = "font-outfit text-lg font-black text-[#041635]";
+
 const Heading = () => (
   <header>
     <h1 className="font-outfit text-2xl font-black text-[#041635]">Field services</h1>
-    <p className="mt-1 max-w-3xl text-sm text-slate-500">Engineers who have registered, and their review. Dispatch, rates and partner work orders are later phases and are not built.</p>
+    <p className="mt-1 max-w-3xl text-sm text-slate-500">Engineers who want to work with CYVRIX: recruiting them, reviewing them and keeping their records.</p>
   </header>
 );
 
@@ -103,6 +98,138 @@ const STATUS_TONE: Partial<Record<EngineerStatus, string>> = {
   rejected: "bg-rose-50 text-rose-700",
   suspended: "bg-rose-50 text-rose-700",
 };
+
+/** What each stage means and whose move it is. "Us" rows are the ones to act on. */
+const STAGES: { status: EngineerStatus; who: "Us" | "Them" | "Nobody"; means: string }[] = [
+  { status: "email_pending", who: "Them", means: "Registered, but has not followed the link in the welcome email." },
+  { status: "draft", who: "Them", means: "Filling in experience, skills, area and hours, how they want to work, and documents." },
+  { status: "submitted", who: "Us", means: "Waiting for someone to open it and move it to under review." },
+  { status: "under_review", who: "Us", means: "Check skills, certifications and documents, then decide." },
+  { status: "info_requested", who: "Them", means: "Can edit the application again, with your message in front of them." },
+  { status: "assessment_required", who: "Us", means: "Arrange a conversation about their experience, then decide." },
+  { status: "conditionally_approved", who: "Us", means: "Approved subject to the conditions you wrote. Approve fully once they are met." },
+  { status: "approved", who: "Nobody", means: "Can be contacted about work." },
+  { status: "suspended", who: "Us", means: "Stopped for now, with the reason you gave." },
+  { status: "rejected", who: "Nobody", means: "Told why, and can ask for it to be looked at again. Deleted after 12 months." },
+  { status: "archived", who: "Nobody", means: "Withdrawn or closed. Deleted after 12 months." },
+];
+
+const APPROVAL = [
+  "Email address confirmed and application complete",
+  "CV read and accepted, and no document still waiting",
+  "At least one skill checked, with how you checked it",
+  "The founder has recorded how they would be engaged",
+];
+
+const NOT_BUILT = ["Creating jobs and offering them to engineers", "Job reports and photos from site", "Earnings and payments", "Messaging in the app", "Partner work orders"];
+
+async function Overview() {
+  const [counts, policy, skills, waitingEmails] = await Promise.all([
+    prisma.engineerProfile.groupBy({ by: ["status"], _count: true }),
+    prisma.legalPage.findUnique({ where: { slug: "privacy-policy" }, select: { status: true, body: true } }),
+    prisma.skillCatalogueItem.count({ where: { active: true } }),
+    prisma.outboxEmail.count({ where: { status: { in: ["pending", "failed"] } } }),
+  ]);
+  const count = new Map(counts.map((c) => [c.status, c._count]));
+  const sum = (of: EngineerStatus[]) => of.reduce((n, s) => n + (count.get(s) ?? 0), 0);
+  const figures = [
+    { label: "Registered", value: counts.reduce((n, c) => n + c._count, 0), href: "?tab=engineers" },
+    { label: "Waiting to be reviewed", value: sum(["submitted", "under_review"]), href: "?tab=engineers&view=submitted" },
+    { label: "Approved", value: sum(["approved"]), href: "?tab=engineers&view=approved" },
+    { label: "Skills offered", value: skills, href: "?tab=skills" },
+    { label: "Emails waiting or failed", value: waitingEmails, href: "?tab=emails" },
+  ];
+  const reminders = installRemindersEnabled();
+  /** `null` is something only a person can confirm, so this page does not pretend to know. */
+  const checks: { ok: boolean | null; title: string; detail: React.ReactNode }[] = [
+    { ok: null, title: "Advice taken on engagement, IR35, agency rules and insurance", detail: <>This page cannot check it. The questions are in <code>docs/field-services/01-assessment.md</code>, section 6.</> },
+    {
+      ok: privacyNoticeCoversEngineers(policy),
+      title: "Privacy policy covers engineers",
+      detail: <>Registration stays closed until it does. Add the wording from <code>docs/field-services/privacy-notice-draft.md</code> in <Link href="/admin/legal-pages" className={adminLink}>Legal pages</Link>. Publishing it emails every account holder.</>,
+    },
+    { ok: availableTransports().length > 0, title: "Email can be sent", detail: "Needed for confirming addresses and telling engineers about decisions." },
+    { ok: storageConfigured(), title: "File storage set up", detail: "Needed for CVs and certificates." },
+    { ok: malwareScannerConfigured(), title: "Virus scanner connected", detail: <>Without one, files only get basic checks of their type and structure. Set <code>MALWARE_SCAN_URL</code> and <code>MALWARE_SCAN_API_KEY</code>.</> },
+    { ok: fieldServicesEnabled(), title: "Switched on", detail: <>Last step. Set <code>FIELD_SERVICES_ENABLED</code> to <code>true</code> in Vercel and redeploy.</> },
+  ];
+  return (
+    <div className="space-y-6">
+      <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+        {figures.map((f) => (
+          <div key={f.label} className={card}>
+            <dt className="text-sm text-slate-600"><Link href={`/admin/field-services${f.href}`} className={adminLink}>{f.label}</Link></dt>
+            <dd className="mt-2 font-outfit text-3xl font-black tabular-nums text-[#041635]">{f.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div className="grid items-start gap-6 xl:grid-cols-2">
+        <section className={card} aria-labelledby="checks">
+          <h2 id="checks" className={adminH2}>Before engineers can register</h2>
+          <ul className="mt-3 divide-y divide-slate-100 text-sm">
+            {checks.map((c) => (
+              <li key={c.title} className="flex items-start justify-between gap-4 py-3">
+                <div>
+                  <p className="font-bold text-[#041635]">{c.title}</p>
+                  <p className="mt-0.5 leading-relaxed text-slate-600">{c.detail}</p>
+                </div>
+                <span className={`${pill} shrink-0 ${c.ok === null ? "bg-slate-100 text-slate-700" : c.ok ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-800"}`}>
+                  {c.ok === null ? "Check yourself" : c.ok ? "Done" : "To do"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <div className="space-y-6">
+          <section className={card} aria-labelledby="approval">
+            <h2 id="approval" className={adminH2}>What approval needs</h2>
+            <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-700">{APPROVAL.map((x) => <li key={x}>{x}</li>)}</ul>
+            <p className="mt-3 text-sm leading-relaxed text-slate-600">The system refuses an approval until all four are met. It never approves anyone itself.</p>
+          </section>
+          <section className={card} aria-labelledby="see">
+            <h2 id="see" className={adminH2}>What engineers see</h2>
+            <ul className="mt-3 space-y-2 text-sm leading-relaxed text-slate-700">
+              <li><Link href="/engineer-network" className={adminLink}>How joining works</Link>: the public page. It says registration is not open until it is.</li>
+              <li>{fieldServicesEnabled() ? <Link href="/engineer-app/sign-in" className={adminLink}>Cyvrix Engineer</Link> : <strong>Cyvrix Engineer</strong>}: the app, for registered engineers{fieldServicesEnabled() ? "" : ". It opens once field services is switched on"}.</li>
+              <li>Installation reminders are {reminders ? "on: up to three, and engineers can turn them off" : "off (FIELD_SERVICES_REMINDERS)"}.</li>
+            </ul>
+          </section>
+          <section className={card} aria-labelledby="later">
+            <h2 id="later" className={adminH2}>Not built yet</h2>
+            <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-700">{NOT_BUILT.map((x) => <li key={x}>{x}</li>)}</ul>
+            <p className="mt-3 text-sm leading-relaxed text-slate-600">Until then the app shows engineers no jobs and no earnings.</p>
+          </section>
+        </div>
+      </div>
+
+      <section className="overflow-x-auto rounded-2xl border border-slate-200 bg-white" aria-labelledby="stages">
+        <h2 id="stages" className={`${adminH2} px-5 pt-5`}>The recruitment process</h2>
+        <table className="mt-3 w-full min-w-200 text-left text-sm">
+          <thead className="border-b border-slate-200 text-xs font-bold uppercase tracking-wide text-slate-500">
+            <tr>
+              <th scope="col" className="px-5 py-3">Stage</th>
+              <th scope="col" className="px-5 py-3">Engineers</th>
+              <th scope="col" className="px-5 py-3">Next move</th>
+              <th scope="col" className="px-5 py-3">What it means</th>
+            </tr>
+          </thead>
+          <tbody className="divide-y divide-slate-100">
+            {STAGES.map((s) => (
+              <tr key={s.status}>
+                <th scope="row" className="px-5 py-3 font-normal"><Link href={`/admin/field-services?tab=engineers&view=${s.status}`} className={adminLink}>{STATUS_LABEL[s.status]}</Link></th>
+                <td className="px-5 py-3 tabular-nums text-slate-700">{count.get(s.status) ?? 0}</td>
+                <td className="px-5 py-3 text-slate-700">{s.who}</td>
+                <td className="px-5 py-3 text-slate-600">{s.means}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+    </div>
+  );
+}
 
 async function Engineers({ view, q }: { view?: string; q?: string }) {
   const chosen = (ENGINEER_STATUSES as readonly string[]).includes(view ?? "") ? view : undefined;

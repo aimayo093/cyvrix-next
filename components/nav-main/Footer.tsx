@@ -58,6 +58,7 @@ const defaultFooterColumns: FooterColumn[] = [
       { key: "case-studies", label: "Case Studies", url: "/case-studies" },
       { key: "insights", label: "Insights", url: "/blog" },
       { key: "careers", label: "Careers", url: "/careers" },
+      { key: "engineer-network", label: "Engineer Network", url: "/engineer-network" },
       { key: "trust", label: "Trust Centre", url: "/trust" },
     ],
   },

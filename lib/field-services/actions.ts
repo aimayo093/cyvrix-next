@@ -32,6 +32,7 @@ import {
   saveProfessional,
   saveSkills,
   saveTerms,
+  setAccepting,
   setReminders,
   submitApplication,
   withdrawApplication,
@@ -229,6 +230,14 @@ export async function saveCoverageAction(fd: FormData) {
     }),
     "Where and when you work is saved."
   );
+}
+
+export async function setAcceptingAction(fd: FormData) {
+  const { user } = await requireEngineer();
+  const result = await setAccepting(user.id, text(fd, "accepting") === "yes");
+  if (!result.ok) go(APP, "error", result.reason);
+  // Back to the page without any message still in its address.
+  redirect(APP);
 }
 
 export async function saveTermsAction(fd: FormData) {

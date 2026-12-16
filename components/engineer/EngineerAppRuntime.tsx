@@ -173,7 +173,7 @@ export function InstallBanner() {
   );
   if (!wanted || closed || pathname !== "/engineer-app") return null;
   return (
-    <aside className="flex items-center gap-4 rounded-3xl border border-[#2691F0]/25 bg-[#061a3c] p-4" aria-label="Install the app">
+    <aside className="flex items-center gap-4 rounded-xl bg-[#17243a] p-4" aria-label="Install the app">
       {/* eslint-disable-next-line @next/next/no-img-element -- a fixed local icon */}
       <img src="/engineer-app/icon-192.png" alt="" width={44} height={44} className="shrink-0 rounded-xl" />
       <p className="flex-1 text-sm leading-relaxed text-slate-200">

@@ -62,7 +62,7 @@ async function Content({ params }: Props) {
       <Link href="/engineer-app/application" className={`${textLinkClass} inline-flex min-h-11 items-center gap-1 text-base`}>
         <ChevronLeft className="h-5 w-5" aria-hidden="true" /> My application
       </Link>
-      <h1 className="font-outfit text-3xl font-black text-balance">{TITLES[key]}</h1>
+      <h1 className="text-2xl font-bold text-balance">{TITLES[key]}</h1>
       <QueryNotice />
       {!editable && <p className="rounded-2xl bg-white/5 p-4 text-base text-slate-300">This part cannot be changed at the moment.</p>}
       {/* Disabled for the browser; the server refuses a change here as well. */}
@@ -112,7 +112,7 @@ async function Skills({ p }: { p: EngineerRecord }) {
         <p className={hintClass}>Choose a level for each skill you would be happy to be sent out on. We check the ones we rely on.</p>
         {[...groups].map(([category, skills]) => (
           <fieldset key={category} className="space-y-3">
-            <legend className="font-outfit text-lg font-black">{category}</legend>
+            <legend className="text-lg font-bold">{category}</legend>
             {skills.map((s) => {
               const mine = held.get(s.id);
               return (
@@ -133,7 +133,7 @@ async function Skills({ p }: { p: EngineerRecord }) {
       </form>
 
       <section className={`${cardClass} space-y-5`} aria-labelledby="certs">
-        <h2 id="certs" className="font-outfit text-xl font-black">Certifications</h2>
+        <h2 id="certs" className="text-lg font-bold">Certifications</h2>
         {p.Certification.length === 0 ? (
           <p className={hintClass}>None added. You can apply without any.</p>
         ) : (
@@ -252,7 +252,7 @@ function Documents({ p }: { p: EngineerRecord }) {
   return (
     <>
       <section className={`${cardClass} space-y-4`} aria-labelledby="uploaded">
-        <h2 id="uploaded" className="font-outfit text-xl font-black">Uploaded</h2>
+        <h2 id="uploaded" className="text-lg font-bold">Uploaded</h2>
         {p.Document.length === 0 ? (
           <p className={hintClass}>Nothing yet. Your CV is needed before you can submit.</p>
         ) : (
@@ -284,7 +284,7 @@ function Documents({ p }: { p: EngineerRecord }) {
         )}
       </section>
       <form action="/api/engineer/documents" method="post" encType="multipart/form-data" className={`${cardClass} space-y-5`}>
-        <h2 className="font-outfit text-xl font-black">Add a document</h2>
+        <h2 className="text-lg font-bold">Add a document</h2>
         <p className="rounded-2xl bg-amber-400/10 p-4 text-base leading-relaxed text-amber-100">
           Please do not upload a passport, driving licence, right-to-work document or bank details. We will ask for those separately if they are ever needed.
         </p>

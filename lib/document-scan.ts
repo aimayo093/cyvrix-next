@@ -51,6 +51,9 @@ async function scanWithExternalEngine(
   }
 }
 
+/** Whether a virus scanner is set up. Without one, files get structural checks only. */
+export const malwareScannerConfigured = () => Boolean(process.env.MALWARE_SCAN_URL && process.env.MALWARE_SCAN_API_KEY);
+
 /**
  * Scans a document and returns a verdict. The caller must not persist the file
  * unless `accepted` is true.

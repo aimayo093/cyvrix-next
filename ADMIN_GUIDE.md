@@ -79,7 +79,8 @@ The CYVRIX Admin dashboard is split into dedicated, secure modules designed to m
 - Design and reasons: `docs/procurement/` and `docs/DECISIONS.md` section 20.
 
 ### I. Field services (engineer recruitment)
-*Route: `/admin/field-services`. Administrators only. Switched off until `FIELD_SERVICES_ENABLED=true` is set in Vercel.*
+*Route: `/admin/field-services`. Administrators only. Engineers cannot register until `FIELD_SERVICES_ENABLED=true` is set in Vercel; this page works before then.*
+- **Overview**: how many engineers are at each stage and whose move it is, what still has to be done before anyone can register, what approval needs, and what is not built yet.
 - **Engineers**: everyone who has registered, with a filter by status and a search by name, town, postcode area or skill. Open one to review it.
 - **Reviewing**: start with "Under review". Check skills and certifications with evidence and say how you checked; accept or refuse each document; then decide. Asking for more information, refusing, suspending and conditional approval need a message, which the engineer sees in the app and by email. Internal notes are for staff, but the engineer can ask for a copy of what is held about them.
 - **Approval** is refused until the email address is confirmed, at least one skill is verified, the CV is accepted, no document is waiting and the founder has recorded an engagement classification.
