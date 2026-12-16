@@ -24,15 +24,17 @@ const NEXT: Record<EngineerStatus, string> = {
 
 const tone = (s: string) => (s === "approved" ? "good" : s === "rejected" || s === "suspended" ? "bad" : s === "info_requested" || s === "draft" ? "wait" : "plain");
 const day = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "Europe/London" });
+/** Dates are stored as midnight UTC, and something is valid for the whole of its last day. */
+const startOfToday = () => new Date().setUTCHours(0, 0, 0, 0);
 const SOON_MS = 60 * 24 * 60 * 60 * 1000;
 
 /** Certificates and insurance that run out within two months, or already have. */
-function expiring(p: EngineerRecord, now: number) {
+function expiring(p: EngineerRecord, today: number) {
   return [
     ...p.Certification.map((c) => ({ id: c.id, name: c.name, on: c.expiresOn })),
     ...p.Document.filter((d) => d.status !== "rejected").map((d) => ({ id: d.id, name: d.filename, on: d.expiresOn })),
   ]
-    .filter((x): x is { id: string; name: string; on: Date } => x.on !== null && x.on.getTime() - now < SOON_MS)
+    .filter((x): x is { id: string; name: string; on: Date } => x.on !== null && x.on.getTime() - today < SOON_MS)
     .sort((a, b) => a.on.getTime() - b.on.getTime());
 }
 
@@ -52,8 +54,8 @@ async function Content() {
   const left = applicationSections(facts).filter((s) => s.missing.length > 0);
   const editing = canEditApplication(status);
   const note = profile.History.find((h) => h.toStatus === status)?.reason;
-  const now = new Date().getTime();
-  const dates = expiring(profile, now);
+  const today = startOfToday();
+  const dates = expiring(profile, today);
 
   return (
     <div className="space-y-6">
@@ -103,10 +105,13 @@ async function Content() {
             {dates.map((d) => (
               <li key={d.id} className="flex items-center justify-between gap-4 py-3 text-base">
                 <span className="min-w-0 truncate">{d.name}</span>
-                <Tag tone={d.on.getTime() < now ? "bad" : "wait"}>{d.on.getTime() < now ? "Expired" : "Expires"} {day.format(d.on)}</Tag>
+                <Tag tone={d.on.getTime() < today ? "bad" : "wait"}>{d.on.getTime() < today ? "Expired" : "Expires"} {day.format(d.on)}</Tag>
               </li>
             ))}
           </ul>
+          <p className="text-base leading-relaxed text-slate-300">
+            {editing ? "Add a renewed document in your application." : "Renewed something? Write to support@cyvrix.co.uk and we will tell you how to send it."}
+          </p>
         </section>
       )}
 

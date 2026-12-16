@@ -11,6 +11,7 @@ import {
   canEditApplication,
   canEditAvailability,
   checkMove,
+  STATUS_LABEL,
   submissionProblems,
   UNCONFIRMED_RETENTION_MS,
   type ActorKind,
@@ -268,7 +269,9 @@ export const recordDocument = (userId: string, data: DocumentInput) =>
 /**
  * An engineer may take back a document nobody has accepted. The file is
  * deleted first, under the record's lock, so it cannot be accepted meanwhile
- * and a failed deletion leaves the record saying it is still held.
+ * and a failed deletion leaves the record saying it is still held. If the
+ * record then fails to go, removing it again works: deleting a file that is
+ * already gone succeeds.
  */
 export const withdrawDocument = (userId: string, id: string, remove = removeDocument) =>
   editOwn(userId, canEditApplication, async (tx, p): Promise<Verdict | void> => {
@@ -345,6 +348,10 @@ export const changeStatus = (reviewer: Reviewer, profileId: string, to: string, 
   review(reviewer, profileId, async (tx, p): Promise<Verdict | void> => {
     const move = checkMove(p.status, to, "staff", reason);
     if (!move.ok) return move;
+    // Withdrawn while still a draft: nothing was ever submitted to review.
+    if (p.status === "archived" && to === "under_review" && !p.submittedAt) {
+      return { ok: false, reason: `This application was never submitted. Choose "${STATUS_LABEL.draft}" so the engineer can finish it.` };
+    }
     if (to === "approved" || to === "conditionally_approved") {
       const problems = approvalProblems({ ...facts(p), emailVerified: Boolean(p.User.emailVerified) });
       // A conditional approval is for what is still outstanding; only a full one needs everything.

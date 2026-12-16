@@ -1,8 +1,11 @@
 import * as React from "react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { connection } from "next/server";
 import { RegisterForm } from "@/components/engineer/RegisterForm";
 import { cardClass, OutsideShell, primaryClass, textLinkClass } from "@/components/engineer/ui";
+import { getSession } from "@/lib/auth";
+import { homePathFor } from "@/lib/roles";
 import { recruitmentClosedReason } from "@/lib/field-services/session";
 
 export const metadata = { title: "Register" };
@@ -19,12 +22,14 @@ export default function RegisterPage(props: Props) {
 
 async function Content({ searchParams }: Props) {
   await connection();
+  const session = await getSession();
+  if (session) redirect(homePathFor(session.user.role));
   if ((await searchParams).sent) {
     return (
       <OutsideShell title="Check your email">
         <div className={`${cardClass} space-y-4 text-base leading-relaxed text-slate-300`}>
-          <p>We have sent you a message with a link to confirm your address. Open it, then sign in to complete your application.</p>
-          <p>If it has not arrived in a few minutes, look in your junk folder. If you already had an account, the email says so.</p>
+          <p>We are sending you a message. Follow the link in it to confirm your address, then sign in to complete your application.</p>
+          <p>If it has not arrived in a few minutes, look in your junk folder, or write to support@cyvrix.co.uk.</p>
         </div>
         <Link href="/engineer-app/sign-in" className={primaryClass}>Go to sign in</Link>
       </OutsideShell>

@@ -34,8 +34,9 @@ export type SendResult =
   | { ok: false; reason: "already_verified" | "no_transport" | "send_failed" };
 
 /**
- * Creates a confirmation link for the address and returns it. Any earlier link
- * for the account stops working, so there is never more than one live.
+ * Creates a confirmation link for the address and returns it. Earlier links for
+ * the account stop working. (Two calls at the same moment can leave two live:
+ * harmless, as both went to the same address and both expire.)
  */
 export async function issueVerificationLink(userId: string, email: string, siteUrl: string): Promise<string> {
   const token = randomBytes(32).toString("base64url");

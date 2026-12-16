@@ -45,20 +45,21 @@ export function useInstallPrompt() {
 
 const SENT_KEY = "cyvrix-engineer-reported";
 
-/** Tells the server once per browser. Storage may be blocked, and then it is simply told again. */
-function reportOnce(event: "installed" | "standalone") {
+/** Tells the server once per engineer in this browser, because a phone may be shared. Storage may be blocked, and then it is simply told again. */
+function reportOnce(engineerId: string, event: "installed" | "standalone") {
+  const key = `${SENT_KEY}:${engineerId}`;
   try {
-    const sent = localStorage.getItem(SENT_KEY) ?? "";
+    const sent = localStorage.getItem(key) ?? "";
     if (sent.includes(event)) return;
     void reportAppEvent(event)
-      .then(() => localStorage.setItem(SENT_KEY, `${sent} ${event}`))
+      .then(() => localStorage.setItem(key, `${sent} ${event}`))
       .catch(() => {});
   } catch {
     void reportAppEvent(event).catch(() => {});
   }
 }
 
-export function EngineerAppRuntime({ signedIn, useWorker }: { signedIn: boolean; useWorker: boolean }) {
+export function EngineerAppRuntime({ engineerId, useWorker }: { engineerId?: string; useWorker: boolean }) {
   const online = React.useSyncExternalStore(
     (fn) => {
       window.addEventListener("online", fn);
@@ -83,20 +84,23 @@ export function EngineerAppRuntime({ signedIn, useWorker }: { signedIn: boolean;
     const onInstalled = () => {
       savedPrompt = null;
       changed();
-      if (signedIn) reportOnce("installed");
+      if (engineerId) reportOnce(engineerId, "installed");
     };
     window.addEventListener("beforeinstallprompt", onPrompt);
     window.addEventListener("appinstalled", onInstalled);
-    if (signedIn && isStandalone()) reportOnce("standalone");
+    if (engineerId && isStandalone()) reportOnce(engineerId, "standalone");
     return () => {
       window.removeEventListener("beforeinstallprompt", onPrompt);
       window.removeEventListener("appinstalled", onInstalled);
     };
-  }, [signedIn]);
+  }, [engineerId]);
 
   React.useEffect(() => {
     if (!useWorker || !("serviceWorker" in navigator)) return;
     let stopped = false;
+    // Updated from another tab: there is nothing left to offer here.
+    const onChange = () => setWaiting(null);
+    navigator.serviceWorker.addEventListener("controllerchange", onChange);
     navigator.serviceWorker
       .register("/engineer-app/sw.js", { scope: "/engineer-app", updateViaCache: "none" })
       .then((registration) => {
@@ -118,6 +122,7 @@ export function EngineerAppRuntime({ signedIn, useWorker }: { signedIn: boolean;
       });
     return () => {
       stopped = true;
+      navigator.serviceWorker.removeEventListener("controllerchange", onChange);
     };
   }, [useWorker]);
 
@@ -133,7 +138,7 @@ export function EngineerAppRuntime({ signedIn, useWorker }: { signedIn: boolean;
     <div role="status" className="sticky top-0 z-50 bg-amber-300 px-5 py-2.5 text-center text-sm font-bold text-[#041635]">
       {online ? (
         <>
-          A new version is ready.{" "}
+          A new version is ready. Save what you are doing first.{" "}
           <button type="button" onClick={update} className="rounded underline underline-offset-2 focus-visible:outline-2 focus-visible:outline-[#041635]">
             Update now
           </button>

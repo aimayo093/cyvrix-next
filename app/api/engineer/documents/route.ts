@@ -104,7 +104,7 @@ export async function POST(req: Request) {
       .findUnique({ where: { id }, select: { id: true } })
       .then((row) => (row ? "yes" : "no"))
       .catch(() => "unknown" as const);
-    console.error("[field-services] document record failed", { saved, error: error instanceof Error ? error.name : "error" });
+    console.error("[field-services] document record failed", { saved, storagePath, error: error instanceof Error ? error.name : "error" });
     if (saved === "no") await discard();
     if (saved !== "yes") return back("error", "The document could not be saved. Please try again.");
   }

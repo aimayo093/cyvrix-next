@@ -5,7 +5,7 @@
  * No address, document, reason-for-rejection detail beyond what staff wrote for
  * the engineer, and no token other than the email-confirmation link.
  */
-import { STATUS_LABEL, type EngineerStatus } from "./core";
+import type { EngineerStatus } from "./core";
 
 export type EmailContent = { subject: string; text: string; html: string };
 
@@ -46,7 +46,7 @@ export function welcomeEmail(i: { name: string | null; site: string; confirmUrl:
     { button: { label: "Install Cyvrix Engineer", url: installUrl(i.site) } },
     { p: "Next, sign in and complete your application: your experience, skills, where you work and your CV." },
     { p: "A person at CYVRIX reviews every application. We may ask for more information or check a qualification, and we will email you with the decision. Registering is not a promise of work." },
-    { p: `Questions? Reply to this email or write to ${i.supportEmail}. If you did not register, ignore this email and the account will be deleted.` },
+    { p: `Questions? Write to ${i.supportEmail}. If you did not register, ignore this email and the account will be deleted.` },
     { p: SIGN_OFF },
   ]);
 }
@@ -81,7 +81,12 @@ export function accountExistsEmail(i: { name: string | null; site: string; engin
   ]);
 }
 
-const STATUS_WORDS: Partial<Record<EngineerStatus, { subject: string; body: string }>> = {
+/** Null where no email goes out. Every status is listed, so a new one cannot be forgotten. */
+const STATUS_WORDS: Record<EngineerStatus, { subject: string; body: string } | null> = {
+  email_pending: null,
+  draft: null,
+  under_review: null,
+  archived: null,
   submitted: { subject: "We have your application", body: "Your application has been submitted. A person at CYVRIX will review it and email you." },
   info_requested: { subject: "We need a little more information", body: "We have looked at your application and need something more before we can continue." },
   assessment_required: { subject: "Next step: a short assessment", body: "Your application has passed its first review. We would like to talk through some of your experience, and will contact you to arrange a time." },
@@ -101,11 +106,10 @@ export function statusEmail(i: { name: string | null; site: string; status: Engi
     { p: words.body },
     ...(i.reason ? [{ p: `What our reviewer said:\n${i.reason}` }] : []),
     ...(decision
-      ? [{ p: `If you think this is wrong, or something we hold about you is out of date, reply to this email or write to ${i.supportEmail}. A person will look at it again.` }]
+      ? [{ p: `If you think this is wrong, or something we hold about you is out of date, write to ${i.supportEmail}. A person will look at it again.` }]
       : [{ button: { label: "Open my application", url: `${i.site}/engineer-app` } }]),
     { p: SIGN_OFF },
   ]);
 }
 
-/** Every status an email exists for, so the sender and the state machine cannot drift apart unnoticed. */
-export const EMAILED_STATUSES = Object.keys(STATUS_WORDS).filter((s) => Object.hasOwn(STATUS_LABEL, s)) as EngineerStatus[];
+export const EMAILED_STATUSES = (Object.keys(STATUS_WORDS) as EngineerStatus[]).filter((s) => STATUS_WORDS[s] !== null);

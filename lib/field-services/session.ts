@@ -15,9 +15,10 @@ const load = (userId: string) =>
     where: { userId },
     include: {
       User: { select: { name: true, email: true, emailVerified: true } },
-      Skill: { include: { Skill: true } },
-      Document: { orderBy: { createdAt: "desc" } },
-      Certification: { orderBy: { createdAt: "asc" } },
+      // Who checked something and how is for staff; that it was checked is shown.
+      Skill: { include: { Skill: true }, omit: { verifiedById: true, verifiedHow: true } },
+      Document: { orderBy: { createdAt: "desc" }, omit: { reviewedById: true, storagePath: true, scan: true, sha256: true } },
+      Certification: { orderBy: { createdAt: "asc" }, omit: { checkedById: true, checkedHow: true } },
       // internalNote is left out on purpose: it is written for staff.
       History: {
         orderBy: { createdAt: "desc" },

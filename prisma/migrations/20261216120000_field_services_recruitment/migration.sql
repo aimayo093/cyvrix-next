@@ -192,15 +192,19 @@ CREATE UNIQUE INDEX IF NOT EXISTS "OutboxEmail_dedupeKey_key" ON "public"."Outbo
 CREATE INDEX IF NOT EXISTS "OutboxEmail_status_dueAt_idx" ON "public"."OutboxEmail" ("status", "dueAt");
 CREATE INDEX IF NOT EXISTS "OutboxEmail_userId_idx" ON "public"."OutboxEmail" ("userId");
 
--- History is written once. Rows go only when the whole account is deleted.
+-- History is written once. Rows go only when the whole account is deleted: that
+-- cascade runs inside the foreign key's own trigger, so the depth is above one.
 CREATE OR REPLACE FUNCTION "public"."engineer_history_guard"() RETURNS trigger
 LANGUAGE plpgsql SET search_path = '' AS $$
 BEGIN
+  IF TG_OP = 'DELETE' AND pg_catalog.pg_trigger_depth() > 1 THEN
+    RETURN OLD;
+  END IF;
   RAISE EXCEPTION 'Engineer status history cannot be changed.';
 END
 $$;
 DROP TRIGGER IF EXISTS "EngineerStatusHistory_guard" ON "public"."EngineerStatusHistory";
-CREATE TRIGGER "EngineerStatusHistory_guard" BEFORE UPDATE ON "public"."EngineerStatusHistory"
+CREATE TRIGGER "EngineerStatusHistory_guard" BEFORE UPDATE OR DELETE ON "public"."EngineerStatusHistory"
   FOR EACH ROW EXECUTE FUNCTION "public"."engineer_history_guard"();
 
 -- A review applies to the exact file that was reviewed.
@@ -251,7 +255,7 @@ $$;
 -- can read or write it; people get five-minute signed links.
 INSERT INTO "storage"."buckets" ("id", "name", "public", "file_size_limit")
 VALUES ('engineer-documents', 'engineer-documents', false, 5242880)
-ON CONFLICT ("id") DO NOTHING;
+ON CONFLICT ("id") DO UPDATE SET "public" = false, "file_size_limit" = EXCLUDED."file_size_limit";
 
 -- A starting catalogue. Administrators change it in the admin, not here.
 INSERT INTO "public"."SkillCatalogueItem" ("id", "key", "name", "category") VALUES

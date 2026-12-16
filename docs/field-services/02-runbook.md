@@ -24,8 +24,10 @@ It also uses `CRON_SECRET`, the email settings, `NEXT_PUBLIC_SUPABASE_URL`,
 
 ## Switching off
 
-Remove `FIELD_SERVICES_ENABLED` and redeploy. Pages answer 404, engineers cannot
-use the app, and no email goes out. Nothing is deleted. The code can also be
+Remove `FIELD_SERVICES_ENABLED` and redeploy. The public and app pages answer
+404, engineers cannot use the app, and no email goes out. Admin → Field services
+stays, saying it is switched off. The app's icons, offline page and service worker
+are plain files and can still be fetched; they hold nothing about anyone. Nothing is deleted. The code can also be
 rolled back with the tables left in place: the older code never reads them.
 **Do not roll back while engineers are signed in** to a version that does not know
 the `ENGINEER` role; end their sessions first.

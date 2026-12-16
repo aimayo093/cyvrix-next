@@ -61,6 +61,8 @@ const MOVES: Move[] = [
   // A decision can always be looked at again.
   { from: "rejected", to: "under_review", by: "staff" },
   { from: "archived", to: "under_review", by: "staff" },
+  // For someone who withdrew before ever submitting; service.ts refuses them a review.
+  { from: "archived", to: "draft", by: "staff" },
   { from: "approved", to: "archived", by: "staff", needsReason: true },
   { from: "rejected", to: "archived", by: "staff" },
   { from: "submitted", to: "archived", by: "staff", needsReason: true },
@@ -147,11 +149,12 @@ export function postcodeDistrict(raw: string): string | null {
 
 /** "£25", "25.50" → whole pence. Null when blank; "invalid" when it is not an amount. */
 export function poundsToPence(raw: string | null | undefined): number | null | "invalid" {
-  const s = (raw ?? "").trim().replace(/^£/, "").replace(/,/g, "");
+  const s = (raw ?? "").trim().replace(/^£\s*/, "");
   if (!s) return null;
-  const m = /^(\d{1,6})(?:\.(\d{1,2}))?$/.exec(s);
+  // A comma only where thousands go: "1,2" is a mistake, not £12.
+  const m = /^(\d{1,6}|\d{1,3},\d{3})(?:\.(\d{1,2}))?$/.exec(s);
   if (!m) return "invalid";
-  const pence = Number(m[1]) * 100 + Number((m[2] ?? "").padEnd(2, "0") || 0);
+  const pence = Number(m[1].replace(",", "")) * 100 + Number((m[2] ?? "").padEnd(2, "0") || 0);
   return pence > 0 ? pence : "invalid";
 }
 
@@ -159,7 +162,7 @@ export function penceToPounds(pence: number | null): string {
   return pence === null ? "" : (pence / 100).toFixed(2);
 }
 
-/** UK and international numbers, kept as typed apart from spacing. */
+/** UK and international numbers: digits and a leading plus. Spaces, dots, hyphens and brackets are dropped. */
 export function normalisePhone(raw: string): string | null {
   const s = raw.trim().replace(/[\s().-]+/g, "");
   return /^\+?\d{10,15}$/.test(s) ? s : null;
@@ -275,6 +278,8 @@ export function reminderSkipReason(f: ReminderFacts): string | null {
   if (!f.remindersEnabled) return "Reminders are switched off.";
   if (!f.active) return "The account is closed.";
   if (f.remindersOff) return "Reminders are off for this engineer.";
+  // The address is unproven, and Profile, where reminders are switched off, is out of reach.
+  if (f.status === "email_pending") return "The email address is not confirmed.";
   if (f.status === "rejected" || f.status === "archived" || f.status === "suspended") return "The application is closed.";
   if (f.appInstalledAt || f.appStandaloneSeenAt) return "The app is already installed.";
   return null;

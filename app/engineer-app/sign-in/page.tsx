@@ -13,7 +13,7 @@ export const metadata = { title: "Sign in" };
 export default function SignInPage() {
   return (
     <>
-      <EngineerAppRuntime signedIn={false} useWorker={serviceWorkerAllowed} />
+      <EngineerAppRuntime useWorker={serviceWorkerAllowed} />
       <React.Suspense fallback={<OutsideShell title="Sign in">{null}</OutsideShell>}>
         <Content />
       </React.Suspense>

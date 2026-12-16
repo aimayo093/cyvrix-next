@@ -5,6 +5,7 @@ import { AppLoading, cardClass, Check, hintClass, secondaryClass, textLinkClass 
 import { engineerSignOut, setRemindersAction, withdrawApplicationAction } from "@/lib/field-services/actions";
 import { nextStatuses, STATUS_LABEL, type EngineerStatus } from "@/lib/field-services/core";
 import { requireEngineer } from "@/lib/field-services/session";
+import { installRemindersEnabled } from "@/lib/field-services/switch";
 
 export const metadata = { title: "Profile" };
 
@@ -21,6 +22,7 @@ export default function ProfilePage() {
 async function Content() {
   const { profile } = await requireEngineer();
   const canWithdraw = nextStatuses(profile.status, "engineer").some((m) => m.to === "archived");
+  const reminders = installRemindersEnabled();
   const installed = Boolean(profile.appStandaloneSeenAt || profile.appInstalledAt);
 
   return (
@@ -51,12 +53,14 @@ async function Content() {
         ) : (
           <>
             <p className="text-base leading-relaxed text-slate-300">
-              <Link href="/engineer-app/install" className={textLinkClass}>Install Cyvrix Engineer</Link> to keep it on your home screen. We send up to three reminders.
+              <Link href="/engineer-app/install" className={textLinkClass}>Install Cyvrix Engineer</Link> to keep it on your home screen.{reminders && " We send up to three reminders."}
             </p>
-            <form action={setRemindersAction}>
-              <input type="hidden" name="off" value={profile.remindersOff ? "false" : "true"} />
-              <button type="submit" className={secondaryClass}>{profile.remindersOff ? "Turn reminders on" : "Turn reminders off"}</button>
-            </form>
+            {reminders && (
+              <form action={setRemindersAction}>
+                <input type="hidden" name="off" value={profile.remindersOff ? "false" : "true"} />
+                <button type="submit" className={secondaryClass}>{profile.remindersOff ? "Turn reminders on" : "Turn reminders off"}</button>
+              </form>
+            )}
           </>
         )}
       </section>

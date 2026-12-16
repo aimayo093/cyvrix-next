@@ -125,7 +125,18 @@ async function Engineers({ view, q }: { view?: string; q?: string }) {
       },
       orderBy: { statusChangedAt: "asc" },
       take: 200,
-      include: { User: { select: { name: true, email: true } }, Skill: { select: { verifiedAt: true } } },
+      select: {
+        id: true,
+        status: true,
+        statusChangedAt: true,
+        professionalTitle: true,
+        town: true,
+        postcodeDistrict: true,
+        appInstalledAt: true,
+        appStandaloneSeenAt: true,
+        User: { select: { name: true, email: true } },
+        Skill: { select: { verifiedAt: true } },
+      },
     }),
   ]);
   const count = new Map(counts.map((c) => [c.status, c._count]));
@@ -185,7 +196,7 @@ async function Engineers({ view, q }: { view?: string; q?: string }) {
 }
 
 async function Skills() {
-  const skills = await prisma.skillCatalogueItem.findMany({ orderBy: [{ category: "asc" }, { name: "asc" }], include: { _count: { select: { Engineer: true } } } });
+  const skills = await prisma.skillCatalogueItem.findMany({ orderBy: [{ category: "asc" }, { name: "asc" }], include: { _count: { select: { Engineer: { where: { Profile: { status: { notIn: ["rejected", "archived"] } } } } } } } });
   const categories = [...new Set(skills.map((s) => s.category))];
   return (
     <section className="space-y-4">
@@ -232,7 +243,6 @@ async function Emails() {
   const [counts, rows] = await Promise.all([
     prisma.outboxEmail.groupBy({ by: ["status"], _count: true }),
     prisma.outboxEmail.findMany({
-      where: { OR: [{ status: { not: "pending" } }, { attempts: { gt: 0 } }, { dueAt: { lte: new Date() } }] },
       orderBy: { createdAt: "desc" },
       take: 100,
       include: { User: { select: { name: true, EngineerProfile: { select: { id: true } } } } },
@@ -252,7 +262,7 @@ async function Emails() {
             <thead className="border-b border-slate-200 text-xs font-bold uppercase tracking-wide text-slate-500">
               <tr>
                 <th scope="col" className="px-4 py-3">Engineer</th>
-                <th scope="col" className="px-4 py-3">Email</th>
+                <th scope="col" className="px-4 py-3">About</th>
                 <th scope="col" className="px-4 py-3">State</th>
                 <th scope="col" className="px-4 py-3">When</th>
                 <th scope="col" className="px-4 py-3">Detail</th>

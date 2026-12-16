@@ -5,6 +5,7 @@
  */
 import fs from "node:fs";
 import path from "node:path";
+// Installed with Next.js. Only needed to redraw the icons, so it is not a dependency of its own.
 import sharp from "sharp";
 
 const OUT = path.join("public", "engineer-app");

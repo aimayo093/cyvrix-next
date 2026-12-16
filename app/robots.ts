@@ -5,7 +5,7 @@ export default function robots(): MetadataRoute.Robots {
     rules: {
       userAgent: "*",
       allow: "/",
-      disallow: ["/admin/", "/portal/", "/engineer-app"],
+      disallow: ["/admin/", "/portal/"],
     },
     sitemap: "https://cyvrix.co.uk/sitemap.xml",
   };

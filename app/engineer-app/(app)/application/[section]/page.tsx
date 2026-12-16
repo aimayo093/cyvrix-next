@@ -289,7 +289,7 @@ function Documents({ p }: { p: EngineerRecord }) {
           Please do not upload a passport, driving licence, right-to-work document or bank details. We will ask for those separately if they are ever needed.
         </p>
         <Field id="kind" label="What is it?">
-          <select id="kind" name="kind" required defaultValue={p.Document.some((d) => d.kind === "cv") ? "certificate" : "cv"} className={inputClass}>
+          <select id="kind" name="kind" required defaultValue={p.Document.some((d) => d.kind === "cv" && d.status !== "rejected") ? "certificate" : "cv"} className={inputClass}>
             {Object.entries(DOCUMENT_KINDS).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </Field>

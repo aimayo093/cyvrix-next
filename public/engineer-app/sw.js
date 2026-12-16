@@ -3,15 +3,15 @@
  * touches the public site, the client portal or the admin.
  *
  * It stores exactly two files, both the same for everyone: the offline page and
- * the icon it shows. It answers one kind of request, opening a page, and only
- * to show the offline page when the network fails. Every page, form and API
+ * the icon it shows. It answers requests to open an app page, and for that icon,
+ * and only uses the stored files when the network fails. Every page, form and API
  * response goes straight to the network and is never stored, because they hold
  * personal details (docs/field-services/01-assessment.md). Nothing is ever
  * reported as sent or saved by this file.
  *
  * Change VERSION when this file or offline.html changes.
  */
-const VERSION = "2026-12-16.1";
+const VERSION = "2026-12-16.2";
 const CACHE = `cyvrix-engineer-${VERSION}`;
 const OFFLINE = "/engineer-app/offline.html";
 const ICON = "/engineer-app/icon-192.png";
@@ -37,12 +37,15 @@ self.addEventListener("message", (event) => {
 self.addEventListener("fetch", (event) => {
   const { request } = event;
   if (request.method !== "GET") return;
+  const { pathname } = new URL(request.url);
+  // The scope also matches a path that merely starts the same, such as /engineer-apples.
+  if (pathname !== "/engineer-app" && !pathname.startsWith("/engineer-app/")) return;
   if (request.mode === "navigate") {
     event.respondWith(fetch(request).catch(async () => (await caches.match(OFFLINE)) ?? Response.error()));
     return;
   }
   // The offline page's icon, when there is no connection to fetch it with.
-  if (new URL(request.url).pathname === ICON) {
+  if (pathname === ICON) {
     event.respondWith(fetch(request).catch(async () => (await caches.match(ICON)) ?? Response.error()));
   }
 });

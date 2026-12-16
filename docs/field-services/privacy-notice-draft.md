@@ -5,7 +5,7 @@ other items in `01-assessment.md` section 6.
 
 The published privacy policy is the CMS copy in **Admin → Legal pages**
 (`DECISIONS.md` §3). Registration stays closed until a published policy
-contains the heading below, even with `FIELD_SERVICES_ENABLED` set. Publishing a
+contains the heading below on its own line, and no note to the founder left in it, even with `FIELD_SERVICES_ENABLED` set. Publishing a
 change to the policy emails every account holder (`DECISIONS.md` §19).
 
 ---

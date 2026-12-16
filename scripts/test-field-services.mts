@@ -44,7 +44,11 @@ check("unset means off", fieldServicesEnabled({}), false);
 check("only a clear yes turns it on", ["true", " ON ", "1", "yes", "false", ""].map((v) => fieldServicesEnabled({ FIELD_SERVICES_ENABLED: v })), [true, true, true, false, false, false]);
 check("reminders are on unless switched off", [installRemindersEnabled({}), installRemindersEnabled({ FIELD_SERVICES_REMINDERS: "off" })], [true, false]);
 const draft = fs.readFileSync("docs/field-services/privacy-notice-draft.md", "utf8");
-check("the drafted privacy section opens registration once published", privacyNoticeCoversEngineers({ status: "PUBLISHED", body: draft }), true);
+const finished = draft.replace(/\[FOUNDER TO CONFIRM[^\]]*\]/g, "Other applications are kept for 12 months.");
+check("the drafted privacy section opens registration once finished and published", privacyNoticeCoversEngineers({ status: "PUBLISHED", body: finished }), true);
+check("published with its note to the founder still in, it does not", privacyNoticeCoversEngineers({ status: "PUBLISHED", body: draft }), false);
+check("a heading may be numbered or marked up", ["## 5. Engineers who register with us", "<h2>Engineers who register with us</h2><p>x</p>"].map((body) => privacyNoticeCoversEngineers({ status: "PUBLISHED", body })), [true, true]);
+check("mentioning them in a sentence is not enough", privacyNoticeCoversEngineers({ status: "PUBLISHED", body: "We may email engineers who register with us." }), false);
 check("a draft page does not", privacyNoticeCoversEngineers({ status: "DRAFT", body: draft }), false);
 check("a policy without the section does not", privacyNoticeCoversEngineers({ status: "PUBLISHED", body: "We employ engineers." }), false);
 
@@ -99,7 +103,8 @@ check("no classification, no approval", approvalProblems({ ...reviewed, engageme
 console.log("\n  Input");
 check("only the outward postcode is kept", ["SA11 1AA", "sa111aa", "SA11", "W1A 1AA", "M1 1AE", "EC1A 1BB", "CF10 3AT"].map(postcodeDistrict), ["SA11", "SA11", "SA11", "W1A", "M1", "EC1A", "CF10"]);
 check("a street address is not a postcode", ["12 High Street", "", "SA", "90210"].map(postcodeDistrict), [null, null, null, null]);
-check("pounds become whole pence", ["25", "£25.50", "1,250.5", "0.10"].map(poundsToPence), [2500, 2550, 125050, 10]);
+check("pounds become whole pence", ["25", "£ 25.50", "1,250.5", "0.10"].map(poundsToPence), [2500, 2550, 125050, 10]);
+check("a misplaced comma is refused", ["1,2", "12,34.50"].map(poundsToPence), ["invalid", "invalid"]);
 check("bad amounts are refused, blank is blank", ["abc", "-5", "1.234", "0", ""].map(poundsToPence), ["invalid", "invalid", "invalid", "invalid", null]);
 check("phone numbers", ["07700 900123", "+44 (0)7700 900-123", "12345", "call me"].map(normalisePhone), ["07700900123", "+4407700900123", null, null]);
 check("availability ignores rubbish", readAvailability({ days: ["mon", "funday", 3], from: "25:00", nights: "yes" }), { days: ["mon"], from: "08:00", to: "18:00", nights: false, emergency: false });
@@ -109,8 +114,8 @@ const base = { remindersEnabled: true, remindersOff: false, active: true, status
 check("sent while the app is not known to be installed", reminderSkipReason(base), null);
 check(
   "stopped by each reason",
-  [{ remindersEnabled: false }, { remindersOff: true }, { active: false }, { status: "rejected" }, { appStandaloneSeenAt: new Date() }, { appInstalledAt: new Date() }].map((x) => reminderSkipReason({ ...base, ...x }) !== null),
-  [true, true, true, true, true, true]
+  [{ remindersEnabled: false }, { remindersOff: true }, { active: false }, { status: "email_pending" }, { status: "rejected" }, { appStandaloneSeenAt: new Date() }, { appInstalledAt: new Date() }].map((x) => reminderSkipReason({ ...base, ...x }) !== null),
+  [true, true, true, true, true, true, true]
 );
 check("installation is never guessed", [installState(base), installState({ ...base, appInstalledAt: new Date() }), installState({ ...base, appStandaloneSeenAt: new Date() })], ["Not known to be installed", "Browser reported an install", "Opened as an installed app"]);
 check("retries back off", [1, 2, 3, 4, 5, 9].map((n) => retryDelayMs(n) / 60_000), [5, 30, 120, 720, 1440, 1440]);
@@ -120,11 +125,14 @@ const site = "https://cyvrix.co.uk";
 const welcome = welcomeEmail({ name: "Sam <b>Jones</b>", site, confirmUrl: `${site}/verify-email?token=abc`, supportEmail: "support@cyvrix.co.uk" });
 check("the welcome email has both links", [welcome.text.includes(`${site}/engineer-app/install`), welcome.text.includes("/verify-email?token=abc")], [true, true]);
 check("the install link carries no token or address", /engineer-app\/install[?#]/.test(welcome.text + welcome.html), false);
-check("names are escaped in HTML", welcomeEmail({ name: "<img/src=x>", site, confirmUrl: null, supportEmail: "a@b.c" }).html.includes("<img"), false);
+{
+  const { html } = welcomeEmail({ name: "<img/src=x>", site, confirmUrl: null, supportEmail: "a@b.c" });
+  check("names are escaped in HTML", [html.includes("<img"), html.includes("&lt;img/src=x&gt;")], [false, true]);
+}
 check("nothing is loaded from elsewhere, so opening is not tracked", /<img|url\(|<link/i.test(welcome.html), false);
 check("a confirmed address gets no confirmation link", welcomeEmail({ name: null, site, confirmUrl: null, supportEmail: "a@b.c" }).text.includes("confirm this email"), false);
 check("the last reminder says so", [false, true].map((last) => installReminderEmail({ name: null, site, last }).text.includes("last reminder")), [false, true]);
-check("a client with the same address is not told it is an engineer account", accountExistsEmail({ name: null, site, engineer: false }).text.includes("Sign in"), false);
+check("a client with the same address is not told it is an engineer account", accountExistsEmail({ name: null, site, engineer: false }).text.includes("/engineer-app"), false);
 check("every emailed status has words, and quiet ones have none", [EMAILED_STATUSES.every((s) => statusEmail({ name: "A", site, status: s, reason: null, supportEmail: "a@b.c" })), statusEmail({ name: "A", site, status: "under_review", reason: null, supportEmail: "a@b.c" })], [true, null]);
 const no = statusEmail({ name: "A", site, status: "rejected", reason: "We need on-site experience.", supportEmail: "support@cyvrix.co.uk" })!;
 check("a rejection gives the reason and a way to ask again", [no.text.includes("We need on-site experience."), no.text.includes("look at it again")], [true, true]);
@@ -179,6 +187,7 @@ console.log("\n  Service worker");
     ["an API response", "/api/engineer/documents/1", {}],
     ["a submitted form", "/engineer-app/application", { method: "POST", mode: "navigate" }],
   ] as const) check(`${what} is left to the browser`, await ask(url, over), "left to the browser");
+  check("a page outside the app is not answered", await ask("/engineer-apples", { mode: "navigate" }), "left to the browser");
   online = false;
   check("with no connection, opening a page shows the offline page", await ask("/engineer-app/profile", { mode: "navigate" }), "stored /engineer-app/offline.html");
   check("a form sent with no connection gets no answer, so it cannot look sent", await ask("/engineer-app/application", { method: "POST", mode: "navigate" }), "left to the browser");

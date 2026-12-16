@@ -21,12 +21,18 @@ export function installRemindersEnabled(env: Record<string, string | undefined> 
 /**
  * Registration also needs the published privacy policy to say what is held
  * about engineers, as the tender feeds did (DECISIONS §20, D12). Recognised by
- * its heading, from docs/field-services/privacy-notice-draft.md.
+ * its heading on a line of its own, from docs/field-services/privacy-notice-draft.md.
+ * A policy published with the draft's "[FOUNDER TO CONFIRM" note does not count.
  */
 export const ENGINEER_PRIVACY_MARKER = "engineers who register with us";
 
 export function privacyNoticeCoversEngineers(page: { status: string; body: string | null } | null): boolean {
-  return Boolean(page && page.status === "PUBLISHED" && page.body?.toLowerCase().includes(ENGINEER_PRIVACY_MARKER));
+  if (!page?.body || page.status !== "PUBLISHED" || /\[founder to confirm/i.test(page.body)) return false;
+  // Ignores markup and numbering around the heading: "## 5. Engineers who register with us".
+  return page.body
+    .replace(/<[^>]*>/g, "\n")
+    .split(/\r?\n/)
+    .some((line) => line.replace(/^[\s#*\d.)]+|[\s*:.]+$/g, "").toLowerCase() === ENGINEER_PRIVACY_MARKER);
 }
 
 /** Production only: while developing, every rebuild would offer engineers an "update". */

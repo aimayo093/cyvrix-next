@@ -61,29 +61,34 @@ export function InstallGuide() {
   );
   const install = useInstallPrompt();
   const [outcome, setOutcome] = React.useState<string | null>(null);
+  // The prompt works once, but the button stays so that focus is not lost.
+  const [pressed, setPressed] = React.useState(false);
 
-  if (install && device !== "installed" && device !== "in_app") {
+  if ((install || pressed) && device !== "installed" && device !== "in_app") {
     return (
       <section className={`${cardClass} space-y-4`}>
         <h2 className="font-outfit text-xl font-black">Install with one tap</h2>
         <p className="text-base leading-relaxed text-slate-300">Your browser will ask you to confirm.</p>
         <button
           type="button"
-          className={primaryClass}
+          aria-disabled={pressed}
+          className={`${primaryClass} aria-disabled:opacity-60`}
           onClick={async () => {
+            if (!install || pressed) return;
+            setPressed(true);
             const result = await install();
-            setOutcome(result === "accepted" ? "Installing. Look for Cyvrix Engineer with your other apps." : "Not installed. You can carry on in the browser, or install it later.");
+            setOutcome(result === "accepted" ? "Installing. Look for Cyvrix Engineer with your other apps." : "Not installed. You can carry on in the browser, or install it later from your browser's menu.");
           }}
         >
           Install app
         </button>
+        <p role="status" className="text-base font-semibold text-emerald-200">{outcome}</p>
       </section>
     );
   }
   const { title, steps } = STEPS[device];
   return (
     <section className={`${cardClass} space-y-4`}>
-      {outcome && <p role="status" className="text-base font-semibold text-emerald-200">{outcome}</p>}
       <h2 className="font-outfit text-xl font-black">{title}</h2>
       <ol className="list-decimal space-y-2 pl-5 text-base leading-relaxed text-slate-300 marker:font-bold marker:text-[#7ab8f4]">
         {steps.map((step) => (

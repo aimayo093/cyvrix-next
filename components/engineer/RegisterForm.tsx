@@ -32,19 +32,14 @@ export function RegisterForm() {
         <label htmlFor="company_website">Leave this empty</label>
         <input id="company_website" name="company_website" tabIndex={-1} autoComplete="off" />
       </div>
-      <Check
-        name="privacy"
-        required
-        label={
-          <>
-            I have read the{" "}
-            <a href="/privacy-policy" target="_blank" rel="noreferrer" className={textLinkClass}>
-              privacy policy
-            </a>
-            , which explains what you hold about engineers and why.
-          </>
-        }
-      />
+      <p className="text-base leading-relaxed text-slate-300">
+        Our{" "}
+        <a href="/privacy-policy" target="_blank" rel="noreferrer" className={textLinkClass}>
+          privacy policy (opens in a new tab)
+        </a>{" "}
+        explains what we hold about engineers and why.
+      </p>
+      <Check name="privacy" required label="I have read the privacy policy" />
       <button type="submit" disabled={pending} className={`${primaryClass} disabled:opacity-60`}>
         {pending ? "Creating your account…" : "Create account"}
       </button>

@@ -21,7 +21,7 @@ async function Content({ children }: { children: React.ReactNode }) {
   if (!profile.User.emailVerified) {
     return (
       <>
-        <EngineerAppRuntime signedIn useWorker={serviceWorkerAllowed} />
+        <EngineerAppRuntime engineerId={profile.id} useWorker={serviceWorkerAllowed} />
         <main className="mx-auto max-w-lg space-y-6 px-5 pb-12 pt-[max(2.5rem,env(safe-area-inset-top))]">
           <h1 className="font-outfit text-3xl font-black text-balance">Confirm your email address</h1>
           <p className="text-base leading-relaxed text-slate-300">
@@ -43,7 +43,7 @@ async function Content({ children }: { children: React.ReactNode }) {
   }
   return (
     <>
-      <EngineerAppRuntime signedIn useWorker={serviceWorkerAllowed} />
+      <EngineerAppRuntime engineerId={profile.id} useWorker={serviceWorkerAllowed} />
       <main className="mx-auto max-w-2xl px-5 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-[max(2rem,env(safe-area-inset-top))]">
         {children}
       </main>

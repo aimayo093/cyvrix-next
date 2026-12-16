@@ -6,8 +6,8 @@ numbers below are the specification's.
 
 **Status: Phase 1 is built and switched off.** It covers recruitment,
 registration, the application, staff review, the welcome email and an
-installable app. Nothing is public until `FIELD_SERVICES_ENABLED=true` is set
-and the privacy policy covers engineers. Phases 2 to 9 are plans, not features.
+installable app. Nothing is public until `FIELD_SERVICES_ENABLED=true` is set,
+and registration stays closed until the privacy policy covers engineers. Phases 2 to 9 are plans, not features.
 
 ## 1. What already exists, and what is reused
 

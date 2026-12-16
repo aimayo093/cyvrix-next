@@ -33,7 +33,15 @@ function check(name: string, actual: unknown, expected: unknown) {
   else failed += 1;
   console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${ok ? "" : `  expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`}`);
 }
-const refused = async (run: () => Promise<unknown>) => run().then(() => false, () => true);
+/** True only when the database refused it for the expected reason, so a typo in a test cannot pass as a refusal. */
+const refused = async (run: () => Promise<unknown>, why: RegExp) =>
+  run().then(
+    () => false,
+    (e: Error & { meta?: unknown }) => {
+      if (why.test(`${e.message} ${JSON.stringify(e.meta ?? {})}`)) return true;
+      throw e;
+    }
+  );
 
 type Mail = { to: string | string[]; subject: string; text: string; html?: string };
 let inbox: Mail[] = [];
@@ -78,6 +86,8 @@ const samMail = inbox.filter((m) => m.to === "sam@example.com");
 check("then the welcome goes out once", samMail.filter((m) => m.subject.startsWith("Welcome")).length, 1);
 check("the client is told, without any engineer link", inbox.filter((m) => m.to === "client@example.com").map((m) => m.text.includes("engineer-app/sign-in")), [false]);
 {
+  // Only people who confirmed their address are reminded. Put back below.
+  await prisma.engineerProfile.updateMany({ data: { status: "draft" } });
   inbox = [];
   const at = later(25 * HOUR);
   const both = await Promise.all([drainOutbox({ send: deliver, now: at }), drainOutbox({ send: deliver, now: at })]);
@@ -87,6 +97,7 @@ await service.setReminders(sam.userId, true);
 inbox = [];
 await drainOutbox({ send: deliver, now: later(80 * HOUR), limit: 50 });
 check("switching reminders off stops the next one", inbox.map((m) => m.to), ["race@example.com"]);
+await prisma.engineerProfile.update({ where: { userId: sam.userId }, data: { status: "email_pending" } });
 await prisma.outboxEmail.updateMany({ where: { userId: sam.userId, kind: "install_reminder_3" }, data: { status: "sending", lockedAt: new Date(Date.now() - HOUR) } });
 inbox = [];
 await drainOutbox({ send: deliver });
@@ -151,8 +162,11 @@ await service.verifySkill(admin, sam.id, skillRow.id, true, "Technical interview
 await service.reviewDocument(admin, sam.id, cv.id, "accepted", null);
 check("only the founder classifies the engagement", (await service.recordEngagementClass(admin, sam.id, "independent_contractor", "Assessed on 16 December")).ok, false);
 await service.recordEngagementClass(founder, sam.id, "independent_contractor", "Assessed against the HMRC tool on 16 December.");
-check("the database itself refuses an unclassified approval", await refused(() => prisma.engineerProfile.update({ where: { id: sam.id }, data: { status: "approved", engagementClass: null, engagementClassNote: null, engagementClassById: null, engagementClassAt: null } })), true);
+check("the database itself refuses an unclassified approval", await refused(() => prisma.engineerProfile.update({ where: { id: sam.id }, data: { status: "approved", engagementClass: null, engagementClassNote: null, engagementClassById: null, engagementClassAt: null } }), /EngineerProfile_approved_classified/), true);
 await service.changeStatus(admin, sam.id, "info_requested", "Please add your insurance certificate.", null);
+inbox = [];
+await drainOutbox({ send: deliver, limit: 50 });
+check("only the status that still stands is emailed", [inbox.map((m) => m.subject), await prisma.outboxEmail.count({ where: { kind: "status_update", lastError: "The status has changed since." } })], [["We need a little more information"], 1]);
 check("a changed skill level loses its verification", [(await service.saveSkills(sam.userId, [{ skillId: skills[0].id, level: "working" }, { skillId: skills[1].id, level: "working" }])).ok, (await prisma.engineerSkill.findUniqueOrThrow({ where: { id: skillRow.id } })).verifiedAt], [true, null]);
 await service.saveSkills(sam.userId, [{ skillId: skills[0].id, level: "working" }]);
 const insurance = doc("insurance", "c");
@@ -176,12 +190,16 @@ await service.verifySkill(admin, sam.id, skillRow.id, true, "Technical interview
 }
 inbox = [];
 await drainOutbox({ send: deliver, limit: 50 });
-check("each decision is emailed once, with no internal note", [inbox.filter((m) => m.to === "sam@example.com").length >= 3, inbox.some((m) => m.text.includes("Looks promising"))], [true, false]);
+check("each decision is emailed once, with no internal note", [inbox.filter((m) => m.to === "sam@example.com").length, inbox.some((m) => m.text.includes("Looks promising"))], [1, false]);
+await service.withdrawApplication(race.userId);
+check("a draft withdrawn unsubmitted cannot be reviewed", (await service.changeStatus(admin, race.id, "under_review", null, null)).ok, false);
+check("but can be given back to the engineer", (await service.changeStatus(admin, race.id, "draft", null, null)).ok, true);
 
 console.log("\n  Records");
-check("history cannot be rewritten", await refused(() => prisma.engineerStatusHistory.updateMany({ where: { profileId: sam.id }, data: { reason: "changed" } })), true);
-check("a reviewed file cannot be swapped", await refused(() => prisma.engineerDocument.update({ where: { id: cv.id }, data: { sha256: "f".repeat(64) } })), true);
-check("a certification is never verified without how", await refused(() => prisma.engineerCertification.updateMany({ where: { profileId: sam.id }, data: { status: "verified" } })), true);
+check("history cannot be rewritten", await refused(() => prisma.engineerStatusHistory.updateMany({ where: { profileId: sam.id }, data: { reason: "changed" } }), /history cannot be changed/), true);
+check("or deleted on its own", await refused(() => prisma.engineerStatusHistory.deleteMany({ where: { profileId: sam.id } }), /history cannot be changed/), true);
+check("a reviewed file cannot be swapped", await refused(() => prisma.engineerDocument.update({ where: { id: cv.id }, data: { sha256: "f".repeat(64) } }), /cannot be changed/), true);
+check("a certification is never verified without how", await refused(() => prisma.engineerCertification.updateMany({ where: { profileId: sam.id }, data: { status: "verified" } }), /EngineerCertification_\w+/), true);
 check("reasons and notes stay out of the audit log", JSON.stringify(await prisma.auditLog.findMany({ where: { action: { startsWith: "engineer." } }, select: { metadata: true } })).match(/Looks promising|insurance certificate|example\.com/), null);
 {
   const open = await prisma.$queryRaw<{ t: string }[]>`
