@@ -14,7 +14,7 @@ import { canReviewEngineers } from "@/lib/roles";
 export async function GET(_req: Request, ctx: { params: Promise<{ documentId: string }> }) {
   const missing = () => NextResponse.json({ error: "Not found" }, { status: 404 });
   const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
+  if (!session) return !fieldServicesEnabled() ? missing() : NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
 
   // Switched off closes the app to engineers. Staff can still look after the records they hold.
   const staff = canReviewEngineers(session.user.role);

@@ -272,7 +272,7 @@ details. It is light-first with a dark navy frame.
 
 From the founder's design of 16 December 2026. Only under `/engineer-app`.
 
-- **Surfaces.** Ground `#0A1322`, panels `#17243A` with a 12px radius and no border,
+- **Surfaces.** Ground `#0A1322`, panels `#17243A` with the `xl` (16px) radius and no border,
   available-for-work panel `#14303A`, fields `#0A1322` with a `white/20` border.
 - **Accent.** Solid buttons and the logo square are `#1F5FC8`, which carries white
   text at 5.9:1. Links, icons and the current tab stay `#7AB8F4`.

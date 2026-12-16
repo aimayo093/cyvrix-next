@@ -13,11 +13,13 @@
    and review yourself in Admin → Field services.
 6. Add links to `/field-services` and `/engineer-network` in Admin → Navigation.
 
-Admin → Field services → Overview shows which of these are done.
+Admin → Field services → Overview checks the privacy policy, the email, storage and
+virus scanner settings, and the switch. It cannot check the migration, the advice in
+step 2, the phone tests or the navigation links.
 
 | Variable | Effect | Unset |
 | --- | --- | --- |
-| `FIELD_SERVICES_ENABLED` | `true`, `1` or `on` opens the pages, app, uploads and daily job | Off |
+| `FIELD_SERVICES_ENABLED` | `true`, `1` or `on` opens registration, `/field-services`, the app, uploads and emails | Off |
 | `FIELD_SERVICES_REMINDERS` | `off` stops install reminders not yet sent | On |
 
 It also uses `CRON_SECRET`, the email settings, `NEXT_PUBLIC_SUPABASE_URL`,

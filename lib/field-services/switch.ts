@@ -2,8 +2,8 @@
  * The field services launch switch (docs/field-services/01-assessment.md).
  *
  * An ON switch, unlike procurement's: unset means off, so merging this code
- * publishes nothing. Only FIELD_SERVICES_ENABLED=true (or "1" / "on") opens the
- * public pages, registration, the engineer app and the daily job.
+ * opens nothing. Only FIELD_SERVICES_ENABLED=true (or "1" / "on") opens the
+ * partner page, registration, the engineer app and the daily job.
  * Pure, so it is tested without a database.
  */
 export function fieldServicesEnabled(env: Record<string, string | undefined> = process.env): boolean {

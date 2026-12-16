@@ -137,7 +137,7 @@ export default function EngineerNetworkPage() {
             <p className="text-xs font-black uppercase tracking-[0.18em] text-[#7ab8f4]">CYVRIX Engineer Network</p>
             <h1 className="mt-5 font-outfit text-4xl font-black text-balance md:text-6xl">Your expertise. Opportunities near you.</h1>
             <p className="mb-9 mt-6 max-w-2xl text-lg font-medium leading-relaxed text-slate-200">
-              If you install, fix or cable IT for a living, tell us what you can do, where and when. Register here, then follow everything from your own dashboard on your phone. We are starting in South Wales.
+              If you install, fix or cable IT for a living, tell us what you can do, where and when. You register on this website, then follow everything from your own dashboard on your phone. We are starting in South Wales.
             </p>
             <JoinWhenKnown />
           </div>

@@ -8,7 +8,7 @@ const HELP = [
   { q: "I need to change my name, email or phone number", a: <>Use the <a href="/privacy-request" className={textLinkClass}>privacy request form</a> and say what is wrong.</> },
   { q: "I cannot change my application", a: <>It is fixed while we review it and once it is decided. Write to us if something in it is wrong. You can still change where and when you work.</> },
   { q: "I think a decision is wrong", a: <>Write to us and say why. A person will look at it again.</> },
-  { q: "I want a new password", a: <><a href="/forgot-password" className={textLinkClass}>Ask for a reset link</a>. It signs you out everywhere.</> },
+  { q: "I want a new password", a: <><a href="/forgot-password" className={textLinkClass}>Ask for a reset link</a>. Changing your password signs you out everywhere.</> },
   { q: "I want the app on my home screen", a: <>The steps for your phone are on the <a href="/engineer-app/install" className={textLinkClass}>install page</a>.</> },
   { q: "I want a copy of my details, or to have them deleted", a: <>Use the <a href="/privacy-request" className={textLinkClass}>privacy request form</a>.</> },
 ];

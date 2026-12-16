@@ -159,14 +159,16 @@ for (const page of ["field-services", "engineer-network"]) {
   const source = fs.readFileSync(`app/(public)/${page}/page.tsx`, "utf8");
   check(`/${page} makes no unevidenced claim`, claimFindings(source), []);
   // The partner page offers a service, so it waits for the switch. The recruitment page only explains, but must not link to a 404.
-  check(`/${page} ${page === "field-services" ? "is hidden" : "can be read"} while switched off`, source.includes("notFound()"), page === "field-services");
+  if (page === "field-services") check("/field-services is hidden while switched off", source.includes("if (!fieldServicesEnabled()) notFound();"), true);
+  else check("/engineer-network can be read while switched off", source.includes("notFound"), false);
 }
 {
   const source = fs.readFileSync("app/(public)/engineer-network/page.tsx", "utf8");
-  check("the register link is only offered when registration is open", [source.split("/engineer-app/register").length - 1, /if \(open\) \{[\s\S]*\/engineer-app\/register[\s\S]*Registration is not open yet/.test(source)], [1, true]);
+  check("the register link is only offered when registration is open", [source.split("/engineer-app/register").length - 1, /if \(open\) \{\n((?! {2}\}\n).*\n)*.*\/engineer-app\/register/.test(source.replace(/\r\n/g, "\n"))], [1, true]);
   check("the app preview shows no pay, jobs or rating", /£|\/ 5|Completed jobs/.test(source.slice(source.indexOf("function AppPreview"))), false);
   const home = fs.readFileSync("app/engineer-app/(app)/page.tsx", "utf8");
-  check("the app home page has no invented figures", [...home.matchAll(/£[\d,.]+/g)].map((m) => m[0]), ["£0"]);
+  const work = home.slice(home.indexOf("const WORK"), home.indexOf("];", home.indexOf("const WORK")));
+  check("the app home page has no invented figures", [[...work.matchAll(/value: "([^"]*)"/g)].map((m) => m[1]), [...home.matchAll(/£[\d,.]+/g)].length], [["£0", "0", "0", "None yet"], 1]);
 }
 
 console.log("\n  Service worker");

@@ -134,7 +134,7 @@ async function Overview() {
   const sum = (of: EngineerStatus[]) => of.reduce((n, s) => n + (count.get(s) ?? 0), 0);
   const figures = [
     { label: "Registered", value: counts.reduce((n, c) => n + c._count, 0), href: "?tab=engineers" },
-    { label: "Waiting to be reviewed", value: sum(["submitted", "under_review"]), href: "?tab=engineers&view=submitted" },
+    { label: "Waiting to be reviewed", value: sum(["submitted"]), href: "?tab=engineers&view=submitted" },
     { label: "Approved", value: sum(["approved"]), href: "?tab=engineers&view=approved" },
     { label: "Skills offered", value: skills, href: "?tab=skills" },
     { label: "Emails waiting or failed", value: waitingEmails, href: "?tab=emails" },
@@ -150,7 +150,7 @@ async function Overview() {
     },
     { ok: availableTransports().length > 0, title: "Email can be sent", detail: "Needed for confirming addresses and telling engineers about decisions." },
     { ok: storageConfigured(), title: "File storage set up", detail: "Needed for CVs and certificates." },
-    { ok: malwareScannerConfigured(), title: "Virus scanner connected", detail: <>Without one, files only get basic checks of their type and structure. Set <code>MALWARE_SCAN_URL</code> and <code>MALWARE_SCAN_API_KEY</code>.</> },
+    { ok: malwareScannerConfigured(), title: "Virus scanner settings added", detail: <>This checks the settings, not that the scanner answers. Without one, files only get basic checks of their type and structure. Set <code>MALWARE_SCAN_URL</code> and <code>MALWARE_SCAN_API_KEY</code>.</> },
     { ok: fieldServicesEnabled(), title: "Switched on", detail: <>Last step. Set <code>FIELD_SERVICES_ENABLED</code> to <code>true</code> in Vercel and redeploy.</> },
   ];
   return (
