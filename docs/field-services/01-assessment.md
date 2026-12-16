@@ -120,9 +120,9 @@ records the outcomes; it does not make the arrangement compliant.
 3. **Insurance.** What CYVRIX's own policies cover when a subcontractor is on a
    client's site, and what each engineer must hold.
 4. **Right to work, and health and safety**, for anyone sent to a site.
-5. **Privacy.** The policy wording in `privacy-notice-draft.md`, including how long
-   closed applications are kept. Only unconfirmed registrations are deleted
-   automatically (after 30 days).
+5. **Privacy.** The policy wording in `privacy-notice-draft.md`. Closed and
+   abandoned applications are kept for 12 months (founder, 16 December 2026) and
+   unconfirmed registrations for 30 days; the daily job deletes both.
 6. **Virus scanning.** Uploads from the public are now possible. They get the
    site's structural checks; a real scanner runs only if `MALWARE_SCAN_URL` and
    `MALWARE_SCAN_API_KEY` are set. Set one before opening registration.

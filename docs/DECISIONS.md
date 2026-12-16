@@ -1074,6 +1074,9 @@ specification. Full reasoning, coverage and what is missing:
 - **Emails go through `OutboxEmail`**, written in the same transaction as the event.
   One per event; an interrupted send is marked failed, not repeated.
 - **The registration form always gives the same answer**, like password reset (§18).
+- **Ended or abandoned applications are deleted after 12 months** (founder, 16
+  December 2026), files first. This runs even with the service switched off,
+  because the privacy policy promises it.
 
 **Would change it:** an app on its own subdomain (needs its own sign-in or a
 shared cookie); offline job reports (needs a separate privacy assessment);
