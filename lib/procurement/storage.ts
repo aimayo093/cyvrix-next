@@ -8,6 +8,9 @@ import { createClient } from "@supabase/supabase-js";
  * read or write it. People get a five-minute signed link after the admin check.
  */
 export const COMPANY_DOCUMENTS_BUCKET = "company-documents";
+/** Engineer CVs and certificates (docs/field-services). Private in the same way, kept apart from company files. */
+export const ENGINEER_DOCUMENTS_BUCKET = "engineer-documents";
+export type PrivateBucket = typeof COMPANY_DOCUMENTS_BUCKET | typeof ENGINEER_DOCUMENTS_BUCKET;
 export const SIGNED_URL_SECONDS = 300;
 
 function serviceClient() {
@@ -17,11 +20,16 @@ function serviceClient() {
   return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
-export async function storeDocument(path: string, buffer: Buffer, contentType: string): Promise<{ ok: true } | { ok: false; reason: string }> {
+export async function storeDocument(
+  path: string,
+  buffer: Buffer,
+  contentType: string,
+  bucket: PrivateBucket = COMPANY_DOCUMENTS_BUCKET
+): Promise<{ ok: true } | { ok: false; reason: string }> {
   const client = serviceClient();
   if (!client) return { ok: false, reason: "Document storage is not configured." };
   const { error } = await client.storage
-    .from(COMPANY_DOCUMENTS_BUCKET)
+    .from(bucket)
     .upload(path, buffer, { contentType, upsert: false });
   if (error) {
     console.error("[procurement] document upload failed", error.name);
@@ -31,10 +39,10 @@ export async function storeDocument(path: string, buffer: Buffer, contentType: s
 }
 
 /** Removes a stored file whose record could not be saved. True when it is gone. */
-export async function removeDocument(path: string): Promise<boolean> {
+export async function removeDocument(path: string, bucket: PrivateBucket = COMPANY_DOCUMENTS_BUCKET): Promise<boolean> {
   const client = serviceClient();
   if (!client) return false;
-  const { error } = await client.storage.from(COMPANY_DOCUMENTS_BUCKET).remove([path]);
+  const { error } = await client.storage.from(bucket).remove([path]);
   if (error) {
     console.error("[procurement] document clean-up failed", error.name);
     return false;
@@ -42,11 +50,11 @@ export async function removeDocument(path: string): Promise<boolean> {
   return true;
 }
 
-export async function signedDocumentUrl(path: string, downloadName: string): Promise<string | null> {
+export async function signedDocumentUrl(path: string, downloadName: string, bucket: PrivateBucket = COMPANY_DOCUMENTS_BUCKET): Promise<string | null> {
   const client = serviceClient();
   if (!client) return null;
   const { data, error } = await client.storage
-    .from(COMPANY_DOCUMENTS_BUCKET)
+    .from(bucket)
     .createSignedUrl(path, SIGNED_URL_SECONDS, { download: downloadName });
   if (error || !data?.signedUrl) {
     console.error("[procurement] signed URL failed", error?.name ?? "no url");

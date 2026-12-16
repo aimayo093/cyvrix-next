@@ -6,13 +6,13 @@ import { z } from "zod";
 import {
   clearPendingTwoFactor,
   clearSession,
-  isAdminRole,
   readPendingTwoFactor,
   setPendingTwoFactor,
   setSession,
 } from "@/lib/auth";
 import { verifyChallenge } from "@/lib/two-factor";
 import { verifyPassword } from "@/lib/password";
+import { homePathFor } from "@/lib/roles";
 import { prisma } from "@/lib/prisma";
 import { enforceRateLimit, getClientAddress, RateLimitError, resetRateLimit } from "@/lib/rate-limit";
 import { recordAuthEvent } from "@/lib/security-events";
@@ -87,7 +87,7 @@ export async function login(formData: FormData) {
     });
     
     // Redirect based on role
-    const destination = isAdminRole(user.role) ? "/admin" : "/portal";
+    const destination = homePathFor(user.role);
     return { success: true, destination };
   } catch (error) {
     if (error instanceof RateLimitError) {
@@ -167,7 +167,7 @@ export async function submitTwoFactor(formData: FormData) {
 
   return {
     success: true as const,
-    destination: isAdminRole(user.role) ? "/admin" : "/portal",
+    destination: homePathFor(user.role),
     usedRecoveryCode: result.usedRecoveryCode,
     recoveryCodesRemaining: result.recoveryCodesRemaining,
   };

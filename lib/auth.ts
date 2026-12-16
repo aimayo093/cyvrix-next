@@ -7,7 +7,7 @@ import { connection } from "next/server";
 import { createHmac, randomBytes, timingSafeEqual } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { getClientAddress } from "@/lib/rate-limit-core";
-import { ADMIN_ROLES, canManageSecurityCenter, isAdminRole } from "@/lib/roles";
+import { ADMIN_ROLES, canManageSecurityCenter, homePathFor, isAdminRole } from "@/lib/roles";
 import { needsSecondFactor, sessionVersionMatches } from "@/lib/session-rules";
 import type { User, UserRole } from "@/generated/prisma";
 export { hashPassword, verifyPassword } from "@/lib/password";
@@ -289,7 +289,14 @@ export async function requireUser() {
 
 export async function requireAdmin() {
   const user = await requireUser();
-  if (!ADMIN_ROLES.includes(user.role)) redirect("/portal");
+  if (!ADMIN_ROLES.includes(user.role)) redirect(homePathFor(user.role));
+  return user;
+}
+
+/** A client, or staff looking at the client portal. Engineers have their own app. */
+export async function requirePortalUser() {
+  const user = await requireUser();
+  if (user.role === "ENGINEER") redirect(homePathFor(user.role));
   return user;
 }
 
@@ -300,7 +307,7 @@ export async function requireAdmin() {
 export async function requireStaffForSecondFactorSetup() {
   const session = await readSession();
   if (!session) redirect(SESSION_ENDED_PATH);
-  if (!ADMIN_ROLES.includes(session.user.role)) redirect("/portal");
+  if (!ADMIN_ROLES.includes(session.user.role)) redirect(homePathFor(session.user.role));
   return { ...session.user, needsSecondFactor: session.needsSecondFactor };
 }
 

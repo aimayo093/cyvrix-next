@@ -16,6 +16,9 @@
 import nodemailer from "nodemailer";
 import { getEmailIdentity, getServerSmtpConfig } from "@/lib/email-config";
 
+/** A mail server that accepts a connection and then says nothing must not hold the request open. */
+const TIMEOUT_MS = 15_000;
+
 export type Transport = "smtp" | "resend";
 
 export type SendResult =
@@ -26,6 +29,8 @@ export type OutgoingEmail = {
   to: string | string[];
   subject: string;
   text: string;
+  /** Optional HTML version. The text version is always sent as well. */
+  html?: string;
   /** Overrides the configured identity. Rarely wanted. */
   from?: string;
 };
@@ -78,18 +83,22 @@ export async function sendEmail(email: OutgoingEmail): Promise<SendResult> {
           // clear on 465 would fail rather than downgrade, which is right.
           secure: smtp.port === 465,
           auth: { user: smtp.user, pass: smtp.password },
+          connectionTimeout: TIMEOUT_MS,
+          greetingTimeout: TIMEOUT_MS,
+          socketTimeout: TIMEOUT_MS,
         });
-        await transporter.sendMail({ from, to: recipients.join(", "), subject: email.subject, text: email.text });
+        await transporter.sendMail({ from, to: recipients.join(", "), subject: email.subject, text: email.text, html: email.html });
         return { sent: true, transport };
       }
 
       const response = await fetch("https://api.resend.com/emails", {
         method: "POST",
+        signal: AbortSignal.timeout(TIMEOUT_MS),
         headers: {
           Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
           "Content-Type": "application/json",
         },
-        body: JSON.stringify({ from, to: recipients, subject: email.subject, text: email.text }),
+        body: JSON.stringify({ from, to: recipients, subject: email.subject, text: email.text, ...(email.html ? { html: email.html } : {}) }),
       });
 
       if (response.ok) return { sent: true, transport };

@@ -27,6 +27,24 @@ export function isAdminRole(role: UserRole): boolean {
 }
 
 /**
+ * Where an account goes after signing in. One place, because the sign-in
+ * action, the proxy and the portal all have to agree: an engineer is neither
+ * staff nor a client, and the client portal is not theirs to see.
+ */
+export function homePathFor(role: UserRole): "/admin" | "/engineer-app" | "/portal" {
+  if (isAdminRole(role)) return "/admin";
+  return role === "ENGINEER" ? "/engineer-app" : "/portal";
+}
+
+/**
+ * Who may review engineer applications: they hold personal details and
+ * documents, so not every staff role.
+ */
+export function canReviewEngineers(role: UserRole): boolean {
+  return role === "SUPER_ADMIN" || role === "ADMIN";
+}
+
+/**
  * Who may open the Security Centre, run scans, and see the security posture
  * anywhere in the admin — including the Today dashboard's security card.
  */
