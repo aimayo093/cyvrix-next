@@ -95,7 +95,10 @@ async function composeJob(row: Claimed, user: { email: string; name: string | nu
   if (!event || event.profileId !== profile.id) return { skip: "The job update could not be found." };
   if (event.kind === "site_changed" && (event.Job.engineerId !== profile.id || !HELD_STATUSES.includes(event.Job.status))) return { skip: "The engineer is no longer on the job." };
   if (event.kind === "report_returned" && (event.Job.engineerId !== profile.id || event.Job.status !== "rework_required")) return { skip: "The job has moved on since." };
-  const send = jobUpdateEmail({ name: user.name, site: SITE_URL, jobId: event.jobId, reference: jobReference(event.Job.number), kind: event.kind, note: event.note });
+  // Taken off and then given the job again: "please do not attend" would now be wrong.
+  if (event.kind === "released" && event.Job.engineerId === profile.id) return { skip: "The engineer has the job again." };
+  if (event.kind === "paid" && !(await prisma.fieldJobEarning.count({ where: { jobId: event.jobId, profileId: profile.id, status: "paid" } }))) return { skip: "The payment record was corrected." };
+  const send = jobUpdateEmail({ name: user.name, site: SITE_URL, jobId: event.jobId, reference: jobReference(event.Job.number), kind: event.kind, supportEmail: SUPPORT_EMAIL });
   return send ? { to: user.email, send } : { skip: "No email goes out for this update." };
 }
 
@@ -108,7 +111,7 @@ async function composeJobStaff(row: Claimed, user: { email: string; role: UserRo
     to: user.email,
     send: jobStaffEmail({
       site: SITE_URL, jobId: event.jobId, reference: jobReference(event.Job.number), title: event.Job.title, what: eventText(event),
-      engineer: engineer?.User.name ?? "no longer on record", note: event.note,
+      engineer: engineer?.User.name ?? "no longer on record", hasNote: Boolean(event.note),
     }),
   };
 }

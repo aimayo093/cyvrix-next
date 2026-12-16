@@ -9,7 +9,8 @@ Phase 1 covers recruitment, registration, the application, staff review, the
 welcome email and an installable app. Jobs (section 3a) covers creating a job,
 offering it, accepting it, doing it, reporting on it and recording what is owed. Only `/engineer-network`, which explains how joining
 works, is public until `FIELD_SERVICES_ENABLED=true` is set,
-and registration stays closed until the privacy policy covers engineers. The rest of Phases 2 to 9 is a plan, not a feature; section 5 says what is which.
+and registration stays closed until the privacy policy covers engineers. The rest of Phases 2 to 9 is a plan, not a feature. Section 5
+gives the state of each phase.
 
 ## 1. What already exists, and what is reused
 
@@ -103,7 +104,8 @@ job and its pay. Partners and rate cards can fill the same record later.
   owed, because work already done may have to be paid for whatever the customer
   does. Only the founder records a payment, with its date and bank reference.
   The site moves no money and holds no bank details.
-- **Job emails carry no customer, address or amount.** Staff updates go to
+- **Job emails carry no customer, address or amount**, nor the reasons and
+  messages people type, which might. Those are read in the app. Staff updates go to
   whoever created the job.
 - **Deleting an engineer keeps the work.** The 12-month deletion removes the
   account; the job, report and payment stay with the name on them. An account

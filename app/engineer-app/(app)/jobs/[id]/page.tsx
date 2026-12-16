@@ -48,6 +48,7 @@ async function Content({ params }: Props) {
       {shown.view === "offer" && !shown.open && (
         <section className={`${cardClass} text-base leading-relaxed`}>
           <p className="font-bold">{profile.status === "approved" ? offerEndedReason(offer.status) : "Your account is not approved for work at the moment."}</p>
+          {shown.why && <p className="my-3 whitespace-pre-line break-words rounded-xl bg-white/5 p-4 text-slate-200">{shown.why}</p>}
           <p className="mt-1 text-slate-300">There is nothing you need to do.</p>
         </section>
       )}
@@ -243,7 +244,7 @@ function After({ shown }: { shown: Mine }) {
       <section className={cardClass} aria-labelledby="history">
         <h2 id="history" className="text-lg font-bold">What has happened</h2>
         <ol className="mt-1 divide-y divide-white/10">
-          {shown.events.filter((e) => !["offered", "payment_corrected"].includes(e.kind)).map((e) => (
+          {shown.events.filter((e) => e.kind !== "offered").map((e) => (
             <li key={e.id} className="py-3 text-base">
               <p className="flex justify-between gap-3"><span>{eventText(e)}</span><span className="shrink-0 text-sm text-slate-300">{jobWhen(e.createdAt)}</span></p>
               {e.note && <p className="mt-1 whitespace-pre-line text-sm leading-relaxed text-slate-300">{e.note}</p>}

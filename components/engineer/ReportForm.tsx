@@ -1,25 +1,41 @@
 "use client";
 
 import * as React from "react";
+import { unstable_rethrow } from "next/navigation";
 import { submitReportAction, type ReportState } from "@/lib/field-services/job-actions";
 import { OUTCOMES } from "@/lib/field-services/jobs-core";
 import { cardClass, Field, inputClass, labelClass, primaryClass } from "./ui";
 
+/** Sends it, and treats a lost connection as one more refusal, so the report stays on the screen. */
+async function send(previous: ReportState, fd: FormData): Promise<ReportState> {
+  try {
+    return await submitReportAction(previous, fd);
+  } catch (error) {
+    unstable_rethrow(error);
+    const values = Object.fromEntries([...fd].filter((e): e is [string, string] => typeof e[1] === "string"));
+    return { error: "We could not tell whether that was sent. Check your connection, then try again. Your report is still here.", values };
+  }
+}
+
 /** A refused report comes back with every word still in it. */
 export function ReportForm({ jobId, initial }: { jobId: string; initial: ReportState["values"] }) {
-  const [state, submit, pending] = React.useActionState(submitReportAction, { error: null, values: initial });
+  const [state, submit, pending] = React.useActionState(send, { error: null, values: initial });
   const v = state.values;
   const [outcome, setOutcome] = React.useState(v.outcome ?? "");
   // React clears the form after each try and does not put a controlled radio back, so the choices are redrawn.
   const [tries, setTries] = React.useState({ state, count: 0 });
-  if (tries.state !== state) setTries({ state, count: tries.count + 1 });
+  if (tries.state !== state) {
+    setTries({ state, count: tries.count + 1 });
+    // From what was sent: a choice made before the page had finished loading never reached onChange.
+    setOutcome(v.outcome ?? "");
+  }
   const error = React.useRef<HTMLParagraphElement>(null);
   React.useEffect(() => {
     if (state.error) error.current?.focus();
   }, [state]);
-  const area = (id: keyof ReportState["values"], label: string, hint: string | undefined, rows: number, required = false) => (
+  const area = (id: keyof ReportState["values"], label: string, hint: string | undefined, rows: number, required = false, minLength?: number) => (
     <Field id={id} label={required ? label : `${label} (optional)`} hint={hint}>
-      <textarea id={id} name={id} rows={rows} maxLength={4000} required={required} defaultValue={v[id]} className={inputClass} aria-describedby={hint ? `${id}-hint` : undefined} />
+      <textarea id={id} name={id} rows={rows} minLength={minLength} maxLength={4000} required={required} readOnly={pending} defaultValue={v[id]} className={inputClass} aria-describedby={hint ? `${id}-hint` : undefined} />
     </Field>
   );
 
@@ -36,14 +52,14 @@ export function ReportForm({ jobId, initial }: { jobId: string; initial: ReportS
           </label>
         ))}
       </fieldset>
-      {area("workDone", outcome === "not_done" ? "What happened" : "What you did", undefined, 5, true)}
+      {area("workDone", outcome === "not_done" ? "What happened" : "What you did", undefined, 5, true, 20)}
       {area("findings", "What you found", "The fault and its cause, if there was one.", 3)}
       {area("equipment", "Equipment", "Makes, models, serial numbers and asset tags.", 3)}
       {area("materials", "Parts and materials used", undefined, 2)}
       {area("testing", "How you checked it", "For example what you tested, and the result.", 3, outcome === "complete")}
       {area("outstanding", "Still to be done", undefined, 3, outcome === "partial" || outcome === "not_done")}
       <Field id="acknowledgedBy" label="Who on site agreed the work (optional)" hint="Their name, only if they agreed it with you. This is not a signature.">
-        <input id="acknowledgedBy" name="acknowledgedBy" maxLength={120} defaultValue={v.acknowledgedBy} className={inputClass} aria-describedby="acknowledgedBy-hint" />
+        <input id="acknowledgedBy" name="acknowledgedBy" maxLength={120} readOnly={pending} defaultValue={v.acknowledgedBy} className={inputClass} aria-describedby="acknowledgedBy-hint" />
       </Field>
       <p className="text-sm leading-relaxed text-slate-300">Please leave out passwords and personal details about people on site. Once sent, a report cannot be changed unless we send it back to you.</p>
       <button type="submit" disabled={pending} className={`${primaryClass} disabled:opacity-60`}>{pending ? "Sending" : "Send report"}</button>

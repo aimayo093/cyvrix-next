@@ -17,20 +17,27 @@ const go = (path: string, status: "success" | "error", message: string): never =
   redirect(`${path}?status=${status}&message=${encodeURIComponent(message)}`);
 const text = (fd: FormData, key: string, max = 1000) => {
   const v = fd.get(key);
-  return typeof v === "string" ? v.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f\u007f<>]+/g, " ").trim().slice(0, max) : "";
+  return typeof v === "string" ? v.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g, " ").trim().slice(0, max) : "";
 };
+
+/** What to tell someone pressing far too often, or null. */
+async function tooMany(userId: string): Promise<string | null> {
+  try {
+    await enforceRateLimit(`engineer-job:${userId}`, { limit: 60, windowMs: 600_000 });
+    return null;
+  } catch (error) {
+    if (error instanceof RateLimitError) return "That is a lot of changes at once. Wait a few minutes and try again.";
+    throw error;
+  }
+}
 
 async function onJob(fd: FormData, act: (userId: string, jobId: string) => Promise<Verdict>, message: string, gone = false) {
   const { user } = await requireEngineer();
   const id = text(fd, "jobId", 64);
   if (!z.uuid().safeParse(id).success) return go(JOBS, "error", "That job could not be found.");
   const path = `${JOBS}/${id}`;
-  try {
-    await enforceRateLimit(`engineer-job:${user.id}`, { limit: 60, windowMs: 600_000 });
-  } catch (error) {
-    if (error instanceof RateLimitError) return go(path, "error", "That is a lot of changes at once. Wait a few minutes and try again.");
-    throw error;
-  }
+  const wait = await tooMany(user.id);
+  if (wait) return go(path, "error", wait);
   const result = await act(user.id, id);
   if (!result.ok) return go(path, "error", result.reason);
   after(drainQuietly);
@@ -74,6 +81,8 @@ export async function submitReportAction(_previous: ReportState, fd: FormData): 
     outstanding: values.outstanding || null,
     acknowledgedBy: values.acknowledgedBy || null,
   };
+  const wait = await tooMany(user.id);
+  if (wait) return { error: wait, values };
   const result = await submitReport(user.id, id, input);
   if (!result.ok) return { error: result.reason, values };
   after(drainQuietly);

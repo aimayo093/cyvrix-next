@@ -49,7 +49,8 @@ finish your application, we delete it 12 months after it was last changed. While
 accepted to work with us, we keep it. You can ask us to delete it sooner.
 
 If you have done jobs for us, we keep the record of that work after your account
-is deleted: your name, your reports and what we paid you. We need it to answer
+is deleted: your name, the times you recorded, your reports and what we paid
+you. We need it to answer
 questions about the work and to keep proper business and tax records. We do not
 delete your account while we still owe you money.
 
@@ -65,6 +66,8 @@ contact details in this policy.
   the deleting (`APPLICATION_RETENTION_MONTHS` in `lib/field-services/core.ts`):
   change the two together.
 - How long records of work done are kept has no end date in the software yet.
-  Ask the adviser what period to state, then add it here and to the daily job.
+  Ask the adviser what period to state, then add it here, to the
+  daily job and to `/engineer-network`, which says it will be given before
+  registration opens.
 - "We do not pass them to any AI provider" is true of what is built. It must be
   changed before any agent is given engineer data.

@@ -37,9 +37,10 @@ async function Content() {
         ) : (
           <>
             <p className="mt-1 text-sm text-slate-300">From jobs approved this month, before any tax.</p>
-            <dl className="mt-4 grid grid-cols-2 gap-3 border-t border-white/10 pt-4">
+            <h2 className="mt-4 border-t border-white/10 pt-4 text-sm text-slate-300">All your jobs</h2>
+            <dl className="mt-2 grid grid-cols-2 gap-3">
               <div><dt className="text-sm text-slate-300">Owed to you</dt><dd className="mt-1 text-xl font-bold tabular-nums">{money(totals.owedPence)}</dd></div>
-              <div><dt className="text-sm text-slate-300">Paid so far</dt><dd className="mt-1 text-xl font-bold tabular-nums">{money(totals.paidPence)}</dd></div>
+              <div><dt className="text-sm text-slate-300">Paid to you</dt><dd className="mt-1 text-xl font-bold tabular-nums">{money(totals.paidPence)}</dd></div>
             </dl>
           </>
         )}

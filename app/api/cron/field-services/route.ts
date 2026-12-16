@@ -30,6 +30,7 @@ export async function GET(req: Request) {
   let total: DrainResult = { sent: 0, skipped: 0, retrying: 0, failed: 0 };
   let purged: number | null = null;
   let finished: Awaited<ReturnType<typeof purgeFinished>> | null = null;
+  let offersEnded = 0;
   try {
     purged = await purgeUnconfirmed();
   } catch (error) {
@@ -44,7 +45,7 @@ export async function GET(req: Request) {
     console.error("[cron/field-services] retention failed", error instanceof Error ? error.name : "error");
   }
   try {
-    await expireOffers();
+    offersEnded = await expireOffers({ stopAt: startedAt + 18_000 });
   } catch (error) {
     problems.push("offers");
     console.error("[cron/field-services] expiring offers failed", error instanceof Error ? error.name : "error");
@@ -53,12 +54,12 @@ export async function GET(req: Request) {
   // whether or not the service is switched on. So does tidying up offers. Nothing else does.
   if (!fieldServicesEnabled()) {
     const ok = problems.length === 0;
-    return NextResponse.json({ ok, switchedOff: true, purged, finished, problems }, { status: ok ? 200 : 500 });
+    return NextResponse.json({ ok, switchedOff: true, purged, finished, offersEnded, problems }, { status: ok ? 200 : 500 });
   }
   if (availableTransports().length === 0) problems.push("no email transport");
   try {
     // One email can take 30 seconds (two transports, 15 each), so none starts
-    // after 25 of the 60 allowed. The deletions above end by about 15, so there
+    // after 25 of the 60 allowed. The steps above end by about 18, so there
     // is always time for some; what is left waits for the next run.
     total = await drainOutbox({ limit: 500, stopAt: startedAt + 25_000 });
   } catch (error) {
@@ -67,5 +68,5 @@ export async function GET(req: Request) {
   }
   // Counts only: no names or addresses in the cron log. 500 shows a failure in the platform's monitoring.
   const ok = problems.length === 0 && total.failed === 0;
-  return NextResponse.json({ ok, ...total, purged, finished, problems }, { status: ok ? 200 : 500 });
+  return NextResponse.json({ ok, ...total, purged, finished, offersEnded, problems }, { status: ok ? 200 : 500 });
 }

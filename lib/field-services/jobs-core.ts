@@ -35,7 +35,7 @@ export const JOB_STATUS_LABEL: Record<JobStatus, string> = {
   completed: "Completed",
   cancelled: "Cancelled",
 };
-export const jobStatusLabel = (status: string) => JOB_STATUS_LABEL[status as JobStatus] ?? status;
+export const jobStatusLabel = (status: string) => (Object.hasOwn(JOB_STATUS_LABEL, status) ? JOB_STATUS_LABEL[status as JobStatus] : status);
 
 /** The visit is still to come or under way, so the engineer is not free at that time. */
 export const VISIT_STATUSES: readonly string[] = ["accepted", "en_route", "on_site", "in_progress", "on_hold"] satisfies JobStatus[];
@@ -253,6 +253,6 @@ export function eventText(e: { kind: string; toStatus: string; actorKind: string
 
 /** Who is emailed about what. What someone did themselves is not news to them. */
 export const tellsEngineer = (e: { kind: string; actorKind: ActorKind }) =>
-  e.actorKind === "staff" && ["released", "site_changed", "report_returned", "completed", "cancelled", "paid"].includes(e.kind);
+  e.actorKind === "staff" && ["released", "site_changed", "report_returned", "completed", "cancelled", "paid", "payment_corrected"].includes(e.kind);
 export const tellsStaff = (e: { kind: string; toStatus: string; actorKind: ActorKind }) =>
   e.actorKind === "engineer" && (["accepted", "declined", "released", "report_submitted"].includes(e.kind) || (e.kind === "progress" && e.toStatus === "on_hold"));

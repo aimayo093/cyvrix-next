@@ -57,7 +57,9 @@ export async function jobForEngineer(me: Viewer, jobId: string, now = new Date()
   const { engineerId, status, Offer: [offer], ...job } = found;
   if (engineerId !== me.id) {
     // What became of a job they did not take is not theirs to know, so its status stays here.
-    return { view: "offer" as const, job, offer, open: me.status === "approved" && status === "offered" && offerIsOpen(offer, now) };
+    // Why we took them off it, which the email leaves to this page.
+    const off = offer.status === "released" ? await prisma.fieldJobEvent.findFirst({ where: { jobId, profileId: me.id, kind: "released" }, orderBy: { createdAt: "desc" }, select: { note: true, actorKind: true } }) : null;
+    return { view: "offer" as const, why: off?.actorKind === "staff" ? off.note : null, job, offer, open: me.status === "approved" && status === "offered" && offerIsOpen(offer, now) };
   }
   const held = HELD_STATUSES.includes(status);
   const [site, events, reports] = await Promise.all([

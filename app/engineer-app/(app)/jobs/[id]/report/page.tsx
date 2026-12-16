@@ -43,6 +43,7 @@ async function Content({ params }: Props) {
         </blockquote>
       )}
       <ReportForm
+        key={id}
         jobId={id}
         initial={{
           outcome: last?.outcome ?? "", workDone: last?.workDone ?? "", findings: last?.findings ?? "", equipment: last?.equipment ?? "", materials: last?.materials ?? "",

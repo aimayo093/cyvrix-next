@@ -374,7 +374,7 @@ function End({ job, held }: { job: Job; held: boolean }) {
         <div className="space-y-1">
           <label htmlFor="reason" className={label}>Reason</label>
           <textarea id="reason" name="reason" required minLength={10} maxLength={2000} rows={3} className={field} />
-          {held && <p className="text-xs text-slate-500">The engineer sees this in the app and by email.</p>}
+          {held && <p className="text-xs text-slate-500">The engineer is emailed that they are off the job, and reads this in the app.</p>}
         </div>
         {held && (
           <div className="space-y-1">

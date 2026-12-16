@@ -5,7 +5,7 @@ import { requireEngineer } from "@/lib/field-services/session";
 export const metadata = { title: "Support" };
 
 const HELP = [
-  { q: "I have a problem on a job", a: <>Open the job and press <strong>I cannot start</strong> or <strong>Pause work</strong> to tell us what is wrong. If it is not on site, email us with the job reference. In an emergency, call 999 first.</> },
+  { q: "I have a problem on a job", a: <>Once you are on site, open the job and press <strong>I cannot start</strong> or <strong>Pause work</strong> to tell us what is wrong. Before you get there, email us with the job reference. In an emergency, call 999 first.</> },
   { q: "I can no longer do a job I accepted", a: <>Before you set off, open the job and choose <strong>I can no longer do this job</strong>. After that, email us.</> },
   { q: "I have not been paid for a job", a: <>Check <a href="/engineer-app/earnings" className={textLinkClass}>Earnings</a> first, then email us with the job reference.</> },
   { q: "I need to change my name, email or phone number", a: <>Use the <a href="/privacy-request" className={textLinkClass}>privacy request form</a> and say what is wrong.</> },

@@ -107,7 +107,9 @@ export async function Jobs({ view }: { view?: string }) {
   );
 }
 
-const day = (d: Date | null) => (d ? new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" }).format(d) : "");
+/** A date with no time, as stored for the day a payment was made. */
+const dateOnly = (d: Date | null) => (d ? new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" }).format(d) : "");
+const londonDay = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "Europe/London" });
 
 export async function Earnings({ view, founder }: { view?: string; founder: boolean }) {
   const paid = view === "paid";
@@ -143,8 +145,8 @@ export async function Earnings({ view, founder }: { view?: string; founder: bool
               <div>
                 <p className="font-outfit text-lg font-black tabular-nums text-[#041635]">{money(e.payPence + e.travelPence)}</p>
                 <p className="text-slate-800">{e.engineerName}{e.travelPence > 0 && <span className="text-slate-500"> · includes {money(e.travelPence)} travel</span>}{e.kind === "part" && <span className="text-slate-500"> · job ended early</span>}</p>
-                <p className="text-slate-500"><Link href={`/admin/field-services/jobs/${e.Job.id}`} className={link}>{jobReference(e.Job.number)}</Link> {e.Job.title} · agreed {day(e.createdAt)}</p>
-                {paid && <p className="text-slate-700">Paid {day(e.paidOn)}, reference {e.paidReference}</p>}
+                <p className="text-slate-500"><Link href={`/admin/field-services/jobs/${e.Job.id}`} className={link}>{jobReference(e.Job.number)}</Link> {e.Job.title} · recorded {londonDay.format(e.createdAt)}</p>
+                {paid && <p className="text-slate-700">Paid {dateOnly(e.paidOn)}, reference {e.paidReference}</p>}
               </div>
               {founder && !paid && (
                 <form action={markPaidAction} className="flex flex-wrap items-end gap-2">

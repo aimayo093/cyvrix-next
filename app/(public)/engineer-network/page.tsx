@@ -40,7 +40,7 @@ const STEPS = [
   { title: "Submit it", you: "Check it over and send it. It is then fixed, so that we review what you sent. You can still change where and when you work.", we: "Your application shows as submitted, and moves to under review when someone picks it up." },
   { title: "A person reviews it", you: "Answer if we ask for something. You will see the request in the app and by email.", we: "We read your application and look at your documents. We may ask to talk through your experience, or check a certification with whoever issued it. Software does not make the decision." },
   { title: "You get a decision", you: "If you think a refusal is wrong, write to us and a person will look at it again.", we: "We tell you either way. Approval can come with conditions, such as insurance we need to see first, and we say what they are." },
-  { title: "We offer you work", you: "Keep your schedule up to date, or switch yourself to not available. Accept or decline each job in the app. Saying no is fine.", we: "When something fits your skills, area and free days, we email you and the offer appears in the app, with what it involves and what it pays." },
+  { title: "We offer you work", you: "Keep your schedule up to date, or switch yourself to not available. Accept or decline each job in the app. Saying no is fine.", we: "When something may suit your skills, area and schedule, we email you and the offer appears in the app, with what it involves and what it pays." },
 ];
 
 const CHECKS = [
@@ -252,7 +252,7 @@ export default function EngineerNetworkPage() {
             <h2 className={h2}>Your information</h2>
             <div className={`mt-5 space-y-4 ${body}`}>
               <p>We ask for as little as we need. Your documents are kept in private storage, and only you and the CYVRIX administrators who review applications can open them.</p>
-              <p>If you withdraw, or we say no, your account, details and documents are deleted {APPLICATION_RETENTION_MONTHS} months later. An application you never finish is deleted {APPLICATION_RETENTION_MONTHS} months after you last changed it. You can ask for that sooner. If you have done jobs for us, we keep the business record of that work and what we paid you, with your name.</p>
+              <p>If you withdraw, or we say no, your account, details and documents are deleted {APPLICATION_RETENTION_MONTHS} months later. An application you never finish is deleted {APPLICATION_RETENTION_MONTHS} months after you last changed it. You can ask for that sooner. If you have done jobs for us, we keep the business record of that work and what we paid you, with your name. We will say here for how long before registration opens.</p>
               <p>Read our <Link href="/privacy-policy" className={link}>privacy policy</Link>, or use the <Link href="/privacy-request" className={link}>privacy request form</Link>.</p>
             </div>
           </div>

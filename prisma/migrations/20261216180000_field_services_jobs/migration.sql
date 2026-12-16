@@ -195,6 +195,12 @@ BEGIN
        OR NEW."terms" IS DISTINCT FROM OLD."terms") THEN
     RAISE EXCEPTION 'The terms an engineer accepted cannot be changed.';
   END IF;
+  -- The link may be cleared when the account is deleted; the name then stays.
+  IF OLD."engineerName" IS NOT NULL AND NEW."engineerName" IS NOT NULL
+     AND (NEW."engineerName" IS DISTINCT FROM OLD."engineerName"
+       OR (NEW."engineerId" IS NOT NULL AND NEW."engineerId" IS DISTINCT FROM OLD."engineerId")) THEN
+    RAISE EXCEPTION 'Take the job back before giving it to someone else.';
+  END IF;
   RETURN NEW;
 END
 $$;

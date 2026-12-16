@@ -2755,7 +2755,7 @@ model FieldJobEvent {
   @@schema("public")
 }
 
-/// A submitted report never changes (trigger); a correction is a new version.
+/// What was submitted never changes and is reviewed once (trigger); a correction is a new version.
 model FieldJobReport {
   id             String           @id
   jobId          String

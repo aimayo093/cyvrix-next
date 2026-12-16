@@ -695,7 +695,7 @@ export type FieldJobOffer = $Result.DefaultSelection<Prisma.$FieldJobOfferPayloa
 export type FieldJobEvent = $Result.DefaultSelection<Prisma.$FieldJobEventPayload>
 /**
  * Model FieldJobReport
- * A submitted report never changes (trigger); a correction is a new version.
+ * What was submitted never changes and is reviewed once (trigger); a correction is a new version.
  */
 export type FieldJobReport = $Result.DefaultSelection<Prisma.$FieldJobReportPayload>
 /**

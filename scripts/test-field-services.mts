@@ -28,7 +28,7 @@ import {
   deletionDue,
 } from "../lib/field-services/core";
 import {
-  checkStep, durationText, eligibilityProblems, eventText, JOB_STATUSES, jobReference, londonInput, londonMonthStart, londonToUtc, money, nextSteps, offerExpiry, offerIsOpen,
+  checkStep, durationText, eligibilityProblems, eventText, JOB_STATUSES, jobReference, jobStatusLabel, londonInput, londonMonthStart, londonToUtc, money, nextSteps, offerExpiry, offerIsOpen,
   overlaps, partPaymentProblem, reportProblems, scheduleNotes, tellsEngineer, tellsStaff, type ReportInput,
 } from "../lib/field-services/jobs-core";
 import { accountExistsEmail, EMAILED_STATUSES, installReminderEmail, jobOfferEmail, jobStaffEmail, jobUpdateEmail, statusEmail, welcomeEmail } from "../lib/field-services/emails";
@@ -193,15 +193,18 @@ console.log("\n  Jobs");
   check("part payment is never more than agreed", [0, 17000, 17001, -1, 1.5].map((p) => partPaymentProblem(p, 17000) === null), [true, true, false, false, false]);
 
   check("people are not emailed about what they did", [tellsEngineer({ kind: "released", actorKind: "engineer" }), tellsEngineer({ kind: "released", actorKind: "staff" }), tellsStaff({ kind: "released", toStatus: "draft", actorKind: "staff" }), tellsStaff({ kind: "progress", toStatus: "on_site", actorKind: "engineer" })], [false, true, false, false]);
-  const updates = ["released", "site_changed", "report_returned", "completed", "cancelled", "paid"].map((kind) => jobUpdateEmail({ name: "Sam", site, jobId: "j", reference: "CYV-FS-10001", kind, note: null }));
-  check("every update that is emailed has words", updates.every(Boolean), true);
-  const mail = [jobOfferEmail({ name: "Sam", site, jobId: "j", reference: "CYV-FS-10001", title: "Switch swap", town: "Neath", when: "Mon 21 Dec, 09:00", duration: "3 hours", answerBy: "Sun 20 Dec, 10:00" }), ...updates.map((u) => u!), jobStaffEmail({ site, jobId: "j", reference: "CYV-FS-10001", title: "Switch swap", what: eventText({ kind: "accepted", toStatus: "accepted", actorKind: "engineer" }), engineer: "Sam", note: "<b>hi</b>" })];
+  const updates = ["released", "site_changed", "report_returned", "completed", "cancelled", "paid", "payment_corrected"].filter((kind) => tellsEngineer({ kind, actorKind: "staff" })).map((kind) => jobUpdateEmail({ name: "Sam", site, jobId: "j", reference: "CYV-FS-10001", kind, supportEmail: "support@example.com" }));
+  check("every update that is emailed has words", [updates.length, updates.every(Boolean)], [7, true]);
+  const mail = [jobOfferEmail({ name: "Sam", site, jobId: "j", reference: "CYV-FS-10001", title: "Switch swap", town: "Neath", when: "Mon 21 Dec, 09:00", duration: "3 hours", answerBy: "Sun 20 Dec, 10:00" }), ...updates.map((u) => u!), jobStaffEmail({ site, jobId: "j", reference: "CYV-FS-10001", title: "<b>hi</b>", what: eventText({ kind: "accepted", toStatus: "accepted", actorKind: "engineer" }), engineer: "Sam", hasNote: true })];
   check("no job email has an amount, a claim or live markup", [/£/.test(mail.map((m) => m.text).join()), claimFindings(mail.map((m) => m.text).join("\n")), mail.some((m) => m.html.includes("<b>hi"))], [false, [], false]);
 
   // The engineer's pages may only read jobs through job-views.ts, which picks its fields by name.
   const read = (p: string) => fs.readFileSync(p, "utf8");
-  const pages = ["page", "jobs/page", "jobs/[id]/page", "jobs/[id]/report/page", "earnings/page"].map((p) => read(`app/engineer-app/(app)/${p}.tsx`));
-  check("engineer pages never query jobs themselves", pages.some((p) => p.includes("@/lib/prisma")), false);
+  const under = (dir: string) => (fs.readdirSync(dir, { recursive: true }) as string[]).filter((p) => /\.tsx?$/.test(p)).map((p) => `${dir}/${p.replaceAll("\\", "/")}`);
+  const pages = [...under("app/engineer-app"), ...under("components/engineer")];
+  const direct = pages.filter((p) => /\bprisma\.fieldJob|field-services\/(jobs|staff-job-actions)"/.test(read(p)));
+  check("engineer pages never query jobs themselves", [pages.length > 15, direct], [true, []]);
+  check("a status that is not one has no label", [jobStatusLabel("constructor"), jobStatusLabel("on_site")], ["constructor", "On site"]);
   const viewsSource = read("lib/field-services/job-views.ts");
   check("and nothing they read names a staff note", viewsSource.includes("internalNote"), false);
   check("no customer charge is stored anywhere", /charge|margin|billing/i.test(read("prisma/schema.prisma").split("model FieldJob {")[1].split("model OutboxEmail")[0].replace(/\/\/\/.*/g, "")), false);

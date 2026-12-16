@@ -9,7 +9,9 @@
 import crypto from "node:crypto";
 
 const url = process.env.FIELD_SERVICES_TEST_DATABASE_URL ?? "";
-if (!/^postgres(ql)?:\/\/[^@]*@(127\.0\.0\.1|localhost)[:/]/.test(url)) {
+// No query string: "?host=" there would override the host that is checked here.
+const target = URL.canParse(url) ? new URL(url) : null;
+if (!target || !/^postgres(ql)?:$/.test(target.protocol) || !["127.0.0.1", "localhost"].includes(target.hostname) || target.search) {
   console.error("Set FIELD_SERVICES_TEST_DATABASE_URL to a throwaway database on 127.0.0.1.");
   process.exit(1);
 }
@@ -21,6 +23,7 @@ const { prisma } = await import("../lib/prisma");
 const jobs = await import("../lib/field-services/jobs");
 const views = await import("../lib/field-services/job-views");
 const service = await import("../lib/field-services/service");
+const { jobReference } = await import("../lib/field-services/jobs-core");
 const { drainOutbox } = await import("../lib/field-services/outbox");
 
 let passed = 0;
@@ -139,6 +142,7 @@ console.log("\n  Accepting");
 }
 const held = await prisma.fieldJob.findUniqueOrThrow({ where: { id: j1 } });
 const [winner, loser] = held.engineerId === ann.id ? [ann, bob] : [bob, ann];
+check("nor who holds it", await refused(() => prisma.fieldJob.update({ where: { id: j1 }, data: { engineerId: loser.id, engineerName: "Someone else" } }), /Take the job back before/), true);
 check("pressing accept again does no harm", [(await jobs.acceptOffer(winner.userId, j1)).ok, await prisma.fieldJobEvent.count({ where: { jobId: j1, kind: "accepted" } })], [true, 1]);
 check("the database allows one accepted offer", await refused(() => prisma.$executeRaw`INSERT INTO "FieldJobOffer" ("id","jobId","profileId","status","payPence","travelPence","expiresAt","offeredById") VALUES ('dup', ${j1}, ${loser.id}, 'accepted', 1, 0, now(), 'x')`, /FieldJobOffer_one_accepted|23505/), true);
 check("what was agreed cannot change", await refused(() => prisma.fieldJob.update({ where: { id: j1 }, data: { payPence: 100 } }), /terms an engineer accepted/), true);
@@ -188,7 +192,7 @@ await jobs.moveJob(winner.userId, j1, "en_route", "");
 check("once travelling they cannot simply give it up", (await jobs.giveUpJob(winner.userId, j1, "Changed my mind about it")).ok, false);
 await jobs.moveJob(winner.userId, j1, "on_site", "");
 check("stopping needs a reason", [(await jobs.moveJob(winner.userId, j1, "on_hold", "no")).ok, (await jobs.moveJob(winner.userId, j1, "on_hold", "The comms room is locked")).ok], [false, true]);
-check("and staff hear of it", (await post()).map((m) => [m.to.split("-")[0], m.text.includes("comms room is locked")]), [["admin", true]]);
+check("and staff hear of it", (await post()).map((m) => [m.to.split("-")[0], m.text.includes("left a message"), m.text.includes("comms room")]), [["admin", true, false]]);
 check("pressing twice records it once", [(await jobs.moveJob(winner.userId, j1, "in_progress", "")).ok, (await jobs.moveJob(winner.userId, j1, "in_progress", "")).ok, await prisma.fieldJobEvent.count({ where: { jobId: j1, toStatus: "in_progress" } })], [true, true, 1]);
 await jobs.updateSite(admin, j1, { siteAddress: held.siteAddress, contactName: held.contactName, contactPhone: held.contactPhone, instructions: held.instructions, internalNote: "Another staff note" });
 check("a staff note is not news to the engineer", (await post()).length, 0);
@@ -214,7 +218,7 @@ const first = await prisma.fieldJobReport.findFirstOrThrow({ where: { jobId: j1 
 check("a sent report cannot be rewritten", await refused(() => prisma.fieldJobReport.update({ where: { id: first.id }, data: { workDone: "Something else entirely happened." } }), /report cannot be changed/), true);
 check("nothing is owed before it is approved", (await views.workSummary(winner)).monthPence, 0);
 check("sending it back needs a reason", [(await jobs.reviewReport(admin, j1, first.id, false, "")).ok, (await jobs.reviewReport(admin, j1, first.id, false, "Please add the serial numbers.")).ok, await status(j1)], [false, true, "rework_required"]);
-check("the engineer is told what to change", (await post()).filter((m) => m.text.includes("serial numbers")).length, 1);
+check("the engineer is told, and reads what to change in the app", [(await post()).filter((m) => m.to.startsWith(winner === ann ? "Ann" : "Bob")).map((m) => [m.subject.includes("needs changes"), m.text.includes("serial numbers")]), JSON.stringify(await views.jobForEngineer(winner, j1)).includes("serial numbers")], [[[true, false]], true]);
 await jobs.submitReport(winner.userId, j1, { ...report, equipment: "SN 12345 and SN 12346" });
 const second = await prisma.fieldJobReport.findFirstOrThrow({ where: { jobId: j1, version: 2 } });
 check("an engineer cannot approve a report", (await jobs.reviewReport({ id: winner.userId, role: "ENGINEER" }, j1, second.id, true, "")).ok, false);
@@ -243,8 +247,10 @@ console.log("\n  Ending a job early");
   await jobs.offerJob(admin, id, [ann.id], 24);
   await jobs.acceptOffer(ann.userId, id);
   await jobs.moveJob(ann.userId, id, "en_route", "");
+  check("a page opened before anyone accepted cannot skip what is owed", [(await jobs.cancelJob(admin, id, "Customer moved the date", null)).ok, await status(id)], [false, "en_route"]);
   check("more than was agreed is refused, and nothing changes", [(await jobs.releaseJob(admin, id, "Customer moved the date", 17001)).ok, await status(id)], [false, "en_route"]);
   check("taking it back records what is owed", [reason(await jobs.releaseJob(admin, id, "Customer moved the date", 5000)), await status(id), (await prisma.fieldJobEarning.findMany({ where: { jobId: id } })).map((e) => [e.payPence, e.kind])], ["ok", "draft", [[5000, "part"]]]);
+  check("they read why in the app", JSON.stringify(await views.jobForEngineer(ann, id)).includes("moved the date"), true);
   check("the engineer no longer has the job", [(await jobs.moveJob(ann.userId, id, "on_site", "")).ok, (await views.jobForEngineer(ann, id))?.view], [false, "offer"]);
   await jobs.offerJob(admin, id, [bob.id], 24);
   await jobs.acceptOffer(bob.userId, id);
@@ -255,6 +261,28 @@ console.log("\n  Ending a job early");
   const r = await prisma.fieldJobReport.findFirstOrThrow({ where: { jobId: id } });
   await jobs.reviewReport(admin, id, r.id, true, "");
   check("and is paid in full for their own work", (await prisma.fieldJobEarning.findMany({ where: { jobId: id }, orderBy: { createdAt: "asc" } })).map((e) => [e.engineerName, e.payPence + e.travelPence]), [["Ann", 5000], ["Bob", 17000]]);
+}
+
+console.log("\n  Emails sent late");
+{
+  await post();
+  const id = await make({ startsAt: new Date(Date.now() + 600 * HOUR) });
+  const take = async () => {
+    await jobs.offerJob(admin, id, [ann.id], 24);
+    await jobs.acceptOffer(ann.userId, id);
+  };
+  await take();
+  await post();
+  await jobs.releaseJob(admin, id, "The customer moved the date", 0);
+  await take();
+  check("someone given the job again is not told to stay away", (await post()).filter((m) => m.to.startsWith("Ann")).length, 0);
+  await jobs.releaseJob(admin, id, "The customer moved it again", 0);
+  check("someone taken off is", (await post()).filter((m) => m.to.startsWith("Ann")).length, 1);
+  await jobs.cancelJob(admin, id, "Customer no longer needs it", 0);
+  await post();
+  await jobs.markPaid(founder, owed.id, today, "FP-3003");
+  await jobs.undoPaid(founder, owed.id, "Wrong engineer was chosen");
+  check("a payment recorded by mistake is not announced, only the correction", (await post()).filter((m) => m.subject.includes(jobReference(held.number))).map((m) => m.subject.split(": ")[1]), ["payment record corrected"]);
 }
 
 console.log("\n  Records");
@@ -282,7 +310,10 @@ check("the audit log holds no names, sites or reasons", /Hidden|Secret|locked|se
     prisma.fieldJobEarning.count({ where: { engineerName: "Bob", profileId: null, status: "paid" } }),
   ]).then((n) => n.every((x) => x > 0)), true);
 }
-check("a retired or unknown skill cannot be asked for", (await jobs.createJob(admin, input({ skillIds: [other.id, crypto.randomUUID()] }))).ok, false);
+check("an unknown skill cannot be asked for", (await jobs.createJob(admin, input({ skillIds: [other.id, crypto.randomUUID()] }))).ok, false);
+await prisma.skillCatalogueItem.update({ where: { id: other.id }, data: { active: false } });
+check("nor a retired one", (await jobs.createJob(admin, input({ skillIds: [other.id] }))).ok, false);
+await prisma.skillCatalogueItem.update({ where: { id: other.id }, data: { active: true } });
 
 console.log(`\n  ${passed} passed, ${failed} failed\n`);
 await prisma.$disconnect();

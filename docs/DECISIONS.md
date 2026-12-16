@@ -1087,8 +1087,8 @@ specification. Full reasoning, coverage and what is missing:
   job records and says "None yet" for the rating, because nobody is rated. Its
   Evidence, Reports and Chat became Documents, Application and Support: photos
   and messaging are not built, and reports are reached from the job.
-- **Jobs are offered by a person, and the pay shown is the engineer's only**
-  (16 December 2026). No customer charge is stored, the customer and site stay
+- **Jobs are offered by a person, at the same pay to everyone offered them**
+  (16 December 2026). No customer charge is stored anywhere, the customer and site stay
   hidden until an engineer accepts, and engineers' pages read jobs only through
   `lib/field-services/job-views.ts`, which names every field. The database
   allows one accepted offer per job and freezes the agreed pay, terms and time.

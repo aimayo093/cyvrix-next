@@ -17,7 +17,7 @@ const go = (path: string, status: "success" | "error", message: string): never =
   redirect(`${path}${path.includes("?") ? "&" : "?"}status=${status}&message=${encodeURIComponent(message)}`);
 const text = (fd: FormData, key: string, max = 2000) => {
   const v = fd.get(key);
-  return typeof v === "string" ? v.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f\u007f<>]+/g, " ").trim().slice(0, max) : "";
+  return typeof v === "string" ? v.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g, " ").trim().slice(0, max) : "";
 };
 const isId = (id: string) => z.uuid().safeParse(id).success;
 
@@ -123,14 +123,14 @@ export async function withdrawOffersAction(fd: FormData) {
 
 /** Takes a job back from its engineer, or cancels it. Both ask what the engineer is still owed. */
 export async function endJobAction(fd: FormData) {
-  const owed = fd.has("owed") ? pence(text(fd, "owed", 20)) : 0;
+  const owed = fd.has("owed") ? pence(text(fd, "owed", 20)) : undefined;
   const reason = text(fd, "reason");
   const cancel = text(fd, "how", 10) === "cancel";
   await onJob(
     fd,
     async (staff, id) => {
-      if (typeof owed !== "number") return { ok: false, reason: "Enter the amount owed to the engineer, or 0." };
-      return cancel ? cancelJob(staff, id, reason, owed) : releaseJob(staff, id, reason, owed);
+      if (owed !== undefined && typeof owed !== "number") return { ok: false, reason: "Enter the amount owed to the engineer, or 0." };
+      return cancel ? cancelJob(staff, id, reason, owed ?? null) : releaseJob(staff, id, reason, owed ?? null);
     },
     cancel ? "Job cancelled." : "The engineer is off the job. You can offer it to someone else."
   );

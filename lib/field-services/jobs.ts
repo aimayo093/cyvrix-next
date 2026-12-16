@@ -257,9 +257,11 @@ export const withdrawOffers = (staff: Staff, jobId: string) =>
 // ── Staff: ending a job early ──────────────────────────────────────────────
 
 /** Ends the engineer's part in a job and records what they are still owed for it, if anything. Returns what is wrong, or the engineer. */
-async function letGo(tx: Tx, staffId: string, job: Job, owedPence: number, now: Date): Promise<string | { id: string; userId: string }> {
+async function letGo(tx: Tx, staffId: string, job: Job, owedPence: number | null, now: Date): Promise<string | { id: string; userId: string }> {
   const offer = job.Offer.find((o) => o.status === "accepted");
   if (!job.engineerId || !offer) return "This job has no engineer.";
+  // The page was loaded before anyone held the job, so nobody was asked.
+  if (owedPence === null) return "An engineer has taken this job since you opened the page. Reload it and say what they are owed.";
   const problem = partPaymentProblem(owedPence, offer.payPence + offer.travelPence);
   if (problem) return problem;
   const engineer = await holder(tx, job.engineerId);
@@ -279,7 +281,7 @@ async function letGo(tx: Tx, staffId: string, job: Job, owedPence: number, now: 
 const shortReason = (reason: string) => (reason.trim().length < 10 ? "Give a reason of at least 10 characters. The engineer will see it." : null);
 
 /** Takes the job back so it can be offered to someone else. */
-export const releaseJob = (staff: Staff, jobId: string, reason: string, owedPence: number) =>
+export const releaseJob = (staff: Staff, jobId: string, reason: string, owedPence: number | null) =>
   manage(staff, jobId, async (tx, job, now) => {
     if (!HELD_STATUSES.includes(job.status)) return no("Nobody holds this job.");
     const short = shortReason(reason);
@@ -287,11 +289,11 @@ export const releaseJob = (staff: Staff, jobId: string, reason: string, owedPenc
     const engineer = await letGo(tx, staff.id, job, owedPence, now);
     if (typeof engineer === "string") return no(engineer);
     await tx.fieldJob.update({ where: { id: jobId }, data: { status: "draft", engineerId: null, engineerName: null } });
-    await record(tx, job, { kind: "released", toStatus: "draft", by: "staff", actorId: staff.id, engineer, note: reason }, { owedPence });
+    await record(tx, job, { kind: "released", toStatus: "draft", by: "staff", actorId: staff.id, engineer, note: reason }, { owedPence: owedPence ?? 0 });
     return OK;
   });
 
-export const cancelJob = (staff: Staff, jobId: string, reason: string, owedPence: number) =>
+export const cancelJob = (staff: Staff, jobId: string, reason: string, owedPence: number | null) =>
   manage(staff, jobId, async (tx, job, now) => {
     if (job.status === "completed" || job.status === "cancelled") return no("This job is already over.");
     const short = shortReason(reason);
@@ -300,7 +302,7 @@ export const cancelJob = (staff: Staff, jobId: string, reason: string, owedPence
     if (typeof engineer === "string") return no(engineer);
     await tx.fieldJobOffer.updateMany({ where: { jobId, status: "open" }, data: { status: "withdrawn", respondedAt: now } });
     await tx.fieldJob.update({ where: { id: jobId }, data: { status: "cancelled" } });
-    await record(tx, job, { kind: "cancelled", toStatus: "cancelled", by: "staff", actorId: staff.id, engineer, note: reason }, engineer ? { owedPence } : {});
+    await record(tx, job, { kind: "cancelled", toStatus: "cancelled", by: "staff", actorId: staff.id, engineer, note: reason }, engineer ? { owedPence: owedPence ?? 0 } : {});
     return OK;
   });
 
@@ -484,8 +486,13 @@ export async function candidatesFor(job: NeedsSkills & { postcodeDistrict: strin
 }
 
 /** Marks offers that ran out, so the admin's lists are right. Accepting checks the time itself and does not rely on this. */
-export async function expireOffers(now = new Date()): Promise<number> {
+export async function expireOffers({ now = new Date(), stopAt = Infinity }: { now?: Date; stopAt?: number } = {}): Promise<number> {
   const due = await prisma.fieldJobOffer.findMany({ where: { status: "open", expiresAt: { lte: now } }, distinct: ["jobId"], select: { jobId: true }, take: 200 });
-  for (const { jobId } of due) await prisma.$transaction((tx) => lockJob(tx, jobId, now));
-  return due.length;
+  let done = 0;
+  for (const { jobId } of due) {
+    if (Date.now() > stopAt) break;
+    await prisma.$transaction((tx) => lockJob(tx, jobId, now));
+    done += 1;
+  }
+  return done;
 }
