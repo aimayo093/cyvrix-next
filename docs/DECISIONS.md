@@ -1083,10 +1083,21 @@ specification. Full reasoning, coverage and what is missing:
   Register only when registration is open. At first both were hidden, which
   left the founder with an empty admin page.
 - **The app's home page follows the founder's design, with true figures.** The
-  design has example earnings, jobs and a rating; the page shows zero and "None
-  yet" because jobs do not exist yet. Its Evidence, Reports and Chat became
-  Documents, Application and Support for the same reason. Restore them, and read
-  the figures from the job records, when jobs are built.
+  design has example earnings, jobs and a rating. The page counts them from the
+  job records and says "None yet" for the rating, because nobody is rated. Its
+  Evidence, Reports and Chat became Documents, Application and Support: photos
+  and messaging are not built, and reports are reached from the job.
+- **Jobs are offered by a person, and the pay shown is the engineer's only**
+  (16 December 2026). No customer charge is stored, the customer and site stay
+  hidden until an engineer accepts, and engineers' pages read jobs only through
+  `lib/field-services/job-views.ts`, which names every field. The database
+  allows one accepted offer per job and freezes the agreed pay, terms and time.
+  Reasons: `docs/field-services/01-assessment.md`, section 3a.
+- **The site records payments to engineers; it never makes them.** An approved
+  report creates an amount owed. Only the founder marks it paid, with the date
+  and bank reference.
+- **A deleted engineer's work stays**, with their name, as a business record.
+  Nobody owed money can be deleted.
 
 **Would change it:** an app on its own subdomain (needs its own sign-in or a
 shared cookie); offline job reports (needs a separate privacy assessment);

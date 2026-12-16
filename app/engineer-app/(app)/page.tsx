@@ -2,6 +2,7 @@ import * as React from "react";
 import Link from "next/link";
 import { Bell, BriefcaseBusiness, CalendarDays, ClipboardList, FileText, Headphones, Network } from "lucide-react";
 import { InstallBanner } from "@/components/engineer/EngineerAppRuntime";
+import { JobRow, OfferCard } from "@/components/engineer/JobCard";
 import { QueryNotice } from "@/components/engineer/QueryNotice";
 import { AppLoading, cardClass, focusClass, primaryClass, secondaryClass, Tag, textLinkClass } from "@/components/engineer/ui";
 import { setAcceptingAction } from "@/lib/field-services/actions";
@@ -14,6 +15,8 @@ import {
   STATUS_LABEL,
   type EngineerStatus,
 } from "@/lib/field-services/core";
+import { heldJobs, openOffers, workSummary } from "@/lib/field-services/job-views";
+import { money } from "@/lib/field-services/jobs-core";
 import { requireEngineer, type EngineerRecord } from "@/lib/field-services/session";
 
 export const metadata = { title: { absolute: "Cyvrix Engineer" } };
@@ -26,7 +29,7 @@ const NEXT: Record<EngineerStatus, string> = {
   info_requested: "We need something more. Read the note below, make your changes and submit again.",
   assessment_required: "We will contact you to arrange a short conversation about your experience.",
   conditionally_approved: "You are approved subject to the points below.",
-  approved: "You are approved. We will contact you when we have work that fits your skills and area.",
+  approved: "You are approved. When we have work that fits your skills and area, the offer appears here and we email you.",
   suspended: "Your account is suspended. Read the note below, or write to support@cyvrix.co.uk.",
   rejected: "We were not able to accept your application. If you think that is wrong, write to support@cyvrix.co.uk and a person will look again.",
   archived: "This application is closed. Write to support@cyvrix.co.uk if you would like to reopen it.",
@@ -38,19 +41,7 @@ const day = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "E
 const startOfToday = () => new Date().setUTCHours(0, 0, 0, 0);
 const SOON_MS = 60 * 24 * 60 * 60 * 1000;
 
-/**
- * Jobs are a later phase, so nobody can have been offered, done or been paid
- * for one and these are the true figures. They must be read from the job
- * records as soon as those exist. Never put example figures here.
- */
-const WORK = [
-  { label: "This month", value: "£0" },
-  { label: "Completed jobs", value: "0" },
-  { label: "Upcoming jobs", value: "0" },
-  { label: "Quality rating", value: "None yet" },
-];
-
-/** Only things that work today. Evidence and job reports join with jobs. */
+/** Only things that work today. Photos of the work are not built yet. */
 const QUICK = [
   { href: "/engineer-app/application/coverage", label: "Schedule", icon: CalendarDays },
   { href: "/engineer-app/application/documents", label: "Documents", icon: FileText },
@@ -83,6 +74,14 @@ async function Content() {
   const today = startOfToday();
   const dates = expiring(profile, today);
   const { accepting } = readAvailability(profile.availability);
+  const [summary, offers, held] = await Promise.all([workSummary(profile), openOffers(profile), heldJobs(profile)]);
+  /** Counted from the records. Nobody is rated yet, so that one says so. Never put example figures here. */
+  const work = [
+    { label: "This month", value: money(summary.monthPence).replace(/\.00$/, "") },
+    { label: "Completed jobs", value: String(summary.completed) },
+    { label: "Upcoming jobs", value: String(summary.upcoming) },
+    { label: "Quality rating", value: "None yet" },
+  ];
 
   return (
     <div className="space-y-4">
@@ -105,7 +104,7 @@ async function Content() {
       {(status !== "approved" || note) && <Application profile={profile} status={status} note={note} />}
 
       <dl className="grid grid-cols-2 gap-2.5">
-        {WORK.map((w) => (
+        {work.map((w) => (
           <div key={w.label} className={cardClass}>
             <dt className="text-sm text-slate-300">{w.label}</dt>
             <dd className="mt-2 text-xl font-bold tabular-nums">{w.value}</dd>
@@ -113,20 +112,28 @@ async function Content() {
         ))}
       </dl>
 
+      {held.length > 0 && (
+        <section className={cardClass} aria-labelledby="yours">
+          <h2 id="yours" className="text-lg font-bold">Your jobs</h2>
+          <ul className="mt-1 divide-y divide-white/10">{held.slice(0, 3).map((j) => <JobRow key={j.id} job={j} />)}</ul>
+        </section>
+      )}
+
       <section aria-labelledby="assignments" className="space-y-2.5 pt-1">
         <div className="flex items-center justify-between">
           <h2 id="assignments" className="text-lg font-bold">Available assignments</h2>
           <Link href="/engineer-app/jobs" className={`${textLinkClass} inline-flex min-h-11 items-center text-base font-normal`}>View all</Link>
         </div>
-        <div className={`${cardClass} flex gap-4`}>
+        {offers.slice(0, 2).map((o) => <OfferCard key={o.id} offer={o} />)}
+        {offers.length === 0 && <div className={`${cardClass} flex gap-4`}>
           <BriefcaseBusiness className="mt-1 h-6 w-6 shrink-0 text-[#7ab8f4]" aria-hidden="true" />
           <div>
-            <p className="text-base font-bold">No assignments yet</p>
+            <p className="text-base font-bold">{summary.completed + held.length > 0 ? "No new offers" : "No assignments yet"}</p>
             <p className="mt-1 text-base leading-relaxed text-slate-300">
-              {status === "approved" ? (accepting ? "We will contact you when we have work that fits your skills and area." : "Switch yourself to available when you want to hear about work.") : "Work is only offered to approved engineers. Your application comes first."}
+              {status === "approved" ? (accepting ? "When we have work that fits your skills and area, the offer appears here and we email you." : "Switch yourself to available when you want to hear about work.") : "Work is only offered to approved engineers. Your application comes first."}
             </p>
           </div>
-        </div>
+        </div>}
       </section>
 
       {dates.length > 0 && (
@@ -173,7 +180,7 @@ function Available({ on, approved }: { on: boolean; approved: boolean }) {
       <div className="flex-1">
         <p id="available" className="text-base font-bold">{on ? "Available for work" : "Not available for work"}</p>
         <p id="available-detail" className="text-sm leading-relaxed text-slate-300">
-          {on ? (approved ? "Open to assignments in your area" : "Counts from when you are approved") : "We will not contact you about work"}
+          {on ? (approved ? "Open to assignments in your area" : "Counts from when you are approved") : "We will not offer you new work"}
         </p>
       </div>
       <button

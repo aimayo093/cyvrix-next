@@ -2,15 +2,20 @@
 
 ## Switching on
 
-1. Apply migration `20261216120000_field_services_recruitment` (dry run first, then
-   apply, with the founder's approval, as for every production migration).
+1. Apply migrations `20261216120000_field_services_recruitment` and
+   `20261216180000_field_services_jobs` (dry run first, then apply, with the
+   founder's approval, as for every production migration). Apply the second
+   **before** deploying the code that uses it: Admin → Field services and the
+   daily job read its tables even while the service is switched off.
 2. Settle section 6 of `01-assessment.md`.
 3. Publish the privacy policy section from `privacy-notice-draft.md`.
    Publishing emails every account holder.
 4. In Vercel, set `FIELD_SERVICES_ENABLED=true` for Production and redeploy.
 5. Register with an address of your own. Check the welcome email arrives, confirm
    it, install the app on a real Android phone and a real iPhone, upload a PDF,
-   and review yourself in Admin → Field services.
+   and review yourself in Admin → Field services. Then create a test job, offer it
+   to yourself, accept it on the phone, work through it and send a report. Cancel
+   the test job rather than approving it, or it is recorded as money owed.
 6. Add links to `/field-services` and `/engineer-network` in Admin → Navigation.
 
 Admin → Field services → Overview checks the privacy policy, the email, storage and
@@ -54,11 +59,16 @@ the `ENGINEER` role; end their sessions first.
 | Engineer loses a phone | Nothing private is stored on it, but they may be signed in | They reset their password, which signs out every device |
 | The daily job reports `retention` | A file or a record could not be deleted. It was kept and will be tried again the next day | If it repeats, look for `retention` in the Vercel logs, then check file storage and the database |
 | A closed application must be kept longer, for example for a dispute | It is deleted 12 months after closing; its page in Admin → Field services shows the date | Reopen it before then: Under review, or back to the engineer if it was never submitted (then it goes 12 months after its last change) |
+| An engineer does not turn up, or is suspended during a job | A suspended engineer cannot see the site or go on | Open the job, then Take the job back, with what they are owed, and offer it again |
+| A job was accepted with the wrong pay or time | Accepted terms are fixed | Take the job back, correct it and offer it again |
+| Two people say they have the same job | Only one can: the job page names them | Tell the other that the offer had gone |
+| A payment was recorded by mistake | — | Field services → Earnings → Paid → Recorded by mistake? |
+| An account is past 12 months and still there | We owe that engineer money | Pay it and record it; the next daily run deletes the account |
 | Someone asks for their data or its deletion | — | Use the privacy request process. Deleting the `User` row removes the profile, skills, documents' records, history and emails; delete the files in the bucket first |
 
 ## Testing
 
 ```bash
 npm run test:field-services      # rules, emails, service worker: no database
-npm run test:field-services-db   # needs a throwaway local Postgres; see the file's header
+npm run test:field-services-db   # recruitment, then jobs; needs a throwaway local Postgres; see the file's header
 ```

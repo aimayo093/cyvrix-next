@@ -27,7 +27,11 @@ import {
   APPLICATION_RETENTION_MONTHS,
   deletionDue,
 } from "../lib/field-services/core";
-import { accountExistsEmail, EMAILED_STATUSES, installReminderEmail, statusEmail, welcomeEmail } from "../lib/field-services/emails";
+import {
+  checkStep, durationText, eligibilityProblems, eventText, JOB_STATUSES, jobReference, londonInput, londonMonthStart, londonToUtc, money, nextSteps, offerExpiry, offerIsOpen,
+  overlaps, partPaymentProblem, reportProblems, scheduleNotes, tellsEngineer, tellsStaff, type ReportInput,
+} from "../lib/field-services/jobs-core";
+import { accountExistsEmail, EMAILED_STATUSES, installReminderEmail, jobOfferEmail, jobStaffEmail, jobUpdateEmail, statusEmail, welcomeEmail } from "../lib/field-services/emails";
 import { fieldServicesEnabled, installRemindersEnabled, privacyNoticeCoversEngineers } from "../lib/field-services/switch";
 import { claimFindings } from "../lib/claim-rules";
 import { canReviewEngineers, homePathFor, isAdminRole } from "../lib/roles";
@@ -154,6 +158,55 @@ check("a rejection gives the reason and a way to ask again", [no.text.includes("
 const everything = [welcome, no, ...EMAILED_STATUSES.map((s) => statusEmail({ name: "A", site, status: s, reason: null, supportEmail: "a@b.c" })!)].map((e) => e.text).join("\n");
 check("no email breaks the claims rule", claimFindings(everything), []);
 
+console.log("\n  Jobs");
+{
+  check("an engineer can only take the next step", nextSteps("accepted").map((s) => s.to), ["en_route"]);
+  check("and never approves, cancels or completes", JOB_STATUSES.flatMap((s) => nextSteps(s).map((x) => x.to)).filter((to) => ["draft", "offered", "accepted", "report_submitted", "completed", "cancelled"].includes(to)), []);
+  check("a finished job has no next step", [nextSteps("completed"), nextSteps("cancelled"), nextSteps("report_submitted")], [[], [], []]);
+  check("stopping needs a reason", [checkStep("in_progress", "on_hold", "no").ok, checkStep("in_progress", "on_hold", "No access to the room").ok], [false, true]);
+  check("references", jobReference(482), "CYV-FS-10482");
+
+  const at = (s: string) => new Date(s);
+  const slot = { startsAt: at("2026-12-21T09:00:00Z"), durationMinutes: 180 };
+  check("back to back is not a clash", [overlaps(slot, { startsAt: at("2026-12-21T12:00:00Z"), durationMinutes: 60 }), overlaps(slot, { startsAt: at("2026-12-21T11:59:00Z"), durationMinutes: 60 })], [false, true]);
+  const job = { ...slot, skills: [{ id: "a", name: "Cabling" }] };
+  const fit = { status: "approved", active: true, accepting: true, verifiedSkillIds: ["a"], visits: [] };
+  check("a suitable engineer has no problems", eligibilityProblems(job, fit, "offering"), []);
+  check("each rule stops it on its own", [{ status: "suspended" }, { active: false }, { accepting: false }, { verifiedSkillIds: ["b"] }, { visits: [slot] }].map((x) => eligibilityProblems(job, { ...fit, ...x }, "offering").length), [1, 1, 1, 1, 1]);
+  check("accepting settles being available", eligibilityProblems(job, { ...fit, accepting: false }, "accepting"), []);
+  const week = { days: ["tue" as const], from: "10:00", to: "18:00", nights: false, emergency: false, accepting: true };
+  check("odd days and hours are pointed out", scheduleNotes(slot, week), ["Does not usually work on a Monday.", "Usually works 10:00 to 18:00."]);
+
+  const now = at("2026-12-20T10:00:00Z");
+  check("an offer never outlives the start", [offerExpiry(4, slot.startsAt, now).toISOString(), offerExpiry(72, slot.startsAt, now).toISOString()], ["2026-12-20T14:00:00.000Z", "2026-12-21T09:00:00.000Z"]);
+  check("an offer ends on time even if nothing marked it", [offerIsOpen({ status: "open", expiresAt: now }, now), offerIsOpen({ status: "open", expiresAt: slot.startsAt }, now)], [false, true]);
+
+  check("UK time, winter and summer", [londonToUtc("2026-01-10T09:00"), londonToUtc("2026-07-10T09:00")].map((d) => d?.toISOString()), ["2026-01-10T09:00:00.000Z", "2026-07-10T08:00:00.000Z"]);
+  check("the hour the clocks skip, and rubbish", [londonToUtc("2026-03-29T01:30"), londonToUtc("2026-13-01T09:00"), londonToUtc("2026-02-30T09:00"), londonToUtc("")], [null, null, null, null]);
+  check("back again", londonInput(at("2026-07-10T08:00:00Z")), "2026-07-10T09:00");
+  check("the month starts at midnight in London", londonMonthStart(at("2026-06-30T23:30:00Z")).toISOString(), "2026-06-30T23:00:00.000Z");
+  check("money and time read well", [money(15000), money(125050), money(123456789), money(5), durationText(180), durationText(90), durationText(45)], ["£150.00", "£1,250.50", "£1,234,567.89", "£0.05", "3 hours", "1 hour 30 minutes", "45 minutes"]);
+
+  const r: ReportInput = { outcome: "complete", workDone: "Replaced both switches.", findings: null, equipment: null, materials: null, testing: "Pinged them", outstanding: null, acknowledgedBy: null };
+  check("a full report passes", reportProblems(r), []);
+  check("what is missing is named", [reportProblems({ ...r, workDone: "Done", testing: null }).length, reportProblems({ ...r, outcome: "partial" }), reportProblems({ ...r, outcome: "not_done", testing: null, outstanding: "Needs a key holder" })], [2, ["Say what is still to be done."], []]);
+  check("part payment is never more than agreed", [0, 17000, 17001, -1, 1.5].map((p) => partPaymentProblem(p, 17000) === null), [true, true, false, false, false]);
+
+  check("people are not emailed about what they did", [tellsEngineer({ kind: "released", actorKind: "engineer" }), tellsEngineer({ kind: "released", actorKind: "staff" }), tellsStaff({ kind: "released", toStatus: "draft", actorKind: "staff" }), tellsStaff({ kind: "progress", toStatus: "on_site", actorKind: "engineer" })], [false, true, false, false]);
+  const updates = ["released", "site_changed", "report_returned", "completed", "cancelled", "paid"].map((kind) => jobUpdateEmail({ name: "Sam", site, jobId: "j", reference: "CYV-FS-10001", kind, note: null }));
+  check("every update that is emailed has words", updates.every(Boolean), true);
+  const mail = [jobOfferEmail({ name: "Sam", site, jobId: "j", reference: "CYV-FS-10001", title: "Switch swap", town: "Neath", when: "Mon 21 Dec, 09:00", duration: "3 hours", answerBy: "Sun 20 Dec, 10:00" }), ...updates.map((u) => u!), jobStaffEmail({ site, jobId: "j", reference: "CYV-FS-10001", title: "Switch swap", what: eventText({ kind: "accepted", toStatus: "accepted", actorKind: "engineer" }), engineer: "Sam", note: "<b>hi</b>" })];
+  check("no job email has an amount, a claim or live markup", [/£/.test(mail.map((m) => m.text).join()), claimFindings(mail.map((m) => m.text).join("\n")), mail.some((m) => m.html.includes("<b>hi"))], [false, [], false]);
+
+  // The engineer's pages may only read jobs through job-views.ts, which picks its fields by name.
+  const read = (p: string) => fs.readFileSync(p, "utf8");
+  const pages = ["page", "jobs/page", "jobs/[id]/page", "jobs/[id]/report/page", "earnings/page"].map((p) => read(`app/engineer-app/(app)/${p}.tsx`));
+  check("engineer pages never query jobs themselves", pages.some((p) => p.includes("@/lib/prisma")), false);
+  const viewsSource = read("lib/field-services/job-views.ts");
+  check("and nothing they read names a staff note", viewsSource.includes("internalNote"), false);
+  check("no customer charge is stored anywhere", /charge|margin|billing/i.test(read("prisma/schema.prisma").split("model FieldJob {")[1].split("model OutboxEmail")[0].replace(/\/\/\/.*/g, "")), false);
+}
+
 console.log("\n  Public pages");
 for (const page of ["field-services", "engineer-network"]) {
   const source = fs.readFileSync(`app/(public)/${page}/page.tsx`, "utf8");
@@ -167,8 +220,8 @@ for (const page of ["field-services", "engineer-network"]) {
   check("the register link is only offered when registration is open", [source.split("/engineer-app/register").length - 1, /if \(open\) \{\n((?! {2}\}\n).*\n)*.*\/engineer-app\/register/.test(source.replace(/\r\n/g, "\n"))], [1, true]);
   check("the app preview shows no pay, jobs or rating", /£|\/ 5|Completed jobs/.test(source.slice(source.indexOf("function AppPreview"))), false);
   const home = fs.readFileSync("app/engineer-app/(app)/page.tsx", "utf8");
-  const work = home.slice(home.indexOf("const WORK"), home.indexOf("];", home.indexOf("const WORK")));
-  check("the app home page has no invented figures", [[...work.matchAll(/value: "([^"]*)"/g)].map((m) => m[1]), [...home.matchAll(/£[\d,.]+/g)].length], [["£0", "0", "0", "None yet"], 1]);
+  const work = home.slice(home.indexOf("const work = ["), home.indexOf("];", home.indexOf("const work = [")));
+  check("the app home page reads its figures from the records", [[...work.matchAll(/value: ([^}]*) }/g)].map((m) => m[1].includes("summary.") || m[1]), /£\s*\d/.test(home)], [[true, true, true, '"None yet"'], false]);
 }
 
 console.log("\n  Service worker");

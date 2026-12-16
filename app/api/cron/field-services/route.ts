@@ -1,12 +1,13 @@
 import crypto from "node:crypto";
 import { NextResponse } from "next/server";
+import { expireOffers } from "@/lib/field-services/jobs";
 import { drainOutbox, type DrainResult } from "@/lib/field-services/outbox";
 import { purgeFinished, purgeUnconfirmed } from "@/lib/field-services/service";
 import { fieldServicesEnabled } from "@/lib/field-services/switch";
 import { availableTransports } from "@/lib/send-email";
 
 /**
- * Daily: sends engineer emails that are due (retries and installation
+ * Daily: marks job offers that ran out, sends engineer emails that are due (retries and installation
  * reminders), deletes registrations nobody confirmed within 30 days, and
  * deletes applications 12 months after they ended or were abandoned.
  * New registrations are emailed straight away; this only covers what is left.
@@ -42,8 +43,14 @@ export async function GET(req: Request) {
     problems.push("retention");
     console.error("[cron/field-services] retention failed", error instanceof Error ? error.name : "error");
   }
+  try {
+    await expireOffers();
+  } catch (error) {
+    problems.push("offers");
+    console.error("[cron/field-services] expiring offers failed", error instanceof Error ? error.name : "error");
+  }
   // Deleting on time is promised to people whose details are held, so it happens
-  // whether or not the service is switched on. Nothing else does.
+  // whether or not the service is switched on. So does tidying up offers. Nothing else does.
   if (!fieldServicesEnabled()) {
     const ok = problems.length === 0;
     return NextResponse.json({ ok, switchedOff: true, purged, finished, problems }, { status: ok ? 200 : 500 });

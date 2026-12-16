@@ -1878,6 +1878,103 @@ exports.Prisma.EngineerStatusHistoryScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.FieldJobScalarFieldEnum = {
+  id: 'id',
+  number: 'number',
+  status: 'status',
+  title: 'title',
+  description: 'description',
+  requirements: 'requirements',
+  terms: 'terms',
+  town: 'town',
+  postcodeDistrict: 'postcodeDistrict',
+  startsAt: 'startsAt',
+  durationMinutes: 'durationMinutes',
+  payPence: 'payPence',
+  travelPence: 'travelPence',
+  customerName: 'customerName',
+  siteAddress: 'siteAddress',
+  contactName: 'contactName',
+  contactPhone: 'contactPhone',
+  instructions: 'instructions',
+  internalNote: 'internalNote',
+  engineerId: 'engineerId',
+  engineerName: 'engineerName',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FieldJobSkillScalarFieldEnum = {
+  jobId: 'jobId',
+  skillId: 'skillId'
+};
+
+exports.Prisma.FieldJobOfferScalarFieldEnum = {
+  id: 'id',
+  jobId: 'jobId',
+  profileId: 'profileId',
+  status: 'status',
+  payPence: 'payPence',
+  travelPence: 'travelPence',
+  expiresAt: 'expiresAt',
+  respondedAt: 'respondedAt',
+  declineReason: 'declineReason',
+  offeredById: 'offeredById',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FieldJobEventScalarFieldEnum = {
+  id: 'id',
+  jobId: 'jobId',
+  kind: 'kind',
+  toStatus: 'toStatus',
+  profileId: 'profileId',
+  note: 'note',
+  internalNote: 'internalNote',
+  actorId: 'actorId',
+  actorKind: 'actorKind',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FieldJobReportScalarFieldEnum = {
+  id: 'id',
+  jobId: 'jobId',
+  version: 'version',
+  profileId: 'profileId',
+  engineerName: 'engineerName',
+  outcome: 'outcome',
+  workDone: 'workDone',
+  findings: 'findings',
+  equipment: 'equipment',
+  materials: 'materials',
+  testing: 'testing',
+  outstanding: 'outstanding',
+  acknowledgedBy: 'acknowledgedBy',
+  status: 'status',
+  reviewNote: 'reviewNote',
+  reviewedById: 'reviewedById',
+  reviewedAt: 'reviewedAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.FieldJobEarningScalarFieldEnum = {
+  id: 'id',
+  jobId: 'jobId',
+  offerId: 'offerId',
+  profileId: 'profileId',
+  engineerName: 'engineerName',
+  kind: 'kind',
+  payPence: 'payPence',
+  travelPence: 'travelPence',
+  status: 'status',
+  paidOn: 'paidOn',
+  paidReference: 'paidReference',
+  paidById: 'paidById',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.OutboxEmailScalarFieldEnum = {
   id: 'id',
   dedupeKey: 'dedupeKey',
@@ -2168,6 +2265,12 @@ exports.Prisma.ModelName = {
   EngineerDocument: 'EngineerDocument',
   EngineerCertification: 'EngineerCertification',
   EngineerStatusHistory: 'EngineerStatusHistory',
+  FieldJob: 'FieldJob',
+  FieldJobSkill: 'FieldJobSkill',
+  FieldJobOffer: 'FieldJobOffer',
+  FieldJobEvent: 'FieldJobEvent',
+  FieldJobReport: 'FieldJobReport',
+  FieldJobEarning: 'FieldJobEarning',
   OutboxEmail: 'OutboxEmail'
 };
 

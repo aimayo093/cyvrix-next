@@ -2524,6 +2524,7 @@ model SkillCatalogueItem {
   active    Boolean         @default(true)
   createdAt DateTime        @default(now())
   Engineer  EngineerSkill[]
+  Job       FieldJobSkill[]
 
   @@schema("public")
 }
@@ -2570,6 +2571,10 @@ model EngineerProfile {
   Document             EngineerDocument[]
   Certification        EngineerCertification[]
   History              EngineerStatusHistory[]
+  Job                  FieldJob[]
+  JobOffer             FieldJobOffer[]
+  JobReport            FieldJobReport[]
+  Earning              FieldJobEarning[]
 
   @@index([status, statusChangedAt])
   @@schema("public")
@@ -2650,6 +2655,159 @@ model EngineerStatusHistory {
   Profile      EngineerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
   @@index([profileId, createdAt])
+  @@schema("public")
+}
+
+/// A job for one engineer. See migration 20261216180000 for the rules the
+/// database itself keeps. No customer charge is held here, on purpose.
+model FieldJob {
+  id               String            @id
+  /// Shown as CYV-FS-10001 (jobReference).
+  number           Int               @unique @default(autoincrement())
+  status           String            @default("draft")
+  title            String
+  description      String
+  requirements     String?
+  terms            String
+  town             String
+  postcodeDistrict String
+  startsAt         DateTime
+  durationMinutes  Int
+  payPence         Int
+  travelPence      Int               @default(0)
+  /// From here to instructions: only for the engineer who holds the job.
+  customerName     String
+  siteAddress      String
+  contactName      String?
+  contactPhone     String?
+  instructions     String?
+  /// Staff only.
+  internalNote     String?
+  engineerId       String?
+  engineerName     String?
+  createdById      String
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @default(now()) @updatedAt
+  Engineer         EngineerProfile?  @relation(fields: [engineerId], references: [id], onDelete: SetNull)
+  Skill            FieldJobSkill[]
+  Offer            FieldJobOffer[]
+  Event            FieldJobEvent[]
+  Report           FieldJobReport[]
+  Earning          FieldJobEarning[]
+
+  @@index([status, startsAt])
+  @@index([engineerId, status])
+  @@schema("public")
+}
+
+model FieldJobSkill {
+  jobId   String
+  skillId String
+  Job     FieldJob           @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  Skill   SkillCatalogueItem @relation(fields: [skillId], references: [id], onDelete: Restrict)
+
+  @@id([jobId, skillId])
+  @@index([skillId])
+  @@schema("public")
+}
+
+/// Partial unique indexes allow one accepted offer per job and one open offer
+/// per engineer and job. The money never changes once offered (trigger).
+model FieldJobOffer {
+  id            String           @id
+  jobId         String
+  profileId     String
+  status        String           @default("open")
+  payPence      Int
+  travelPence   Int
+  expiresAt     DateTime
+  respondedAt   DateTime?
+  declineReason String?
+  offeredById   String
+  createdAt     DateTime         @default(now())
+  Job           FieldJob         @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  Profile       EngineerProfile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  Earning       FieldJobEarning?
+
+  @@index([jobId])
+  @@index([profileId, status])
+  @@schema("public")
+}
+
+/// Written once, never edited (trigger).
+model FieldJobEvent {
+  id           String   @id
+  jobId        String
+  kind         String
+  toStatus     String
+  /// The engineer it concerns, who may see it.
+  profileId    String?
+  /// Shown to that engineer.
+  note         String?
+  /// Staff only.
+  internalNote String?
+  actorId      String?
+  actorKind    String
+  createdAt    DateTime @default(now())
+  Job          FieldJob @relation(fields: [jobId], references: [id], onDelete: Restrict)
+
+  @@index([jobId, createdAt])
+  @@schema("public")
+}
+
+/// A submitted report never changes (trigger); a correction is a new version.
+model FieldJobReport {
+  id             String           @id
+  jobId          String
+  version        Int
+  profileId      String?
+  engineerName   String
+  outcome        String
+  workDone       String
+  findings       String?
+  equipment      String?
+  materials      String?
+  testing        String?
+  outstanding    String?
+  /// As the engineer told us. Not a signature.
+  acknowledgedBy String?
+  status         String           @default("submitted")
+  reviewNote     String?
+  reviewedById   String?
+  reviewedAt     DateTime?
+  createdAt      DateTime         @default(now())
+  Job            FieldJob         @relation(fields: [jobId], references: [id], onDelete: Restrict)
+  Profile        EngineerProfile? @relation(fields: [profileId], references: [id], onDelete: SetNull)
+
+  @@unique([jobId, version])
+  @@index([profileId])
+  @@schema("public")
+}
+
+/// What an engineer is owed and whether the founder recorded it as paid. The
+/// site moves no money and holds no bank details.
+model FieldJobEarning {
+  id            String           @id
+  jobId         String
+  offerId       String?          @unique
+  profileId     String?
+  engineerName  String
+  kind          String
+  payPence      Int
+  travelPence   Int              @default(0)
+  status        String           @default("owed")
+  paidOn        DateTime?        @db.Date
+  paidReference String?
+  paidById      String?
+  createdById   String
+  createdAt     DateTime         @default(now())
+  Job           FieldJob         @relation(fields: [jobId], references: [id], onDelete: Restrict)
+  Offer         FieldJobOffer?   @relation(fields: [offerId], references: [id], onDelete: SetNull)
+  Profile       EngineerProfile? @relation(fields: [profileId], references: [id], onDelete: SetNull)
+
+  @@index([profileId, createdAt])
+  @@index([jobId])
+  @@index([status])
   @@schema("public")
 }
 

@@ -22,11 +22,14 @@ experience, skills and certifications; your town, the first half of your
 postcode, how far you travel and when you are available; how you would like to
 be engaged and what you expect to be paid; your business details if you have a
 business; your CV and any certificates or insurance documents you upload; and
-the history of your application, including our reviewers' notes. We also record
+the history of your application, including our reviewers' notes. If we offer you
+jobs: your answers, the times you tell us you are travelling, on site and
+finished, your reports, and what we owe and have paid you. We also record
 whether the Cyvrix Engineer app has been installed, so we stop reminding you.
 
 What we do not ask for at this stage: your full address, identity or
-right-to-work documents, or bank details. The app does not track your location.
+right-to-work documents, or bank details. The app does not track your location:
+it records the time when you press a button, not where you are.
 
 Why, and our lawful basis: to take steps at your request before we agree to
 work together, and our legitimate interest in checking that the people we send
@@ -45,6 +48,11 @@ if it is closed again, the 12 months start again from that date. If you do not
 finish your application, we delete it 12 months after it was last changed. While we are reviewing your application, and while you are
 accepted to work with us, we keep it. You can ask us to delete it sooner.
 
+If you have done jobs for us, we keep the record of that work after your account
+is deleted: your name, your reports and what we paid you. We need it to answer
+questions about the work and to keep proper business and tax records. We do not
+delete your account while we still owe you money.
+
 Your rights: you can ask for a copy of what we hold, ask us to correct or
 delete it, or ask for a decision about you to be looked at again, using the
 contact details in this policy.
@@ -56,5 +64,7 @@ contact details in this policy.
 - The 12 months is the founder's decision of 16 December 2026. The daily job does
   the deleting (`APPLICATION_RETENTION_MONTHS` in `lib/field-services/core.ts`):
   change the two together.
+- How long records of work done are kept has no end date in the software yet.
+  Ask the adviser what period to state, then add it here and to the daily job.
 - "We do not pass them to any AI provider" is true of what is built. It must be
   changed before any agent is given engineer data.
