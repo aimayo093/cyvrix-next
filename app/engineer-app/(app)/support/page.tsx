@@ -1,0 +1,49 @@
+import * as React from "react";
+import { AppLoading, cardClass, primaryClass, textLinkClass } from "@/components/engineer/ui";
+import { requireEngineer } from "@/lib/field-services/session";
+
+export const metadata = { title: "Support" };
+
+const HELP = [
+  { q: "I need to change my name, email or phone number", a: <>Use the <a href="/privacy-request" className={textLinkClass}>privacy request form</a> and say what is wrong.</> },
+  { q: "I cannot change my application", a: <>It is fixed while we review it and once it is decided. Write to us if something in it is wrong. You can still change where and when you work.</> },
+  { q: "I think a decision is wrong", a: <>Write to us and say why. A person will look at it again.</> },
+  { q: "I want a new password", a: <><a href="/forgot-password" className={textLinkClass}>Ask for a reset link</a>. Changing your password signs you out everywhere.</> },
+  { q: "I want the app on my home screen", a: <>The steps for your phone are on the <a href="/engineer-app/install" className={textLinkClass}>install page</a>.</> },
+  { q: "I want a copy of my details, or to have them deleted", a: <>Use the <a href="/privacy-request" className={textLinkClass}>privacy request form</a>.</> },
+];
+
+export default function SupportPage() {
+  return (
+    <React.Suspense fallback={<AppLoading />}>
+      <Content />
+    </React.Suspense>
+  );
+}
+
+async function Content() {
+  await requireEngineer();
+  return (
+    <div className="space-y-4">
+      <h1 className="text-2xl font-bold">Support</h1>
+      <section className={`${cardClass} space-y-4`}>
+        <h2 className="text-lg font-bold">Write to us</h2>
+        <p className="text-base leading-relaxed text-slate-300">
+          Use the email address you registered with, so we can find your record. Please do not send identity documents or bank details by email.
+        </p>
+        <a href="mailto:support@cyvrix.co.uk?subject=Engineer%20Network" className={primaryClass}>Email support@cyvrix.co.uk</a>
+      </section>
+      <section className={cardClass}>
+        <h2 className="text-lg font-bold">Common questions</h2>
+        <dl className="mt-2 divide-y divide-white/10">
+          {HELP.map((h) => (
+            <div key={h.q} className="py-3">
+              <dt className="text-base font-bold">{h.q}</dt>
+              <dd className="mt-1 text-base leading-relaxed text-slate-300">{h.a}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+    </div>
+  );
+}

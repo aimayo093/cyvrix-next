@@ -124,13 +124,14 @@ export const ENGAGEMENT_CLASSES = {
 
 export const DAYS = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" } as const;
 export type DayKey = keyof typeof DAYS;
-export type Availability = { days: DayKey[]; from: string; to: string; nights: boolean; emergency: boolean };
+export type Availability = { days: DayKey[]; from: string; to: string; nights: boolean; emergency: boolean; accepting: boolean };
 
+/** `accepting` is the engineer's own switch on the app's home page. On unless they turned it off. */
 export function readAvailability(value: unknown): Availability {
   const v = (value ?? {}) as Partial<Availability>;
   const days = Array.isArray(v.days) ? v.days.filter((d): d is DayKey => typeof d === "string" && Object.hasOwn(DAYS, d)) : [];
   const time = (t: unknown, fallback: string) => (typeof t === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(t) ? t : fallback);
-  return { days, from: time(v.from, "08:00"), to: time(v.to, "18:00"), nights: v.nights === true, emergency: v.emergency === true };
+  return { days, from: time(v.from, "08:00"), to: time(v.to, "18:00"), nights: v.nights === true, emergency: v.emergency === true, accepting: v.accepting !== false };
 }
 
 // ── Input helpers ──────────────────────────────────────────────────────────

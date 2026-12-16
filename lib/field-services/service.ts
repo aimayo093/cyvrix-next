@@ -13,6 +13,7 @@ import {
   checkMove,
   CLOSED_STATUSES,
   deletionDue,
+  readAvailability,
   STATUS_LABEL,
   submissionProblems,
   UNCONFIRMED_RETENTION_MS,
@@ -241,7 +242,7 @@ export type CoverageInput = {
   travelRadiusMiles: number;
   ownTransport: boolean;
   overnightTravel: boolean;
-  availability: Availability;
+  availability: Omit<Availability, "accepting">;
 };
 
 async function editOwn(
@@ -268,7 +269,17 @@ export const saveTerms = (userId: string, data: TermsInput) =>
   editOwn(userId, canEditApplication, async (tx, p) => void (await tx.engineerProfile.update({ where: { id: p.id }, data })));
 
 export const saveCoverage = (userId: string, data: CoverageInput) =>
-  editOwn(userId, canEditAvailability, async (tx, p) => void (await tx.engineerProfile.update({ where: { id: p.id }, data })));
+  editOwn(userId, canEditAvailability, async (tx, p) => {
+    // The form does not show the "available for work" switch, so saving it must not turn it back on.
+    const availability: Availability = { ...data.availability, accepting: readAvailability(p.availability).accepting };
+    await tx.engineerProfile.update({ where: { id: p.id }, data: { ...data, availability } });
+  });
+
+/** The "available for work" switch on the app's home page. */
+export const setAccepting = (userId: string, accepting: boolean) =>
+  editOwn(userId, canEditAvailability, async (tx, p) => {
+    await tx.engineerProfile.update({ where: { id: p.id }, data: { availability: { ...(p.availability as Prisma.JsonObject), accepting } } });
+  });
 
 /** Replaces the skill list. A skill kept at the same level keeps its verification; a changed one is declared again. */
 export const saveSkills = (userId: string, skills: { skillId: string; level: SkillLevel }[]) =>

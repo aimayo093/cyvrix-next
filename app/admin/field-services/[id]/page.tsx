@@ -31,7 +31,6 @@ import {
   reviewDocumentAction,
   verifySkillAction,
 } from "@/lib/field-services/staff-actions";
-import { fieldServicesEnabled } from "@/lib/field-services/switch";
 import { prisma } from "@/lib/prisma";
 import { canReviewEngineers } from "@/lib/roles";
 
@@ -54,7 +53,6 @@ async function Content({ params, searchParams }: Props) {
   await connection();
   const user = await requireAdmin();
   if (!canReviewEngineers(user.role)) forbidden();
-  if (!fieldServicesEnabled()) notFound();
   const { id } = await params;
   const sp = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
@@ -91,6 +89,7 @@ async function Content({ params, searchParams }: Props) {
     ["Works from", [p.town, p.postcodeDistrict].filter(Boolean).join(", ") || null],
     ["Travels", p.travelRadiusMiles ? `${p.travelRadiusMiles} miles${p.ownTransport ? ", own transport" : ""}${p.overnightTravel ? ", can stay overnight" : ""}` : null],
     ["Available", a.days.length ? `${a.days.map((d) => DAYS[d].slice(0, 3)).join(", ")}, ${a.from} to ${a.to}${a.nights ? ", nights" : ""}${a.emergency ? ", urgent call-outs" : ""}` : null],
+    ["Taking work", a.accepting ? "Yes" : "No, switched off by the engineer"],
     ["Would prefer to work", p.engagementPreference ? ENGAGEMENT_PREFERENCES[p.engagementPreference as keyof typeof ENGAGEMENT_PREFERENCES] : null],
     ["Expects", rate || null],
     ["Business", [p.businessName, p.companyNumber, p.vatRegistered ? "VAT registered" : null].filter(Boolean).join(" · ") || null],

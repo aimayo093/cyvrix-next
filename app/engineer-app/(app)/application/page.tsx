@@ -26,7 +26,7 @@ async function Content() {
   return (
     <div className="space-y-6">
       <header className="space-y-2">
-        <h1 className="font-outfit text-3xl font-black text-balance">My application</h1>
+        <h1 className="text-2xl font-bold text-balance">My application</h1>
         <p className="text-base leading-relaxed text-slate-300">
           {editing
             ? "Each part saves on its own, so you can stop and come back."
@@ -36,7 +36,7 @@ async function Content() {
         </p>
       </header>
       <QueryNotice />
-      <ol className="divide-y divide-white/10 overflow-hidden rounded-3xl border border-white/10 bg-[#071126]">
+      <ol className="divide-y divide-white/10 overflow-hidden rounded-xl bg-[#17243a]">
         {sections.map((s) => {
           const done = s.missing.length === 0;
           return (
@@ -48,7 +48,7 @@ async function Content() {
                 {done ? <CircleCheck className="h-6 w-6 shrink-0 text-emerald-300" aria-hidden="true" /> : <CircleDashed className="h-6 w-6 shrink-0 text-slate-500" aria-hidden="true" />}
                 <span className="min-w-0 flex-1">
                   <span className="block text-base font-bold">{s.label}</span>
-                  <span className="block text-sm leading-relaxed text-slate-400">{done ? "Complete" : `Still needed: ${s.missing.join(", ")}`}</span>
+                  <span className="block text-sm leading-relaxed text-slate-300">{done ? "Complete" : `Still needed: ${s.missing.join(", ")}`}</span>
                 </span>
                 <ChevronRight className="h-5 w-5 shrink-0 text-slate-500" aria-hidden="true" />
               </Link>
@@ -58,10 +58,10 @@ async function Content() {
       </ol>
       {editing && (
         <form action={submitApplicationAction} className="space-y-3">
-          <button type="submit" disabled={!ready} className={`${primaryClass} disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-slate-400`}>
+          <button type="submit" disabled={!ready} className={`${primaryClass} disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-slate-300`}>
             Submit for review
           </button>
-          <p className="text-sm leading-relaxed text-slate-400">
+          <p className="text-sm leading-relaxed text-slate-300">
             {ready ? "Check your details first: they are fixed while we review them." : "You can submit once every part is complete."}
           </p>
         </form>

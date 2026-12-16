@@ -40,6 +40,20 @@ export default async function CareersPage() {
       ) : (
         <CareersFallback jobs={careerJobs} />
       )}
+      {/* Shown with CMS sections too: it is a separate way to work with us, not a vacancy. */}
+      <section className="border-t border-white/10 bg-[#050F27] py-16 text-white">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-7 px-5 md:flex-row md:items-center">
+          <div>
+            <h2 className="font-outfit text-2xl font-black text-balance md:text-3xl">Work on site? See the Engineer Network</h2>
+            <p className="mt-3 max-w-2xl text-base font-medium leading-relaxed text-slate-300">
+              For field engineers who want to be contacted about jobs near them. Read how joining works, what we check and how pay is agreed.
+            </p>
+          </div>
+          <Link href="/engineer-network" className="inline-flex min-h-13 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/15 px-6 py-3.5 text-sm font-black text-white transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2691F0] focus-visible:ring-offset-2 focus-visible:ring-offset-[#020817]">
+            How joining works <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+      </section>
     </div>
   );
 }

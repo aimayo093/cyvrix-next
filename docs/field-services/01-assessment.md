@@ -6,7 +6,8 @@ numbers below are the specification's.
 
 **Status: Phase 1 is built and switched off.** It covers recruitment,
 registration, the application, staff review, the welcome email and an
-installable app. Nothing is public until `FIELD_SERVICES_ENABLED=true` is set,
+installable app. Only `/engineer-network`, which explains how joining
+works, is public until `FIELD_SERVICES_ENABLED=true` is set,
 and registration stays closed until the privacy policy covers engineers. Phases 2 to 9 are plans, not features.
 
 ## 1. What already exists, and what is reused
@@ -92,7 +93,7 @@ what the browser reports. A link click is never counted.
 | Phase | Scope | State |
 | --- | --- | --- |
 | 0 | Assessment, security model, plan | Done: this document |
-| 1 | Recruitment pages, registration, profile, documents, approval, invitation | Built, switched off. Not built: agreements (stage 9), references, interview scheduling, phone verification, photo uploads |
+| 1 | Recruitment pages, registration, profile, documents, approval, invitation | Built, switched off except the public `/engineer-network` page and the admin. Not built: agreements (stage 9), references, interview scheduling, phone verification, photo uploads |
 | 2 | Engineer app | Part built with Phase 1: identity, install page, home, application, availability. Not built: push notifications, calendar exceptions and leave |
 | 3 | Partner portal | Not started |
 | 4 | Service catalogue, rate cards, quotations, margins | Not started. The skills catalogue exists |

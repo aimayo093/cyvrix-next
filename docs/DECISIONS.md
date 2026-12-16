@@ -1078,6 +1078,16 @@ specification. Full reasoning, coverage and what is missing:
   December 2026), files first. This runs even with the service switched off,
   because the privacy policy promises it.
 
+- **The recruitment page is public and the admin works while it is switched off**
+  (founder, 16 December 2026). `/engineer-network` collects nothing, and offers
+  Register only when registration is open. At first both were hidden, which
+  left the founder with an empty admin page.
+- **The app's home page follows the founder's design, with true figures.** The
+  design has example earnings, jobs and a rating; the page shows zero and "None
+  yet" because jobs do not exist yet. Its Evidence, Reports and Chat became
+  Documents, Application and Support for the same reason. Restore them, and read
+  the figures from the job records, when jobs are built.
+
 **Would change it:** an app on its own subdomain (needs its own sign-in or a
 shared cookie); offline job reports (needs a separate privacy assessment);
 giving any AI agent engineer data (D4: not while agents run on DeepSeek).

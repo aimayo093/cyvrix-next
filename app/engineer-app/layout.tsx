@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#041635",
+  themeColor: "#0a1322",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
@@ -29,5 +29,5 @@ export const viewport: Viewport = {
 
 export default function EngineerAppLayout({ children }: { children: React.ReactNode }) {
   if (!fieldServicesEnabled()) notFound();
-  return <div className="min-h-dvh scheme-dark bg-[#020817] text-white">{children}</div>;
+  return <div className="min-h-dvh scheme-dark bg-[#0a1322] text-white">{children}</div>;
 }

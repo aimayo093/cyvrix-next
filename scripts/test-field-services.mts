@@ -121,7 +121,8 @@ check("pounds become whole pence", ["25", "£25.50", "£ 25.50", "1,250.5", "0.1
 check("a misplaced comma is refused", ["1,2", "12,34.50"].map(poundsToPence), ["invalid", "invalid"]);
 check("bad amounts are refused, blank is blank", ["abc", "-5", "1.234", "0", ""].map(poundsToPence), ["invalid", "invalid", "invalid", "invalid", null]);
 check("phone numbers", ["07700 900123", "+44 (0)7700 900-123", "12345", "call me"].map(normalisePhone), ["07700900123", "+4407700900123", null, null]);
-check("availability ignores rubbish", readAvailability({ days: ["mon", "funday", 3], from: "25:00", nights: "yes" }), { days: ["mon"], from: "08:00", to: "18:00", nights: false, emergency: false });
+check("availability ignores rubbish", readAvailability({ days: ["mon", "funday", 3], from: "25:00", nights: "yes" }), { days: ["mon"], from: "08:00", to: "18:00", nights: false, emergency: false, accepting: true });
+check("only a clear no means not available", [readAvailability({ accepting: false }).accepting, readAvailability({ accepting: "no" }).accepting], [false, true]);
 
 console.log("\n  Reminders and retries");
 const base = { remindersEnabled: true, remindersOff: false, active: true, status: "draft", appInstalledAt: null, appStandaloneSeenAt: null };
@@ -157,7 +158,17 @@ console.log("\n  Public pages");
 for (const page of ["field-services", "engineer-network"]) {
   const source = fs.readFileSync(`app/(public)/${page}/page.tsx`, "utf8");
   check(`/${page} makes no unevidenced claim`, claimFindings(source), []);
-  check(`/${page} is hidden while switched off`, source.includes("if (!fieldServicesEnabled()) notFound();"), true);
+  // The partner page offers a service, so it waits for the switch. The recruitment page only explains, but must not link to a 404.
+  if (page === "field-services") check("/field-services is hidden while switched off", source.includes("if (!fieldServicesEnabled()) notFound();"), true);
+  else check("/engineer-network can be read while switched off", source.includes("notFound"), false);
+}
+{
+  const source = fs.readFileSync("app/(public)/engineer-network/page.tsx", "utf8");
+  check("the register link is only offered when registration is open", [source.split("/engineer-app/register").length - 1, /if \(open\) \{\n((?! {2}\}\n).*\n)*.*\/engineer-app\/register/.test(source.replace(/\r\n/g, "\n"))], [1, true]);
+  check("the app preview shows no pay, jobs or rating", /£|\/ 5|Completed jobs/.test(source.slice(source.indexOf("function AppPreview"))), false);
+  const home = fs.readFileSync("app/engineer-app/(app)/page.tsx", "utf8");
+  const work = home.slice(home.indexOf("const WORK"), home.indexOf("];", home.indexOf("const WORK")));
+  check("the app home page has no invented figures", [[...work.matchAll(/value: "([^"]*)"/g)].map((m) => m[1]), [...home.matchAll(/£[\d,.]+/g)].length], [["£0", "0", "0", "None yet"], 1]);
 }
 
 console.log("\n  Service worker");

@@ -20,6 +20,9 @@ function serviceClient() {
   return createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
 
+/** Whether file storage is set up at all. It says nothing about whether it is working. */
+export const storageConfigured = () => Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL && process.env.SUPABASE_SERVICE_ROLE_KEY);
+
 export async function storeDocument(
   path: string,
   buffer: Buffer,

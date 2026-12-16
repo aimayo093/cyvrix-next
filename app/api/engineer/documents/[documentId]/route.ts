@@ -13,14 +13,16 @@ import { canReviewEngineers } from "@/lib/roles";
  */
 export async function GET(_req: Request, ctx: { params: Promise<{ documentId: string }> }) {
   const missing = () => NextResponse.json({ error: "Not found" }, { status: 404 });
-  if (!fieldServicesEnabled()) return missing();
   const session = await getSession();
-  if (!session) return NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
+  if (!session) return !fieldServicesEnabled() ? missing() : NextResponse.json({ error: "Unauthenticated" }, { status: 401 });
+
+  // Switched off closes the app to engineers. Staff can still look after the records they hold.
+  const staff = canReviewEngineers(session.user.role);
+  if (!staff && !fieldServicesEnabled()) return missing();
 
   const { documentId } = await ctx.params;
   if (!/^[0-9a-f-]{36}$/i.test(documentId)) return missing();
   const doc = await prisma.engineerDocument.findUnique({ where: { id: documentId }, include: { Profile: { select: { id: true, userId: true } } } });
-  const staff = canReviewEngineers(session.user.role);
   if (!doc || (!staff && doc.Profile.userId !== session.user.id)) return missing();
 
   const url = await signedDocumentUrl(doc.storagePath, doc.filename, ENGINEER_DOCUMENTS_BUCKET);

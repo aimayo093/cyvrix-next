@@ -13,9 +13,13 @@
    and review yourself in Admin → Field services.
 6. Add links to `/field-services` and `/engineer-network` in Admin → Navigation.
 
+Admin → Field services → Overview checks the privacy policy, the email, storage and
+virus scanner settings, and the switch. It cannot check the migration, the advice in
+step 2, the phone tests or the navigation links.
+
 | Variable | Effect | Unset |
 | --- | --- | --- |
-| `FIELD_SERVICES_ENABLED` | `true`, `1` or `on` opens the pages, app, uploads and daily job | Off |
+| `FIELD_SERVICES_ENABLED` | `true`, `1` or `on` opens `/field-services`, the app, uploads and emails. Registration also needs the privacy policy section | Off |
 | `FIELD_SERVICES_REMINDERS` | `off` stops install reminders not yet sent | On |
 
 It also uses `CRON_SECRET`, the email settings, `NEXT_PUBLIC_SUPABASE_URL`,
@@ -24,9 +28,12 @@ It also uses `CRON_SECRET`, the email settings, `NEXT_PUBLIC_SUPABASE_URL`,
 
 ## Switching off
 
-Remove `FIELD_SERVICES_ENABLED` and redeploy. The public and app pages answer
-404, engineers cannot use the app, and no email goes out. Admin → Field services
-stays, saying it is switched off. The app's icons, offline page and service worker
+Remove `FIELD_SERVICES_ENABLED` and redeploy. `/field-services` and the app answer
+404, engineers cannot use the app, and no email goes out. `/engineer-network` stays,
+because it only explains how joining works; it says registration is not open and
+links to the contact page instead. Admin → Field services keeps working, with a
+notice, so records can still be looked after. Emails caused by changes made there
+wait, and go out when it is switched on again. The app's icons, offline page and service worker
 are plain files and can still be fetched; they hold nothing about anyone. Switching
 off deletes nothing, but the daily job still deletes records that have reached
 their time limit, because the privacy policy promises it. The code can also be

@@ -279,7 +279,8 @@ neither is configured, requests are accepted but no email can be sent.
 
 ## Field services (off by default)
 
-Engineer recruitment stays hidden until `FIELD_SERVICES_ENABLED=true` is set.
+Engineer registration and the engineer app stay closed until `FIELD_SERVICES_ENABLED=true` is set.
+The page explaining recruitment, `/engineer-network`, is public before that and says so.
 Before setting it, follow `docs/field-services/02-runbook.md`: it needs a
 migration, reviewed engagement terms and a privacy policy section.
 `FIELD_SERVICES_REMINDERS=off` stops the optional installation reminders.

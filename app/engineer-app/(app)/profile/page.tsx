@@ -27,17 +27,17 @@ async function Content() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-outfit text-3xl font-black">Profile</h1>
+      <h1 className="text-2xl font-bold">Profile</h1>
       <QueryNotice />
 
       <section className={`${cardClass} space-y-4`} aria-labelledby="account">
-        <h2 id="account" className="font-outfit text-xl font-black">Account</h2>
+        <h2 id="account" className="text-lg font-bold">Account</h2>
         <dl className="grid gap-4 text-base sm:grid-cols-[9rem_1fr]">
-          <dt className="font-bold text-slate-400">Name</dt>
+          <dt className="font-bold text-slate-300">Name</dt>
           <dd>{profile.User.name}</dd>
-          <dt className="font-bold text-slate-400">Email</dt>
+          <dt className="font-bold text-slate-300">Email</dt>
           <dd className="break-all">{profile.User.email}</dd>
-          <dt className="font-bold text-slate-400">Phone</dt>
+          <dt className="font-bold text-slate-300">Phone</dt>
           <dd>{profile.phone}</dd>
         </dl>
         <p className={hintClass}>
@@ -47,7 +47,7 @@ async function Content() {
       </section>
 
       <section className={`${cardClass} space-y-4`} aria-labelledby="app">
-        <h2 id="app" className="font-outfit text-xl font-black">The app</h2>
+        <h2 id="app" className="text-lg font-bold">The app</h2>
         {installed ? (
           <p className="text-base text-slate-300">You have used Cyvrix Engineer as an installed app, so we will not send installation reminders.</p>
         ) : (
@@ -66,7 +66,7 @@ async function Content() {
       </section>
 
       <section className={`${cardClass} space-y-4`} aria-labelledby="history">
-        <h2 id="history" className="font-outfit text-xl font-black">History</h2>
+        <h2 id="history" className="text-lg font-bold">History</h2>
         <ol className="divide-y divide-white/10">
           {profile.History.map((h) => (
             <li key={h.id} className="space-y-1 py-3 first:pt-0">
@@ -80,7 +80,7 @@ async function Content() {
 
       {canWithdraw && (
         <section className={`${cardClass} space-y-4`} aria-labelledby="withdraw">
-          <h2 id="withdraw" className="font-outfit text-xl font-black">Withdraw your application</h2>
+          <h2 id="withdraw" className="text-lg font-bold">Withdraw your application</h2>
           <p className="text-base leading-relaxed text-slate-300">This closes your application. We delete your account, details and documents {APPLICATION_RETENTION_MONTHS} months later. To have them deleted sooner, use the privacy request form.</p>
           <form action={withdrawApplicationAction} className="space-y-4">
             <Check name="confirm" label="Yes, withdraw my application" required />
