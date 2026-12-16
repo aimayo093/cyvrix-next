@@ -352,6 +352,10 @@ export const changeStatus = (reviewer: Reviewer, profileId: string, to: string, 
     if (p.status === "archived" && to === "under_review" && !p.submittedAt) {
       return { ok: false, reason: `This application was never submitted. Choose "${STATUS_LABEL.draft}" so the engineer can finish it.` };
     }
+    // And one that was submitted goes back through review, never straight to editing.
+    if (p.status === "archived" && to === "draft" && p.submittedAt) {
+      return { ok: false, reason: `This application has been submitted before. Choose "${STATUS_LABEL.under_review}".` };
+    }
     if (to === "approved" || to === "conditionally_approved") {
       const problems = approvalProblems({ ...facts(p), emailVerified: Boolean(p.User.emailVerified) });
       // A conditional approval is for what is still outstanding; only a full one needs everything.

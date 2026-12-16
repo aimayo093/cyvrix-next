@@ -117,9 +117,6 @@ async function compose(row: Claimed): Promise<Composed> {
   return { skip: `Unknown email kind: ${row.kind}.` };
 }
 
-const NO_TRANSPORT = "No email transport is configured. Set SMTP_HOST, SMTP_USER and SMTP_PASSWORD, or RESEND_API_KEY, in the deployment's environment variables.";
-class NoTransport extends Error {}
-
 export type DrainResult = { sent: number; skipped: number; retrying: number; failed: number };
 
 /** Sends what is due, up to `limit` and until `stopAt`. Never throws for one bad email; each outcome is on its row. */
@@ -132,6 +129,10 @@ export async function drainOutbox(
   const send = options.send ?? sendEmail;
 
   await failInterrupted(now);
+  // Nothing can be sent, so nothing is tried: an attempt would count towards
+  // giving up, and a welcome would end a confirmation link already delivered.
+  // The admin's Emails tab and the daily job both say so.
+  if (!options.send && availableTransports().length === 0) return out;
   for (let n = 0; n < (options.limit ?? 20); n += 1) {
     if (options.stopAt && Date.now() > options.stopAt) break;
     const row = await claimNext(now);
@@ -139,9 +140,6 @@ export async function drainOutbox(
     let problem: string;
     let delivered = false;
     try {
-      // Before composing: a welcome email issues a new confirmation link, which
-      // ends the one the engineer may already have.
-      if (!options.send && availableTransports().length === 0) throw new NoTransport();
       const composed = await compose(row);
       if ("skip" in composed) {
         await prisma.outboxEmail.update({ where: { id: row.id }, data: { status: "cancelled", lastError: composed.skip, lockedAt: null } });
@@ -157,8 +155,8 @@ export async function drainOutbox(
       }
       problem = result.detail;
     } catch (error) {
-      // Otherwise the name only: a message can carry the address.
-      problem = error instanceof NoTransport ? NO_TRANSPORT : error instanceof Error ? error.name : "error";
+      // The name only: a message can carry the address.
+      problem = error instanceof Error ? error.name : "error";
     }
     // Delivered but not recorded: leave it "sending", which later becomes
     // "failed, may have been delivered". Retrying would send it twice.

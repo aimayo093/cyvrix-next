@@ -47,7 +47,8 @@ const draft = fs.readFileSync("docs/field-services/privacy-notice-draft.md", "ut
 const finished = draft.replace(/\[FOUNDER TO CONFIRM[^\]]*\]/g, "Other applications are kept for 12 months.");
 check("the drafted privacy section opens registration once finished and published", privacyNoticeCoversEngineers({ status: "PUBLISHED", body: finished }), true);
 check("published with its note to the founder still in, it does not", privacyNoticeCoversEngineers({ status: "PUBLISHED", body: draft }), false);
-check("a heading may be numbered or marked up", ["## 5. Engineers who register with us", "<h2>Engineers who register with us</h2><p>x</p>"].map((body) => privacyNoticeCoversEngineers({ status: "PUBLISHED", body })), [true, true]);
+check("a heading may be numbered or marked up", ["## 5. Engineers who register with us\n", "<h2>Engineers who register with us</h2>"].map((h) => privacyNoticeCoversEngineers({ status: "PUBLISHED", body: h + "What we hold and why. ".repeat(12) })), [true, true]);
+check("a heading with nothing under it is not enough", privacyNoticeCoversEngineers({ status: "PUBLISHED", body: "Engineers who register with us\nTo follow." }), false);
 check("mentioning them in a sentence is not enough", privacyNoticeCoversEngineers({ status: "PUBLISHED", body: "We may email engineers who register with us." }), false);
 check("a draft page does not", privacyNoticeCoversEngineers({ status: "DRAFT", body: draft }), false);
 check("a policy without the section does not", privacyNoticeCoversEngineers({ status: "PUBLISHED", body: "We employ engineers." }), false);
@@ -103,7 +104,7 @@ check("no classification, no approval", approvalProblems({ ...reviewed, engageme
 console.log("\n  Input");
 check("only the outward postcode is kept", ["SA11 1AA", "sa111aa", "SA11", "W1A 1AA", "M1 1AE", "EC1A 1BB", "CF10 3AT"].map(postcodeDistrict), ["SA11", "SA11", "SA11", "W1A", "M1", "EC1A", "CF10"]);
 check("a street address is not a postcode", ["12 High Street", "", "SA", "90210"].map(postcodeDistrict), [null, null, null, null]);
-check("pounds become whole pence", ["25", "£ 25.50", "1,250.5", "0.10"].map(poundsToPence), [2500, 2550, 125050, 10]);
+check("pounds become whole pence", ["25", "£25.50", "£ 25.50", "1,250.5", "0.10"].map(poundsToPence), [2500, 2550, 2550, 125050, 10]);
 check("a misplaced comma is refused", ["1,2", "12,34.50"].map(poundsToPence), ["invalid", "invalid"]);
 check("bad amounts are refused, blank is blank", ["abc", "-5", "1.234", "0", ""].map(poundsToPence), ["invalid", "invalid", "invalid", "invalid", null]);
 check("phone numbers", ["07700 900123", "+44 (0)7700 900-123", "12345", "call me"].map(normalisePhone), ["07700900123", "+4407700900123", null, null]);

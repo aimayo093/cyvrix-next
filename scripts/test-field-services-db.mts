@@ -78,6 +78,7 @@ check("a client's address is not turned into an engineer", await service.registe
 check("and the client's account is untouched", (await prisma.user.findUniqueOrThrow({ where: { id: "client-1" } })).role, "CLIENT");
 
 console.log("\n  Emails owed");
+check("with no mail provider set up nothing is tried or used up", [await drainOutbox(), await prisma.outboxEmail.count({ where: { attempts: { gt: 0 } } })], [{ sent: 0, skipped: 0, retrying: 0, failed: 0 }, 0]);
 let run = await drainOutbox({ send: broken, limit: 50 });
 check("a mail outage loses nothing", [run.sent, run.retrying > 0, await prisma.outboxEmail.count({ where: { kind: "welcome", status: "pending" } })], [0, true, 2]);
 check("and is not retried before its time", (await drainOutbox({ send: deliver })).sent, 0);
@@ -194,12 +195,15 @@ check("each decision is emailed once, with no internal note", [inbox.filter((m) 
 await service.withdrawApplication(race.userId);
 check("a draft withdrawn unsubmitted cannot be reviewed", (await service.changeStatus(admin, race.id, "under_review", null, null)).ok, false);
 check("but can be given back to the engineer", (await service.changeStatus(admin, race.id, "draft", null, null)).ok, true);
+await service.withdrawApplication(race.userId);
+await prisma.engineerProfile.update({ where: { id: race.id }, data: { submittedAt: new Date() } });
+check("one submitted before goes to review, not back to a draft", [(await service.changeStatus(admin, race.id, "draft", null, null)).ok, (await service.changeStatus(admin, race.id, "under_review", null, null)).ok], [false, true]);
 
 console.log("\n  Records");
 check("history cannot be rewritten", await refused(() => prisma.engineerStatusHistory.updateMany({ where: { profileId: sam.id }, data: { reason: "changed" } }), /history cannot be changed/), true);
 check("or deleted on its own", await refused(() => prisma.engineerStatusHistory.deleteMany({ where: { profileId: sam.id } }), /history cannot be changed/), true);
-check("a reviewed file cannot be swapped", await refused(() => prisma.engineerDocument.update({ where: { id: cv.id }, data: { sha256: "f".repeat(64) } }), /cannot be changed/), true);
-check("a certification is never verified without how", await refused(() => prisma.engineerCertification.updateMany({ where: { profileId: sam.id }, data: { status: "verified" } }), /EngineerCertification_\w+/), true);
+check("a reviewed file cannot be swapped", await refused(() => prisma.engineerDocument.update({ where: { id: cv.id }, data: { sha256: "f".repeat(64) } }), /stored engineer document cannot be changed/), true);
+check("a certification is never verified without how", await refused(() => prisma.engineerCertification.updateMany({ where: { profileId: sam.id }, data: { status: "verified" } }), /EngineerCertification_checked_check/), true);
 check("reasons and notes stay out of the audit log", JSON.stringify(await prisma.auditLog.findMany({ where: { action: { startsWith: "engineer." } }, select: { metadata: true } })).match(/Looks promising|insurance certificate|example\.com/), null);
 {
   const open = await prisma.$queryRaw<{ t: string }[]>`

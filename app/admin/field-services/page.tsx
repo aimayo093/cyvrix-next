@@ -11,6 +11,7 @@ import { addSkillAction, setSkillActiveAction } from "@/lib/field-services/staff
 import { recruitmentClosedReason } from "@/lib/field-services/session";
 import { fieldServicesEnabled, installRemindersEnabled } from "@/lib/field-services/switch";
 import { prisma } from "@/lib/prisma";
+import { availableTransports } from "@/lib/send-email";
 import { canReviewEngineers } from "@/lib/roles";
 
 export const metadata = { title: "Field services" };
@@ -254,6 +255,11 @@ async function Emails() {
         Every email owed to an engineer. &ldquo;Sent&rdquo; means our mail provider accepted it, not that it was read. Installation reminders are {installRemindersEnabled() ? "on" : "off (FIELD_SERVICES_REMINDERS)"}.{" "}
         {counts.map((c) => `${EMAIL_STATE[c.status] ?? c.status}: ${c._count}`).join(" · ")}
       </p>
+      {availableTransports().length === 0 && (
+        <p className="rounded-xl bg-rose-50 p-4 text-sm font-semibold text-rose-800">
+          No email can be sent: set SMTP_HOST, SMTP_USER and SMTP_PASSWORD, or RESEND_API_KEY, in Vercel. Nothing is lost; waiting emails go out once it is set.
+        </p>
+      )}
       {rows.length === 0 ? (
         <p className={`${card} text-sm text-slate-600`}>No emails yet.</p>
       ) : (

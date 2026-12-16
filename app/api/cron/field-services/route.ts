@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { drainOutbox, type DrainResult } from "@/lib/field-services/outbox";
 import { purgeUnconfirmed } from "@/lib/field-services/service";
 import { fieldServicesEnabled } from "@/lib/field-services/switch";
+import { availableTransports } from "@/lib/send-email";
 
 /**
  * Daily: sends engineer emails that are due (retries and installation
@@ -32,6 +33,7 @@ export async function GET(req: Request) {
     problems.push("purge");
     console.error("[cron/field-services] purge failed", error instanceof Error ? error.name : "error");
   }
+  if (availableTransports().length === 0) problems.push("no email transport");
   try {
     // One email can take 30 seconds (two transports, 15 each), so none starts
     // after 25. What is left waits for the next run.
