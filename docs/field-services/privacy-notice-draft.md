@@ -40,8 +40,9 @@ client without telling you first, and we do not pass them to any AI provider.
 How long we keep it: if you never confirm your email address, your registration
 is deleted after 30 days. If you withdraw, or we do not accept your application
 or later close it, we delete your account, application and documents 12 months
-after that. If you do not finish your application, we delete it 12 months after
-it was last changed. While we are reviewing your application, and while you are
+after that. If we reopen your application in that time, it is not deleted then;
+if it is closed again, the 12 months start again from that date. If you do not
+finish your application, we delete it 12 months after it was last changed. While we are reviewing your application, and while you are
 accepted to work with us, we keep it. You can ask us to delete it sooner.
 
 Your rights: you can ask for a copy of what we hold, ask us to correct or
