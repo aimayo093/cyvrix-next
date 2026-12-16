@@ -9,6 +9,7 @@ import { requireAdmin } from "@/lib/auth";
 import {
   approvalProblems,
   DAYS,
+  deletionDue,
   DOCUMENT_KINDS,
   ENGAGEMENT_CLASSES,
   ENGAGEMENT_PREFERENCES,
@@ -81,6 +82,7 @@ async function Content({ params, searchParams }: Props) {
     p.expectedHourlyPence ? `£${penceToPounds(p.expectedHourlyPence)} an hour` : null,
     p.expectedDailyPence ? `£${penceToPounds(p.expectedDailyPence)} a day` : null,
   ].filter(Boolean).join(", ");
+  const deleteOn = day(deletionDue({ ...p, history: p.History }));
   const facts: [string, React.ReactNode][] = [
     ["Email", `${p.User.email}${p.User.emailVerified ? " (confirmed)" : " (not confirmed)"}`],
     ["Phone", p.phone],
@@ -93,6 +95,7 @@ async function Content({ params, searchParams }: Props) {
     ["Expects", rate || null],
     ["Business", [p.businessName, p.companyNumber, p.vatRegistered ? "VAT registered" : null].filter(Boolean).join(" · ") || null],
     ["App", installState(p)],
+    ...(deleteOn ? [["Deleted after", `${deleteOn}, unless it is ${status === "draft" || status === "info_requested" ? "changed" : "reopened"} before then`] as [string, string]] : []),
   ];
 
   return (

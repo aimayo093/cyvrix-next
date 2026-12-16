@@ -38,8 +38,11 @@ application; none is made automatically. We do not give your details to a
 client without telling you first, and we do not pass them to any AI provider.
 
 How long we keep it: if you never confirm your email address, your registration
-is deleted after 30 days. [FOUNDER TO CONFIRM: how long applications that are
-withdrawn, not accepted or no longer active are kept, for example 12 months.]
+is deleted after 30 days. If you withdraw, or we do not accept your application
+or later close it, we delete your account, application and documents 12 months
+after that. If you do not finish your application, we delete it 12 months after
+it was last changed. While we are reviewing your application, and while you are
+accepted to work with us, we keep it. You can ask us to delete it sooner.
 
 Your rights: you can ask for a copy of what we hold, ask us to correct or
 delete it, or ask for a decision about you to be looked at again, using the
@@ -49,8 +52,8 @@ contact details in this policy.
 
 ## Before publishing
 
-- Replace the bracketed retention line with the period you decide. The software
-  deletes only unconfirmed registrations by itself; anything else is deleted by
-  hand until that period is decided and built.
+- The 12 months is the founder's decision of 16 December 2026. The daily job does
+  the deleting (`APPLICATION_RETENTION_MONTHS` in `lib/field-services/core.ts`):
+  change the two together.
 - "We do not pass them to any AI provider" is true of what is built. It must be
   changed before any agent is given engineer data.

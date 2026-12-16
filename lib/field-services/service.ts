@@ -11,9 +11,12 @@ import {
   canEditApplication,
   canEditAvailability,
   checkMove,
+  CLOSED_STATUSES,
+  deletionDue,
   STATUS_LABEL,
   submissionProblems,
   UNCONFIRMED_RETENTION_MS,
+  UNFINISHED_STATUSES,
   type ActorKind,
   type Availability,
   type DocumentKindKey,
@@ -169,6 +172,58 @@ export async function purgeUnconfirmed(now = new Date()): Promise<number> {
   return deleted.count;
 }
 
+/**
+ * Deletes applications kept for their full time (deletionDue): the files, then
+ * the account with everything on it. Each is checked again under its lock, so
+ * one reopened a moment ago stays. If a file cannot be deleted the record stays
+ * too, still naming it, and the next run tries again.
+ */
+export async function purgeFinished(
+  options: { now?: Date; stopAt?: number; remove?: typeof removeDocument } = {}
+): Promise<{ deleted: number; failed: number }> {
+  const now = options.now ?? new Date();
+  const remove = options.remove ?? removeDocument;
+  const result = { deleted: 0, failed: 0 };
+  // A rough first pass; deletionDue decides. Nothing younger than 11 months can be due.
+  const before = new Date(now.getTime() - 330 * 24 * 3_600_000);
+  const candidates = await prisma.engineerProfile.findMany({
+    where: {
+      User: { role: "ENGINEER" },
+      OR: [
+        { status: { in: [...UNFINISHED_STATUSES] }, updatedAt: { lt: before } },
+        { status: { in: [...CLOSED_STATUSES] }, History: { some: { toStatus: { in: [...CLOSED_STATUSES] }, createdAt: { lt: before } } } },
+      ],
+    },
+    select: { id: true },
+  });
+  for (const { id } of candidates) {
+    if (options.stopAt && Date.now() > options.stopAt) break;
+    try {
+      const gone = await prisma.$transaction(
+        async (tx) => {
+          const p = await lockProfile(tx, { id });
+          if (!p) return false;
+          const history = await tx.engineerStatusHistory.findMany({ where: { profileId: id }, select: { toStatus: true, createdAt: true } });
+          const due = deletionDue({ ...p, history });
+          if (!due || due > now) return false;
+          const removed = await Promise.all(p.Document.map((d) => remove(d.storagePath, ENGINEER_DOCUMENTS_BUCKET)));
+          if (removed.includes(false)) throw new Error("file not deleted");
+          await tx.verificationToken.deleteMany({ where: { userId: p.userId } });
+          await tx.user.delete({ where: { id: p.userId } });
+          await audit(tx, null, "engineer.deleted_after_retention", id, { status: p.status, documents: p.Document.length });
+          return true;
+        },
+        { timeout: 10_000 }
+      );
+      if (gone) result.deleted += 1;
+    } catch (error) {
+      result.failed += 1;
+      console.error("[field-services] retention deletion failed", { profileId: id, error: error instanceof Error ? error.name : "error" });
+    }
+  }
+  return result;
+}
+
 // ── The engineer's own application ─────────────────────────────────────────
 
 export type ProfessionalInput = { professionalTitle: string; yearsExperience: number; summary: string };
@@ -198,7 +253,11 @@ async function editOwn(
     const p = await lockProfile(tx, { userId });
     if (!p) return NOT_FOUND;
     if (!allowed(p.status)) return CLOSED;
-    return (await change(tx, p)) ?? { ok: true };
+    const verdict = (await change(tx, p)) ?? { ok: true };
+    // Skills, certifications and documents are rows of their own. An unfinished
+    // application is kept for a time after its last change, so they count as one.
+    if (verdict.ok) await tx.engineerProfile.update({ where: { id: p.id }, data: { updatedAt: new Date() } });
+    return verdict;
   });
 }
 

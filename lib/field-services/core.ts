@@ -294,3 +294,35 @@ export function installState(p: { appInstalledAt: Date | null; appStandaloneSeen
 
 /** Unconfirmed registrations are deleted after this long: nobody proved the address, so nothing should be kept. */
 export const UNCONFIRMED_RETENTION_MS = 30 * 24 * HOUR;
+
+/**
+ * How long other applications are kept once over (founder's decision, 16
+ * December 2026). The privacy policy states it: change both together.
+ */
+export const APPLICATION_RETENTION_MONTHS = 12;
+export const CLOSED_STATUSES: readonly string[] = ["rejected", "archived"] satisfies EngineerStatus[];
+/** Waiting on the engineer, so one left untouched has been abandoned. */
+export const UNFINISHED_STATUSES: readonly string[] = ["draft", "info_requested"] satisfies EngineerStatus[];
+
+/**
+ * When an application is deleted, or null while it is live. A closed one counts
+ * from when it first closed, so refusing it and later archiving it does not
+ * start the clock again; reopening it does. An unfinished one counts from its
+ * last change.
+ */
+export function deletionDue(p: { status: string; updatedAt: Date; history: { toStatus: string; createdAt: Date }[] }): Date | null {
+  let from: Date | null = null;
+  if (UNFINISHED_STATUSES.includes(p.status)) from = p.updatedAt;
+  else if (CLOSED_STATUSES.includes(p.status)) {
+    for (const h of [...p.history].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())) {
+      if (!CLOSED_STATUSES.includes(h.toStatus)) break;
+      from = h.createdAt;
+    }
+  }
+  if (!from) return null;
+  const due = new Date(from);
+  due.setUTCMonth(due.getUTCMonth() + APPLICATION_RETENTION_MONTHS);
+  // 29 February has no anniversary most years: the 28th, not 1 March.
+  if (due.getUTCDate() !== from.getUTCDate()) due.setUTCDate(0);
+  return due;
+}

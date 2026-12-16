@@ -3,7 +3,7 @@ import Link from "next/link";
 import { QueryNotice } from "@/components/engineer/QueryNotice";
 import { AppLoading, cardClass, Check, hintClass, secondaryClass, textLinkClass } from "@/components/engineer/ui";
 import { engineerSignOut, setRemindersAction, withdrawApplicationAction } from "@/lib/field-services/actions";
-import { nextStatuses, STATUS_LABEL, type EngineerStatus } from "@/lib/field-services/core";
+import { APPLICATION_RETENTION_MONTHS, nextStatuses, STATUS_LABEL, type EngineerStatus } from "@/lib/field-services/core";
 import { requireEngineer } from "@/lib/field-services/session";
 import { installRemindersEnabled } from "@/lib/field-services/switch";
 
@@ -81,7 +81,7 @@ async function Content() {
       {canWithdraw && (
         <section className={`${cardClass} space-y-4`} aria-labelledby="withdraw">
           <h2 id="withdraw" className="font-outfit text-xl font-black">Withdraw your application</h2>
-          <p className="text-base leading-relaxed text-slate-300">This closes your application. Your details are not deleted by this; ask for that through the privacy request form.</p>
+          <p className="text-base leading-relaxed text-slate-300">This closes your application. We delete your account, details and documents {APPLICATION_RETENTION_MONTHS} months later. To have them deleted sooner, use the privacy request form.</p>
           <form action={withdrawApplicationAction} className="space-y-4">
             <Check name="confirm" label="Yes, withdraw my application" required />
             <button type="submit" className={secondaryClass}>Withdraw</button>

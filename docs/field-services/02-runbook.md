@@ -27,7 +27,9 @@ It also uses `CRON_SECRET`, the email settings, `NEXT_PUBLIC_SUPABASE_URL`,
 Remove `FIELD_SERVICES_ENABLED` and redeploy. The public and app pages answer
 404, engineers cannot use the app, and no email goes out. Admin → Field services
 stays, saying it is switched off. The app's icons, offline page and service worker
-are plain files and can still be fetched; they hold nothing about anyone. Nothing is deleted. The code can also be
+are plain files and can still be fetched; they hold nothing about anyone. Switching
+off deletes nothing, but the daily job still deletes records that have reached
+their time limit, because the privacy policy promises it. The code can also be
 rolled back with the tables left in place: the older code never reads them.
 **Do not roll back while engineers are signed in** to a version that does not know
 the `ENGINEER` role; end their sessions first.
@@ -43,6 +45,8 @@ the `ENGINEER` role; end their sessions first.
 | A bad app release | The new version waits until each engineer presses Update | Fix `public/engineer-app/sw.js`, change `VERSION`, deploy |
 | The service worker itself is faulty | Pages still come from the network | Deploy a `sw.js` that only calls `self.registration.unregister()` |
 | Engineer loses a phone | Nothing private is stored on it, but they may be signed in | They reset their password, which signs out every device |
+| The daily job reports `retention` | A file or a record could not be deleted. It was kept and will be tried again the next day | If it repeats, look for `retention` in the Vercel logs, then check file storage and the database |
+| A closed application must be kept longer, for example for a dispute | It is deleted 12 months after closing; its page in Admin → Field services shows the date | Reopen it before then: Under review, or back to the engineer if it was never submitted (then it goes 12 months after its last change) |
 | Someone asks for their data or its deletion | — | Use the privacy request process. Deleting the `User` row removes the profile, skills, documents' records, history and emails; delete the files in the bucket first |
 
 ## Testing
