@@ -257,7 +257,7 @@ async function Emails() {
       </p>
       {availableTransports().length === 0 && (
         <p className="rounded-xl bg-rose-50 p-4 text-sm font-semibold text-rose-800">
-          No email can be sent: set SMTP_HOST, SMTP_USER and SMTP_PASSWORD, or RESEND_API_KEY, in Vercel. Nothing is lost; waiting emails go out once it is set.
+          No email can be sent: set SMTP_HOST, SMTP_USER and SMTP_PASSWORD, or RESEND_API_KEY, in Vercel. Waiting emails go out once it is set.
         </p>
       )}
       {rows.length === 0 ? (

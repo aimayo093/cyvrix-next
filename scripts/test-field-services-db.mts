@@ -18,7 +18,7 @@ if (!/^postgres(ql)?:\/\/[^@]*@(127\.0\.0\.1|localhost)[:/]/.test(url)) {
 }
 process.env.DATABASE_URL = url;
 process.env.FIELD_SERVICES_ENABLED = "true";
-for (const key of ["SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "RESEND_API_KEY", "NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"]) delete process.env[key];
+for (const key of ["SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "MAIL_HOST", "MAIL_USERNAME", "MAIL_PASSWORD", "MAIL_PORT", "RESEND_API_KEY", "NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"]) delete process.env[key];
 
 const { prisma } = await import("../lib/prisma");
 const service = await import("../lib/field-services/service");
