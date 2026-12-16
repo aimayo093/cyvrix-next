@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { ADMIN_ROLES } from "@/lib/roles";
+import { ADMIN_ROLES, homePathFor } from "@/lib/roles";
 import type { NextRequest } from "next/server";
 import { verifySessionToken } from "@/lib/auth-edge";
 
@@ -112,7 +112,7 @@ export async function proxy(request: NextRequest) {
     // Admin routes require an internal role
     const isAdminRoute = ADMIN_ROUTES.some((r) => pathname.startsWith(r));
     if (isAdminRoute && !ADMIN_ROLES.includes(session.role)) {
-      return NextResponse.redirect(new URL("/portal", request.url));
+      return NextResponse.redirect(new URL(homePathFor(session.role), request.url));
     }
   }
 
@@ -138,8 +138,7 @@ export async function proxy(request: NextRequest) {
     }
     const session = await verifySessionToken(token);
     if (session) {
-      const dest = ADMIN_ROLES.includes(session.role) ? "/admin" : "/portal";
-      return NextResponse.redirect(new URL(dest, request.url));
+      return NextResponse.redirect(new URL(homePathFor(session.role), request.url));
     }
   }
 

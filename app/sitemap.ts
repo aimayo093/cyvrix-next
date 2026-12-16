@@ -5,6 +5,7 @@ import { PUBLIC_CACHE_TAGS } from "@/lib/public-cache";
 import { blogPosts, industries, services } from "@/lib/cyvrix-data";
 import { findPublicLegalPageDefinition, publicLegalPageDefinitions } from "@/lib/legal-page-definitions";
 import { prisma } from "@/lib/prisma";
+import { fieldServicesEnabled } from "@/lib/field-services/switch";
 
 const BASE_URL = "https://cyvrix.co.uk";
 
@@ -33,6 +34,7 @@ const staticRoutes: MetadataRoute.Sitemap = [
   route("/case-studies", 0.7, "monthly"),
   route("/careers", 0.7, "monthly"),
   route("/trust", 0.7, "monthly"),
+  ...(fieldServicesEnabled() ? [route("/field-services", 0.8, "monthly"), route("/engineer-network", 0.7, "monthly")] : []),
   ...publicLegalPageDefinitions.map((page) => route(page.route, 0.3, "yearly")),
   ...services.map((service) => route(`/services/${service.slug}`, 0.8, "monthly")),
   ...industries.map((industry) => route(`/industries/${industry.slug}`, 0.7, "monthly")),

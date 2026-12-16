@@ -1075,6 +1075,8 @@ model User {
   ClientCompany   ClientCompany? @relation(fields: [clientCompanyId], references: [id])
   sessions        UserSession[]
   passwordResetTokens PasswordResetToken[]
+  EngineerProfile EngineerProfile?
+  OutboxEmail     OutboxEmail[]
 
   @@schema("public")
 }
@@ -1617,6 +1619,8 @@ enum UserRole {
   CONTENT_MANAGER
   FINANCE_VIEWER
   CLIENT
+  /// A field engineer or applicant (migration 20261216120000). Never staff.
+  ENGINEER
 
   @@schema("public")
 }
@@ -2506,5 +2510,166 @@ model TenderRequirement {
   Evidence          CompanyDocumentVersion? @relation(fields: [evidenceVersionId], references: [id], onDelete: Restrict)
 
   @@index([opportunityId])
+  @@schema("public")
+}
+
+// ── Field Services (migration 20261216120000). Server-only tables. ──────────
+
+/// The skills engineers choose from. Retired with active = false, never deleted.
+model SkillCatalogueItem {
+  id        String          @id
+  key       String          @unique
+  name      String
+  category  String
+  active    Boolean         @default(true)
+  createdAt DateTime        @default(now())
+  Engineer  EngineerSkill[]
+
+  @@schema("public")
+}
+
+/// An engineer's application and, once approved, their record.
+model EngineerProfile {
+  id                   String                  @id
+  userId               String                  @unique
+  status               String                  @default("email_pending")
+  statusChangedAt      DateTime                @default(now())
+  submittedAt          DateTime?
+  phone                String
+  country              String                  @default("GB")
+  professionalTitle    String?
+  yearsExperience      Int?
+  summary              String?
+  town                 String?
+  /// Outward half of a postcode only (SA11), never a full address.
+  postcodeDistrict     String?
+  travelRadiusMiles    Int?
+  ownTransport         Boolean                 @default(false)
+  overnightTravel      Boolean                 @default(false)
+  availability         Json                    @default("{}")
+  engagementPreference String?
+  expectedHourlyPence  Int?
+  expectedDailyPence   Int?
+  vatRegistered        Boolean                 @default(false)
+  businessName         String?
+  companyNumber        String?
+  /// CYVRIX's recorded assessment, never copied from the preference.
+  engagementClass      String?
+  engagementClassNote  String?
+  engagementClassById  String?
+  engagementClassAt    DateTime?
+  privacyAcceptedAt    DateTime
+  privacyVersionHash   String
+  remindersOff         Boolean                 @default(false)
+  appInstalledAt       DateTime?
+  appStandaloneSeenAt  DateTime?
+  createdAt            DateTime                @default(now())
+  updatedAt            DateTime                @default(now()) @updatedAt
+  User                 User                    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  Skill                EngineerSkill[]
+  Document             EngineerDocument[]
+  Certification        EngineerCertification[]
+  History              EngineerStatusHistory[]
+
+  @@index([status, statusChangedAt])
+  @@schema("public")
+}
+
+/// Self-declared until verifiedAt is set by a person at CYVRIX.
+model EngineerSkill {
+  id           String             @id
+  profileId    String
+  skillId      String
+  level        String
+  verifiedAt   DateTime?
+  verifiedById String?
+  verifiedHow  String?
+  createdAt    DateTime           @default(now())
+  Profile      EngineerProfile    @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  Skill        SkillCatalogueItem @relation(fields: [skillId], references: [id], onDelete: Restrict)
+
+  @@unique([profileId, skillId])
+  @@index([skillId])
+  @@schema("public")
+}
+
+/// A stored file never changes (trigger); only its review does.
+model EngineerDocument {
+  id           String          @id
+  profileId    String
+  kind         String
+  filename     String
+  storagePath  String          @unique
+  sha256       String
+  sizeBytes    Int
+  scan         Json            @default("{}")
+  status       String          @default("uploaded")
+  expiresOn    DateTime?       @db.Date
+  reviewedAt   DateTime?
+  reviewedById String?
+  reviewNote   String?
+  createdAt    DateTime        @default(now())
+  Profile      EngineerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId])
+  @@schema("public")
+}
+
+model EngineerCertification {
+  id          String          @id
+  profileId   String
+  name        String
+  issuer      String
+  reference   String?
+  issuedOn    DateTime?       @db.Date
+  expiresOn   DateTime?       @db.Date
+  status      String          @default("declared")
+  checkedAt   DateTime?
+  checkedById String?
+  checkedHow  String?
+  createdAt   DateTime        @default(now())
+  Profile     EngineerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId])
+  @@schema("public")
+}
+
+/// Written once, never edited (trigger).
+model EngineerStatusHistory {
+  id           String          @id
+  profileId    String
+  fromStatus   String?
+  toStatus     String
+  /// Shown to the engineer.
+  reason       String?
+  /// Staff only.
+  internalNote String?
+  actorId      String?
+  actorKind    String
+  createdAt    DateTime        @default(now())
+  Profile      EngineerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId, createdAt])
+  @@schema("public")
+}
+
+/// Emails owed, written with the event that owes them. One per dedupeKey, ever.
+model OutboxEmail {
+  id        String    @id
+  dedupeKey String    @unique
+  kind      String
+  userId    String
+  payload   Json      @default("{}")
+  status    String    @default("pending")
+  attempts  Int       @default(0)
+  dueAt     DateTime  @default(now())
+  lockedAt  DateTime?
+  sentAt    DateTime?
+  lastError String?
+  createdAt DateTime  @default(now())
+  User      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, dueAt])
+  @@index([userId])
   @@schema("public")
 }

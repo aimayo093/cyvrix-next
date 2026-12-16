@@ -15,6 +15,7 @@ function getSafeDestination(next: string | null, fallback: string) {
   if (!next) return fallback;
 
   const isProtectedPath =
+    next === "/engineer-app" ||
     next === "/portal" ||
     next.startsWith("/portal/") ||
     next === "/admin" ||

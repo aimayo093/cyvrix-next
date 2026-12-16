@@ -19,7 +19,7 @@ import {
   Download,
   Bell
 } from "lucide-react";
-import { requireUser } from "@/lib/auth";
+import { requirePortalUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import type { ClientDocument, Notification, Proposal, ProposalItem, Ticket, TicketMessage } from "@/generated/prisma";
 import { 
@@ -51,7 +51,7 @@ async function PortalModulePageContent({ params, searchParams }: PageProps) {
   await connection();
   const { module } = await params;
   const { id } = await searchParams;
-  const user = await requireUser();
+  const user = await requirePortalUser();
 
   // Verify that the module is a valid one
   const validModules = ["profile-and-company", "support-tickets", "quotes-and-proposals", "services", "documents", "notifications"];

@@ -1,0 +1,56 @@
+# Privacy notice addition: engineers who register (draft for founder sign-off)
+
+**Status:** draft, 16 December 2026. Not legal advice; have it checked with the
+other items in `01-assessment.md` section 6.
+
+The published privacy policy is the CMS copy in **Admin → Legal pages**
+(`DECISIONS.md` §3). Registration stays closed until a published policy
+contains the heading below, even with `FIELD_SERVICES_ENABLED` set. Publishing a
+change to the policy emails every account holder (`DECISIONS.md` §19).
+
+---
+
+## Proposed section (to add to the privacy policy, before "Who we share it with")
+
+Engineers who register with us
+
+If you register with the CYVRIX Engineer Network, we hold what you give us so
+we can decide whether we can offer you work, and contact you about it.
+
+What we hold: your name, email address and phone number; your job title,
+experience, skills and certifications; your town, the first half of your
+postcode, how far you travel and when you are available; how you would like to
+be engaged and what you expect to be paid; your business details if you have a
+business; your CV and any certificates or insurance documents you upload; and
+the history of your application, including our reviewers' notes. We also record
+whether the Cyvrix Engineer app has been installed, so we stop reminding you.
+
+What we do not ask for at this stage: your full address, identity or
+right-to-work documents, or bank details. The app does not track your location.
+
+Why, and our lawful basis: to take steps at your request before we agree to
+work together, and our legitimate interest in checking that the people we send
+to our clients are suitable. We may confirm a certification with whoever issued
+it.
+
+Who sees it: our administrators. A person makes every decision about your
+application; none is made automatically. We do not give your details to a
+client without telling you first, and we do not pass them to any AI provider.
+
+How long we keep it: if you never confirm your email address, your registration
+is deleted after 30 days. [FOUNDER TO CONFIRM: how long applications that are
+withdrawn, not accepted or no longer active are kept, for example 12 months.]
+
+Your rights: you can ask for a copy of what we hold, ask us to correct or
+delete it, or ask for a decision about you to be looked at again, using the
+contact details in this policy.
+
+---
+
+## Before publishing
+
+- Replace the bracketed retention line with the period you decide. The software
+  deletes only unconfirmed registrations by itself; anything else is deleted by
+  hand until that period is decided and built.
+- "We do not pass them to any AI provider" is true of what is built. It must be
+  changed before any agent is given engineer data.

@@ -1045,3 +1045,36 @@ that relies on them is deployed.
 
 **Would change it:** portal automation (D8-B), which needs a per-portal terms
 review; agents on a provider with a UK or EU data-processing agreement (D4-B).
+
+---
+
+## 21. Field services: recruitment first, and off until switched on
+
+**What:** engineers can register, complete an application and be reviewed, in an
+installable app at `/engineer-app`; administrators review them in Admin → Field
+services. Built 16 December 2026 as Phase 1 of the founder's field services
+specification. Full reasoning, coverage and what is missing:
+`docs/field-services/01-assessment.md`.
+
+**Why it is built this way:**
+
+- **`FIELD_SERVICES_ENABLED` is an on switch**, the opposite of
+  `PROCUREMENT_ENABLED`. Recruiting people carries legal consequences, so
+  merging the code must not start it. Registration also needs the published
+  privacy policy to cover engineers (`lib/field-services/switch.ts`).
+- **`ENGINEER` is a role on the existing accounts**, not staff and not a client.
+  `homePathFor` in `lib/roles.ts` decides where each role goes; the portal
+  turns engineers away (`requirePortalUser`).
+- **The app is a path, not a subdomain**, because the session cookie belongs to
+  one host. Its service worker stores an offline page and an icon and nothing
+  else. Do not add page or API caching: those responses hold personal details.
+- **Approval needs a recorded engagement classification, by the founder.** The
+  code checks it and so does a database constraint. It is never derived from
+  what the engineer says they prefer.
+- **Emails go through `OutboxEmail`**, written in the same transaction as the event.
+  One per event; an interrupted send is marked failed, not repeated.
+- **The registration form always gives the same answer**, like password reset (§18).
+
+**Would change it:** an app on its own subdomain (needs its own sign-in or a
+shared cookie); offline job reports (needs a separate privacy assessment);
+giving any AI agent engineer data (D4: not while agents run on DeepSeek).

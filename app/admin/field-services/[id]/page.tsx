@@ -1,0 +1,311 @@
+import * as React from "react";
+import Link from "next/link";
+import { forbidden, notFound } from "next/navigation";
+import { connection } from "next/server";
+import { AdminStatusNotice } from "@/components/admin/AdminStatusNotice";
+import { card, field, label, pill, primaryButton, secondaryButton, when } from "@/components/admin/procurement/ui";
+import { PrivateRouteFallback } from "@/components/shared/PrivateRouteFallback";
+import { requireAdmin } from "@/lib/auth";
+import {
+  approvalProblems,
+  DAYS,
+  DOCUMENT_KINDS,
+  ENGAGEMENT_CLASSES,
+  ENGAGEMENT_PREFERENCES,
+  installState,
+  nextStatuses,
+  penceToPounds,
+  readAvailability,
+  SKILL_LEVELS,
+  STATUS_LABEL,
+  type DocumentKindKey,
+  type EngineerStatus,
+  type SkillLevel,
+} from "@/lib/field-services/core";
+import {
+  changeStatusAction,
+  checkCertificationAction,
+  recordEngagementClassAction,
+  resendEmailAction,
+  reviewDocumentAction,
+  verifySkillAction,
+} from "@/lib/field-services/staff-actions";
+import { fieldServicesEnabled } from "@/lib/field-services/switch";
+import { prisma } from "@/lib/prisma";
+import { canReviewEngineers } from "@/lib/roles";
+
+export const metadata = { title: "Engineer" };
+
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ status?: string; message?: string }> };
+
+export default function EngineerPage(props: Props) {
+  return (
+    <React.Suspense fallback={<PrivateRouteFallback />}>
+      <Content {...props} />
+    </React.Suspense>
+  );
+}
+
+const day = (d: Date | null) => (d ? new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" }).format(d) : null);
+const h2 = "font-outfit text-lg font-black text-[#041635]";
+
+async function Content({ params, searchParams }: Props) {
+  await connection();
+  const user = await requireAdmin();
+  if (!canReviewEngineers(user.role)) forbidden();
+  if (!fieldServicesEnabled()) notFound();
+  const { id } = await params;
+  const sp = await searchParams;
+  if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
+
+  const p = await prisma.engineerProfile.findUnique({
+    where: { id },
+    include: {
+      User: { select: { name: true, email: true, emailVerified: true, OutboxEmail: { orderBy: { dueAt: "asc" } } } },
+      Skill: { include: { Skill: true }, orderBy: { createdAt: "asc" } },
+      Document: { orderBy: { createdAt: "desc" } },
+      Certification: { orderBy: { createdAt: "asc" } },
+      History: { orderBy: { createdAt: "desc" } },
+    },
+  });
+  if (!p) notFound();
+
+  const staffIds = [...new Set([p.engagementClassById, ...p.History.map((h) => h.actorId)].filter((x): x is string => Boolean(x)))];
+  const names = new Map((await prisma.user.findMany({ where: { id: { in: staffIds } }, select: { id: true, name: true, email: true } })).map((u) => [u.id, u.name ?? u.email]));
+  const status = p.status as EngineerStatus;
+  const moves = nextStatuses(status, "staff");
+  const problems = approvalProblems({ ...p, skills: p.Skill, documents: p.Document, certifications: p.Certification, emailVerified: Boolean(p.User.emailVerified) });
+  const a = readAvailability(p.availability);
+  const idField = <input type="hidden" name="profileId" value={p.id} />;
+  const rate = [
+    p.expectedHourlyPence ? `£${penceToPounds(p.expectedHourlyPence)} an hour` : null,
+    p.expectedDailyPence ? `£${penceToPounds(p.expectedDailyPence)} a day` : null,
+  ].filter(Boolean).join(", ");
+  const facts: [string, React.ReactNode][] = [
+    ["Email", `${p.User.email}${p.User.emailVerified ? " (confirmed)" : " (not confirmed)"}`],
+    ["Phone", p.phone],
+    ["Job title", p.professionalTitle],
+    ["Experience", p.yearsExperience === null ? null : `${p.yearsExperience} years`],
+    ["Works from", [p.town, p.postcodeDistrict].filter(Boolean).join(", ") || null],
+    ["Travels", p.travelRadiusMiles ? `${p.travelRadiusMiles} miles${p.ownTransport ? ", own transport" : ""}${p.overnightTravel ? ", can stay overnight" : ""}` : null],
+    ["Available", a.days.length ? `${a.days.map((d) => DAYS[d].slice(0, 3)).join(", ")}, ${a.from} to ${a.to}${a.nights ? ", nights" : ""}${a.emergency ? ", urgent call-outs" : ""}` : null],
+    ["Would prefer to work", p.engagementPreference ? ENGAGEMENT_PREFERENCES[p.engagementPreference as keyof typeof ENGAGEMENT_PREFERENCES] : null],
+    ["Expects", rate || null],
+    ["Business", [p.businessName, p.companyNumber, p.vatRegistered ? "VAT registered" : null].filter(Boolean).join(" · ") || null],
+    ["App", installState(p)],
+  ];
+
+  return (
+    <div className="space-y-6">
+      <Link href="/admin/field-services" className="text-sm font-bold text-[#0f5aab] hover:underline">← Field services</Link>
+      <header className="flex flex-wrap items-center gap-3">
+        <h1 className="font-outfit text-2xl font-black text-[#041635]">{p.User.name ?? p.User.email}</h1>
+        <span className={`${pill} bg-slate-100 text-slate-700`}>{STATUS_LABEL[status] ?? status}</span>
+      </header>
+      <AdminStatusNotice status={sp.status} message={sp.message} />
+
+      <div className="grid items-start gap-6 xl:grid-cols-[1fr_24rem]">
+        <div className="space-y-6">
+          <section className={`${card} space-y-4`}>
+            <h2 className={h2}>Application</h2>
+            <dl className="grid gap-x-6 gap-y-3 text-sm sm:grid-cols-2">
+              {facts.map(([k, v]) => (
+                <div key={k}>
+                  <dt className={label}>{k}</dt>
+                  <dd className="mt-0.5 break-words text-slate-800">{v || "—"}</dd>
+                </div>
+              ))}
+            </dl>
+            {p.summary && <p className="whitespace-pre-line border-t border-slate-100 pt-4 text-sm leading-relaxed text-slate-700">{p.summary}</p>}
+          </section>
+
+          <section className={`${card} space-y-3`}>
+            <h2 className={h2}>Skills</h2>
+            <p className="text-sm text-slate-500">Self-declared until you check them. Verify only the ones you have evidence for, and say what it was.</p>
+            {p.Skill.length === 0 ? <p className="text-sm text-slate-600">None given.</p> : (
+              <ul className="divide-y divide-slate-100 text-sm">
+                {p.Skill.map((s) => (
+                  <li key={s.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+                    <span>
+                      <span className="font-bold text-slate-800">{s.Skill.name}</span> <span className="text-slate-500">{SKILL_LEVELS[s.level as SkillLevel] ?? s.level}</span>
+                      {s.verifiedAt && <span className="block text-xs text-emerald-700">Verified {when(s.verifiedAt)}: {s.verifiedHow}</span>}
+                    </span>
+                    <form action={verifySkillAction} className="flex flex-wrap items-center gap-2">
+                      {idField}
+                      <input type="hidden" name="skillRowId" value={s.id} />
+                      <input type="hidden" name="verified" value={s.verifiedAt ? "false" : "true"} />
+                      {!s.verifiedAt && <input name="how" required minLength={5} maxLength={300} placeholder="How it was checked" aria-label={`How ${s.Skill.name} was checked`} className={`${field} w-56`} />}
+                      <button type="submit" className={secondaryButton}>{s.verifiedAt ? "Remove" : "Verify"}<span className="sr-only"> {s.Skill.name}</span></button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section className={`${card} space-y-3`}>
+            <h2 className={h2}>Certifications</h2>
+            <p className="text-sm text-slate-500">Check with the issuer. An uploaded certificate on its own does not verify anything.</p>
+            {p.Certification.length === 0 ? <p className="text-sm text-slate-600">None given.</p> : (
+              <ul className="divide-y divide-slate-100 text-sm">
+                {p.Certification.map((c) => (
+                  <li key={c.id} className="space-y-2 py-3">
+                    <p>
+                      <span className="font-bold text-slate-800">{c.name}</span>{" "}
+                      <span className={`${pill} ${c.status === "verified" ? "bg-emerald-50 text-emerald-700" : c.status === "not_verified" ? "bg-rose-50 text-rose-700" : "bg-slate-100 text-slate-600"}`}>
+                        {c.status === "verified" ? "Verified" : c.status === "not_verified" ? "Could not be confirmed" : "Not checked"}
+                      </span>
+                      <span className="block text-slate-500">{[c.issuer, c.reference, c.issuedOn && `issued ${day(c.issuedOn)}`, c.expiresOn && `expires ${day(c.expiresOn)}`].filter(Boolean).join(" · ")}</span>
+                      {c.checkedAt && <span className="block text-xs text-slate-500">Checked {when(c.checkedAt)}: {c.checkedHow}</span>}
+                    </p>
+                    <form action={checkCertificationAction} className="flex flex-wrap items-center gap-2">
+                      {idField}
+                      <input type="hidden" name="certificationId" value={c.id} />
+                      <input name="how" required minLength={5} maxLength={300} placeholder="How it was checked" aria-label={`How ${c.name} was checked`} className={`${field} w-64`} />
+                      <button name="result" value="verified" className={secondaryButton}>Verified<span className="sr-only">: {c.name}</span></button>
+                      <button name="result" value="not_verified" className={secondaryButton}>Could not confirm<span className="sr-only"> {c.name}</span></button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section className={`${card} space-y-3`}>
+            <h2 className={h2}>Documents</h2>
+            <p className="text-sm text-slate-500">Files pass structural checks before they are stored. Opening one is recorded in the audit log.</p>
+            {p.Document.length === 0 ? <p className="text-sm text-slate-600">None uploaded.</p> : (
+              <ul className="divide-y divide-slate-100 text-sm">
+                {p.Document.map((d) => {
+                  const scanned = (d.scan as { externallyScanned?: boolean } | null)?.externallyScanned === true;
+                  return (
+                    <li key={d.id} className="space-y-2 py-3">
+                      <p>
+                        <a href={`/api/engineer/documents/${d.id}`} className="break-all font-bold text-[#0f5aab] hover:underline">{d.filename}</a>{" "}
+                        <span className={`${pill} ${d.status === "accepted" ? "bg-emerald-50 text-emerald-700" : d.status === "rejected" ? "bg-rose-50 text-rose-700" : "bg-amber-50 text-amber-800"}`}>
+                          {d.status === "accepted" ? "Accepted" : d.status === "rejected" ? "Not accepted" : "Waiting"}
+                        </span>
+                        <span className="block text-slate-500">
+                          {[DOCUMENT_KINDS[d.kind as DocumentKindKey] ?? d.kind, `uploaded ${when(d.createdAt)}`, d.expiresOn && `expires ${day(d.expiresOn)}`, scanned ? "virus-scanned" : "not virus-scanned"].filter(Boolean).join(" · ")}
+                        </span>
+                        {d.reviewNote && <span className="block text-xs text-slate-500">{d.reviewNote}</span>}
+                      </p>
+                      <form action={reviewDocumentAction} className="flex flex-wrap items-center gap-2">
+                        {idField}
+                        <input type="hidden" name="documentId" value={d.id} />
+                        <input name="note" maxLength={500} placeholder="Note (the engineer sees it)" aria-label={`Note about ${d.filename}`} className={`${field} w-64`} />
+                        <button name="result" value="accepted" className={secondaryButton}>Accept<span className="sr-only"> {d.filename}</span></button>
+                        <button name="result" value="rejected" className={secondaryButton}>Do not accept<span className="sr-only"> {d.filename}</span></button>
+                      </form>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+
+          <section className={`${card} space-y-3`}>
+            <h2 className={h2}>History</h2>
+            <ol className="divide-y divide-slate-100 text-sm">
+              {p.History.map((h) => (
+                <li key={h.id} className="py-3">
+                  <p className="font-bold text-slate-800">{STATUS_LABEL[h.toStatus as EngineerStatus] ?? h.toStatus}</p>
+                  <p className="text-xs text-slate-500">{when(h.createdAt)} · {h.actorKind === "staff" ? (names.get(h.actorId ?? "") ?? "staff") : h.actorKind}</p>
+                  {h.reason && <p className="mt-1 whitespace-pre-line text-slate-700">{h.reason}</p>}
+                  {h.internalNote && <p className="mt-1 whitespace-pre-line rounded-xl bg-slate-50 p-3 text-slate-600"><span className="font-bold">Internal: </span>{h.internalNote}</p>}
+                </li>
+              ))}
+            </ol>
+          </section>
+        </div>
+
+        <aside className="space-y-6">
+          <section className={`${card} space-y-4`}>
+            <h2 className={h2}>Decision</h2>
+            {problems.length > 0 && status !== "approved" && (
+              <div className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">
+                <p className="font-bold">Before this engineer can be approved:</p>
+                <ul className="mt-1 list-disc space-y-1 pl-5">{problems.map((x) => <li key={x}>{x}</li>)}</ul>
+              </div>
+            )}
+            {moves.length === 0 ? <p className="text-sm text-slate-600">There is nothing to decide at this stage.</p> : (
+              <form action={changeStatusAction} className="space-y-3">
+                {idField}
+                <div className="space-y-1">
+                  <label htmlFor="to" className={label}>Change status to</label>
+                  <select id="to" name="to" required defaultValue={moves.length === 1 ? moves[0].to : ""} className={field}>
+                    <option value="" disabled>Choose</option>
+                    {moves.map((m) => <option key={m.to} value={m.to} disabled={m.to === "approved" && problems.length > 0}>{STATUS_LABEL[m.to]}{m.needsReason ? " (give a reason)" : ""}</option>)}
+                  </select>
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="reason" className={label}>Message to the engineer</label>
+                  <textarea id="reason" name="reason" rows={4} maxLength={2000} className={field} />
+                  <p className="text-xs text-slate-500">They see this in the app and by email.</p>
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="internalNote" className={label}>Internal note</label>
+                  <textarea id="internalNote" name="internalNote" rows={2} maxLength={2000} className={field} />
+                  <p className="text-xs text-slate-500">Staff only, though the engineer can ask for a copy of what we hold about them.</p>
+                </div>
+                <button type="submit" className={primaryButton}>Save decision</button>
+              </form>
+            )}
+          </section>
+
+          <section className={`${card} space-y-4`}>
+            <h2 className={h2}>Engagement classification</h2>
+            <p className="text-sm leading-relaxed text-slate-600">CYVRIX&apos;s own assessment of how this person would be engaged. It is not decided by what they prefer, and it needs proper advice on employment status and IR35.</p>
+            {p.engagementClass && (
+              <p className="rounded-xl bg-slate-50 p-3 text-sm text-slate-700">
+                <span className="font-bold">{ENGAGEMENT_CLASSES[p.engagementClass as keyof typeof ENGAGEMENT_CLASSES]}</span>
+                <span className="block text-xs text-slate-500">{when(p.engagementClassAt)} · {names.get(p.engagementClassById ?? "") ?? "—"}</span>
+                <span className="mt-1 block whitespace-pre-line">{p.engagementClassNote}</span>
+              </p>
+            )}
+            {user.role === "SUPER_ADMIN" ? (
+              <form action={recordEngagementClassAction} className="space-y-3">
+                {idField}
+                <div className="space-y-1">
+                  <label htmlFor="engagementClass" className={label}>Classification</label>
+                  <select id="engagementClass" name="engagementClass" required defaultValue={p.engagementClass ?? ""} className={field}>
+                    <option value="" disabled>Choose</option>
+                    {Object.entries(ENGAGEMENT_CLASSES).map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+                  </select>
+                </div>
+                <div className="space-y-1">
+                  <label htmlFor="class-note" className={label}>Basis for the decision</label>
+                  <textarea id="class-note" name="note" required minLength={10} maxLength={2000} rows={3} className={field} />
+                </div>
+                <button type="submit" className={secondaryButton}>Record classification</button>
+              </form>
+            ) : (
+              <p className="text-sm text-slate-500">Only the founder can record this.</p>
+            )}
+          </section>
+
+          <section className={`${card} space-y-3`}>
+            <h2 className={h2}>Emails</h2>
+            <ul className="divide-y divide-slate-100 text-sm">
+              {p.User.OutboxEmail.map((e) => (
+                <li key={e.id} className="flex items-center justify-between gap-3 py-2">
+                  <span>
+                    {e.kind.replace(/_/g, " ")}
+                    <span className="block text-xs text-slate-500">{e.status === "sent" ? `sent ${when(e.sentAt)}` : e.status === "pending" ? `due ${when(e.dueAt)}` : `${e.status === "cancelled" ? "not sent" : e.status}${e.lastError ? `: ${e.lastError}` : ""}`}</span>
+                  </span>
+                  {(e.status === "sent" || e.status === "failed") && e.kind !== "account_exists" && (
+                    <form action={resendEmailAction}>
+                      {idField}
+                      <input type="hidden" name="outboxId" value={e.id} />
+                      <button type="submit" className="text-xs font-bold text-[#0f5aab] hover:underline">Send again<span className="sr-only">: {e.kind.replace(/_/g, " ")}</span></button>
+                    </form>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        </aside>
+      </div>
+    </div>
+  );
+}

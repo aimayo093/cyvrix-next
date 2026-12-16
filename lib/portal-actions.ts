@@ -8,7 +8,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
-import { changeAccountAndEndSessions, requireUser } from "@/lib/auth";
+import { changeAccountAndEndSessions, requirePortalUser } from "@/lib/auth";
 import { hashPassword, verifyPassword } from "@/lib/password";
 import { breachedPasswordProblem } from "@/lib/breached-passwords";
 
@@ -65,7 +65,7 @@ function isNextRedirect(error: unknown): error is { digest: string } {
 
 export async function createPortalTicket(_prevState: unknown, formData: FormData) {
   try {
-    const user = await requireUser();
+    const user = await requirePortalUser();
     
     // Parse form data
     const raw = Object.fromEntries(formData.entries());
@@ -113,7 +113,7 @@ export async function createPortalTicket(_prevState: unknown, formData: FormData
 
 export async function replyPortalTicket(_prevState: unknown, formData: FormData) {
   try {
-    const user = await requireUser();
+    const user = await requirePortalUser();
     
     const raw = Object.fromEntries(formData.entries());
     const data = replySchema.parse(raw);
@@ -166,7 +166,7 @@ export async function replyPortalTicket(_prevState: unknown, formData: FormData)
 
 export async function acceptPortalProposal(proposalId: string) {
   try {
-    const user = await requireUser();
+    const user = await requirePortalUser();
     
     // Fetch proposal to check ownership
     const proposal = await prisma.proposal.findUnique({
@@ -205,7 +205,7 @@ export async function acceptPortalProposal(proposalId: string) {
 
 export async function updatePortalProfile(_prevState: unknown, formData: FormData) {
   try {
-    const user = await requireUser();
+    const user = await requirePortalUser();
     
     const raw = Object.fromEntries(formData.entries());
     const data = profileSchema.parse(raw);
@@ -270,7 +270,7 @@ export async function updatePortalProfile(_prevState: unknown, formData: FormDat
 
 export async function submitPortalTestimonial(formData: FormData) {
   try {
-    const user = await requireUser();
+    const user = await requirePortalUser();
     const quoteValue = formData.get("quote");
     const ratingValue = formData.get("rating");
     const quote = typeof quoteValue === "string" ? quoteValue : "";

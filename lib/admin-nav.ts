@@ -68,6 +68,7 @@ export const ADMIN_NAV: AdminNavGroup[] = [
       { name: "Tickets", href: "/admin/ticket-management", icon: "ticket", badge: "tickets" },
       { name: "Clients", href: "/admin/client-management", icon: "building" },
       { name: "Procurement", href: "/admin/procurement", icon: "compliance" },
+      { name: "Field services", href: "/admin/field-services", icon: "careers" },
       { name: "Surveys", href: "/admin/surveys", icon: "survey" },
       { name: "Email", href: "/admin/email", icon: "mail" },
     ],

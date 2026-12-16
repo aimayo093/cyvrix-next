@@ -1,0 +1,205 @@
+/**
+ * Field services against a real Postgres: registration, the emails it owes,
+ * applications, review, and what happens when two things arrive at once.
+ *
+ *   docker run -d --name fs-test -e POSTGRES_PASSWORD=pw -p 127.0.0.1:15441:5432 postgres:17-alpine
+ *   cat scripts/fixtures/field-services/stub-schema.sql \
+ *       prisma/migrations/*_field_services_*\/migration.sql | docker exec -i fs-test psql -q -v ON_ERROR_STOP=1 -U postgres
+ *   FIELD_SERVICES_TEST_DATABASE_URL=postgresql://postgres:pw@127.0.0.1:15441/postgres npm run test:field-services-db
+ *
+ * Refuses any database that is not on this machine. No email is ever sent.
+ */
+import crypto from "node:crypto";
+
+const url = process.env.FIELD_SERVICES_TEST_DATABASE_URL ?? "";
+if (!/^postgres(ql)?:\/\/[^@]*@(127\.0\.0\.1|localhost)[:/]/.test(url)) {
+  console.error("Set FIELD_SERVICES_TEST_DATABASE_URL to a throwaway database on 127.0.0.1.");
+  process.exit(1);
+}
+process.env.DATABASE_URL = url;
+process.env.FIELD_SERVICES_ENABLED = "true";
+for (const key of ["SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "RESEND_API_KEY", "NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"]) delete process.env[key];
+
+const { prisma } = await import("../lib/prisma");
+const service = await import("../lib/field-services/service");
+const { drainOutbox } = await import("../lib/field-services/outbox");
+const { verifyEmailToken } = await import("../lib/email-verification");
+
+let passed = 0;
+let failed = 0;
+function check(name: string, actual: unknown, expected: unknown) {
+  const ok = JSON.stringify(actual) === JSON.stringify(expected);
+  if (ok) passed += 1;
+  else failed += 1;
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${ok ? "" : `  expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`}`);
+}
+const refused = async (run: () => Promise<unknown>) => run().then(() => false, () => true);
+
+type Mail = { to: string | string[]; subject: string; text: string; html?: string };
+let inbox: Mail[] = [];
+const deliver = async (m: Mail) => {
+  inbox.push(m);
+  return { sent: true as const, transport: "smtp" as const };
+};
+const broken = async () => ({ sent: false as const, reason: "send_failed" as const, detail: "smtp failed (Error)" });
+const later = (ms: number) => new Date(Date.now() + ms);
+const HOUR = 3_600_000;
+const reg = (email: string) => ({ name: "Sam Jones", email, phone: "07700900123", password: "a long unusual passphrase", privacyVersionHash: "0".repeat(64) });
+const profileOf = (email: string) => prisma.engineerProfile.findFirstOrThrow({ where: { User: { email } }, include: { User: true } });
+const tokenIn = (m: Mail) => /token=([\w-]+)/.exec(m.text)?.[1] ?? "";
+
+const founder = { id: "founder", role: "SUPER_ADMIN" as const };
+const admin = { id: "admin", role: "ADMIN" as const };
+const support = { id: "support", role: "SUPPORT_AGENT" as const };
+
+console.log("\n  Registration");
+check("a new address creates an account", await service.registerEngineer(reg("Sam@Example.com ")), "created");
+let sam = await profileOf("sam@example.com");
+check("as an engineer, unconfirmed", [sam.User.role, sam.User.emailVerified, sam.status], ["ENGINEER", null, "email_pending"]);
+check("the password is stored only as a hash", sam.User.passwordHash.includes("unusual"), false);
+check("a welcome and three reminders are owed", (await prisma.outboxEmail.findMany({ where: { userId: sam.userId }, orderBy: { dueAt: "asc" } })).map((e) => e.kind), ["welcome", "install_reminder_1", "install_reminder_2", "install_reminder_3"]);
+check("the same address again makes no second account", await service.registerEngineer(reg("SAM@example.com")), "exists");
+await service.registerEngineer(reg("sam@example.com"));
+check("and owes one notice a day at most", await prisma.outboxEmail.count({ where: { userId: sam.userId, kind: "account_exists" } }), 1);
+{
+  const results = await Promise.all([1, 2, 3].map(() => service.registerEngineer(reg("race@example.com"))));
+  check("three registrations at once make one account", [results.sort(), await prisma.user.count({ where: { email: "race@example.com" } })], [["created", "exists", "exists"], 1]);
+}
+await prisma.user.create({ data: { id: "client-1", email: "client@example.com", name: "Cli Ent", passwordHash: "x", role: "CLIENT", updatedAt: new Date() } });
+check("a client's address is not turned into an engineer", await service.registerEngineer(reg("client@example.com")), "exists");
+check("and the client's account is untouched", (await prisma.user.findUniqueOrThrow({ where: { id: "client-1" } })).role, "CLIENT");
+
+console.log("\n  Emails owed");
+let run = await drainOutbox({ send: broken, limit: 50 });
+check("a mail outage loses nothing", [run.sent, run.retrying > 0, await prisma.outboxEmail.count({ where: { kind: "welcome", status: "pending" } })], [0, true, 2]);
+check("and is not retried before its time", (await drainOutbox({ send: deliver })).sent, 0);
+run = await drainOutbox({ send: deliver, now: later(10 * 60_000), limit: 50 });
+const samMail = inbox.filter((m) => m.to === "sam@example.com");
+check("then the welcome goes out once", samMail.filter((m) => m.subject.startsWith("Welcome")).length, 1);
+check("the client is told, without any engineer link", inbox.filter((m) => m.to === "client@example.com").map((m) => m.text.includes("engineer-app/sign-in")), [false]);
+{
+  inbox = [];
+  const at = later(25 * HOUR);
+  const both = await Promise.all([drainOutbox({ send: deliver, now: at }), drainOutbox({ send: deliver, now: at })]);
+  check("two runs at once never send the same email twice", [both[0].sent + both[1].sent, inbox.length, new Set(inbox.map((m) => `${m.to}|${m.subject}`)).size], [2, 2, 2]);
+}
+await service.setReminders(sam.userId, true);
+inbox = [];
+await drainOutbox({ send: deliver, now: later(80 * HOUR), limit: 50 });
+check("switching reminders off stops the next one", inbox.map((m) => m.to), ["race@example.com"]);
+await prisma.outboxEmail.updateMany({ where: { userId: sam.userId, kind: "install_reminder_3" }, data: { status: "sending", lockedAt: new Date(Date.now() - HOUR) } });
+inbox = [];
+await drainOutbox({ send: deliver });
+check("a run that died is not blindly repeated", [inbox.length, (await prisma.outboxEmail.findFirstOrThrow({ where: { userId: sam.userId, kind: "install_reminder_3" } })).status], [0, "failed"]);
+{
+  const row = await prisma.outboxEmail.create({ data: { id: crypto.randomUUID(), dedupeKey: "t1", kind: "welcome", userId: sam.userId, attempts: 5, dueAt: new Date(0) } });
+  await drainOutbox({ send: broken });
+  check("it gives up after six tries and says why", await prisma.outboxEmail.findUniqueOrThrow({ where: { id: row.id }, select: { status: true, lastError: true } }), { status: "failed", lastError: "smtp failed (Error)" });
+  check("only an administrator can send it again", (await service.resendEmail(support, row.id)).ok, false);
+  check("an administrator can", (await service.resendEmail(admin, row.id)).ok, true);
+  inbox = [];
+  await drainOutbox({ send: deliver });
+}
+process.env.FIELD_SERVICES_ENABLED = "false";
+check("nothing is sent while field services is off", await drainOutbox({ send: deliver, now: later(1000 * HOUR) }), { sent: 0, skipped: 0, retrying: 0, failed: 0 });
+process.env.FIELD_SERVICES_ENABLED = "true";
+
+console.log("\n  Confirming the address");
+check("nothing can be filled in before it is confirmed", (await service.saveProfessional(sam.userId, { professionalTitle: "x", yearsExperience: 1, summary: "y" })).ok, false);
+await service.openConfirmedApplication(sam.userId);
+check("arriving does not confirm it", (await profileOf("sam@example.com")).status, "email_pending");
+check("an older link no longer works", (await verifyEmailToken(tokenIn(samMail[0]))).ok, false);
+check("the newest one does", (await verifyEmailToken(tokenIn(inbox[0]))).ok, true);
+check("once", (await verifyEmailToken(tokenIn(inbox[0]))).ok, false);
+await Promise.all([service.openConfirmedApplication(sam.userId), service.openConfirmedApplication(sam.userId)]);
+sam = await profileOf("sam@example.com");
+check("the application opens, once", [sam.status, await prisma.engineerStatusHistory.count({ where: { profileId: sam.id, toStatus: "draft" } })], ["draft", 1]);
+
+console.log("\n  The application");
+const skills = await prisma.skillCatalogueItem.findMany({ orderBy: { key: "asc" }, take: 3 });
+const incomplete = await service.submitApplication(sam.userId);
+check("an incomplete application is refused, saying what is missing", [incomplete.ok, !incomplete.ok && incomplete.reason.includes("your CV")], [false, true]);
+await service.saveProfessional(sam.userId, { professionalTitle: "Field engineer", yearsExperience: 6, summary: "Laptop and server work across offices in Swansea and Neath." });
+await service.saveCoverage(sam.userId, { town: "Neath", postcodeDistrict: "SA11", travelRadiusMiles: 30, ownTransport: true, overnightTravel: false, availability: { days: ["mon", "tue"], from: "08:00", to: "18:00", nights: false, emergency: true } });
+await service.saveTerms(sam.userId, { engagementPreference: "limited_company", expectedHourlyPence: 2550, expectedDailyPence: null, vatRegistered: false, businessName: null, companyNumber: null });
+await service.saveSkills(sam.userId, [{ skillId: skills[0].id, level: "expert" }, { skillId: skills[1].id, level: "working" }]);
+await service.addCertification(sam.userId, { name: "CompTIA A+", issuer: "CompTIA", reference: null, issuedOn: null, expiresOn: null });
+const doc = (kind: "cv" | "insurance", n: string) => ({ id: crypto.randomUUID(), kind, filename: `${kind}.pdf`, storagePath: `${sam.id}/${n}.pdf`, sha256: n.repeat(64), sizeBytes: 1000, scan: {}, expiresOn: null });
+const cv = doc("cv", "a");
+await service.recordDocument(sam.userId, cv);
+check("the same file is not stored twice", (await service.recordDocument(sam.userId, { ...doc("cv", "a"), storagePath: "other" })).ok, false);
+check("preferring a limited company does not classify anyone", (await profileOf("sam@example.com")).engagementClass, null);
+await service.setCatalogueSkillActive(admin, skills[2].id, false);
+check("a retired skill cannot be added", (await service.saveSkills(sam.userId, [{ skillId: skills[2].id, level: "expert" }])).ok, false);
+check("and the refused change altered nothing", await prisma.engineerSkill.count({ where: { profileId: sam.id } }), 2);
+{
+  const results = await Promise.all([service.submitApplication(sam.userId), service.submitApplication(sam.userId)]);
+  check("pressing submit twice submits once", [results.filter((r) => r.ok).length, await prisma.engineerStatusHistory.count({ where: { profileId: sam.id, toStatus: "submitted" } })], [1, 1]);
+}
+check("a submitted application is fixed", [(await service.saveSkills(sam.userId, [])).ok, (await service.recordDocument(sam.userId, doc("insurance", "b"))).ok], [false, false]);
+check("availability is not", (await service.saveCoverage(sam.userId, { town: "Neath", postcodeDistrict: "SA11", travelRadiusMiles: 40, ownTransport: true, overnightTravel: false, availability: { days: ["fri"], from: "09:00", to: "17:00", nights: false, emergency: false } })).ok, true);
+
+console.log("\n  Review");
+check("support staff cannot review", (await service.changeStatus(support, sam.id, "under_review", null, null)).ok, false);
+check("an engineer cannot either", (await service.changeStatus({ id: sam.userId, role: "ENGINEER" }, sam.id, "under_review", null, null)).ok, false);
+check("an administrator can", (await service.changeStatus(admin, sam.id, "under_review", null, "Looks promising")).ok, true);
+const early = await service.changeStatus(admin, sam.id, "approved", null, null);
+check("approval is refused while anything is unchecked", [early.ok, !early.ok && ["No skill", "CV has not", "classification"].every((x) => early.reason.includes(x))], [false, true]);
+const [skillRow] = await prisma.engineerSkill.findMany({ where: { profileId: sam.id, skillId: skills[0].id } });
+check("a skill cannot be verified without saying how", (await service.verifySkill(admin, sam.id, skillRow.id, true, "")).ok, false);
+await service.verifySkill(admin, sam.id, skillRow.id, true, "Technical interview");
+await service.reviewDocument(admin, sam.id, cv.id, "accepted", null);
+check("only the founder classifies the engagement", (await service.recordEngagementClass(admin, sam.id, "independent_contractor", "Assessed on 16 December")).ok, false);
+await service.recordEngagementClass(founder, sam.id, "independent_contractor", "Assessed against the HMRC tool on 16 December.");
+check("the database itself refuses an unclassified approval", await refused(() => prisma.engineerProfile.update({ where: { id: sam.id }, data: { status: "approved", engagementClass: null, engagementClassNote: null, engagementClassById: null, engagementClassAt: null } })), true);
+await service.changeStatus(admin, sam.id, "info_requested", "Please add your insurance certificate.", null);
+check("a changed skill level loses its verification", [(await service.saveSkills(sam.userId, [{ skillId: skills[0].id, level: "working" }, { skillId: skills[1].id, level: "working" }])).ok, (await prisma.engineerSkill.findUniqueOrThrow({ where: { id: skillRow.id } })).verifiedAt], [true, null]);
+await service.saveSkills(sam.userId, [{ skillId: skills[0].id, level: "working" }]);
+const insurance = doc("insurance", "c");
+await service.recordDocument(sam.userId, insurance);
+check("an accepted document cannot be taken back", (await service.withdrawDocument(sam.userId, cv.id, async () => true)).ok, false);
+check("if the file cannot be deleted the record stays", [(await service.withdrawDocument(sam.userId, insurance.id, async () => false)).ok, await prisma.engineerDocument.count({ where: { id: insurance.id } })], [false, 1]);
+check("otherwise both go", [(await service.withdrawDocument(sam.userId, insurance.id, async () => true)).ok, await prisma.engineerDocument.count({ where: { id: insurance.id } })], [true, 0]);
+const race = await profileOf("race@example.com");
+check("one engineer cannot remove another's document", (await service.withdrawDocument(race.userId, cv.id, async () => true)).ok, false);
+await service.submitApplication(sam.userId);
+await service.changeStatus(admin, sam.id, "under_review", null, null);
+check("a re-checked skill is needed again", (await service.changeStatus(admin, sam.id, "approved", null, null)).ok, false);
+await service.verifySkill(admin, sam.id, skillRow.id, true, "Technical interview");
+{
+  const results = await Promise.all([
+    service.changeStatus(admin, sam.id, "approved", "Welcome aboard.", null),
+    service.changeStatus(founder, sam.id, "rejected", "Not enough experience yet.", null),
+  ]);
+  const now = (await profileOf("sam@example.com")).status;
+  check("two decisions at once: only the first stands", [results.filter((r) => r.ok).length, ["approved", "rejected"].includes(now), await prisma.engineerStatusHistory.count({ where: { profileId: sam.id, toStatus: { in: ["approved", "rejected"] } } })], [1, true, 1]);
+}
+inbox = [];
+await drainOutbox({ send: deliver, limit: 50 });
+check("each decision is emailed once, with no internal note", [inbox.filter((m) => m.to === "sam@example.com").length >= 3, inbox.some((m) => m.text.includes("Looks promising"))], [true, false]);
+
+console.log("\n  Records");
+check("history cannot be rewritten", await refused(() => prisma.engineerStatusHistory.updateMany({ where: { profileId: sam.id }, data: { reason: "changed" } })), true);
+check("a reviewed file cannot be swapped", await refused(() => prisma.engineerDocument.update({ where: { id: cv.id }, data: { sha256: "f".repeat(64) } })), true);
+check("a certification is never verified without how", await refused(() => prisma.engineerCertification.updateMany({ where: { profileId: sam.id }, data: { status: "verified" } })), true);
+check("reasons and notes stay out of the audit log", JSON.stringify(await prisma.auditLog.findMany({ where: { action: { startsWith: "engineer." } }, select: { metadata: true } })).match(/Looks promising|insurance certificate|example\.com/), null);
+{
+  const open = await prisma.$queryRaw<{ t: string }[]>`
+    SELECT c.relname AS t FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'public' AND c.relkind = 'r' AND (c.relname LIKE 'Engineer%' OR c.relname IN ('OutboxEmail', 'SkillCatalogueItem'))
+      AND (NOT c.relrowsecurity OR has_table_privilege('anon', c.oid, 'SELECT') OR has_table_privilege('authenticated', c.oid, 'SELECT'))`;
+  check("no new table can be read through the public API", open, []);
+}
+await service.recordAppEvent(sam.userId, "standalone", new Date(1000));
+await service.recordAppEvent(sam.userId, "standalone", new Date(2000));
+check("the first time the app was opened is kept", (await profileOf("sam@example.com")).appStandaloneSeenAt?.getTime(), 1000);
+
+console.log("\n  Deleting what nobody confirmed");
+await service.registerEngineer(reg("ghost@example.com"));
+await prisma.user.updateMany({ where: { email: { in: ["ghost@example.com", "sam@example.com", "client@example.com"] } }, data: { createdAt: new Date(Date.now() - 40 * 24 * HOUR) } });
+check("only the old unconfirmed registration goes", [await service.purgeUnconfirmed(), await prisma.user.count({ where: { email: "ghost@example.com" } }), await prisma.user.count()], [1, 0, 3]);
+check("with its emails", await prisma.outboxEmail.count({ where: { dedupeKey: { startsWith: "welcome:" } } }), 2);
+
+console.log(`\n  ${passed} passed, ${failed} failed\n`);
+await prisma.$disconnect();
+process.exit(failed ? 1 : 0);

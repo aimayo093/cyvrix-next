@@ -1778,6 +1778,121 @@ exports.Prisma.TenderRequirementScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.SkillCatalogueItemScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  name: 'name',
+  category: 'category',
+  active: 'active',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.EngineerProfileScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  status: 'status',
+  statusChangedAt: 'statusChangedAt',
+  submittedAt: 'submittedAt',
+  phone: 'phone',
+  country: 'country',
+  professionalTitle: 'professionalTitle',
+  yearsExperience: 'yearsExperience',
+  summary: 'summary',
+  town: 'town',
+  postcodeDistrict: 'postcodeDistrict',
+  travelRadiusMiles: 'travelRadiusMiles',
+  ownTransport: 'ownTransport',
+  overnightTravel: 'overnightTravel',
+  availability: 'availability',
+  engagementPreference: 'engagementPreference',
+  expectedHourlyPence: 'expectedHourlyPence',
+  expectedDailyPence: 'expectedDailyPence',
+  vatRegistered: 'vatRegistered',
+  businessName: 'businessName',
+  companyNumber: 'companyNumber',
+  engagementClass: 'engagementClass',
+  engagementClassNote: 'engagementClassNote',
+  engagementClassById: 'engagementClassById',
+  engagementClassAt: 'engagementClassAt',
+  privacyAcceptedAt: 'privacyAcceptedAt',
+  privacyVersionHash: 'privacyVersionHash',
+  remindersOff: 'remindersOff',
+  appInstalledAt: 'appInstalledAt',
+  appStandaloneSeenAt: 'appStandaloneSeenAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.EngineerSkillScalarFieldEnum = {
+  id: 'id',
+  profileId: 'profileId',
+  skillId: 'skillId',
+  level: 'level',
+  verifiedAt: 'verifiedAt',
+  verifiedById: 'verifiedById',
+  verifiedHow: 'verifiedHow',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.EngineerDocumentScalarFieldEnum = {
+  id: 'id',
+  profileId: 'profileId',
+  kind: 'kind',
+  filename: 'filename',
+  storagePath: 'storagePath',
+  sha256: 'sha256',
+  sizeBytes: 'sizeBytes',
+  scan: 'scan',
+  status: 'status',
+  expiresOn: 'expiresOn',
+  reviewedAt: 'reviewedAt',
+  reviewedById: 'reviewedById',
+  reviewNote: 'reviewNote',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.EngineerCertificationScalarFieldEnum = {
+  id: 'id',
+  profileId: 'profileId',
+  name: 'name',
+  issuer: 'issuer',
+  reference: 'reference',
+  issuedOn: 'issuedOn',
+  expiresOn: 'expiresOn',
+  status: 'status',
+  checkedAt: 'checkedAt',
+  checkedById: 'checkedById',
+  checkedHow: 'checkedHow',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.EngineerStatusHistoryScalarFieldEnum = {
+  id: 'id',
+  profileId: 'profileId',
+  fromStatus: 'fromStatus',
+  toStatus: 'toStatus',
+  reason: 'reason',
+  internalNote: 'internalNote',
+  actorId: 'actorId',
+  actorKind: 'actorKind',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.OutboxEmailScalarFieldEnum = {
+  id: 'id',
+  dedupeKey: 'dedupeKey',
+  kind: 'kind',
+  userId: 'userId',
+  payload: 'payload',
+  status: 'status',
+  attempts: 'attempts',
+  dueAt: 'dueAt',
+  lockedAt: 'lockedAt',
+  sentAt: 'sentAt',
+  lastError: 'lastError',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -1907,7 +2022,8 @@ exports.UserRole = exports.$Enums.UserRole = {
   SALES_CRM_USER: 'SALES_CRM_USER',
   CONTENT_MANAGER: 'CONTENT_MANAGER',
   FINANCE_VIEWER: 'FINANCE_VIEWER',
-  CLIENT: 'CLIENT'
+  CLIENT: 'CLIENT',
+  ENGINEER: 'ENGINEER'
 };
 
 exports.user_role = exports.$Enums.user_role = {
@@ -2045,7 +2161,14 @@ exports.Prisma.ModelName = {
   PartnershipProgramme: 'PartnershipProgramme',
   BidAssessment: 'BidAssessment',
   TenderDocument: 'TenderDocument',
-  TenderRequirement: 'TenderRequirement'
+  TenderRequirement: 'TenderRequirement',
+  SkillCatalogueItem: 'SkillCatalogueItem',
+  EngineerProfile: 'EngineerProfile',
+  EngineerSkill: 'EngineerSkill',
+  EngineerDocument: 'EngineerDocument',
+  EngineerCertification: 'EngineerCertification',
+  EngineerStatusHistory: 'EngineerStatusHistory',
+  OutboxEmail: 'OutboxEmail'
 };
 
 /**

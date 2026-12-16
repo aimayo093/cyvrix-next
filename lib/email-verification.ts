@@ -34,6 +34,27 @@ export type SendResult =
   | { ok: false; reason: "already_verified" | "no_transport" | "send_failed" };
 
 /**
+ * Creates a confirmation link for the address and returns it. Any earlier link
+ * for the account stops working, so there is never more than one live.
+ */
+export async function issueVerificationLink(userId: string, email: string, siteUrl: string): Promise<string> {
+  const token = randomBytes(32).toString("base64url");
+  await prisma.$transaction([
+    prisma.verificationToken.deleteMany({ where: { userId } }),
+    prisma.verificationToken.create({
+      data: {
+        id: crypto.randomUUID(),
+        userId,
+        tokenHash: hashToken(token),
+        email,
+        expiresAt: new Date(Date.now() + TOKEN_TTL_MS),
+      },
+    }),
+  ]);
+  return `${siteUrl.replace(/\/$/, "")}/verify-email?token=${token}`;
+}
+
+/**
  * Issues a token and emails the link.
  *
  * Any previous unused token for the account is discarded, so a fresh request
@@ -52,22 +73,7 @@ export async function sendVerificationEmail(userId: string, siteUrl: string): Pr
   // invalidate the link already in the administrator's inbox.
   if (availableTransports().length === 0) return { ok: false, reason: "no_transport" };
 
-  const token = randomBytes(32).toString("base64url");
-
-  await prisma.$transaction([
-    prisma.verificationToken.deleteMany({ where: { userId } }),
-    prisma.verificationToken.create({
-      data: {
-        id: crypto.randomUUID(),
-        userId,
-        tokenHash: hashToken(token),
-        email: user.email,
-        expiresAt: new Date(Date.now() + TOKEN_TTL_MS),
-      },
-    }),
-  ]);
-
-  const link = `${siteUrl.replace(/\/$/, "")}/verify-email?token=${token}`;
+  const link = await issueVerificationLink(userId, user.email, siteUrl);
 
   try {
     const result = await sendEmail({

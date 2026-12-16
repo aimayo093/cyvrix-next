@@ -34,6 +34,8 @@
     "test:procurement-partnerships": "tsx scripts/test-procurement-partnerships.mts",
     "test:procurement-tender": "tsx scripts/test-procurement-tender.mts",
     "test:procurement-db": "node --conditions=react-server --import tsx scripts/test-procurement-db.mts",
+    "test:field-services": "tsx scripts/test-field-services.mts",
+    "test:field-services-db": "node --conditions=react-server --import tsx scripts/test-field-services-db.mts",
     "scan:deps": "tsx scripts/dependency-holds.mts",
     "audit:gate": "tsx scripts/audit-gate.mts",
     "test:audit-gate": "tsx scripts/test-audit-gate.mts"

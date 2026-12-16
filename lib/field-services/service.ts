@@ -1,0 +1,447 @@
+import "server-only";
+import crypto from "node:crypto";
+import { Prisma } from "@/generated/prisma";
+import { hashPassword } from "@/lib/password";
+import { prisma } from "@/lib/prisma";
+import { ENGINEER_DOCUMENTS_BUCKET, removeDocument } from "@/lib/procurement/storage";
+import { canReviewEngineers } from "@/lib/roles";
+import type { UserRole } from "@/generated/prisma";
+import {
+  approvalProblems,
+  canEditApplication,
+  canEditAvailability,
+  checkMove,
+  submissionProblems,
+  UNCONFIRMED_RETENTION_MS,
+  type ActorKind,
+  type Availability,
+  type DocumentKindKey,
+  type EngineerStatus,
+  type SkillLevel,
+  type Verdict,
+} from "./core";
+import { EMAILED_STATUSES } from "./emails";
+import { queueEmail, queueWelcome } from "./outbox";
+
+/**
+ * Field services operations. Each takes who is acting and checks what they may
+ * do here, not only in the page that calls it.
+ */
+
+type Tx = Prisma.TransactionClient;
+export const MAX_DOCUMENTS = 20;
+export const MAX_CERTIFICATIONS = 30;
+
+async function audit(tx: Tx, userId: string | null, action: string, entityId: string, metadata: Record<string, unknown> = {}, entityType = "EngineerProfile") {
+  await tx.auditLog.create({
+    data: { id: crypto.randomUUID(), userId, action, entityType, entityId, metadata: metadata as Prisma.InputJsonValue },
+  });
+}
+
+/** One change to a record at a time: an approval cannot race an edit to what is being approved. */
+async function lockProfile(tx: Tx, where: { id: string } | { userId: string }) {
+  if ("id" in where) await tx.$queryRaw`SELECT 1 FROM "public"."EngineerProfile" WHERE "id" = ${where.id} FOR UPDATE`;
+  else await tx.$queryRaw`SELECT 1 FROM "public"."EngineerProfile" WHERE "userId" = ${where.userId} FOR UPDATE`;
+  return tx.engineerProfile.findUnique({
+    where: "id" in where ? { id: where.id } : { userId: where.userId },
+    include: {
+      User: { select: { id: true, email: true, emailVerified: true, active: true } },
+      Skill: true,
+      Document: true,
+      Certification: true,
+    },
+  });
+}
+type Locked = NonNullable<Awaited<ReturnType<typeof lockProfile>>>;
+
+const facts = (p: Locked) => ({ ...p, skills: p.Skill, documents: p.Document, certifications: p.Certification });
+const NOT_FOUND: Verdict = { ok: false, reason: "That engineer record could not be found." };
+const CLOSED: Verdict = { ok: false, reason: "This part cannot be changed at the moment. If something is wrong, write to support@cyvrix.co.uk." };
+
+async function recordMove(
+  tx: Tx,
+  p: Locked,
+  to: EngineerStatus,
+  by: ActorKind,
+  actorId: string | null,
+  reason?: string | null,
+  internalNote?: string | null
+) {
+  const now = new Date();
+  const historyId = crypto.randomUUID();
+  await tx.engineerProfile.update({
+    where: { id: p.id },
+    data: { status: to, statusChangedAt: now, ...(to === "submitted" ? { submittedAt: now } : {}) },
+  });
+  await tx.engineerStatusHistory.create({
+    data: {
+      id: historyId,
+      profileId: p.id,
+      fromStatus: p.status,
+      toStatus: to,
+      reason: reason?.trim() || null,
+      internalNote: internalNote?.trim() || null,
+      actorId,
+      actorKind: by,
+    },
+  });
+  // The reason stays on the history row; the audit log records that there was one.
+  await audit(tx, actorId, "engineer.status_changed", p.id, { from: p.status, to, by, hasReason: Boolean(reason?.trim()) });
+  if (EMAILED_STATUSES.includes(to)) {
+    await queueEmail(tx, { dedupeKey: `status:${historyId}`, kind: "status_update", userId: p.userId, payload: { historyId } });
+  }
+}
+
+// ── Registration ───────────────────────────────────────────────────────────
+
+export type Registration = { name: string; email: string; phone: string; password: string; privacyVersionHash: string };
+
+/**
+ * Creates the account, or, when the address already has one, owes that address
+ * an email saying so. The caller shows the same page either way, so the form
+ * cannot be used to find out who has an account.
+ */
+export async function registerEngineer(input: Registration, now = new Date()): Promise<"created" | "exists"> {
+  const email = input.email.trim().toLowerCase();
+  // Hashed before the lookup, so both outcomes take about as long.
+  const passwordHash = hashPassword(input.password);
+  const find = () => prisma.user.findFirst({ where: { email: { equals: email, mode: "insensitive" } }, select: { id: true, active: true } });
+
+  let holder = await find();
+  if (!holder) {
+    const userId = crypto.randomUUID();
+    const profileId = crypto.randomUUID();
+    try {
+      await prisma.$transaction(async (tx) => {
+        await tx.user.create({ data: { id: userId, email, name: input.name, passwordHash, role: "ENGINEER", updatedAt: now } });
+        await tx.engineerProfile.create({
+          data: { id: profileId, userId, phone: input.phone, privacyAcceptedAt: now, privacyVersionHash: input.privacyVersionHash },
+        });
+        await tx.engineerStatusHistory.create({
+          data: { id: crypto.randomUUID(), profileId, toStatus: "email_pending", actorKind: "engineer", actorId: userId },
+        });
+        await queueWelcome(tx, userId, now);
+        await audit(tx, userId, "engineer.registered", profileId);
+      });
+      return "created";
+    } catch (error) {
+      // Two submissions at once: the second finds the address taken.
+      if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002")) throw error;
+      holder = await find();
+    }
+  }
+  // At most one such email a day, so the form cannot be used to flood someone.
+  if (holder?.active) {
+    await queueEmail(prisma, {
+      dedupeKey: `account_exists:${holder.id}:${now.toISOString().slice(0, 10)}`,
+      kind: "account_exists",
+      userId: holder.id,
+      dueAt: now,
+    });
+  }
+  return "exists";
+}
+
+/** Once the address is confirmed the application opens. Called whenever the engineer arrives. */
+export async function openConfirmedApplication(userId: string): Promise<void> {
+  await prisma.$transaction(async (tx) => {
+    const p = await lockProfile(tx, { userId });
+    if (p?.status === "email_pending" && p.User.emailVerified) await recordMove(tx, p, "draft", "system", null);
+  });
+}
+
+/** Deletes registrations nobody confirmed. Returns how many. */
+export async function purgeUnconfirmed(now = new Date()): Promise<number> {
+  const unconfirmed = { role: "ENGINEER", emailVerified: null, EngineerProfile: { status: "email_pending" } } as const;
+  const stale = await prisma.user.findMany({
+    where: { ...unconfirmed, createdAt: { lt: new Date(now.getTime() - UNCONFIRMED_RETENTION_MS) } },
+    select: { id: true },
+    take: 200,
+  });
+  if (stale.length === 0) return 0;
+  const ids = stale.map((u) => u.id);
+  const [, deleted] = await prisma.$transaction([
+    prisma.verificationToken.deleteMany({ where: { userId: { in: ids } } }),
+    // Checked again in the delete: someone may have confirmed a moment ago.
+    prisma.user.deleteMany({ where: { ...unconfirmed, id: { in: ids } } }),
+  ]);
+  return deleted.count;
+}
+
+// ── The engineer's own application ─────────────────────────────────────────
+
+export type ProfessionalInput = { professionalTitle: string; yearsExperience: number; summary: string };
+export type TermsInput = {
+  engagementPreference: string;
+  expectedHourlyPence: number | null;
+  expectedDailyPence: number | null;
+  vatRegistered: boolean;
+  businessName: string | null;
+  companyNumber: string | null;
+};
+export type CoverageInput = {
+  town: string;
+  postcodeDistrict: string;
+  travelRadiusMiles: number;
+  ownTransport: boolean;
+  overnightTravel: boolean;
+  availability: Availability;
+};
+
+async function editOwn(
+  userId: string,
+  allowed: (status: string) => boolean,
+  change: (tx: Tx, p: Locked) => Promise<Verdict | void>
+): Promise<Verdict> {
+  return prisma.$transaction(async (tx) => {
+    const p = await lockProfile(tx, { userId });
+    if (!p) return NOT_FOUND;
+    if (!allowed(p.status)) return CLOSED;
+    return (await change(tx, p)) ?? { ok: true };
+  });
+}
+
+export const saveProfessional = (userId: string, data: ProfessionalInput) =>
+  editOwn(userId, canEditApplication, async (tx, p) => void (await tx.engineerProfile.update({ where: { id: p.id }, data })));
+
+export const saveTerms = (userId: string, data: TermsInput) =>
+  editOwn(userId, canEditApplication, async (tx, p) => void (await tx.engineerProfile.update({ where: { id: p.id }, data })));
+
+export const saveCoverage = (userId: string, data: CoverageInput) =>
+  editOwn(userId, canEditAvailability, async (tx, p) => void (await tx.engineerProfile.update({ where: { id: p.id }, data })));
+
+/** Replaces the skill list. A skill kept at the same level keeps its verification; a changed one is declared again. */
+export const saveSkills = (userId: string, skills: { skillId: string; level: SkillLevel }[]) =>
+  editOwn(userId, canEditApplication, async (tx, p): Promise<Verdict | void> => {
+    const wanted = new Map(skills.map((s) => [s.skillId, s.level]));
+    const held = new Map(p.Skill.map((s) => [s.skillId, s]));
+    const fresh = [...wanted.keys()].filter((id) => !held.has(id));
+    // A retired skill can stay on a record that already has it, but cannot be added.
+    const known = await tx.skillCatalogueItem.count({ where: { id: { in: fresh }, active: true } });
+    if (known !== fresh.length) return { ok: false, reason: "One of those skills is no longer offered. Reload the page and try again." };
+    await tx.engineerSkill.deleteMany({ where: { profileId: p.id, skillId: { notIn: [...wanted.keys()] } } });
+    for (const [skillId, level] of wanted) {
+      const current = held.get(skillId);
+      if (!current) {
+        await tx.engineerSkill.create({ data: { id: crypto.randomUUID(), profileId: p.id, skillId, level } });
+      } else if (current.level !== level) {
+        await tx.engineerSkill.update({ where: { id: current.id }, data: { level, verifiedAt: null, verifiedById: null, verifiedHow: null } });
+      }
+    }
+  });
+
+export type CertificationInput = { name: string; issuer: string; reference: string | null; issuedOn: Date | null; expiresOn: Date | null };
+
+export const addCertification = (userId: string, data: CertificationInput) =>
+  editOwn(userId, canEditApplication, async (tx, p): Promise<Verdict | void> => {
+    if (p.Certification.length >= MAX_CERTIFICATIONS) return { ok: false, reason: `You can list up to ${MAX_CERTIFICATIONS} certifications.` };
+    await tx.engineerCertification.create({ data: { id: crypto.randomUUID(), profileId: p.id, ...data } });
+  });
+
+export const removeCertification = (userId: string, id: string) =>
+  editOwn(userId, canEditApplication, async (tx, p): Promise<Verdict | void> => {
+    const gone = await tx.engineerCertification.deleteMany({ where: { id, profileId: p.id } });
+    if (gone.count === 0) return { ok: false, reason: "That certification could not be found." };
+  });
+
+export type DocumentInput = {
+  id: string;
+  kind: DocumentKindKey;
+  filename: string;
+  storagePath: string;
+  sha256: string;
+  sizeBytes: number;
+  scan: Record<string, unknown>;
+  expiresOn: Date | null;
+};
+
+export const recordDocument = (userId: string, data: DocumentInput) =>
+  editOwn(userId, canEditApplication, async (tx, p): Promise<Verdict | void> => {
+    if (p.Document.length >= MAX_DOCUMENTS) return { ok: false, reason: `You can keep up to ${MAX_DOCUMENTS} documents. Remove one first.` };
+    if (p.Document.some((d) => d.sha256 === data.sha256 && d.kind === data.kind && d.status !== "rejected")) {
+      return { ok: false, reason: "You have already uploaded that file." };
+    }
+    await tx.engineerDocument.create({ data: { ...data, scan: data.scan as Prisma.InputJsonValue, profileId: p.id } });
+    await audit(tx, userId, "engineer.document_uploaded", p.id, { documentId: data.id, kind: data.kind, sha256: data.sha256 });
+  });
+
+/**
+ * An engineer may take back a document nobody has accepted. The file is
+ * deleted first, under the record's lock, so it cannot be accepted meanwhile
+ * and a failed deletion leaves the record saying it is still held.
+ */
+export const withdrawDocument = (userId: string, id: string, remove = removeDocument) =>
+  editOwn(userId, canEditApplication, async (tx, p): Promise<Verdict | void> => {
+    const doc = p.Document.find((d) => d.id === id);
+    if (!doc) return { ok: false, reason: "That document could not be found." };
+    if (doc.status === "accepted") {
+      return { ok: false, reason: "That document has been accepted and stays on your record. Write to support@cyvrix.co.uk if it needs to be removed." };
+    }
+    if (!(await remove(doc.storagePath, ENGINEER_DOCUMENTS_BUCKET))) {
+      return { ok: false, reason: "The file could not be deleted just now. Nothing was changed; try again." };
+    }
+    await tx.engineerDocument.delete({ where: { id } });
+    await audit(tx, userId, "engineer.document_removed", p.id, { documentId: id, kind: doc.kind });
+  });
+
+export async function submitApplication(userId: string): Promise<Verdict> {
+  return prisma.$transaction(async (tx) => {
+    const p = await lockProfile(tx, { userId });
+    if (!p) return NOT_FOUND;
+    const move = checkMove(p.status, "submitted", "engineer");
+    if (!move.ok) return move;
+    const missing = submissionProblems(facts(p));
+    if (missing.length) return { ok: false, reason: `Before you submit, add ${missing.join(", ")}.` };
+    await recordMove(tx, p, "submitted", "engineer", userId);
+    return { ok: true };
+  });
+}
+
+export async function withdrawApplication(userId: string): Promise<Verdict> {
+  return prisma.$transaction(async (tx) => {
+    const p = await lockProfile(tx, { userId });
+    if (!p) return NOT_FOUND;
+    const move = checkMove(p.status, "archived", "engineer");
+    if (!move.ok) return move;
+    await recordMove(tx, p, "archived", "engineer", userId, "Withdrawn by the applicant.");
+    return { ok: true };
+  });
+}
+
+export async function setReminders(userId: string, off: boolean): Promise<void> {
+  await prisma.engineerProfile.updateMany({ where: { userId }, data: { remindersOff: off } });
+}
+
+/** Records only what the browser reported, once, and never un-records it. */
+export async function recordAppEvent(userId: string, event: "installed" | "standalone", now = new Date()): Promise<void> {
+  if (event === "installed") {
+    await prisma.engineerProfile.updateMany({ where: { userId, appInstalledAt: null }, data: { appInstalledAt: now } });
+  } else {
+    await prisma.engineerProfile.updateMany({ where: { userId, appStandaloneSeenAt: null }, data: { appStandaloneSeenAt: now } });
+  }
+}
+
+// ── Review by CYVRIX staff ─────────────────────────────────────────────────
+
+export type Reviewer = { id: string; role: UserRole };
+const REFUSED: Verdict = { ok: false, reason: "Only an administrator can review engineers." };
+
+async function review(reviewer: Reviewer, profileId: string, change: (tx: Tx, p: Locked) => Promise<Verdict | void>): Promise<Verdict> {
+  if (!canReviewEngineers(reviewer.role)) return REFUSED;
+  return prisma.$transaction(async (tx) => {
+    const p = await lockProfile(tx, { id: profileId });
+    if (!p) return NOT_FOUND;
+    return (await change(tx, p)) ?? { ok: true };
+  });
+}
+
+/** What was used to check something, so "verified" always says how. */
+const howProblem = (how: string): Verdict | null =>
+  how.trim().length < 5
+    ? { ok: false, reason: "Say how it was checked (for example: the issuer's online register, or a technical interview)." }
+    : null;
+
+export const changeStatus = (reviewer: Reviewer, profileId: string, to: string, reason: string | null, internalNote: string | null) =>
+  review(reviewer, profileId, async (tx, p): Promise<Verdict | void> => {
+    const move = checkMove(p.status, to, "staff", reason);
+    if (!move.ok) return move;
+    if (to === "approved" || to === "conditionally_approved") {
+      const problems = approvalProblems({ ...facts(p), emailVerified: Boolean(p.User.emailVerified) });
+      // A conditional approval is for what is still outstanding; only a full one needs everything.
+      if (to === "approved" && problems.length) return { ok: false, reason: `Not approved. ${problems.join(" ")}` };
+      if (!p.User.active) return { ok: false, reason: "This account is closed." };
+    }
+    await recordMove(tx, p, to as EngineerStatus, "staff", reviewer.id, reason, internalNote);
+  });
+
+/** The founder's own decision: it carries employment-law consequences, so no other role records it. */
+export const recordEngagementClass = (reviewer: Reviewer, profileId: string, engagementClass: string, note: string) =>
+  review(reviewer, profileId, async (tx, p): Promise<Verdict | void> => {
+    if (reviewer.role !== "SUPER_ADMIN") return { ok: false, reason: "Only the founder can record an engagement classification." };
+    if (note.trim().length < 10) return { ok: false, reason: "Record the basis for the decision (at least 10 characters)." };
+    await tx.engineerProfile.update({
+      where: { id: p.id },
+      data: { engagementClass, engagementClassNote: note.trim(), engagementClassById: reviewer.id, engagementClassAt: new Date() },
+    });
+    await audit(tx, reviewer.id, "engineer.engagement_classified", p.id, { from: p.engagementClass, to: engagementClass });
+  });
+
+export const verifySkill = (reviewer: Reviewer, profileId: string, skillRowId: string, verified: boolean, how: string) =>
+  review(reviewer, profileId, async (tx, p): Promise<Verdict | void> => {
+    const skill = p.Skill.find((s) => s.id === skillRowId);
+    if (!skill) return { ok: false, reason: "That skill is no longer on the record." };
+    const problem = verified ? howProblem(how) : null;
+    if (problem) return problem;
+    await tx.engineerSkill.update({
+      where: { id: skill.id },
+      data: verified
+        ? { verifiedAt: new Date(), verifiedById: reviewer.id, verifiedHow: how.trim() }
+        : { verifiedAt: null, verifiedById: null, verifiedHow: null },
+    });
+    await audit(tx, reviewer.id, verified ? "engineer.skill_verified" : "engineer.skill_unverified", p.id, { skillId: skill.skillId });
+  });
+
+export const checkCertification = (reviewer: Reviewer, profileId: string, id: string, status: "verified" | "not_verified", how: string) =>
+  review(reviewer, profileId, async (tx, p): Promise<Verdict | void> => {
+    if (!p.Certification.some((c) => c.id === id)) return { ok: false, reason: "That certification is no longer on the record." };
+    const problem = howProblem(how);
+    if (problem) return problem;
+    await tx.engineerCertification.update({ where: { id }, data: { status, checkedAt: new Date(), checkedById: reviewer.id, checkedHow: how.trim() } });
+    await audit(tx, reviewer.id, "engineer.certification_checked", p.id, { certificationId: id, status });
+  });
+
+export const reviewDocument = (reviewer: Reviewer, profileId: string, id: string, status: "accepted" | "rejected", note: string | null) =>
+  review(reviewer, profileId, async (tx, p): Promise<Verdict | void> => {
+    if (!p.Document.some((d) => d.id === id)) return { ok: false, reason: "That document is no longer on the record." };
+    if (status === "rejected" && (note ?? "").trim().length < 5) {
+      return { ok: false, reason: "Say why the document was not accepted. The engineer will see it." };
+    }
+    await tx.engineerDocument.update({
+      where: { id },
+      data: { status, reviewNote: note?.trim() || null, reviewedAt: new Date(), reviewedById: reviewer.id },
+    });
+    await audit(tx, reviewer.id, "engineer.document_reviewed", p.id, { documentId: id, status });
+  });
+
+/** Puts one email back in the queue. A person asked for it, so the one-per-event rule steps aside. */
+export async function resendEmail(reviewer: Reviewer, outboxId: string): Promise<Verdict> {
+  if (!canReviewEngineers(reviewer.role)) return REFUSED;
+  return prisma.$transaction(async (tx): Promise<Verdict> => {
+    const row = await tx.outboxEmail.findUnique({
+      where: { id: outboxId },
+      select: { kind: true, User: { select: { EngineerProfile: { select: { id: true } } } } },
+    });
+    const profileId = row?.User.EngineerProfile?.id;
+    if (!row || !profileId) return { ok: false, reason: "That email could not be found." };
+    const moved = await tx.outboxEmail.updateMany({
+      where: { id: outboxId, status: { not: "sending" } },
+      data: { status: "pending", attempts: 0, dueAt: new Date(), lockedAt: null, lastError: null },
+    });
+    if (moved.count === 0) return { ok: false, reason: "That email is being sent right now." };
+    await audit(tx, reviewer.id, "engineer.email_resent", profileId, { outboxId, kind: row.kind });
+    return { ok: true };
+  });
+}
+
+export async function addCatalogueSkill(reviewer: Reviewer, name: string, category: string): Promise<Verdict> {
+  if (!canReviewEngineers(reviewer.role)) return REFUSED;
+  const key = name.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 60);
+  if (key.length < 2) return { ok: false, reason: "Give the skill a name." };
+  const id = crypto.randomUUID();
+  return prisma.$transaction(async (tx): Promise<Verdict> => {
+    const made = await tx.skillCatalogueItem.createMany({ data: [{ id, key, name, category }], skipDuplicates: true });
+    if (made.count === 0) return { ok: false, reason: "That skill is already in the catalogue." };
+    await audit(tx, reviewer.id, "skill_catalogue.added", id, { key, category }, "SkillCatalogueItem");
+    return { ok: true };
+  });
+}
+
+export async function setCatalogueSkillActive(reviewer: Reviewer, id: string, active: boolean): Promise<Verdict> {
+  if (!canReviewEngineers(reviewer.role)) return REFUSED;
+  return prisma.$transaction(async (tx): Promise<Verdict> => {
+    const r = await tx.skillCatalogueItem.updateMany({ where: { id }, data: { active } });
+    if (r.count === 0) return { ok: false, reason: "That skill could not be found." };
+    await audit(tx, reviewer.id, active ? "skill_catalogue.restored" : "skill_catalogue.retired", id, {}, "SkillCatalogueItem");
+    return { ok: true };
+  });
+}

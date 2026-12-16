@@ -1,0 +1,190 @@
+/**
+ * Field services rules that need no database: the launch switch, the status
+ * machine, completeness and approval checks, input parsing, email wording and
+ * what the service worker is allowed to store.
+ * Run with: npm run test:field-services
+ */
+import fs from "node:fs";
+import vm from "node:vm";
+import {
+  applicationSections,
+  approvalProblems,
+  canEditApplication,
+  canEditAvailability,
+  checkMove,
+  completionPercent,
+  ENGINEER_STATUSES,
+  installState,
+  nextStatuses,
+  normalisePhone,
+  postcodeDistrict,
+  poundsToPence,
+  readAvailability,
+  reminderSkipReason,
+  retryDelayMs,
+  submissionProblems,
+  type ApplicationFacts,
+} from "../lib/field-services/core";
+import { accountExistsEmail, EMAILED_STATUSES, installReminderEmail, statusEmail, welcomeEmail } from "../lib/field-services/emails";
+import { fieldServicesEnabled, installRemindersEnabled, privacyNoticeCoversEngineers } from "../lib/field-services/switch";
+import { claimFindings } from "../lib/claim-rules";
+import { canReviewEngineers, homePathFor, isAdminRole } from "../lib/roles";
+
+let passed = 0;
+let failed = 0;
+function check(name: string, actual: unknown, expected: unknown) {
+  const ok = JSON.stringify(actual) === JSON.stringify(expected);
+  if (ok) passed += 1;
+  else failed += 1;
+  console.log(`  ${ok ? "PASS" : "FAIL"}  ${name}${ok ? "" : `  expected ${JSON.stringify(expected)}, got ${JSON.stringify(actual)}`}`);
+}
+
+console.log("\n  Launch switch");
+check("unset means off", fieldServicesEnabled({}), false);
+check("only a clear yes turns it on", ["true", " ON ", "1", "yes", "false", ""].map((v) => fieldServicesEnabled({ FIELD_SERVICES_ENABLED: v })), [true, true, true, false, false, false]);
+check("reminders are on unless switched off", [installRemindersEnabled({}), installRemindersEnabled({ FIELD_SERVICES_REMINDERS: "off" })], [true, false]);
+const draft = fs.readFileSync("docs/field-services/privacy-notice-draft.md", "utf8");
+check("the drafted privacy section opens registration once published", privacyNoticeCoversEngineers({ status: "PUBLISHED", body: draft }), true);
+check("a draft page does not", privacyNoticeCoversEngineers({ status: "DRAFT", body: draft }), false);
+check("a policy without the section does not", privacyNoticeCoversEngineers({ status: "PUBLISHED", body: "We employ engineers." }), false);
+
+console.log("\n  Roles");
+check("an engineer is not staff", [isAdminRole("ENGINEER"), canReviewEngineers("ENGINEER")], [false, false]);
+check("each role has one home", [homePathFor("ENGINEER"), homePathFor("CLIENT"), homePathFor("ADMIN")], ["/engineer-app", "/portal", "/admin"]);
+check("only administrators review", (["SUPER_ADMIN", "ADMIN", "SUPPORT_AGENT", "SALES_CRM_USER", "CONTENT_MANAGER", "FINANCE_VIEWER", "CLIENT"] as const).map(canReviewEngineers), [true, true, false, false, false, false, false]);
+
+console.log("\n  Status machine");
+check("an engineer can only submit or withdraw from a draft", nextStatuses("draft", "engineer").map((m) => m.to), ["submitted", "archived"]);
+check("an engineer can never approve themselves", ENGINEER_STATUSES.filter((s) => checkMove(s, "approved", "engineer").ok), []);
+check("approval comes only after review", ENGINEER_STATUSES.filter((s) => checkMove(s, "approved", "staff").ok), ["under_review", "conditionally_approved", "suspended"]);
+check("a submitted application cannot skip review", [checkMove("submitted", "approved", "staff").ok, checkMove("submitted", "rejected", "staff", "Not enough experience").ok], [false, false]);
+check("rejecting and suspending need a reason", [checkMove("under_review", "rejected", "staff").ok, checkMove("under_review", "rejected", "staff", "too short").ok, checkMove("under_review", "rejected", "staff", "No on-site experience yet.").ok, checkMove("approved", "suspended", "staff", "").ok], [false, false, true, false]);
+check("a rejection can be looked at again", checkMove("rejected", "under_review", "staff").ok, true);
+check("an unknown status is refused", checkMove("draft", "active", "engineer").ok, false);
+{
+  const reachable = new Set<string>(["email_pending"]);
+  for (let grew = true; grew; ) {
+    grew = false;
+    for (const from of [...reachable]) {
+      for (const by of ["engineer", "staff", "system"] as const) {
+        for (const m of nextStatuses(from, by)) if (!reachable.has(m.to)) { reachable.add(m.to); grew = true; }
+      }
+    }
+  }
+  check("every status can be reached", ENGINEER_STATUSES.filter((s) => !reachable.has(s)), []);
+}
+check("an application is fixed once submitted", ENGINEER_STATUSES.filter(canEditApplication), ["draft", "info_requested"]);
+check("availability stays editable while the record is live", ENGINEER_STATUSES.filter((s) => !canEditAvailability(s)), ["email_pending", "suspended", "rejected", "archived"]);
+
+console.log("\n  Completeness and approval");
+const empty: ApplicationFacts = {
+  professionalTitle: null, yearsExperience: null, summary: null, town: null, postcodeDistrict: null, travelRadiusMiles: null,
+  availability: {}, engagementPreference: null, skills: [], documents: [], certifications: [],
+};
+const full: ApplicationFacts = {
+  professionalTitle: "Field engineer", yearsExperience: 0, summary: "Laptop and server work across offices in Swansea.", town: "Neath", postcodeDistrict: "SA11",
+  travelRadiusMiles: 30, availability: { days: ["mon"], from: "08:00", to: "18:00" }, engagementPreference: "unsure",
+  skills: [{ verifiedAt: null }], documents: [{ kind: "cv", status: "uploaded" }], certifications: [],
+};
+check("an empty application is 0%", completionPercent(empty), 0);
+check("a full one is 100%, and no experience is an answer", [completionPercent(full), submissionProblems(full)], [100, []]);
+check("a rejected CV counts as missing", submissionProblems({ ...full, documents: [{ kind: "cv", status: "rejected" }] }), ["your CV"]);
+check("every section names what it lacks", applicationSections(empty).every((s) => s.missing.length > 0), true);
+const reviewed = { ...full, skills: [{ verifiedAt: new Date() }], documents: [{ kind: "cv", status: "accepted" }], emailVerified: true, engagementClass: "independent_contractor" };
+check("a checked application can be approved", approvalProblems(reviewed), []);
+check("uploads and declarations alone cannot", approvalProblems({ ...full, emailVerified: true, engagementClass: null }).length, 4);
+check("one unreviewed document stops it", approvalProblems({ ...reviewed, documents: [...reviewed.documents, { kind: "insurance", status: "uploaded" }] }), ["1 document is still waiting for review."]);
+check("no classification, no approval", approvalProblems({ ...reviewed, engagementClass: null }), ["The founder has not recorded an engagement classification."]);
+
+console.log("\n  Input");
+check("only the outward postcode is kept", ["SA11 1AA", "sa111aa", "SA11", "W1A 1AA", "M1 1AE", "EC1A 1BB", "CF10 3AT"].map(postcodeDistrict), ["SA11", "SA11", "SA11", "W1A", "M1", "EC1A", "CF10"]);
+check("a street address is not a postcode", ["12 High Street", "", "SA", "90210"].map(postcodeDistrict), [null, null, null, null]);
+check("pounds become whole pence", ["25", "£25.50", "1,250.5", "0.10"].map(poundsToPence), [2500, 2550, 125050, 10]);
+check("bad amounts are refused, blank is blank", ["abc", "-5", "1.234", "0", ""].map(poundsToPence), ["invalid", "invalid", "invalid", "invalid", null]);
+check("phone numbers", ["07700 900123", "+44 (0)7700 900-123", "12345", "call me"].map(normalisePhone), ["07700900123", "+4407700900123", null, null]);
+check("availability ignores rubbish", readAvailability({ days: ["mon", "funday", 3], from: "25:00", nights: "yes" }), { days: ["mon"], from: "08:00", to: "18:00", nights: false, emergency: false });
+
+console.log("\n  Reminders and retries");
+const base = { remindersEnabled: true, remindersOff: false, active: true, status: "draft", appInstalledAt: null, appStandaloneSeenAt: null };
+check("sent while the app is not known to be installed", reminderSkipReason(base), null);
+check(
+  "stopped by each reason",
+  [{ remindersEnabled: false }, { remindersOff: true }, { active: false }, { status: "rejected" }, { appStandaloneSeenAt: new Date() }, { appInstalledAt: new Date() }].map((x) => reminderSkipReason({ ...base, ...x }) !== null),
+  [true, true, true, true, true, true]
+);
+check("installation is never guessed", [installState(base), installState({ ...base, appInstalledAt: new Date() }), installState({ ...base, appStandaloneSeenAt: new Date() })], ["Not known to be installed", "Browser reported an install", "Opened as an installed app"]);
+check("retries back off", [1, 2, 3, 4, 5, 9].map((n) => retryDelayMs(n) / 60_000), [5, 30, 120, 720, 1440, 1440]);
+
+console.log("\n  Emails");
+const site = "https://cyvrix.co.uk";
+const welcome = welcomeEmail({ name: "Sam <b>Jones</b>", site, confirmUrl: `${site}/verify-email?token=abc`, supportEmail: "support@cyvrix.co.uk" });
+check("the welcome email has both links", [welcome.text.includes(`${site}/engineer-app/install`), welcome.text.includes("/verify-email?token=abc")], [true, true]);
+check("the install link carries no token or address", /engineer-app\/install[?#]/.test(welcome.text + welcome.html), false);
+check("names are escaped in HTML", welcomeEmail({ name: "<img/src=x>", site, confirmUrl: null, supportEmail: "a@b.c" }).html.includes("<img"), false);
+check("nothing is loaded from elsewhere, so opening is not tracked", /<img|url\(|<link/i.test(welcome.html), false);
+check("a confirmed address gets no confirmation link", welcomeEmail({ name: null, site, confirmUrl: null, supportEmail: "a@b.c" }).text.includes("confirm this email"), false);
+check("the last reminder says so", [false, true].map((last) => installReminderEmail({ name: null, site, last }).text.includes("last reminder")), [false, true]);
+check("a client with the same address is not told it is an engineer account", accountExistsEmail({ name: null, site, engineer: false }).text.includes("Sign in"), false);
+check("every emailed status has words, and quiet ones have none", [EMAILED_STATUSES.every((s) => statusEmail({ name: "A", site, status: s, reason: null, supportEmail: "a@b.c" })), statusEmail({ name: "A", site, status: "under_review", reason: null, supportEmail: "a@b.c" })], [true, null]);
+const no = statusEmail({ name: "A", site, status: "rejected", reason: "We need on-site experience.", supportEmail: "support@cyvrix.co.uk" })!;
+check("a rejection gives the reason and a way to ask again", [no.text.includes("We need on-site experience."), no.text.includes("look at it again")], [true, true]);
+const everything = [welcome, no, ...EMAILED_STATUSES.map((s) => statusEmail({ name: "A", site, status: s, reason: null, supportEmail: "a@b.c" })!)].map((e) => e.text).join("\n");
+check("no email breaks the claims rule", claimFindings(everything), []);
+
+console.log("\n  Public pages");
+for (const page of ["field-services", "engineer-network"]) {
+  const source = fs.readFileSync(`app/(public)/${page}/page.tsx`, "utf8");
+  check(`/${page} makes no unevidenced claim`, claimFindings(source), []);
+  check(`/${page} is hidden while switched off`, source.includes("if (!fieldServicesEnabled()) notFound();"), true);
+}
+
+console.log("\n  Service worker");
+{
+  // Runs the real file with a pretend browser and sees what it stores and answers.
+  type Handler = (event: unknown) => void;
+  const handlers: Record<string, Handler> = {};
+  const stored: string[] = [];
+  const source = fs.readFileSync("public/engineer-app/sw.js", "utf8");
+  let online = true;
+  vm.runInNewContext(source, {
+    self: { addEventListener: (t: string, h: Handler) => void (handlers[t] = h), clients: { claim: async () => {} }, skipWaiting: () => {} },
+    caches: {
+      open: async () => ({ addAll: async (list: { url: string }[]) => void stored.push(...list.map((r) => r.url)) }),
+      keys: async () => [],
+      match: async (k: string) => `stored ${k}`,
+      delete: async () => true,
+    },
+    fetch: async () => {
+      if (!online) throw new TypeError("offline");
+      return "from the network";
+    },
+    Request: class { constructor(public url: string) {} },
+    Response: { error: () => "network error" },
+    URL,
+  });
+  let installing: Promise<unknown> = Promise.resolve();
+  handlers.install({ waitUntil: (p: Promise<unknown>) => void (installing = p) });
+  await installing;
+  check("it stores two files, the same for everyone", stored, ["/engineer-app/offline.html", "/engineer-app/icon-192.png"]);
+  check("and has no way to store anything else", /\.put\(|\.add\(/.test(source), false);
+  check("both exist", stored.map((f) => fs.existsSync(`public${f}`)), [true, true]);
+  const ask = async (url: string, over: Record<string, unknown> = {}) => {
+    let answer: unknown = "left to the browser";
+    handlers.fetch({ request: { url: `${site}${url}`, method: "GET", mode: "cors", ...over }, respondWith: (r: unknown) => void (answer = r) });
+    return await answer;
+  };
+  check("opening a page goes to the network", await ask("/engineer-app/profile", { mode: "navigate" }), "from the network");
+  for (const [what, url, over] of [
+    ["a page's data", "/engineer-app/profile?_rsc=abc", {}],
+    ["an API response", "/api/engineer/documents/1", {}],
+    ["a submitted form", "/engineer-app/application", { method: "POST", mode: "navigate" }],
+  ] as const) check(`${what} is left to the browser`, await ask(url, over), "left to the browser");
+  online = false;
+  check("with no connection, opening a page shows the offline page", await ask("/engineer-app/profile", { mode: "navigate" }), "stored /engineer-app/offline.html");
+  check("a form sent with no connection gets no answer, so it cannot look sent", await ask("/engineer-app/application", { method: "POST", mode: "navigate" }), "left to the browser");
+  const offline = fs.readFileSync("public/engineer-app/offline.html", "utf8");
+  check("the offline page needs nothing else from the network", [...offline.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1]), ["/engineer-app/icon-192.png", "/engineer-app"]);
+}
+
+console.log(`\n  ${passed} passed, ${failed} failed\n`);
+if (failed) process.exit(1);

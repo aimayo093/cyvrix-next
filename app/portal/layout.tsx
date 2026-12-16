@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { Logo } from "@/components/nav-main/Logo";
 import { PrivateRouteFallback } from "@/components/shared/PrivateRouteFallback";
-import { requireUser } from "@/lib/auth";
+import { requirePortalUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export const metadata: Metadata = {
@@ -53,7 +53,7 @@ async function PortalLayoutContent({
   children: React.ReactNode;
 }) {
   await connection();
-  const user = await requireUser();
+  const user = await requirePortalUser();
   
   let companyName = "Independent Client";
   if (user.clientCompanyId) {

@@ -12,7 +12,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Button } from "@/components/shared/Button";
-import { requireUser } from "@/lib/auth";
+import { requirePortalUser } from "@/lib/auth";
 import { getPortalStats } from "@/lib/data-fetchers";
 import { submitPortalTestimonial } from "@/lib/portal-actions";
 
@@ -41,7 +41,7 @@ export default function PortalOverview(props: PortalOverviewProps) {
 
 async function PortalOverviewContent({ searchParams }: PortalOverviewProps) {
   await connection();
-  const session = await requireUser();
+  const session = await requirePortalUser();
   const sp = await searchParams;
   const stats = await getPortalStats(session.clientCompanyId || undefined);
   const feedbackStatus = sp.status === "success" || sp.status === "error" ? sp.status : null;

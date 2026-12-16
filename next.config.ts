@@ -77,6 +77,15 @@ const nextConfig: NextConfig = {
         source: "/(.*)",
         headers: securityHeaders,
       },
+      {
+        // The engineer app's service worker: always fetched fresh, and allowed
+        // to cover /engineer-app itself but nothing above it.
+        source: "/engineer-app/sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Service-Worker-Allowed", value: "/engineer-app" },
+        ],
+      },
     ];
   },
   webpack: (config) => {

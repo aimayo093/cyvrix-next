@@ -78,6 +78,16 @@ The CYVRIX Admin dashboard is split into dedicated, secure modules designed to m
 - **Off switch**: set `PROCUREMENT_ENABLED=false` in Vercel and redeploy to hide these pages, refuse procurement uploads and actions, turn off the procurement agent API and stop the daily feed run. Remove it (or set `true`) to turn it back on. Nothing is deleted.
 - Design and reasons: `docs/procurement/` and `docs/DECISIONS.md` section 20.
 
+### I. Field services (engineer recruitment)
+*Route: `/admin/field-services`. Administrators only. Switched off until `FIELD_SERVICES_ENABLED=true` is set in Vercel.*
+- **Engineers**: everyone who has registered, with a filter by status and a search by name, town, postcode area or skill. Open one to review it.
+- **Reviewing**: start with "Under review". Check skills and certifications with evidence and say how you checked; accept or refuse each document; then decide. Asking for more information, refusing, suspending and conditional approval need a message, which the engineer sees in the app and by email. Internal notes are for staff, but the engineer can ask for a copy of what is held about them.
+- **Approval** is refused until the email address is confirmed, at least one skill is verified, the CV is accepted, no document is waiting and the founder has recorded an engagement classification.
+- **Engagement classification** (founder only): CYVRIX's own assessment of how the person would be engaged, with its basis. It is not what the engineer said they prefer. Take advice on employment status and IR35 first.
+- **Skills catalogue**: add skills, or retire one so it is no longer offered. Engineers who already have it keep it.
+- **Emails**: every email owed to an engineer and whether our mail provider accepted it. "Send again" is on the engineer's page.
+- Switching on, switching off and what to do when something fails: `docs/field-services/02-runbook.md`.
+
 ---
 
 ## 3. Creating a New Client Portal Account

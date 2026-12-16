@@ -1,0 +1,51 @@
+# Field Services: switching on, running and recovering
+
+## Switching on
+
+1. Apply migration `20261216120000_field_services_recruitment` (dry run first, then
+   apply, with the founder's approval, as for every production migration).
+2. Settle section 6 of `01-assessment.md`.
+3. Publish the privacy policy section from `privacy-notice-draft.md`.
+   Publishing emails every account holder.
+4. In Vercel, set `FIELD_SERVICES_ENABLED=true` for Production and redeploy.
+5. Register with an address of your own. Check the welcome email arrives, confirm
+   it, install the app on a real Android phone and a real iPhone, upload a PDF,
+   and review yourself in Admin → Field services.
+6. Add links to `/field-services` and `/engineer-network` in Admin → Navigation.
+
+| Variable | Effect | Unset |
+| --- | --- | --- |
+| `FIELD_SERVICES_ENABLED` | `true`, `1` or `on` opens the pages, app, uploads and daily job | Off |
+| `FIELD_SERVICES_REMINDERS` | `off` stops install reminders not yet sent | On |
+
+It also uses `CRON_SECRET`, the email settings, `NEXT_PUBLIC_SUPABASE_URL`,
+`SUPABASE_SERVICE_ROLE_KEY` and, for virus scanning, `MALWARE_SCAN_URL` and
+`MALWARE_SCAN_API_KEY`.
+
+## Switching off
+
+Remove `FIELD_SERVICES_ENABLED` and redeploy. Pages answer 404, engineers cannot
+use the app, and no email goes out. Nothing is deleted. The code can also be
+rolled back with the tables left in place: the older code never reads them.
+**Do not roll back while engineers are signed in** to a version that does not know
+the `ENGINEER` role; end their sessions first.
+
+## When something goes wrong
+
+| What | What happens | What to do |
+| --- | --- | --- |
+| Email provider down | Registrations still work; emails wait and retry | Nothing, or Send again on the engineer's page. See Field services → Emails |
+| An email shows "Interrupted while sending" | It may have gone out | Ask the engineer, then Send again if not |
+| File storage down | Uploads are refused and nothing is recorded | Try later |
+| Log shows `orphaned upload` | A file was stored, its record was not, and the clean-up failed | Delete that path from the `engineer-documents` bucket |
+| A bad app release | The new version waits until each engineer presses Update | Fix `public/engineer-app/sw.js`, change `VERSION`, deploy |
+| The service worker itself is faulty | Pages still come from the network | Deploy a `sw.js` that only calls `self.registration.unregister()` |
+| Engineer loses a phone | Nothing private is stored on it, but they may be signed in | They reset their password, which signs out every device |
+| Someone asks for their data or its deletion | — | Use the privacy request process. Deleting the `User` row removes the profile, skills, documents' records, history and emails; delete the files in the bucket first |
+
+## Testing
+
+```bash
+npm run test:field-services      # rules, emails, service worker: no database
+npm run test:field-services-db   # needs a throwaway local Postgres; see the file's header
+```
