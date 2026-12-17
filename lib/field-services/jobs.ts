@@ -257,11 +257,11 @@ export const withdrawOffers = (staff: Staff, jobId: string) =>
 // ── Staff: ending a job early ──────────────────────────────────────────────
 
 /** Ends the engineer's part in a job and records what they are still owed for it, if anything. Returns what is wrong, or the engineer. */
-async function letGo(tx: Tx, staffId: string, job: Job, owedPence: number | null, now: Date): Promise<string | { id: string; userId: string }> {
+async function letGo(tx: Tx, staffId: string, job: Job, owedPence: number | null, holderId: string | undefined, now: Date): Promise<string | { id: string; userId: string }> {
   const offer = job.Offer.find((o) => o.status === "accepted");
   if (!job.engineerId || !offer) return "This job has no engineer.";
-  // The page was loaded before anyone held the job, so nobody was asked.
-  if (owedPence === null) return "An engineer has taken this job since you opened the page. Reload it and say what they are owed.";
+  // The page was loaded when nobody, or somebody else, held the job. What was entered is not about this engineer.
+  if (owedPence === null || (holderId !== undefined && holderId !== job.engineerId)) return "The engineer on this job has changed since you opened the page. Reload it and say what they are owed.";
   const problem = partPaymentProblem(owedPence, offer.payPence + offer.travelPence);
   if (problem) return problem;
   const engineer = await holder(tx, job.engineerId);
@@ -281,24 +281,24 @@ async function letGo(tx: Tx, staffId: string, job: Job, owedPence: number | null
 const shortReason = (reason: string) => (reason.trim().length < 10 ? "Give a reason of at least 10 characters. The engineer will see it." : null);
 
 /** Takes the job back so it can be offered to someone else. */
-export const releaseJob = (staff: Staff, jobId: string, reason: string, owedPence: number | null) =>
+export const releaseJob = (staff: Staff, jobId: string, reason: string, owedPence: number | null, holderId?: string) =>
   manage(staff, jobId, async (tx, job, now) => {
     if (!HELD_STATUSES.includes(job.status)) return no("Nobody holds this job.");
     const short = shortReason(reason);
     if (short) return no(short);
-    const engineer = await letGo(tx, staff.id, job, owedPence, now);
+    const engineer = await letGo(tx, staff.id, job, owedPence, holderId, now);
     if (typeof engineer === "string") return no(engineer);
     await tx.fieldJob.update({ where: { id: jobId }, data: { status: "draft", engineerId: null, engineerName: null } });
     await record(tx, job, { kind: "released", toStatus: "draft", by: "staff", actorId: staff.id, engineer, note: reason }, { owedPence: owedPence ?? 0 });
     return OK;
   });
 
-export const cancelJob = (staff: Staff, jobId: string, reason: string, owedPence: number | null) =>
+export const cancelJob = (staff: Staff, jobId: string, reason: string, owedPence: number | null, holderId?: string) =>
   manage(staff, jobId, async (tx, job, now) => {
     if (job.status === "completed" || job.status === "cancelled") return no("This job is already over.");
     const short = shortReason(reason);
     if (short) return no(short);
-    const engineer = HELD_STATUSES.includes(job.status) ? await letGo(tx, staff.id, job, owedPence, now) : null;
+    const engineer = HELD_STATUSES.includes(job.status) ? await letGo(tx, staff.id, job, owedPence, holderId, now) : null;
     if (typeof engineer === "string") return no(engineer);
     await tx.fieldJobOffer.updateMany({ where: { jobId, status: "open" }, data: { status: "withdrawn", respondedAt: now } });
     await tx.fieldJob.update({ where: { id: jobId }, data: { status: "cancelled" } });
@@ -447,7 +447,7 @@ export const giveUpJob = (userId: string, jobId: string, reason: string) =>
 
 export const submitReport = (userId: string, jobId: string, input: ReportInput) =>
   onMyJob(userId, jobId, async (tx, job, me) => {
-    if (job.status === "report_submitted") return no("We already have your report for this job.");
+    if (job.status === "report_submitted") return no("We already have your report for this job. Press Back to the job to see it.");
     if (!REPORT_STATUSES.includes(job.status)) return no("Finish the visit before you send a report.");
     const problems = reportProblems(input);
     if (problems.length) return no(problems.join(" "));

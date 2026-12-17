@@ -130,7 +130,7 @@ export async function endJobAction(fd: FormData) {
     fd,
     async (staff, id) => {
       if (owed !== undefined && typeof owed !== "number") return { ok: false, reason: "Enter the amount owed to the engineer, or 0." };
-      return cancel ? cancelJob(staff, id, reason, owed ?? null) : releaseJob(staff, id, reason, owed ?? null);
+      return cancel ? cancelJob(staff, id, reason, owed ?? null, text(fd, "holderId", 64)) : releaseJob(staff, id, reason, owed ?? null, text(fd, "holderId", 64));
     },
     cancel ? "Job cancelled." : "The engineer is off the job. You can offer it to someone else."
   );

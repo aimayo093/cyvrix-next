@@ -105,7 +105,7 @@ job and its pay. Partners and rate cards can fill the same record later.
   does. Only the founder records a payment, with its date and bank reference.
   The site moves no money and holds no bank details.
 - **Job emails carry no customer, address or amount**, nor the reasons and
-  messages people type, which might. Those are read in the app. Staff updates go to
+  messages people type, which might name one. Those are read in the app. Staff updates go to
   whoever created the job.
 - **Deleting an engineer keeps the work.** The 12-month deletion removes the
   account; the job, report and payment stay with the name on them. An account

@@ -248,6 +248,7 @@ console.log("\n  Ending a job early");
   await jobs.acceptOffer(ann.userId, id);
   await jobs.moveJob(ann.userId, id, "en_route", "");
   check("a page opened before anyone accepted cannot skip what is owed", [(await jobs.cancelJob(admin, id, "Customer moved the date", null)).ok, await status(id)], [false, "en_route"]);
+  check("nor put it against a different engineer", [(await jobs.releaseJob(admin, id, "Customer moved the date", 5000, bob.id)).ok, await prisma.fieldJobEarning.count({ where: { jobId: id } })], [false, 0]);
   check("more than was agreed is refused, and nothing changes", [(await jobs.releaseJob(admin, id, "Customer moved the date", 17001)).ok, await status(id)], [false, "en_route"]);
   check("taking it back records what is owed", [reason(await jobs.releaseJob(admin, id, "Customer moved the date", 5000)), await status(id), (await prisma.fieldJobEarning.findMany({ where: { jobId: id } })).map((e) => [e.payPence, e.kind])], ["ok", "draft", [[5000, "part"]]]);
   check("they read why in the app", JSON.stringify(await views.jobForEngineer(ann, id)).includes("moved the date"), true);

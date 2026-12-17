@@ -371,10 +371,11 @@ function End({ job, held }: { job: Job; held: boolean }) {
       <h2 className={h2}>{held ? "End it early" : "Cancel the job"}</h2>
       <form action={endJobAction} className="space-y-3">
         <JobId job={job} />
+        <input type="hidden" name="holderId" value={job.engineerId ?? ""} />
         <div className="space-y-1">
           <label htmlFor="reason" className={label}>Reason</label>
           <textarea id="reason" name="reason" required minLength={10} maxLength={2000} rows={3} className={field} />
-          {held && <p className="text-xs text-slate-500">The engineer is emailed that they are off the job, and reads this in the app.</p>}
+          {held && <p className="text-xs text-slate-500">The engineer reads this in the app.</p>}
         </div>
         {held && (
           <div className="space-y-1">
