@@ -1958,6 +1958,25 @@ exports.Prisma.FieldJobReportScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.FieldJobPhotoScalarFieldEnum = {
+  id: 'id',
+  jobId: 'jobId',
+  reportId: 'reportId',
+  profileId: 'profileId',
+  engineerName: 'engineerName',
+  stage: 'stage',
+  note: 'note',
+  storagePath: 'storagePath',
+  sha256: 'sha256',
+  sizeBytes: 'sizeBytes',
+  width: 'width',
+  height: 'height',
+  createdAt: 'createdAt',
+  removedAt: 'removedAt',
+  removedById: 'removedById',
+  removeReason: 'removeReason'
+};
+
 exports.Prisma.FieldJobEarningScalarFieldEnum = {
   id: 'id',
   jobId: 'jobId',
@@ -2270,6 +2289,7 @@ exports.Prisma.ModelName = {
   FieldJobOffer: 'FieldJobOffer',
   FieldJobEvent: 'FieldJobEvent',
   FieldJobReport: 'FieldJobReport',
+  FieldJobPhoto: 'FieldJobPhoto',
   FieldJobEarning: 'FieldJobEarning',
   OutboxEmail: 'OutboxEmail'
 };

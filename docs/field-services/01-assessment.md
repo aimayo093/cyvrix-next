@@ -100,6 +100,20 @@ job and its pay. Partners and rate cards can fill the same record later.
 - **Times come from the engineer pressing a button.** No location is read.
 - **Reports are kept as sent.** A correction is a new version. "Agreed on site
   with" is a name the engineer typed, shown as that and not as a signature.
+- **Photos are optional, and only our own copy is kept** (17 December 2026). The
+  phone shrinks a picture and the server decodes it and saves it again as a plain
+  JPEG. That drops the location and phone details, and anything attached to the
+  file, so photos are not sent to the virus scanner. They can be added from
+  arriving until the report is sent, 20 to a report. Sending the report makes
+  them part of it, and the database stops them changing.
+- **Photos show the customer's premises, so they follow the site's rules.** The
+  engineer sees their own while they hold the job; afterwards, only how many
+  there were. Someone who takes the job over does not see the last engineer's.
+  Pictures are passed through the server on each request, with no link to share.
+- **An administrator can delete a photo, with a reason**, for one that shows a
+  person or a password. The file goes; the reason and who did it stay.
+- **The time shown is when we received a photo**, not when it was taken. Nothing
+  here proves when or where a picture was taken, and no page says it does.
 - **Approving a report records what is owed.** Ending a job early asks what is
   owed, because work already done may have to be paid for whatever the customer
   does. Only the founder records a payment, with its date and bank reference.
@@ -142,14 +156,14 @@ what the browser reports. A link click is never counted.
 | 3 | Partner portal | Not started |
 | 4 | Service catalogue, rate cards, quotations, margins | Not started. The skills catalogue exists |
 | 5 | Matching, dispatch, offers, SLA | Part built: eligibility rules, offers by hand, safe acceptance, clash checks. Not built: scoring, maps and distance, automatic offers, several engineers on a job, SLA timers |
-| 6 | On-site work, evidence, reports | Part built: progress, holds with reasons, written reports. Not built: photos, customer signatures, PDF reports, forms per service |
+| 6 | On-site work, evidence, reports | Part built: progress, holds with reasons, written reports, photos. Not built: customer signatures, PDF reports, forms per service |
 | 7 | Quality, earnings, expenses, invoicing | Part built: report review and rework, amounts owed, payments recorded by the founder. Not built: expenses, engineers' invoices, disputes, customer invoices, accounting. Needs an accounting decision |
 | 8 | Nexus and AI agents | Not started. No Nexus contract exists here. Engineer data must not reach the DeepSeek agents (`DECISIONS.md` §20, D4) |
 | 9 | Hardening and launch | Not started |
 
 Build order from here: agreements (once reviewed), then Phase 3 partners and
 Phase 4 rate cards, so jobs can come from partners and be priced from agreed
-rates instead of by hand. Photos with reports are the most useful gap in jobs.
+rates instead of by hand.
 
 ## 6. To settle before switching on
 

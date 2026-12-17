@@ -1085,14 +1085,18 @@ specification. Full reasoning, coverage and what is missing:
 - **The app's home page follows the founder's design, with true figures.** The
   design has example earnings, jobs and a rating. The page counts them from the
   job records and says "None yet" for the rating, because nobody is rated. Its
-  Evidence, Reports and Chat became Documents, Application and Support: photos
-  and messaging are not built, and reports are reached from the job.
+  Evidence, Reports and Chat became Documents, Application and Support:
+  messaging is not built, and reports and their photos are reached from the job.
 - **Jobs are offered by a person, at the same pay to everyone offered them**
   (16 December 2026). No customer charge is stored anywhere, the customer and site stay
   hidden until an engineer accepts, and engineers' pages read jobs only through
   `lib/field-services/job-views.ts`, which names every field. The database
   allows one accepted offer per job and freezes the agreed pay, terms and time.
   Reasons: `docs/field-services/01-assessment.md`, section 3a.
+- **Job photos are stored only as our own re-encoded JPEG** (17 December 2026),
+  which is what removes the location and makes the file safe. Do not store the
+  original "for quality", and do not show photos through the image optimiser or a
+  signed link: both would outlive the check on who may see them.
 - **The site records payments to engineers; it never makes them.** An approved
   report creates an amount owed. Only the founder marks it paid, with the date
   and bank reference.

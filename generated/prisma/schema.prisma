@@ -2574,6 +2574,7 @@ model EngineerProfile {
   Job                  FieldJob[]
   JobOffer             FieldJobOffer[]
   JobReport            FieldJobReport[]
+  JobPhoto             FieldJobPhoto[]
   Earning              FieldJobEarning[]
 
   @@index([status, statusChangedAt])
@@ -2694,6 +2695,7 @@ model FieldJob {
   Event            FieldJobEvent[]
   Report           FieldJobReport[]
   Earning          FieldJobEarning[]
+  Photo            FieldJobPhoto[]
 
   @@index([status, startsAt])
   @@index([engineerId, status])
@@ -2778,8 +2780,39 @@ model FieldJobReport {
   createdAt      DateTime         @default(now())
   Job            FieldJob         @relation(fields: [jobId], references: [id], onDelete: Restrict)
   Profile        EngineerProfile? @relation(fields: [profileId], references: [id], onDelete: SetNull)
+  Photo          FieldJobPhoto[]
 
   @@unique([jobId, version])
+  @@index([profileId])
+  @@schema("public")
+}
+
+/// A photo of the work. Unsent until it has a reportId; then it belongs to that report (trigger in the migration).
+model FieldJobPhoto {
+  id           String           @id
+  jobId        String
+  reportId     String?
+  profileId    String?
+  engineerName String
+  /// before, after or detail.
+  stage        String
+  note         String?
+  storagePath  String           @unique
+  sha256       String
+  sizeBytes    Int
+  width        Int
+  height       Int
+  createdAt    DateTime         @default(now())
+  /// The file is gone; the line stays.
+  removedAt    DateTime?
+  removedById  String?
+  removeReason String?
+  Job          FieldJob         @relation(fields: [jobId], references: [id], onDelete: Restrict)
+  Report       FieldJobReport?  @relation(fields: [reportId], references: [id], onDelete: Restrict)
+  Profile      EngineerProfile? @relation(fields: [profileId], references: [id], onDelete: SetNull)
+
+  @@index([jobId, createdAt])
+  @@index([reportId])
   @@index([profileId])
   @@schema("public")
 }

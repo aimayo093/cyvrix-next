@@ -2,11 +2,12 @@ import * as React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JobFacts, JobTag } from "@/components/engineer/JobCard";
+import { JobPhotos, Picture } from "@/components/engineer/JobPhotos";
 import { QueryNotice } from "@/components/engineer/QueryNotice";
 import { AppLoading, cardClass, Field, focusClass, inputClass, primaryClass, secondaryClass, Tag, textLinkClass } from "@/components/engineer/ui";
 import { acceptOfferAction, declineOfferAction, giveUpJobAction, moveJobAction } from "@/lib/field-services/job-actions";
 import { jobForEngineer } from "@/lib/field-services/job-views";
-import { canGiveUp, eventText, jobReference, jobWhen, money, nextSteps, offerEndedReason, OUTCOMES, REPORT_STATUSES, type Outcome } from "@/lib/field-services/jobs-core";
+import { canGiveUp, eventText, jobReference, jobWhen, money, nextSteps, offerEndedReason, OUTCOMES, PHOTO_STATUSES, REPORT_STATUSES, type Outcome } from "@/lib/field-services/jobs-core";
 import { requireEngineer } from "@/lib/field-services/session";
 
 export const metadata = { title: "Job" };
@@ -45,6 +46,10 @@ async function Content({ params }: Props) {
       <QueryNotice />
 
       {shown.view === "mine" && <Progress shown={shown} approved={profile.status === "approved"} />}
+      {/* Once the visit is over they are added on the report page instead, next to the words. */}
+      {shown.view === "mine" && profile.status === "approved" && PHOTO_STATUSES.includes(shown.job.status) && !REPORT_STATUSES.includes(shown.job.status) && (
+        <JobPhotos jobId={job.id} photos={shown.photos.filter((p) => p.reportId === null)} />
+      )}
       {shown.view === "offer" && !shown.open && (
         <section className={`${cardClass} text-base leading-relaxed`}>
           <p className="font-bold">{profile.status === "approved" ? offerEndedReason(offer.status) : "Your account is not approved for work at the moment."}</p>
@@ -232,6 +237,12 @@ function After({ shown }: { shown: Mine }) {
                     <Words title="How you checked it" text={r.testing} />
                     <Words title="Still to be done" text={r.outstanding} />
                     <Words title="Agreed on site with" text={r.acknowledgedBy} />
+                    <Words title="Photos" text={r._count.Photo ? `${r._count.Photo} sent${shown.photos.length ? "" : ". They can be seen here only while the job is open."}` : null} />
+                    {shown.photos.some((p) => p.reportId === r.id) && (
+                      <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                        {shown.photos.filter((p) => p.reportId === r.id).map((p) => <li key={p.id}><Picture photo={p} /></li>)}
+                      </ul>
+                    )}
                     <Words title="Our reply" text={r.reviewNote} />
                   </div>
                 </details>

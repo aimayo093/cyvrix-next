@@ -24,12 +24,13 @@ be engaged and what you expect to be paid; your business details if you have a
 business; your CV and any certificates or insurance documents you upload; and
 the history of your application, including our reviewers' notes. If we offer you
 jobs: your answers, the times you tell us you are travelling, on site and
-finished, your reports, and what we owe and have paid you. We also record
+finished, your reports and photos of the work, and what we owe and have paid you. We also record
 whether the Cyvrix Engineer app has been installed, so we stop reminding you.
 
 What we do not ask for at this stage: your full address, identity or
 right-to-work documents, or bank details. The app does not track your location:
-it records the time when you press a button, not where you are.
+it records the time when you press a button, not where you are. When you add a
+photo of your work, we remove the location your phone may have stored in it.
 
 Why, and our lawful basis: to take steps at your request before we agree to
 work together, and our legitimate interest in checking that the people we send
@@ -49,8 +50,8 @@ finish your application, we delete it 12 months after it was last changed. While
 accepted to work with us, we keep it. You can ask us to delete it sooner.
 
 If you have done jobs for us, we keep the record of that work after your account
-is deleted: your name, the times you recorded, your reports and what we paid
-you. We need it to answer
+is deleted: your name, the times you recorded, your reports and photos, and
+what we paid you. We need it to answer
 questions about the work and to keep proper business and tax records. We do not
 delete your account while we still owe you money.
 
@@ -65,6 +66,9 @@ contact details in this policy.
 - The 12 months is the founder's decision of 16 December 2026. The daily job does
   the deleting (`APPLICATION_RETENTION_MONTHS` in `lib/field-services/core.ts`):
   change the two together.
+- Photos can show people on a customer's site. Engineers are asked to keep them
+  out, and an administrator can delete a photo. Ask the adviser whether customers
+  should be told that engineers photograph the work.
 - How long records of work done are kept has no end date in the software yet.
   Ask the adviser what period to state, then add it here, to the
   daily job and to `/engineer-network`, which says it will be given before

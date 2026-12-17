@@ -4,7 +4,7 @@
 CREATE ROLE anon NOLOGIN;
 CREATE ROLE authenticated NOLOGIN;
 CREATE SCHEMA storage;
-CREATE TABLE storage.buckets (id TEXT PRIMARY KEY, name TEXT NOT NULL, public BOOLEAN DEFAULT false, file_size_limit BIGINT);
+CREATE TABLE storage.buckets (id TEXT PRIMARY KEY, name TEXT NOT NULL, public BOOLEAN DEFAULT false, file_size_limit BIGINT, allowed_mime_types TEXT[]);
 CREATE TYPE public."UserRole" AS ENUM ('SUPER_ADMIN', 'ADMIN', 'SUPPORT_AGENT', 'SALES_CRM_USER', 'CONTENT_MANAGER', 'FINANCE_VIEWER', 'CLIENT');
 CREATE TABLE public."User" (
   id TEXT PRIMARY KEY, email TEXT NOT NULL UNIQUE, name TEXT, "passwordHash" TEXT NOT NULL, role public."UserRole" NOT NULL DEFAULT 'CLIENT',

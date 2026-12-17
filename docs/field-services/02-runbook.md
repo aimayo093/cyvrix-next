@@ -2,19 +2,22 @@
 
 ## Switching on
 
-1. Apply migrations `20261216120000_field_services_recruitment` and
-   `20261216180000_field_services_jobs` (dry run first, then apply, with the
-   founder's approval, as for every production migration). Apply the second
-   **before** deploying the code that uses it: Admin → Field services and the
-   daily job read its tables even while the service is switched off.
+1. Apply migrations `20261216120000_field_services_recruitment`,
+   `20261216180000_field_services_jobs` and `20261217120000_field_services_photos`
+   (dry run first, then apply, with the founder's approval, as for every production
+   migration). Apply each **before** deploying the code that uses it, and do not
+   promote a branch in Vercel: Admin → Field services and the daily job read the
+   tables even while the service is switched off.
 2. Settle section 6 of `01-assessment.md`.
 3. Publish the privacy policy section from `privacy-notice-draft.md`.
    Publishing emails every account holder.
 4. In Vercel, set `FIELD_SERVICES_ENABLED=true` for Production and redeploy.
+   It must be a new build: pages built while it was off answer "not found".
 5. Register with an address of your own. Check the welcome email arrives, confirm
    it, install the app on a real Android phone and a real iPhone, upload a PDF,
    and review yourself in Admin → Field services. Then create a test job, offer it
-   to yourself, accept it on the phone, work through it and send a report. Cancel
+   to yourself, accept it on the phone, work through it, add photos with the camera
+   and from the gallery, and send a report. Cancel
    the test job rather than approving it, or it is recorded as money owed.
 6. Add links to `/field-services` and `/engineer-network` in Admin → Navigation.
 
@@ -53,7 +56,7 @@ the `ENGINEER` role; end their sessions first.
 | Email provider down | Registrations still work; emails wait and retry | Nothing, or Send again on the engineer's page. See Field services → Emails |
 | An email shows "Interrupted while sending" | It may have gone out | Ask the engineer, then Send again if not |
 | File storage down | Uploads are refused and nothing is recorded | Try later |
-| Log shows `orphaned upload` | A file was stored, its record was not, and the clean-up failed | Delete that path from the `engineer-documents` bucket |
+| Log shows `orphaned upload` | A file was stored, its record was not, and the clean-up failed | Delete that path from the `engineer-documents` bucket, or from `job-photos` if the log names it |
 | A bad app release | The new version waits until each engineer presses Update | Fix `public/engineer-app/sw.js`, change `VERSION`, deploy |
 | The service worker itself is faulty | Pages still come from the network | Deploy a `sw.js` that only calls `self.registration.unregister()` |
 | Engineer loses a phone | Nothing private is stored on it, but they may be signed in | They reset their password, which signs out every device |
@@ -62,9 +65,10 @@ the `ENGINEER` role; end their sessions first.
 | An engineer does not turn up, or is suspended during a job | A suspended engineer cannot see the site or go on | Open the job, then Take the job back, with what they are owed, and offer it again |
 | A job was accepted with the wrong pay or time | Accepted terms are fixed | Take the job back, correct it and offer it again |
 | Two people say they have the same job | Only one can: the job page names them | Tell the other that the offer had gone |
+| A photo shows a person, a password or customer data | It stays until someone removes it | Open the job, then Remove under the photo, with a reason. The file is deleted for good |
 | A payment was recorded by mistake | — | Field services → Earnings → Paid → Recorded by mistake? |
 | An account is past 12 months and still there | We owe that engineer money | Pay it and record it; the next daily run deletes the account |
-| Someone asks for their data or its deletion | — | Use the privacy request process. Deleting the `User` row removes the profile, skills, documents' records, history and emails; delete the files in the bucket first |
+| Someone asks for their data or its deletion | — | Use the privacy request process. Deleting the `User` row removes the profile, skills, documents' records, history and emails; delete the files in the `engineer-documents` bucket first. Job photos stay with the job's record: remove any that show the person from the job's page |
 
 ## Testing
 

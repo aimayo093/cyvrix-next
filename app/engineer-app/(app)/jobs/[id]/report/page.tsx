@@ -45,6 +45,7 @@ async function Content({ params }: Props) {
       <ReportForm
         key={id}
         jobId={id}
+        photos={shown.photos.filter((p) => p.reportId === null)}
         initial={{
           outcome: last?.outcome ?? "", workDone: last?.workDone ?? "", findings: last?.findings ?? "", equipment: last?.equipment ?? "", materials: last?.materials ?? "",
           testing: last?.testing ?? "", outstanding: last?.outstanding ?? "", acknowledgedBy: last?.acknowledgedBy ?? "",

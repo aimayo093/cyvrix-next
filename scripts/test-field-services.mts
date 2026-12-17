@@ -6,6 +6,7 @@
  */
 import fs from "node:fs";
 import vm from "node:vm";
+import sharp from "sharp";
 import {
   applicationSections,
   approvalProblems,
@@ -29,8 +30,9 @@ import {
 } from "../lib/field-services/core";
 import {
   checkStep, durationText, eligibilityProblems, eventText, JOB_STATUSES, jobReference, jobStatusLabel, londonInput, londonMonthStart, londonToUtc, money, nextSteps, offerExpiry, offerIsOpen,
-  overlaps, partPaymentProblem, reportProblems, scheduleNotes, tellsEngineer, tellsStaff, type ReportInput,
+  overlaps, partPaymentProblem, PHOTO_STATUSES, photoStageLabel, reportProblems, scheduleNotes, tellsEngineer, tellsStaff, type ReportInput,
 } from "../lib/field-services/jobs-core";
+import { preparePhoto } from "../lib/field-services/photo-image";
 import { accountExistsEmail, EMAILED_STATUSES, installReminderEmail, jobOfferEmail, jobStaffEmail, jobUpdateEmail, statusEmail, welcomeEmail } from "../lib/field-services/emails";
 import { fieldServicesEnabled, installRemindersEnabled, privacyNoticeCoversEngineers } from "../lib/field-services/switch";
 import { claimFindings } from "../lib/claim-rules";
@@ -208,6 +210,27 @@ console.log("\n  Jobs");
   const viewsSource = read("lib/field-services/job-views.ts");
   check("and nothing they read names a staff note", viewsSource.includes("internalNote"), false);
   check("no customer charge is stored anywhere", /charge|margin|billing/i.test(read("prisma/schema.prisma").split("model FieldJob {")[1].split("model OutboxEmail")[0].replace(/\/\/\/.*/g, "")), false);
+}
+
+console.log("\n  Photos");
+{
+  check("photos can be added from arriving until the report is sent", JOB_STATUSES.filter((s) => PHOTO_STATUSES.includes(s)), ["on_site", "in_progress", "on_hold", "work_done", "rework_required"]);
+  check("an unknown label is shown as it is", [photoStageLabel("before"), photoStageLabel("constructor")], ["Before", "constructor"]);
+  const plain = (width: number, height: number) => sharp({ create: { width, height, channels: 3, background: "#336699" } });
+  const taken = await plain(60, 30).jpeg().withExif({ IFD0: { Make: "SecretPhone" }, IFD3: { GPSLatitude: "51/1 39/1 0/1", GPSLatitudeRef: "N" } }).withMetadata({ orientation: 6 }).toBuffer();
+  const before = await sharp(taken).metadata();
+  const kept = await preparePhoto(taken);
+  const after = kept && (await sharp(kept.buffer).metadata());
+  check("the test photo really carries metadata", [Boolean(before.exif), taken.includes("SecretPhone"), before.orientation], [true, true, 6]);
+  check("what we keep carries none", [after?.format, after?.exif === undefined, after?.xmp === undefined, kept?.buffer.includes("SecretPhone")], ["jpeg", true, true, false]);
+  check("and is the right way up", [kept?.width, kept?.height], [30, 60]);
+  const big = await preparePhoto(await plain(4000, 1000).png().toBuffer());
+  check("a large picture is made smaller", [big?.width, big?.height], [2048, 512]);
+  check("the same photo gives the same file, so a repeat is recognised", (await preparePhoto(taken))?.sha256, kept?.sha256);
+  const trailing = await preparePhoto(Buffer.concat([taken, Buffer.from("<script>alert(1)</script>")]));
+  check("anything attached to the file is dropped", trailing?.buffer.includes("script"), false);
+  const jpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0]);
+  check("what is not a photo is refused", await Promise.all([Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'/>"), Buffer.from("%PDF-1.7"), Buffer.alloc(0), Buffer.concat([jpeg, Buffer.from("not really")])].map(preparePhoto)), [null, null, null, null]);
 }
 
 console.log("\n  Public pages");

@@ -23,9 +23,10 @@ import {
   OFFER_LABEL,
   offerIsOpen,
   OUTCOMES,
+  photoStageLabel,
   type Outcome,
 } from "@/lib/field-services/jobs-core";
-import { endJobAction, offerJobAction, reviewReportAction, updateSiteAction, withdrawOffersAction } from "@/lib/field-services/staff-job-actions";
+import { endJobAction, offerJobAction, removeJobPhotoAction, reviewReportAction, updateSiteAction, withdrawOffersAction } from "@/lib/field-services/staff-job-actions";
 import { fieldServicesEnabled } from "@/lib/field-services/switch";
 import { prisma } from "@/lib/prisma";
 import { canReviewEngineers } from "@/lib/roles";
@@ -49,6 +50,7 @@ const include = {
   Offer: { orderBy: { createdAt: "desc" }, include: { Profile: { select: { id: true, status: true, User: { select: { name: true, email: true } } } } } },
   Event: { orderBy: { createdAt: "desc" } },
   Report: { orderBy: { version: "desc" } },
+  Photo: { orderBy: { createdAt: "asc" } },
   Earning: { orderBy: { createdAt: "asc" } },
 } satisfies Prisma.FieldJobInclude;
 type Job = Prisma.FieldJobGetPayload<{ include: typeof include }>;
@@ -100,8 +102,17 @@ async function Content({ params, searchParams }: Props) {
             <Details job={job} />
           )}
           {job.Report.filter((r) => r.id !== waiting?.id).map((r) => (
-            <section key={r.id} className={`${card} space-y-4`}><Report r={r} /></section>
+            <section key={r.id} className={`${card} space-y-4`}><Report r={r} photos={job.Photo.filter((p) => p.reportId === r.id)} /></section>
           ))}
+          {job.Photo.some((p) => !p.reportId && !p.removedAt) && (
+            <section className={`${card} space-y-4`}>
+              <div>
+                <h2 className={h2}>Photos not sent with a report</h2>
+                <p className="mt-1 text-sm text-slate-600">{held ? "Added during the visit. They go with the next report from the engineer who took them." : "Added during a visit that ended without a report."}</p>
+              </div>
+              <Photos photos={job.Photo.filter((p) => !p.reportId && !p.removedAt)} named />
+            </section>
+          )}
           <History job={job} />
         </div>
         <aside className="space-y-6">
@@ -280,7 +291,46 @@ function Details({ job }: { job: Job }) {
   );
 }
 
-function Report({ r }: { r: Job["Report"][number] }) {
+/** The time is when the photo reached us, not when it was taken. */
+function Photos({ photos, named = false }: { photos: Job["Photo"]; named?: boolean }) {
+  const kept = photos.filter((p) => !p.removedAt);
+  const gone = photos.filter((p) => p.removedAt);
+  return (
+    <div className="space-y-3">
+      {kept.length > 0 && (
+        <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+          {kept.map((p) => {
+            const what = `${photoStageLabel(p.stage)}${p.note ? `: ${p.note}` : ""}`;
+            return (
+              <li key={p.id} className="space-y-1 text-sm">
+                <a href={`/api/engineer/photos/${p.id}`} target="_blank" rel="noreferrer" className="block rounded-xl">
+                  {/* eslint-disable-next-line @next/next/no-img-element -- private, checked on every request, and must not pass through the image cache */}
+                  <img src={`/api/engineer/photos/${p.id}`} alt={what} width={p.width} height={p.height} loading="lazy" className="aspect-square w-full rounded-xl bg-slate-100 object-cover" />
+                </a>
+                <p className="break-words text-slate-800">{what}</p>
+                <p className="text-xs text-slate-500">{named ? `${p.engineerName}, r` : "R"}eceived {when(p.createdAt)}</p>
+                <details>
+                  <summary className="cursor-pointer py-1 text-xs font-bold text-[#0f5aab]">Remove</summary>
+                  <form action={removeJobPhotoAction} className="mt-1 space-y-2">
+                    <input type="hidden" name="jobId" value={p.jobId} />
+                    <input type="hidden" name="photoId" value={p.id} />
+                    <label htmlFor={`why-${p.id}`} className={label}>Why</label>
+                    <textarea id={`why-${p.id}`} name="reason" required minLength={10} maxLength={300} rows={2} className={field} />
+                    <p className="text-xs text-slate-500">This deletes the picture for good. Your reason stays here, so do not repeat what it showed.</p>
+                    <button type="submit" className={secondaryButton}>Delete this photo</button>
+                  </form>
+                </details>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {gone.map((p) => <p key={p.id} className="text-sm text-slate-600">A photo was removed, {when(p.removedAt!)}. {p.removeReason}</p>)}
+    </div>
+  );
+}
+
+function Report({ r, photos }: { r: Job["Report"][number]; photos: Job["Photo"] }) {
   const rows: [string, string | null][] = [
     ["Work done", r.workDone],
     ["What they found", r.findings],
@@ -305,6 +355,12 @@ function Report({ r }: { r: Job["Report"][number] }) {
           </div>
         ))}
       </dl>
+      {photos.length > 0 ? (
+        <div className="space-y-2">
+          <h3 className={label}>Photos</h3>
+          <Photos photos={photos} />
+        </div>
+      ) : <p className="text-sm text-slate-600">No photos were sent with this report.</p>}
       {r.reviewNote && <p className="whitespace-pre-line rounded-xl bg-slate-50 p-3 text-sm text-slate-700"><span className="font-bold">Our reply: </span>{r.reviewNote}</p>}
     </>
   );
@@ -314,7 +370,7 @@ function Review({ job, report }: { job: Job; report: Job["Report"][number] }) {
   const offer = job.Offer.find((o) => o.status === "accepted");
   return (
     <section className={`${card} space-y-4 border-[#2691F0]`}>
-      <Report r={report} />
+      <Report r={report} photos={job.Photo.filter((p) => p.reportId === report.id)} />
       <form action={reviewReportAction} className="space-y-3 border-t border-slate-100 pt-4">
         <JobId job={job} />
         <input type="hidden" name="reportId" value={report.id} />
