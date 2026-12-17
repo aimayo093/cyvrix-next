@@ -25,7 +25,8 @@ business; your CV and any certificates or insurance documents you upload; and
 the history of your application, including our reviewers' notes. If we offer you
 jobs: your answers, the times you tell us you are travelling, on site and
 finished, your reports and photos of the work, any expenses you claim with their
-receipts, and what we owe and have paid you. We also record
+receipts, and what we owe and have paid you. We keep the messages you and we send
+each other in the app, and when each was read. We also record
 whether the Cyvrix Engineer app has been installed, so we stop reminding you. If
 you turn on notifications, we hold the address your browser gives us for sending
 them to that phone.
@@ -65,6 +66,7 @@ is deleted: your name, the times you recorded, your reports and photos, your
 expense claims and receipts, and what we paid you. We need it to answer
 questions about the work and to keep proper business and tax records. We do not
 delete your account while we still owe you money or have not answered a claim.
+Messages are deleted with your account.
 
 Your rights: you can ask for a copy of what we hold, ask us to correct or
 delete it, or ask for a decision about you to be looked at again, using the
@@ -80,6 +82,9 @@ contact details in this policy.
 - Photos can show people on a customer's site. Engineers are asked to keep them
   out, and an administrator can delete a photo. Ask the adviser whether customers
   should be told that engineers photograph the work.
+- Messages cannot be deleted one at a time, so a request to delete one needs
+  us to change the database by hand. Ask the adviser whether messages about a job
+  should be kept with the record of the work instead of going with the account.
 - The companies that deliver notifications may be outside the UK. Ask the adviser
   whether the policy's wording on transfers covers them.
 - How long records of work done are kept has no end date in the software yet.

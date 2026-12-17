@@ -31,6 +31,7 @@ import {
   reviewDocumentAction,
   verifySkillAction,
 } from "@/lib/field-services/staff-actions";
+import { staffThreadPath } from "@/lib/field-services/messages-core";
 import { outboxLabel } from "@/lib/field-services/push-core";
 import { jobReference, jobStatusLabel, jobWhen } from "@/lib/field-services/jobs-core";
 import { prisma } from "@/lib/prisma";
@@ -106,6 +107,7 @@ async function Content({ params, searchParams }: Props) {
       <header className="flex flex-wrap items-center gap-3">
         <h1 className="font-outfit text-2xl font-black text-[#041635]">{p.User.name ?? p.User.email}</h1>
         <span className={`${pill} bg-slate-100 text-slate-700`}>{STATUS_LABEL[status] ?? status}</span>
+        {status !== "email_pending" && <Link href={staffThreadPath(p.id, null)} className={secondaryButton}>Messages</Link>}
       </header>
       <AdminStatusNotice status={sp.status} message={sp.message} />
 

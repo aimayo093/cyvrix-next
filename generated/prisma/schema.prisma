@@ -2579,6 +2579,7 @@ model EngineerProfile {
   JobPhoto             FieldJobPhoto[]
   Earning              FieldJobEarning[]
   Expense              FieldJobExpense[]
+  Conversation         EngineerConversation[]
 
   @@index([status, statusChangedAt])
   @@schema("public")
@@ -2665,10 +2666,10 @@ model EngineerStatusHistory {
 /// A job for one engineer. See migration 20261216180000 for the rules the
 /// database itself keeps. No customer charge is held here, on purpose.
 model FieldJob {
-  id               String            @id
+  id               String                 @id
   /// Shown as CYV-FS-10001 (jobReference).
-  number           Int               @unique @default(autoincrement())
-  status           String            @default("draft")
+  number           Int                    @unique @default(autoincrement())
+  status           String                 @default("draft")
   title            String
   description      String
   requirements     String?
@@ -2678,7 +2679,7 @@ model FieldJob {
   startsAt         DateTime
   durationMinutes  Int
   payPence         Int
-  travelPence      Int               @default(0)
+  travelPence      Int                    @default(0)
   /// From here to instructions: only for the engineer who holds the job.
   customerName     String
   siteAddress      String
@@ -2690,9 +2691,9 @@ model FieldJob {
   engineerId       String?
   engineerName     String?
   createdById      String
-  createdAt        DateTime          @default(now())
-  updatedAt        DateTime          @default(now()) @updatedAt
-  Engineer         EngineerProfile?  @relation(fields: [engineerId], references: [id], onDelete: SetNull)
+  createdAt        DateTime               @default(now())
+  updatedAt        DateTime               @default(now()) @updatedAt
+  Engineer         EngineerProfile?       @relation(fields: [engineerId], references: [id], onDelete: SetNull)
   Skill            FieldJobSkill[]
   Offer            FieldJobOffer[]
   Event            FieldJobEvent[]
@@ -2700,6 +2701,7 @@ model FieldJob {
   Earning          FieldJobEarning[]
   Photo            FieldJobPhoto[]
   Expense          FieldJobExpense[]
+  Conversation     EngineerConversation[]
 
   @@index([status, startsAt])
   @@index([engineerId, status])
@@ -2884,6 +2886,47 @@ model FieldJobExpense {
   @@index([jobId, createdAt])
   @@index([profileId])
   @@index([status, createdAt])
+  @@schema("public")
+}
+
+/// What an engineer and CYVRIX have said to each other: one general
+/// conversation (no job), and one for each job. Goes with the engineer's account.
+/// A partial unique index keeps the general one single.
+model EngineerConversation {
+  id            String            @id
+  profileId     String
+  jobId         String?
+  lastMessageAt DateTime          @default(now())
+  /// Since when the engineer has been waiting for an answer, or null.
+  waitingSince  DateTime?
+  urgent        Boolean           @default(false)
+  createdAt     DateTime          @default(now())
+  Profile       EngineerProfile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  Job           FieldJob?         @relation(fields: [jobId], references: [id], onDelete: Restrict)
+  Message       EngineerMessage[]
+
+  @@unique([profileId, jobId])
+  @@index([jobId])
+  @@index([waitingSince])
+  @@index([lastMessageAt])
+  @@schema("public")
+}
+
+/// Never altered or deleted on its own (trigger).
+model EngineerMessage {
+  /// Made by the sender's browser, so sending it twice makes one message.
+  id             String               @id
+  conversationId String
+  fromStaff      Boolean
+  authorId       String
+  body           String
+  urgent         Boolean              @default(false)
+  createdAt      DateTime             @default(now())
+  /// When the other side first had it on screen.
+  readAt         DateTime?
+  Conversation   EngineerConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId, createdAt])
   @@schema("public")
 }
 

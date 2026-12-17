@@ -136,6 +136,24 @@ job and its pay. Partners and rate cards can fill the same record later.
   themselves when the same engineer signs in again on the same phone, and never
   for a different one. An iPhone needs the app installed first. A phone whose
   engineer has not signed in on it for about 30 days is forgotten with its session.
+- **Messages are between an engineer and CYVRIX only** (17 December 2026). A job
+  can be discussed while its offer is open, and from accepting it onwards, even
+  after the engineer is off it, because pay or an expense may need settling. The
+  general conversation is open to anyone with a confirmed email address and an
+  open account, including when suspended or refused. Engineers see our side only as "CYVRIX"; administrators
+  see which of them wrote.
+- **A message cannot give the customer away early.** Until the engineer has the
+  job, one that names the customer, the contact, their number or the first line
+  of the address is refused, as in an offer. It cannot catch every hint.
+- **One email for each unread batch.** More messages send nothing until the first
+  is read or 12 hours pass. A message about a job goes to whoever created it, a
+  general one to whoever last wrote to that engineer, or to every administrator.
+- **Urgent is for an engineer with the job in hand**, and tells every
+  administrator at once. It is not an emergency line: the page says to call 999.
+- **New messages appear within about 20 seconds while a page is open.** It asks
+  again rather than holding a connection open, because the database has few to spare.
+- **Not built:** files in messages (photos and receipts go on the job), notes
+  only staff can see, messages with partners, and deleting one message.
 - **Job emails carry no customer, address or amount**, nor the reasons and
   messages people type, which might name one. Those are read in the app. Staff updates go to
   whoever created the job.
@@ -153,6 +171,8 @@ job and its pay. Partners and rate cards can fill the same record later.
 | Job offer | An offer is made | The offer has ended before it is sent |
 | Job updates to the engineer | Taken off, site changed, report sent back or approved, cancelled, expense approved or refused, payment recorded | The job has moved on |
 | Job updates to staff | Accepted, declined, given up, on hold, report sent, expense claimed | The person no longer manages jobs |
+| New message, to the engineer | An administrator writes, and nothing from us is already waiting unread | It has been read in the app, or the engineer can no longer discuss the job |
+| New message, to staff | An engineer writes, and nothing from them is already waiting unread. An urgent one is sent even so, but at most every 10 minutes while unread | It has been read |
 | "You already have an account" | Someone registers with a used address | At most one a day |
 
 Each is a row written with the event that owes it, so a mail outage loses
@@ -161,8 +181,8 @@ retries (5 minutes, 30 minutes, 2 hours, 12 hours, then daily, six tries) go whe
 the next email is sent or the daily job runs. A run that dies mid-send is marked
 failed, not repeated. "Sent" means the mail provider accepted it.
 
-**Phone notifications** go with three of these: job offers, job updates to the
-engineer and status changes. Each is its own row in the same table, written only
+**Phone notifications** go with four of these: job offers, job updates to the
+engineer, messages to the engineer and status changes. Each is its own row in the same table, written only
 if the engineer has a phone turned on at that moment. It is tried once, because a
 phone should not buzz about old news and the email carries the same message.
 It goes before any emails waiting, and whether or not email is working.
@@ -177,7 +197,7 @@ what the browser reports. A link click is never counted.
 | --- | --- | --- |
 | 0 | Assessment, security model, plan | Done: this document |
 | 1 | Recruitment pages, registration, profile, documents, approval, invitation | Built, switched off except the public `/engineer-network` page and the admin. Not built: agreements (stage 9), references, interview scheduling, phone verification, photo uploads |
-| 2 | Engineer app | Part built with Phase 1: identity, install page, home, application, availability, jobs, earnings, notifications. Not built: calendar exceptions and leave, choosing which notifications to get |
+| 2 | Engineer app | Part built with Phase 1: identity, install page, home, application, availability, jobs, messages, earnings, notifications. Not built: calendar exceptions and leave, choosing which notifications to get |
 | 3 | Partner portal | Not started |
 | 4 | Service catalogue, rate cards, quotations, margins | Not started. The skills catalogue exists |
 | 5 | Matching, dispatch, offers, SLA | Part built: eligibility rules, offers by hand, safe acceptance, clash checks. Not built: scoring, maps and distance, automatic offers, several engineers on a job, SLA timers |

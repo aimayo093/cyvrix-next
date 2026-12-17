@@ -29,12 +29,13 @@ import {
   deletionDue,
 } from "../lib/field-services/core";
 import {
-  checkStep, durationText, eligibilityProblems, eventText, expenseLabel, expenseProblem, JOB_STATUSES, jobReference, jobStatusLabel, londonInput, londonMonthStart, londonToUtc, money, nextSteps, offerExpiry, offerIsOpen,
+  checkStep, durationText, eligibilityProblems, eventText, expenseLabel, expenseProblem, JOB_STATUSES, jobNumberOf, jobReference, jobStatusLabel, londonInput, londonMonthStart, londonToUtc, money, nextSteps, offerExpiry, offerIsOpen,
   overlaps, partPaymentProblem, PHOTO_STATUSES, photoStageLabel, reportProblems, scheduleNotes, tellsEngineer, tellsStaff, type ReportInput,
 } from "../lib/field-services/jobs-core";
 import { preparePhoto } from "../lib/field-services/photo-image";
-import { accountExistsEmail, EMAILED_STATUSES, installReminderEmail, jobOfferEmail, jobStaffEmail, jobUpdateEmail, statusEmail, welcomeEmail } from "../lib/field-services/emails";
-import { offerPush, outboxLabel, pushEndpointAllowed, pushKeys, pushKindFor, pushOf, statusPush, updatePush, welcomePush } from "../lib/field-services/push-core";
+import { accountExistsEmail, EMAILED_STATUSES, installReminderEmail, jobOfferEmail, jobStaffEmail, jobUpdateEmail, messageEmail, messageStaffEmail, statusEmail, welcomeEmail } from "../lib/field-services/emails";
+import { canBeUrgent, canDiscuss, cleanMessage, lengthNote, messageProblem, staffThreadPath, threadPath, worthTelling } from "../lib/field-services/messages-core";
+import { messagePush, offerPush, outboxLabel, pushEndpointAllowed, pushKeys, pushKindFor, pushOf, statusPush, updatePush, welcomePush } from "../lib/field-services/push-core";
 import { fieldServicesEnabled, installRemindersEnabled, privacyNoticeCoversEngineers } from "../lib/field-services/switch";
 import { claimFindings } from "../lib/claim-rules";
 import { canReviewEngineers, homePathFor, isAdminRole } from "../lib/roles";
@@ -352,6 +353,27 @@ console.log("\n  Service worker");
   check("tapping opens the job, or goes to it if open, and leaves a half-written report alone", [opened, focused], [[`${site}/engineer-app/jobs/1`], 10]);
   const offline = fs.readFileSync("public/engineer-app/offline.html", "utf8");
   check("the offline page needs nothing else from the network", [...offline.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1]), ["/engineer-app/icon-192.png", "/engineer-app"]);
+}
+
+console.log("\n  Messages");
+{
+  const now = new Date("2026-12-17T12:00:00Z");
+  const soon = new Date(now.getTime() + 3_600_000), past = new Date(now.getTime() - 1);
+  const ask = (status: string, expiresAt = soon) => canDiscuss([{ status, expiresAt }], now);
+  check("a job can be discussed while offered and from accepting it on", [ask("open"), ask("accepted", past), ask("released", past), ask("open", past), ask("declined"), ask("closed"), ask("withdrawn"), canDiscuss([], now)], [true, true, true, false, false, false, false, false]);
+  check("a typed reference finds its job", ["CYV-FS-10001", " cyv-fs-10042 ", "10001", "10000", "1", "parking"].map(jobNumberOf), [1, 42, 1, null, null, null]);
+  check("urgent is for someone with the job in hand", [canBeUrgent({ engineerId: "a", status: "on_site" }, "a"), canBeUrgent({ engineerId: "b", status: "on_site" }, "a"), canBeUrgent({ engineerId: "a", status: "completed" }, "a"), canBeUrgent(null, "a")], [true, false, false, false]);
+  check("a message must say something, and fit", [messageProblem(" \n ") === null, messageProblem("Hi"), messageProblem("x".repeat(2000)), messageProblem("x".repeat(2001)) === null, messageProblem("👍".repeat(2000))], [false, null, null, false, null]);
+  check("the count is of what would be sent", ["hello", "x".repeat(1801), "x".repeat(2005), "x".repeat(1500) + " ".repeat(900), "👍".repeat(1900), "x".repeat(20_001)].map(lengthNote), [null, "199 characters left", "5 characters too long", null, "100 characters left", "Far too long. Send it in parts."]);
+  check("line breaks stay, other control characters go", [cleanMessage("  one\r\ntwo\u0000\tthree\u0085four \n"), cleanMessage(null)], ["one\ntwo three four", ""]);
+  check("a message is refused, never cut short", messageProblem(cleanMessage("start" + " ".repeat(30_000) + "end")) === null, false);
+  const ago = (minutes: number, urgent = false) => [{ createdAt: new Date(now.getTime() - minutes * 60_000), urgent }];
+  check("one email while unread, then another after 12 hours", [worthTelling([], false, now), worthTelling(ago(5), false, now), worthTelling(ago(12 * 60 + 1), false, now)], [true, false, true]);
+  check("an urgent one is told even so, but not again within ten minutes", [worthTelling(ago(5), true, now), worthTelling(ago(5, true), true, now), worthTelling(ago(11, true), true, now)], [true, false, true]);
+  const mail = [messageEmail({ name: "Sam", site: "https://cyvrix.co.uk", path: threadPath("j"), reference: "CYV-FS-10001" }), messageEmail({ name: null, site: "https://cyvrix.co.uk", path: threadPath(null), reference: null }), messageStaffEmail({ site: "https://cyvrix.co.uk", path: staffThreadPath("p", "j"), reference: "CYV-FS-10001", engineer: "<b>Sam</b>", urgent: true })];
+  check("the emails lead to the right conversation", mail.map((m) => m.text.match(/https:\S+/)![0]), ["https://cyvrix.co.uk/engineer-app/messages/j", "https://cyvrix.co.uk/engineer-app/messages/general", "https://cyvrix.co.uk/admin/field-services/messages/p?job=j"]);
+  check("with no live markup or claims", [mail.some((m) => m.html.includes("<b>Sam")), claimFindings(mail.map((m) => m.text).join("\n"))], [false, []]);
+  check("the phone is told there is one, and nothing else", [pushKindFor("message"), pushKindFor("message_staff"), messagePush(threadPath(null))], ["push_message", null, { title: "New message", body: "CYVRIX has sent you a message. Open the app to read it.", path: "/engineer-app/messages/general" }]);
 }
 
 console.log(`\n  ${passed} passed, ${failed} failed\n`);
