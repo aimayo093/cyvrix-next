@@ -32,7 +32,9 @@ export async function preparePhoto(upload: Buffer): Promise<Picture | null> {
       .jpeg({ quality: 80 })
       .toBuffer({ resolveWithObject: true });
     return { buffer: data, sha256: crypto.createHash("sha256").update(data).digest("hex"), sizeBytes: data.length, width: info.width, height: info.height };
-  } catch {
+  } catch (error) {
+    // Usually a damaged file, but a fault of ours would look the same to the engineer.
+    console.error("[field-services] photo could not be processed", { error: error instanceof Error ? error.message.slice(0, 200) : "error" });
     return null;
   }
 }

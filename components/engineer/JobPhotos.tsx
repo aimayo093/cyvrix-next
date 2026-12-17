@@ -59,7 +59,7 @@ async function send(jobId: string, { file, stage, note }: Waiting): Promise<Sent
 }
 
 /** Adds photos to a job, and shows the ones that will go with the next report. */
-export function JobPhotos({ jobId, photos, onBusy }: { jobId: string; photos: ShownPhoto[]; onBusy?: (busy: boolean) => void }) {
+export function JobPhotos({ jobId, photos, onBusy, locked = false }: { jobId: string; photos: ShownPhoto[]; onBusy?: (busy: boolean) => void; /** While the report itself is being sent. */ locked?: boolean }) {
   const router = useRouter();
   const [refreshing, startRefresh] = React.useTransition();
   const [stage, setStage] = React.useState<string>("before");
@@ -69,7 +69,7 @@ export function JobPhotos({ jobId, photos, onBusy }: { jobId: string; photos: Sh
   const [unsent, setUnsent] = React.useState<Waiting[]>([]);
   const [removing, setRemoving] = React.useState<string | null>(null);
   const picker = React.useRef<HTMLInputElement>(null);
-  const busy = progress !== null || removing !== null;
+  const busy = progress !== null || removing !== null || locked;
   const room = MAX_PHOTOS - photos.length;
 
   async function add(list: Waiting[]) {

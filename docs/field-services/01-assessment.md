@@ -104,12 +104,15 @@ job and its pay. Partners and rate cards can fill the same record later.
   phone shrinks a picture and the server decodes it and saves it again as a plain
   JPEG. That drops the location and phone details, and anything attached to the
   file, so photos are not sent to the virus scanner. They can be added from
-  arriving until the report is sent, 20 to a report. Sending the report makes
+  arriving until the report is sent, and again if it is sent back, 20 to a report. Sending the report makes
   them part of it, and the database stops them changing.
 - **Photos show the customer's premises, so they follow the site's rules.** The
   engineer sees their own while they hold the job; afterwards, only how many
   there were. Someone who takes the job over does not see the last engineer's.
   Pictures are passed through the server on each request, with no link to share.
+- **Looking at a photo is not audited; adding and deleting one is.** Unlike a CV,
+  photos are part of the report and load with it, so a line for each would bury
+  the audit log without saying more than "opened the job".
 - **An administrator can delete a photo, with a reason**, for one that shows a
   person or a password. The file goes; the reason and who did it stay.
 - **The time shown is when we received a photo**, not when it was taken. Nothing

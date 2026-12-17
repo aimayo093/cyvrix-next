@@ -22,16 +22,11 @@ const CLOSED = no("Photos can be added from when you reach the site until you se
 const audit = (tx: Prisma.TransactionClient, userId: string, action: string, jobId: string, metadata: Record<string, string | boolean>) =>
   tx.auditLog.create({ data: { id: crypto.randomUUID(), userId, action: `field_job.${action}`, entityType: "FieldJob", entityId: jobId, metadata } });
 
-const waiting = (jobId: string, profileId: string) => ({ jobId, profileId, reportId: null, removedAt: null });
-
-async function roomFor(tx: Prisma.TransactionClient, job: { id: string; status: string }, profileId: string): Promise<Verdict> {
-  if (!PHOTO_STATUSES.includes(job.status)) return CLOSED;
-  if ((await tx.fieldJobPhoto.count({ where: waiting(job.id, profileId) })) >= MAX_PHOTOS) return no(`You can send up to ${MAX_PHOTOS} photos with a report. Remove one first.`);
-  return OK;
-}
-
-/** Asked before a file is read or stored. addPhoto asks again, under the job's lock. */
-export const mayAddPhoto = (userId: string, jobId: string) => onMyJob(userId, jobId, (tx, job, me) => roomFor(tx, job, me.id));
+/**
+ * Asked before a file is read or stored; addPhoto asks again. The limit waits
+ * until then, because the last photo sent twice is not one too many.
+ */
+export const mayAddPhoto = (userId: string, jobId: string) => onMyJob(userId, jobId, async (_tx, job) => (PHOTO_STATUSES.includes(job.status) ? OK : CLOSED));
 
 export type PhotoInput = Omit<Picture, "buffer"> & { id: string; storagePath: string; stage: PhotoStage; note: string | null };
 
@@ -45,8 +40,8 @@ export async function addPhoto(userId: string, jobId: string, photo: PhotoInput)
       duplicate = true;
       return OK;
     }
-    const room = await roomFor(tx, job, me.id);
-    if (!room.ok) return room;
+    const waiting = await tx.fieldJobPhoto.count({ where: { jobId, profileId: me.id, reportId: null, removedAt: null } });
+    if (waiting >= MAX_PHOTOS) return no(`You can send up to ${MAX_PHOTOS} photos with a report. Remove one first.`);
     await tx.fieldJobPhoto.create({ data: { ...photo, jobId, profileId: me.id, engineerName: job.engineerName ?? "" } });
     await audit(tx, userId, "photo_added", jobId, { photoId: photo.id });
     return OK;
@@ -56,7 +51,9 @@ export async function addPhoto(userId: string, jobId: string, photo: PhotoInput)
 
 /**
  * The file goes first, inside the transaction: if it cannot be deleted the photo
- * stays on the record, rather than leaving a file that nothing points at.
+ * stays on the record, rather than leaving a file that nothing points at. If
+ * the record then fails to save, removing it again finishes the job: deleting a
+ * file that has already gone counts as done.
  */
 async function drop(tx: Prisma.TransactionClient, photo: { id: string; storagePath: string }, by: string, reason: string | null, remove: typeof removeDocument): Promise<Verdict> {
   if (!(await remove(photo.storagePath, JOB_PHOTOS_BUCKET))) return no("The photo could not be deleted just now. Please try again.");

@@ -331,6 +331,8 @@ const photoJob = await make({ startsAt: new Date(Date.now() + 900 * HOUR) });
 
   const full = await Promise.all(Array.from({ length: MAX_PHOTOS + 2 }, () => photos.addPhoto(ann.userId, id, pic())));
   check("no more than the limit, however fast they arrive", [full.filter((r) => r.ok).length, (await mine())?.length], [MAX_PHOTOS, MAX_PHOTOS]);
+  const twentieth = await prisma.fieldJobPhoto.findFirstOrThrow({ where: { jobId: id, profileId: ann.id } });
+  check("at the limit, one sent twice is still recognised", [(await photos.mayAddPhoto(ann.userId, id)).ok, await photos.addPhoto(ann.userId, id, { ...pic(), sha256: twentieth.sha256 })], [true, { ok: true, duplicate: true }]);
   const [a, b, ...rest] = await prisma.fieldJobPhoto.findMany({ where: { jobId: id, profileId: ann.id }, orderBy: { createdAt: "asc" } });
   check("a file that cannot be deleted keeps its record", [(await photos.removeMyPhoto(ann.userId, id, a.id, async () => false)).ok, (await mine())?.includes(a.id)], [false, true]);
   check("taking one back deletes the file", [(await photos.removeMyPhoto(ann.userId, id, a.id, bin)).ok, gone, (await mine())?.includes(a.id), await photos.photoPathFor(admin, a.id)], [true, [a.storagePath], false, null]);
@@ -355,9 +357,13 @@ const photoJob = await make({ startsAt: new Date(Date.now() + 900 * HOUR) });
     await refused(() => prisma.fieldJobPhoto.update({ where: { id: left }, data: { note: "Something else" } }), /photo cannot be changed/),
     await refused(() => prisma.fieldJobPhoto.update({ where: { id: left }, data: { reportId: null } }), /photo cannot be changed/),
     await refused(() => prisma.fieldJobPhoto.update({ where: { id: b.id }, data: { removedAt: null, removedById: null } }), /photo cannot be changed/),
-    await refused(() => prisma.fieldJobPhoto.update({ where: { id: left }, data: { removedAt: new Date(), removedById: admin.id } }), /FieldJobPhoto_reason_check|23514/),
+    await refused(() => prisma.fieldJobPhoto.update({ where: { id: left }, data: { removedAt: new Date(), removedById: admin.id } }), /FieldJobPhoto_(reason|note)_check|23514/),
+    await refused(() => prisma.fieldJobPhoto.update({ where: { id: left }, data: { removedAt: new Date(), removedById: admin.id, removeReason: "  ", note: null } }), /FieldJobPhoto_reason_check|23514/),
+    await refused(() => prisma.fieldJobPhoto.update({ where: { id: left }, data: { removedAt: new Date(), removedById: admin.id, removeReason: "Shows a person" } }), /FieldJobPhoto_note_check|23514/),
+    await refused(() => prisma.fieldJobPhoto.update({ where: { id: bobs.id }, data: { reportId: first.id } }), /report on its own job/),
+    await refused(() => prisma.fieldJobPhoto.create({ data: { ...pic(), jobId: id, engineerName: "Ann", reportId: sent.id } }), /before its report is sent/),
     await refused(() => prisma.fieldJobPhoto.delete({ where: { id: left } }), /photo record cannot be deleted/),
-  ], [true, true, true, true, true, true]);
+  ], Array(10).fill(true));
   const last = await prisma.fieldJobReport.findFirstOrThrow({ where: { jobId: id, version: 2 } });
   await jobs.reviewReport(admin, id, last.id, true, "");
   const done = await views.jobForEngineer(ann, id);

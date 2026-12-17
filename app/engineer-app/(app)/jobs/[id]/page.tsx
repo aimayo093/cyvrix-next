@@ -237,7 +237,7 @@ function After({ shown }: { shown: Mine }) {
                     <Words title="How you checked it" text={r.testing} />
                     <Words title="Still to be done" text={r.outstanding} />
                     <Words title="Agreed on site with" text={r.acknowledgedBy} />
-                    <Words title="Photos" text={r._count.Photo ? `${r._count.Photo} sent${shown.photos.length ? "" : ". They can be seen here only while the job is open."}` : null} />
+                    <Words title="Photos" text={r._count.Photo ? `${r._count.Photo} sent${shown.held ? "" : ". They can be seen here only while the job is open."}` : null} />
                     {shown.photos.some((p) => p.reportId === r.id) && (
                       <ul className="grid grid-cols-2 gap-3 sm:grid-cols-3">
                         {shown.photos.filter((p) => p.reportId === r.id).map((p) => <li key={p.id}><Picture photo={p} /></li>)}

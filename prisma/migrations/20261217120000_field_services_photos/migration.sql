@@ -33,7 +33,9 @@ CREATE TABLE IF NOT EXISTS "public"."FieldJobPhoto" (
   CONSTRAINT "FieldJobPhoto_size_check" CHECK ("sizeBytes" > 0 AND "width" > 0 AND "height" > 0),
   CONSTRAINT "FieldJobPhoto_removed_check" CHECK (("removedAt" IS NULL) = ("removedById" IS NULL)),
   -- A photo that went with a report is only removed for a reason someone can read later.
-  CONSTRAINT "FieldJobPhoto_reason_check" CHECK ("removedAt" IS NULL OR "reportId" IS NULL OR "removeReason" IS NOT NULL)
+  CONSTRAINT "FieldJobPhoto_reason_check" CHECK ("removedAt" IS NULL OR "reportId" IS NULL OR ("removeReason" IS NOT NULL AND btrim("removeReason") <> '')),
+  -- What the engineer wrote goes with the picture.
+  CONSTRAINT "FieldJobPhoto_note_check" CHECK ("removedAt" IS NULL OR "note" IS NULL)
 );
 CREATE UNIQUE INDEX IF NOT EXISTS "FieldJobPhoto_storagePath_key" ON "public"."FieldJobPhoto" ("storagePath");
 -- Sent again after a lost connection: the same picture is kept once.
@@ -50,12 +52,22 @@ BEGIN
   IF TG_OP = 'DELETE' THEN
     RAISE EXCEPTION 'A photo record cannot be deleted.';
   END IF;
+  IF TG_OP = 'INSERT' THEN
+    IF NEW."reportId" IS NOT NULL THEN
+      RAISE EXCEPTION 'A photo is added before its report is sent.';
+    END IF;
+    RETURN NEW;
+  END IF;
+  IF NEW."reportId" IS NOT NULL AND OLD."reportId" IS NULL
+     AND NOT EXISTS (SELECT 1 FROM "public"."FieldJobReport" r WHERE r."id" = NEW."reportId" AND r."jobId" = NEW."jobId") THEN
+    RAISE EXCEPTION 'A photo can only go with a report on its own job.';
+  END IF;
   IF (NEW."profileId" IS DISTINCT FROM OLD."profileId" AND NEW."profileId" IS NOT NULL)
      OR (NEW."reportId" IS DISTINCT FROM OLD."reportId" AND (OLD."reportId" IS NOT NULL OR OLD."removedAt" IS NOT NULL))
      OR ROW(NEW."id", NEW."jobId", NEW."engineerName", NEW."stage", NEW."storagePath", NEW."sha256", NEW."sizeBytes", NEW."width", NEW."height", NEW."createdAt")
         IS DISTINCT FROM
         ROW(OLD."id", OLD."jobId", OLD."engineerName", OLD."stage", OLD."storagePath", OLD."sha256", OLD."sizeBytes", OLD."width", OLD."height", OLD."createdAt")
-     -- The note goes with the picture, and only then.
+     -- The note is cleared when the picture is removed, and only then.
      OR (NEW."note" IS DISTINCT FROM OLD."note" AND NOT (NEW."note" IS NULL AND OLD."removedAt" IS NULL AND NEW."removedAt" IS NOT NULL))
      OR (OLD."removedAt" IS NOT NULL AND ROW(NEW."removedAt", NEW."removedById", NEW."removeReason")
          IS DISTINCT FROM ROW(OLD."removedAt", OLD."removedById", OLD."removeReason")) THEN
@@ -65,7 +77,7 @@ BEGIN
 END
 $$;
 DROP TRIGGER IF EXISTS "FieldJobPhoto_guard" ON "public"."FieldJobPhoto";
-CREATE TRIGGER "FieldJobPhoto_guard" BEFORE UPDATE OR DELETE ON "public"."FieldJobPhoto"
+CREATE TRIGGER "FieldJobPhoto_guard" BEFORE INSERT OR UPDATE OR DELETE ON "public"."FieldJobPhoto"
   FOR EACH ROW EXECUTE FUNCTION "public"."field_job_photo_guard"();
 
 -- Server only.

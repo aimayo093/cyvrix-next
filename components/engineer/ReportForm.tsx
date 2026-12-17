@@ -44,7 +44,7 @@ export function ReportForm({ jobId, initial, photos }: { jobId: string; initial:
 
   return (
     <div className="space-y-4">
-      <JobPhotos jobId={jobId} photos={photos} onBusy={setSendingPhotos} />
+      <JobPhotos jobId={jobId} photos={photos} onBusy={setSendingPhotos} locked={pending} />
       <form action={submit} className={`${cardClass} space-y-5`}>
         <input type="hidden" name="jobId" value={jobId} />
         {state.error && <p ref={error} role="alert" tabIndex={-1} className="rounded-xl border border-rose-400/25 bg-rose-400/10 p-4 text-base font-semibold leading-relaxed text-rose-200">{state.error}</p>}

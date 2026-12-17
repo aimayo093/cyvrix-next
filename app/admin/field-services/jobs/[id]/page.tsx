@@ -72,6 +72,8 @@ async function Content({ params, searchParams }: Props) {
   const held = HELD_STATUSES.includes(status);
   const over = status === "completed" || status === "cancelled";
   const waiting = job.Report.find((r) => r.status === "submitted");
+  // With those an administrator removed, for the reason. One the engineer took back before sending is left out.
+  const unsent = job.Photo.filter((p) => !p.reportId && (!p.removedAt || p.removeReason));
   const holder = job.Offer.find((o) => o.status === "accepted")?.Profile;
 
   return (
@@ -104,13 +106,13 @@ async function Content({ params, searchParams }: Props) {
           {job.Report.filter((r) => r.id !== waiting?.id).map((r) => (
             <section key={r.id} className={`${card} space-y-4`}><Report r={r} photos={job.Photo.filter((p) => p.reportId === r.id)} /></section>
           ))}
-          {job.Photo.some((p) => !p.reportId && !p.removedAt) && (
+          {unsent.length > 0 && (
             <section className={`${card} space-y-4`}>
               <div>
                 <h2 className={h2}>Photos not sent with a report</h2>
                 <p className="mt-1 text-sm text-slate-600">{held ? "Added during the visit. They go with the next report from the engineer who took them." : "Added during a visit that ended without a report."}</p>
               </div>
-              <Photos photos={job.Photo.filter((p) => !p.reportId && !p.removedAt)} named />
+              <Photos photos={unsent} named />
             </section>
           )}
           <History job={job} />
