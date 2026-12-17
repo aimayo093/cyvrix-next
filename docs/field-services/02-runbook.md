@@ -9,8 +9,10 @@
    `20261218090000_field_services_partners_commercial`,
    `20261218100000_field_services_partner_rework`,
    `20261218120000_field_services_dispatch_sla`,
-   `20261218140000_field_services_report_forms` and
-   `20261218160000_field_services_customer_invoices`
+   `20261218140000_field_services_report_forms`,
+   `20261218160000_field_services_customer_invoices`,
+   `20261218180000_field_services_leave_notification_prefs` and
+   `20261218190000_field_services_invoice_sequence_access`
    (dry run first, then apply, with the founder's approval, as for every production
    migration). Apply each **before** deploying the code that uses it, and do not
    promote a branch in Vercel: Admin → Field services and the daily job read the

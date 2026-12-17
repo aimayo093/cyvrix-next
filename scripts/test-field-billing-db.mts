@@ -210,6 +210,12 @@ console.log("\n  Server-only tables");
       AND c.relname IN ('CustomerInvoice','CustomerInvoiceLine','CustomerInvoicePayment','CustomerInvoiceDispute','CustomerInvoiceEvent')
       AND (NOT c.relrowsecurity OR has_table_privilege('anon', c.oid, 'SELECT') OR has_table_privilege('authenticated', c.oid, 'SELECT'))`;
   check("customer billing tables are server-only", publicTables, []);
+  const publicCounters = await prisma.$queryRaw<{ s: string }[]>`
+    SELECT c.relname AS s FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'public' AND c.relkind = 'S'
+      AND c.relname IN ('FieldJob_number_seq','PartnerWorkOrder_number_seq','CustomerInvoice_number_seq')
+      AND (has_sequence_privilege('anon', c.oid, 'USAGE, SELECT, UPDATE') OR has_sequence_privilege('authenticated', c.oid, 'USAGE, SELECT, UPDATE'))`;
+  check("job, work order and invoice number counters are server-only", publicCounters, []);
   const event = await prisma.customerInvoiceEvent.findFirstOrThrow({ where: { invoiceId } });
   check("invoice history rows are append-only", await refused(() => prisma.customerInvoiceEvent.update({ where: { id: event.id }, data: { note: "Changed" } }), /cannot be changed/), true);
 }
