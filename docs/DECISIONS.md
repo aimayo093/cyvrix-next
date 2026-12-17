@@ -1150,7 +1150,12 @@ specification. Full reasoning, coverage and what is missing:
   excludes VAT; below the minimum margin only the founder can approve with a
   written reason, and legally due engineer pay is never blocked. Partner
   registration stays closed until the published privacy policy covers partner
-  organisations and their people. Full reasoning:
+  organisations and their people. Quotation prices are visible only to partner
+  organisation administrators and finance users. A partner rework request after
+  completion reopens the linked field job for a new report without removing or
+  duplicating any recorded payment. Draft job edits that affect pay, time or
+  location re-check rate-card provenance and minimum margin, and offering
+  re-checks the snapshot. Full reasoning:
   `docs/field-services/01-assessment.md`, section 3b.
 
 - **Matching, dispatch and SLA are deterministic and explainable** (18 December

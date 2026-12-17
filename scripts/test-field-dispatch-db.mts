@@ -170,7 +170,7 @@ console.log("\n  SLA policies, snapshots and pauses");
   const resumed = await jobs.moveJob(alex.userId, draft.id, "in_progress", "");
   const resumedRow = await prisma.fieldJobSla.findUniqueOrThrow({ where: { jobId: draft.id } });
   const shifted = resumedRow.resolveDueAt.getTime() - beforeHold.resolveDueAt.getTime();
-  check("resuming shifts outstanding deadlines by the paused time", [reason(resumed), resumedRow.pausedAt, shifted >= HOUR && shifted < HOUR + 60_000], ["ok", null, true]);
+  check("resuming shifts only outstanding deadlines by the paused time", [reason(resumed), resumedRow.pausedAt, shifted >= HOUR && shifted < HOUR + 60_000, resumedRow.acceptDueAt.getTime() - beforeHold.acceptDueAt.getTime(), resumedRow.arriveDueAt.getTime() - beforeHold.arriveDueAt.getTime()], ["ok", null, true, 0, 0]);
 
   // Auto-apply on job creation from a partner work order.
   const org = await prisma.partnerOrganisation.create({ data: { id: crypto.randomUUID(), name: `Dispatch Partner ${run}`, registeredAddress: "1 Partner Road, Cardiff, CF10 1AA", country: "GB" } });
@@ -197,6 +197,15 @@ console.log("\n  SLA policies, snapshots and pauses");
   if (madeJob.ok) {
     const auto = await prisma.fieldJobSla.findUniqueOrThrow({ where: { jobId: madeJob.id } });
     check("the auto-applied snapshot uses the service-level policy", auto.policyName, "Next business day");
+    const offered = await jobs.offerJob(admin, madeJob.id, [blair.id], 24);
+    const accepted = await jobs.acceptOffer(blair.userId, madeJob.id);
+    for (const to of ["en_route", "on_site", "in_progress"]) { const m = await jobs.moveJob(blair.userId, madeJob.id, to, ""); if (!m.ok) throw new Error(m.reason); }
+    const onHold = await jobs.moveJob(blair.userId, madeJob.id, "on_hold", "Waiting for customer access.");
+    const heldRow = await prisma.fieldJobSla.findUniqueOrThrow({ where: { jobId: madeJob.id } });
+    await prisma.fieldJobSla.update({ where: { jobId: madeJob.id }, data: { pausedAt: new Date(heldRow.pausedAt!.getTime() - HOUR) } });
+    const released = await jobs.releaseJob(admin, madeJob.id, "Engineer unavailable, reassigning the visit.", 0);
+    const afterRelease = await prisma.fieldJobSla.findUniqueOrThrow({ where: { jobId: madeJob.id } });
+    check("releasing an on-hold job resumes its SLA clock", [reason(offered), reason(accepted), reason(onHold), reason(released), afterRelease.pausedAt, afterRelease.resolveDueAt.getTime() - heldRow.resolveDueAt.getTime() >= HOUR], ["ok", "ok", "ok", "ok", null, true]);
   }
   check("SLA snapshots cannot be deleted", await refused(() => prisma.fieldJobSla.delete({ where: { jobId: draft.id } }), /cannot be deleted/), true);
   const openTables = await prisma.$queryRaw<{ t: string }[]>`

@@ -109,6 +109,7 @@ console.log("\n  SLA policies and business calendar");
   check("holiday dates are skipped", addBusinessMinutes(new Date("2026-12-24T17:30:00Z"), 60, { ...basePolicy, holidays: ["2026-12-25", "2026-12-28"] }).toISOString(), "2026-12-29T08:30:00.000Z");
   check("zero minutes stays at the start moment", addBusinessMinutes(new Date("2026-12-21T09:15:00Z"), 0, basePolicy).toISOString(), "2026-12-21T09:15:00.000Z");
   check("a summer BST day keeps UK wall-clock hours", addBusinessMinutes(new Date("2026-07-01T08:30:00Z"), 60, basePolicy).toISOString(), "2026-07-01T09:30:00.000Z");
+  check("nonexistent clock-change working hours move to the first valid minute instead of the epoch", addBusinessMinutes(new Date("2027-03-27T12:00:00Z"), 60, { ...basePolicy, workingDays: ["sun"], startTime: "01:30", endTime: "18:00" }).toISOString(), "2027-03-28T02:00:00.000Z");
 
   const deadlines = slaDeadlines({ createdAt: new Date("2026-12-21T09:00:00Z"), startsAt: new Date("2026-12-22T09:00:00Z") }, basePolicy);
   check("deadlines are calculated from creation for acknowledgement/acceptance and start for arrival/restoration/resolution", [

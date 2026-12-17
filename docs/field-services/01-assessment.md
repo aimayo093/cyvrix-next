@@ -207,7 +207,10 @@ job and its pay. Partners and rate cards can fill the same record later.
   carries its commercial and customer-facing lifecycle; when an administrator
   creates a field job, the job's operational status is mirrored back onto the
   work order. This keeps one source of truth for operational transitions while
-  preserving partner-facing status and history.
+  preserving partner-facing status and history. If a partner asks for rework
+  after completion, the linked field job is reopened to `rework_required` so
+  the engineer can send a new report; any payment already recorded stays as it
+  is and a second approval does not create a duplicate payment obligation.
 - **White-label is configuration, not impersonation.** Brand name, report
   template, contact rules, on-site identification, escalation and
   confidentiality are recorded on the partner organisation and shown to the

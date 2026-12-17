@@ -68,6 +68,25 @@ function addDays(date: string, n: number): string {
 const timeMinutes = (t: string) => Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5));
 
 /**
+ * Resolve a UK wall-clock date and time to a UTC instant. During the spring
+ * clock change some local times do not exist (for example 01:30 on 28 March
+ * 2027); a nonexistent opening/closing time is moved forward to the first
+ * valid local minute after the skipped hour.
+ */
+function ukLocal(date: string, time: string): Date {
+  const direct = londonToUtc(`${date}T${time}`);
+  if (direct) return direct;
+  const startMin = timeMinutes(time);
+  for (let step = 1; step <= 180 && startMin + step < 24 * 60; step += 1) {
+    const total = startMin + step;
+    const candidate = `${String(Math.floor(total / 60)).padStart(2, "0")}:${String(total % 60).padStart(2, "0")}`;
+    const resolved = londonToUtc(`${date}T${candidate}`);
+    if (resolved) return resolved;
+  }
+  return londonToUtc(`${date}T12:00`)!;
+}
+
+/**
  * Add whole business minutes to a moment in London. Business days and hours are
  * interpreted as wall-clock time on the UK day, including BST/GMT changes.
  */
@@ -80,27 +99,27 @@ export function addBusinessMinutes(start: Date, minutes: number, cal: SlaCalenda
   for (let guard = 0; guard < 5000 && remaining > 0; guard += 1) {
     const p = londonParts(cursor);
     if (!cal.workingDays.includes(p.day) || cal.holidays.includes(p.date)) {
-      cursor = londonToUtc(`${addDays(p.date, 1)}T${cal.startTime}`)!;
+      cursor = ukLocal(addDays(p.date, 1), cal.startTime);
       continue;
     }
-    const open = londonToUtc(`${p.date}T${cal.startTime}`)!;
-    const close = londonToUtc(`${p.date}T${cal.endTime}`)!;
+    const open = ukLocal(p.date, cal.startTime);
+    const close = ukLocal(p.date, cal.endTime);
     if (cursor < open) cursor = open;
     if (cursor >= close) {
-      cursor = londonToUtc(`${addDays(p.date, 1)}T${cal.startTime}`)!;
+      cursor = ukLocal(addDays(p.date, 1), cal.startTime);
       continue;
     }
     const currentMin = timeMinutes(p.time);
     if (currentMin < openMin) { cursor = open; continue; }
     if (currentMin >= closeMin) {
-      cursor = londonToUtc(`${addDays(p.date, 1)}T${cal.startTime}`)!;
+      cursor = ukLocal(addDays(p.date, 1), cal.startTime);
       continue;
     }
     const availableMs = close.getTime() - cursor.getTime();
     const needMs = remaining * 60_000;
     if (needMs <= availableMs) return new Date(cursor.getTime() + needMs);
     remaining -= Math.floor(availableMs / 60_000);
-    cursor = londonToUtc(`${addDays(p.date, 1)}T${cal.startTime}`)!;
+    cursor = ukLocal(addDays(p.date, 1), cal.startTime);
   }
   return cursor;
 }

@@ -144,12 +144,19 @@ export async function resumeSlaTx(tx: Tx, jobId: string, now: Date) {
   if (!row?.pausedAt) return;
   const pauseMs = Math.max(0, now.getTime() - row.pausedAt.getTime());
   if (pauseMs === 0) { await tx.fieldJobSla.update({ where: { jobId }, data: { pausedAt: null } }); return; }
+  const events = await tx.fieldJobEvent.findMany({ where: { jobId }, orderBy: { createdAt: "asc" }, select: { kind: true, toStatus: true, createdAt: true } });
+  const met = milestonesFromEvents(events);
   const shift = (d: Date) => new Date(d.getTime() + pauseMs);
+  const shiftIfOpen = (d: Date, metAt: Date | null) => (metAt ? d : shift(d));
   await tx.fieldJobSla.update({
     where: { jobId },
     data: {
-      acknowledgeDueAt: shift(row.acknowledgeDueAt), acceptDueAt: shift(row.acceptDueAt), arriveDueAt: shift(row.arriveDueAt),
-      restoreDueAt: shift(row.restoreDueAt), resolveDueAt: shift(row.resolveDueAt), pausedAt: null,
+      acknowledgeDueAt: shiftIfOpen(row.acknowledgeDueAt, met.acknowledgedAt),
+      acceptDueAt: shiftIfOpen(row.acceptDueAt, met.acceptedAt),
+      arriveDueAt: shiftIfOpen(row.arriveDueAt, met.arrivedAt),
+      restoreDueAt: shiftIfOpen(row.restoreDueAt, met.restoredAt),
+      resolveDueAt: shiftIfOpen(row.resolveDueAt, met.resolvedAt),
+      pausedAt: null,
     },
   });
 }
