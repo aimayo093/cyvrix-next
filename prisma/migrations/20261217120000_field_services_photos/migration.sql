@@ -31,7 +31,7 @@ CREATE TABLE IF NOT EXISTS "public"."FieldJobPhoto" (
   CONSTRAINT "FieldJobPhoto_profileId_fkey" FOREIGN KEY ("profileId") REFERENCES "public"."EngineerProfile" ("id") ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT "FieldJobPhoto_stage_check" CHECK ("stage" IN ('before', 'after', 'detail')),
   CONSTRAINT "FieldJobPhoto_size_check" CHECK ("sizeBytes" > 0 AND "width" > 0 AND "height" > 0),
-  CONSTRAINT "FieldJobPhoto_removed_check" CHECK (("removedAt" IS NULL) = ("removedById" IS NULL)),
+  CONSTRAINT "FieldJobPhoto_removed_check" CHECK (("removedAt" IS NULL) = ("removedById" IS NULL) AND ("removedAt" IS NOT NULL OR "removeReason" IS NULL)),
   -- A photo that went with a report is only removed for a reason someone can read later.
   CONSTRAINT "FieldJobPhoto_reason_check" CHECK ("removedAt" IS NULL OR "reportId" IS NULL OR ("removeReason" IS NOT NULL AND btrim("removeReason") <> '')),
   -- What the engineer wrote goes with the picture.

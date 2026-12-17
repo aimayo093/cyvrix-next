@@ -110,7 +110,7 @@ async function Content({ params, searchParams }: Props) {
             <section className={`${card} space-y-4`}>
               <div>
                 <h2 className={h2}>Photos not sent with a report</h2>
-                <p className="mt-1 text-sm text-slate-600">{held ? "Added during the visit. They go with the next report from the engineer who took them." : "Added during a visit that ended without a report."}</p>
+                <p className="mt-1 text-sm text-slate-600">{held ? "Added during the visit. Any still here go with the next report from the engineer who took them." : "Added during a visit that ended without a report."}</p>
               </div>
               <Photos photos={unsent} named />
             </section>

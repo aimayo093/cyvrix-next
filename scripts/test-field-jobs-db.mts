@@ -360,10 +360,11 @@ const photoJob = await make({ startsAt: new Date(Date.now() + 900 * HOUR) });
     await refused(() => prisma.fieldJobPhoto.update({ where: { id: left }, data: { removedAt: new Date(), removedById: admin.id } }), /FieldJobPhoto_(reason|note)_check|23514/),
     await refused(() => prisma.fieldJobPhoto.update({ where: { id: left }, data: { removedAt: new Date(), removedById: admin.id, removeReason: "  ", note: null } }), /FieldJobPhoto_reason_check|23514/),
     await refused(() => prisma.fieldJobPhoto.update({ where: { id: left }, data: { removedAt: new Date(), removedById: admin.id, removeReason: "Shows a person" } }), /FieldJobPhoto_note_check|23514/),
+    await refused(() => prisma.fieldJobPhoto.update({ where: { id: left }, data: { removeReason: "Shows a person" } }), /FieldJobPhoto_removed_check|23514/),
     await refused(() => prisma.fieldJobPhoto.update({ where: { id: bobs.id }, data: { reportId: first.id } }), /report on its own job/),
     await refused(() => prisma.fieldJobPhoto.create({ data: { ...pic(), jobId: id, engineerName: "Ann", reportId: sent.id } }), /before its report is sent/),
     await refused(() => prisma.fieldJobPhoto.delete({ where: { id: left } }), /photo record cannot be deleted/),
-  ], Array(10).fill(true));
+  ], Array(11).fill(true));
   const last = await prisma.fieldJobReport.findFirstOrThrow({ where: { jobId: id, version: 2 } });
   await jobs.reviewReport(admin, id, last.id, true, "");
   const done = await views.jobForEngineer(ann, id);
