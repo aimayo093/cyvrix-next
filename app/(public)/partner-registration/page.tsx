@@ -1,3 +1,4 @@
+import * as React from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
@@ -11,10 +12,7 @@ export const metadata: Metadata = {
   alternates: { canonical: "/partner-registration" },
 };
 
-export default async function PartnerRegistrationPage() {
-  await connection();
-  const policy = await prisma.legalPage.findUnique({ where: { slug: "privacy-policy" }, select: { status: true, body: true } }).catch(() => null);
-  const open = fieldServicesEnabled() && privacyNoticeCoversPartners(policy);
+export default function PartnerRegistrationPage() {
   return (
     <div className="bg-slate-50">
       <section className="bg-[#041635] pb-16 pt-28 text-white md:pt-36">
@@ -27,15 +25,23 @@ export default async function PartnerRegistrationPage() {
         </div>
       </section>
       <section className="mx-auto max-w-4xl px-5 py-10 lg:px-8">
-        {open ? (
-          <PartnerApplicationForm />
-        ) : (
-          <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm leading-relaxed text-amber-900">
-            <h2 className="font-outfit text-xl font-black text-[#041635]">Registration is not open yet</h2>
-            <p className="mt-2">Partner registration opens when CYVRIX field services is switched on and the published privacy policy covers partner organisations and their people. You can read how joining works on the <Link href="/engineer-network" className="font-bold underline">engineer network page</Link>, or <Link href="/contact" className="font-bold underline">contact us</Link>.</p>
-          </div>
-        )}
+        <React.Suspense fallback={<p className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">Checking whether registration is open...</p>}>
+          <RegistrationArea />
+        </React.Suspense>
       </section>
+    </div>
+  );
+}
+
+async function RegistrationArea() {
+  await connection();
+  const policy = await prisma.legalPage.findUnique({ where: { slug: "privacy-policy" }, select: { status: true, body: true } }).catch(() => null);
+  const open = fieldServicesEnabled() && privacyNoticeCoversPartners(policy);
+  if (open) return <PartnerApplicationForm />;
+  return (
+    <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm leading-relaxed text-amber-900">
+      <h2 className="font-outfit text-xl font-black text-[#041635]">Registration is not open yet</h2>
+      <p className="mt-2">Partner registration opens when CYVRIX field services is switched on and the published privacy policy covers partner organisations and their people. You can read how joining works on the <Link href="/engineer-network" className="font-bold underline">engineer network page</Link>, or <Link href="/contact" className="font-bold underline">contact us</Link>.</p>
     </div>
   );
 }
