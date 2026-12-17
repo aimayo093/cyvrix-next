@@ -29,11 +29,12 @@ import {
   deletionDue,
 } from "../lib/field-services/core";
 import {
-  checkStep, durationText, eligibilityProblems, eventText, JOB_STATUSES, jobReference, jobStatusLabel, londonInput, londonMonthStart, londonToUtc, money, nextSteps, offerExpiry, offerIsOpen,
+  checkStep, durationText, eligibilityProblems, eventText, expenseLabel, expenseProblem, JOB_STATUSES, jobReference, jobStatusLabel, londonInput, londonMonthStart, londonToUtc, money, nextSteps, offerExpiry, offerIsOpen,
   overlaps, partPaymentProblem, PHOTO_STATUSES, photoStageLabel, reportProblems, scheduleNotes, tellsEngineer, tellsStaff, type ReportInput,
 } from "../lib/field-services/jobs-core";
 import { preparePhoto } from "../lib/field-services/photo-image";
 import { accountExistsEmail, EMAILED_STATUSES, installReminderEmail, jobOfferEmail, jobStaffEmail, jobUpdateEmail, statusEmail, welcomeEmail } from "../lib/field-services/emails";
+import { offerPush, outboxLabel, pushEndpointAllowed, pushKeys, pushKindFor, pushOf, statusPush, updatePush, welcomePush } from "../lib/field-services/push-core";
 import { fieldServicesEnabled, installRemindersEnabled, privacyNoticeCoversEngineers } from "../lib/field-services/switch";
 import { claimFindings } from "../lib/claim-rules";
 import { canReviewEngineers, homePathFor, isAdminRole } from "../lib/roles";
@@ -195,8 +196,8 @@ console.log("\n  Jobs");
   check("part payment is never more than agreed", [0, 17000, 17001, -1, 1.5].map((p) => partPaymentProblem(p, 17000) === null), [true, true, false, false, false]);
 
   check("people are not emailed about what they did", [tellsEngineer({ kind: "released", actorKind: "engineer" }), tellsEngineer({ kind: "released", actorKind: "staff" }), tellsStaff({ kind: "released", toStatus: "draft", actorKind: "staff" }), tellsStaff({ kind: "progress", toStatus: "on_site", actorKind: "engineer" })], [false, true, false, false]);
-  const updates = ["released", "site_changed", "report_returned", "completed", "cancelled", "paid", "payment_corrected"].filter((kind) => tellsEngineer({ kind, actorKind: "staff" })).map((kind) => jobUpdateEmail({ name: "Sam", site, jobId: "j", reference: "CYV-FS-10001", kind, supportEmail: "support@example.com" }));
-  check("every update that is emailed has words", [updates.length, updates.every(Boolean)], [7, true]);
+  const updates = ["released", "site_changed", "report_returned", "completed", "cancelled", "paid", "payment_corrected", "expense_approved", "expense_refused"].filter((kind) => tellsEngineer({ kind, actorKind: "staff" })).map((kind) => jobUpdateEmail({ name: "Sam", site, jobId: "j", reference: "CYV-FS-10001", kind, supportEmail: "support@example.com" }));
+  check("every update that is emailed has words", [updates.length, updates.every(Boolean)], [9, true]);
   const mail = [jobOfferEmail({ name: "Sam", site, jobId: "j", reference: "CYV-FS-10001", title: "Switch swap", town: "Neath", when: "Mon 21 Dec, 09:00", duration: "3 hours", answerBy: "Sun 20 Dec, 10:00" }), ...updates.map((u) => u!), jobStaffEmail({ site, jobId: "j", reference: "CYV-FS-10001", title: "<b>hi</b>", what: eventText({ kind: "accepted", toStatus: "accepted", actorKind: "engineer" }), engineer: "Sam", hasNote: true })];
   check("no job email has an amount, a claim or live markup", [/£/.test(mail.map((m) => m.text).join()), claimFindings(mail.map((m) => m.text).join("\n")), mail.some((m) => m.html.includes("<b>hi"))], [false, [], false]);
 
@@ -204,7 +205,7 @@ console.log("\n  Jobs");
   const read = (p: string) => fs.readFileSync(p, "utf8");
   const under = (dir: string) => (fs.readdirSync(dir, { recursive: true }) as string[]).filter((p) => /\.tsx?$/.test(p)).map((p) => `${dir}/${p.replaceAll("\\", "/")}`);
   const pages = [...under("app/engineer-app"), ...under("components/engineer")];
-  const direct = pages.filter((p) => /\bprisma\.fieldJob|field-services\/(jobs|staff-job-actions)"/.test(read(p)));
+  const direct = pages.filter((p) => /\bprisma\.fieldJob|field-services\/(jobs|expenses|photos|staff-job-actions)"/.test(read(p)));
   check("engineer pages never query jobs themselves", [pages.length > 15, direct], [true, []]);
   check("a status that is not one has no label", [jobStatusLabel("constructor"), jobStatusLabel("on_site")], ["constructor", "On site"]);
   const viewsSource = read("lib/field-services/job-views.ts");
@@ -233,6 +234,33 @@ console.log("\n  Photos");
   check("what is not a photo is refused", await Promise.all([Buffer.from("<svg xmlns='http://www.w3.org/2000/svg'/>"), Buffer.from("%PDF-1.7"), Buffer.alloc(0), Buffer.concat([jpeg, Buffer.from("not really")])].map(preparePhoto)), [null, null, null, null]);
 }
 
+console.log("\n  Expenses");
+{
+  const e = { category: "parking" as const, amountPence: 450, spentOn: "2026-12-15", description: "Car park", noReceipt: null };
+  const ask = (over = {}, receipt = true) => expenseProblem({ ...e, ...over }, receipt, "2026-12-17", "2026-12-10");
+  check("a claim with a receipt passes", [ask(), ask({ noReceipt: "The machine was broken" }, false)], [null, null]);
+  check("each thing wrong with it is named", [{ amountPence: 0 }, { amountPence: 500_001 }, { spentOn: "2026-02-30" }, { spentOn: "2026-12-18" }, { spentOn: "2026-12-09" }, { description: "x" }].map((o) => ask(o)?.split(/[.,]/)[0]), [
+    "Enter what you spent", "Claims here go up to £5", "Enter the date you spent it", "That date is in the future", "That date is before this job was arranged", "Say what it was for",
+  ]);
+  check("no receipt needs a real reason", [ask({}, false) === null, ask({ noReceipt: "lost" }, false) === null], [false, false]);
+  check("an unknown category is shown as it is", [expenseLabel("parts"), expenseLabel("toString")], ["Parts and materials", "toString"]);
+}
+
+console.log("\n  Phone notifications");
+{
+  const pair = { VAPID_PUBLIC_KEY: Buffer.concat([Buffer.from([4]), Buffer.alloc(64, 1)]).toString("base64url"), VAPID_PRIVATE_KEY: Buffer.alloc(32, 2).toString("base64url") };
+  check("off until both keys are there and whole", [pushKeys({}), pushKeys({ VAPID_PUBLIC_KEY: pair.VAPID_PUBLIC_KEY }), pushKeys({ ...pair, VAPID_PRIVATE_KEY: "abc" }), pushKeys({ VAPID_PUBLIC_KEY: pair.VAPID_PRIVATE_KEY, VAPID_PRIVATE_KEY: pair.VAPID_PUBLIC_KEY }), Boolean(pushKeys(pair))], [null, null, null, null, true]);
+  check("the browsers' own services are allowed", ["https://fcm.googleapis.com/fcm/send/abc", "https://updates.push.services.mozilla.com/wpush/v2/abc", "https://web.push.apple.com/abc", "https://wns2-par02p.notify.windows.com/w/?token=abc"].map(pushEndpointAllowed), [true, true, true, true]);
+  check("nothing else is", ["http://fcm.googleapis.com/x", "https://fcm.googleapis.com.evil.test/x", "https://evil.test/fcm.googleapis.com", "https://push.apple.com.evil.test/", "https://evilpush.apple.com/", "https://127.0.0.1/", "https://fcm.googleapis.com:8443/x", "https://a:b@fcm.googleapis.com/x", "nonsense", ""].filter(pushEndpointAllowed), []);
+  check("offers, job updates and decisions go to the phone; the rest does not", ["job_offer", "job_update", "status_update", "welcome", "install_reminder_24h", "account_exists", "job_staff"].map((k) => pushKindFor(k) !== null), [true, true, true, false, false, false, false]);
+  check("a row knows which email it goes with", [pushOf("push_job_offer"), pushOf("job_offer"), outboxLabel("push_job_offer"), outboxLabel("job_offer")], ["job_offer", null, "phone notification: job offer", "job offer"]);
+  const kinds = ["released", "site_changed", "report_returned", "completed", "cancelled", "paid", "payment_corrected", "expense_approved", "expense_refused"];
+  const all = [offerPush({ jobId: "j", answerBy: "Sun 20 Dec, 10:00" }), ...kinds.map((kind) => updatePush({ jobId: "j", kind })), statusPush, welcomePush];
+  check("every update has words, and nothing unknown does", [all.every(Boolean), updatePush({ jobId: "j", kind: "offered" }), updatePush({ jobId: "j", kind: "toString" })], [true, null, null]);
+  check("all stay inside the app and name no amount or claim", [all.every((m) => m!.path.startsWith("/engineer-app")), claimFindings(all.map((m) => m!.body).join("\n")), /£/.test(JSON.stringify(all))], [true, [], false]);
+  check("a decision, or which job, is not shown on a locked screen", [new Set(kinds.map((kind) => JSON.stringify(updatePush({ jobId: "j", kind })))).size, all.filter((m) => /approv|reject|suspend|accept|cancel|paid|CYV-FS/i.test(m!.title + m!.body))], [1, []]);
+}
+
 console.log("\n  Public pages");
 for (const page of ["field-services", "engineer-network"]) {
   const source = fs.readFileSync(`app/(public)/${page}/page.tsx`, "utf8");
@@ -258,8 +286,17 @@ console.log("\n  Service worker");
   const stored: string[] = [];
   const source = fs.readFileSync("public/engineer-app/sw.js", "utf8");
   let online = true;
+  const notes: string[][] = [];
+  const opened: string[] = [];
+  let windows: { url: string; focus: () => void }[] = [];
   vm.runInNewContext(source, {
-    self: { addEventListener: (t: string, h: Handler) => void (handlers[t] = h), clients: { claim: async () => {} }, skipWaiting: () => {} },
+    self: {
+      addEventListener: (t: string, h: Handler) => void (handlers[t] = h),
+      clients: { claim: async () => {}, matchAll: async () => windows, openWindow: async (url: string) => void opened.push(url) },
+      skipWaiting: () => {},
+      location: { origin: site },
+      registration: { showNotification: async (title: string, options: { body: string; data: { path: string } }) => void notes.push([title, options.body, options.data.path]) },
+    },
     caches: {
       open: async () => ({ addAll: async (list: { url: string }[]) => void stored.push(...list.map((r) => r.url)) }),
       keys: async () => [],
@@ -295,6 +332,24 @@ console.log("\n  Service worker");
   online = false;
   check("with no connection, opening a page shows the offline page", await ask("/engineer-app/profile", { mode: "navigate" }), "stored /engineer-app/offline.html");
   check("a form sent with no connection gets no answer, so it cannot look sent", await ask("/engineer-app/application", { method: "POST", mode: "navigate" }), "left to the browser");
+  const wait = async (type: string, event: object) => {
+    let done: Promise<unknown> = Promise.resolve();
+    handlers[type]({ ...event, waitUntil: (p: Promise<unknown>) => void (done = p) });
+    await done;
+  };
+  await wait("push", { data: { json: () => ({ title: "New job offer", body: "Open the app.", path: "/engineer-app/jobs/1" }) } });
+  await wait("push", { data: { json: () => { throw new Error("not JSON"); } } });
+  await wait("push", { data: null });
+  for (const path of ["https://evil.test/", "//evil.test", "/engineer-apples", "/engineer-app/../admin", "/engineer-app/%2e%2e/admin", "/admin", 7]) await wait("push", { data: { json: () => ({ title: "T", body: "B", path }) } });
+  check("a notification shows its words, and always shows something", notes.slice(0, 3), [["New job offer", "Open the app.", "/engineer-app/jobs/1"], ["Cyvrix Engineer", "There is something new in the app.", "/engineer-app"], ["Cyvrix Engineer", "There is something new in the app.", "/engineer-app"]]);
+  check("it only ever leads into the app", notes.slice(3).map((n) => n[2]), Array(7).fill("/engineer-app"));
+  let focused = 0;
+  const tap = (path: string) => wait("notificationclick", { notification: { close: () => {}, data: { path } } });
+  windows = [{ url: `${site}/engineer-app/jobs/2/report`, focus: () => void (focused += 1) }];
+  await tap("/engineer-app/jobs/1");
+  windows.push({ url: `${site}/engineer-app/jobs/1`, focus: () => void (focused += 10) });
+  await tap("/engineer-app/jobs/1");
+  check("tapping opens the job, or goes to it if open, and leaves a half-written report alone", [opened, focused], [[`${site}/engineer-app/jobs/1`], 10]);
   const offline = fs.readFileSync("public/engineer-app/offline.html", "utf8");
   check("the offline page needs nothing else from the network", [...offline.matchAll(/(?:src|href)="([^"]+)"/g)].map((m) => m[1]), ["/engineer-app/icon-192.png", "/engineer-app"]);
 }

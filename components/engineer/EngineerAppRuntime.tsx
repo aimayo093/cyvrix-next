@@ -1,13 +1,15 @@
 "use client";
 
 import * as React from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { reportAppEvent } from "@/lib/field-services/actions";
+import { turnOnPush } from "@/lib/field-services/push-actions";
+import { pushChosen, pushSupported, subscribe } from "./push-browser";
 
 /**
  * The parts of the installed app that need the browser: the service worker, a
- * connection notice, an update notice, and telling the server once that the
- * app is really installed.
+ * connection notice, an update notice, telling the server once that the app is
+ * really installed, and carrying on with notifications after signing in again.
  */
 
 /** Chrome's install event, which TypeScript does not know about. */
@@ -59,7 +61,14 @@ function reportOnce(engineerId: string, event: "installed" | "standalone") {
   }
 }
 
-export function EngineerAppRuntime({ engineerId, useWorker }: { engineerId?: string; useWorker: boolean }) {
+type Props = {
+  engineerId?: string;
+  useWorker: boolean;
+  /** Our public key when this engineer may have notifications and this sign-in does not have them yet. */
+  resumePush?: string | null;
+};
+
+export function EngineerAppRuntime({ engineerId, useWorker, resumePush }: Props) {
   const online = React.useSyncExternalStore(
     (fn) => {
       window.addEventListener("online", fn);
@@ -72,6 +81,7 @@ export function EngineerAppRuntime({ engineerId, useWorker }: { engineerId?: str
     () => navigator.onLine,
     () => true
   );
+  const router = useRouter();
   const [waiting, setWaiting] = React.useState<ServiceWorker | null>(null);
 
   React.useEffect(() => {
@@ -125,6 +135,19 @@ export function EngineerAppRuntime({ engineerId, useWorker }: { engineerId?: str
       navigator.serviceWorker.removeEventListener("controllerchange", onChange);
     };
   }, [useWorker]);
+
+  // Turned on before, then signed out: the choice was theirs, so it comes back with them. Nobody is asked anything.
+  React.useEffect(() => {
+    if (!useWorker || !engineerId || !resumePush || !pushSupported() || Notification.permission !== "granted" || !pushChosen(engineerId)) return;
+    void subscribe(resumePush)
+      .then((device) => turnOnPush(device, true))
+      .then(({ error }) => {
+        if (error) throw new Error(error);
+        router.refresh();
+      })
+      // Not worth interrupting anyone: Profile shows them as off, and emails still come.
+      .catch((error) => console.warn("[engineer-app] notifications not turned back on", error instanceof Error ? error.message : "error"));
+  }, [useWorker, engineerId, resumePush, router]);
 
   function update() {
     if (!waiting) return;

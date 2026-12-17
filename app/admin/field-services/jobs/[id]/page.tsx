@@ -13,6 +13,8 @@ import { candidatesFor } from "@/lib/field-services/jobs";
 import {
   durationText,
   eventText,
+  EXPENSE_STATUS_LABEL,
+  expenseLabel,
   HELD_STATUSES,
   jobReference,
   jobStatusLabel,
@@ -26,7 +28,7 @@ import {
   photoStageLabel,
   type Outcome,
 } from "@/lib/field-services/jobs-core";
-import { endJobAction, offerJobAction, removeJobPhotoAction, reviewReportAction, updateSiteAction, withdrawOffersAction } from "@/lib/field-services/staff-job-actions";
+import { decideExpenseAction, endJobAction, offerJobAction, removeJobPhotoAction, reviewReportAction, updateSiteAction, withdrawOffersAction } from "@/lib/field-services/staff-job-actions";
 import { fieldServicesEnabled } from "@/lib/field-services/switch";
 import { prisma } from "@/lib/prisma";
 import { canReviewEngineers } from "@/lib/roles";
@@ -52,6 +54,7 @@ const include = {
   Report: { orderBy: { version: "desc" } },
   Photo: { orderBy: { createdAt: "asc" } },
   Earning: { orderBy: { createdAt: "asc" } },
+  Expense: { orderBy: { createdAt: "asc" } },
 } satisfies Prisma.FieldJobInclude;
 type Job = Prisma.FieldJobGetPayload<{ include: typeof include }>;
 
@@ -115,6 +118,7 @@ async function Content({ params, searchParams }: Props) {
               <Photos photos={unsent} named />
             </section>
           )}
+          {job.Expense.length > 0 && <Expenses job={job} />}
           <History job={job} />
         </div>
         <aside className="space-y-6">
@@ -124,7 +128,7 @@ async function Content({ params, searchParams }: Props) {
               <h2 className={h2}>Owed to the engineer</h2>
               {job.Earning.map((e) => (
                 <p key={e.id} className="text-slate-700">
-                  <strong>{money(e.payPence + e.travelPence)}</strong> to {e.engineerName}{e.kind === "part" ? ", for a job that ended early" : ""}. {e.status === "paid" ? `Recorded as paid, reference ${e.paidReference}.` : "Not yet recorded as paid."}
+                  <strong>{money(e.payPence + e.travelPence)}</strong> to {e.engineerName}{e.kind === "part" ? ", for a job that ended early" : e.kind === "expense" ? ", for an expense" : ""}. {e.status === "paid" ? `Recorded as paid, reference ${e.paidReference}.` : "Not yet recorded as paid."}
                 </p>
               ))}
               <Link href="/admin/field-services?tab=earnings" className={link}>All earnings</Link>
@@ -365,6 +369,54 @@ function Report({ r, photos }: { r: Job["Report"][number]; photos: Job["Photo"] 
       ) : <p className="text-sm text-slate-600">No photos were sent with this report.</p>}
       {r.reviewNote && <p className="whitespace-pre-line rounded-xl bg-slate-50 p-3 text-sm text-slate-700"><span className="font-bold">Our reply: </span>{r.reviewNote}</p>}
     </>
+  );
+}
+
+const spent = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" });
+
+function Expenses({ job }: { job: Job }) {
+  return (
+    <section className={`${card} space-y-3 ${job.Expense.some((c) => c.status === "claimed") ? "border-[#2691F0]" : ""}`} aria-labelledby="expenses">
+      <div>
+        <h2 id="expenses" className={h2}>Expenses</h2>
+        <p className="mt-1 text-sm text-slate-600">Check each claim against the job&apos;s terms. Approving records it as owed. It does not pay anyone.</p>
+        <p className="mt-2 whitespace-pre-line break-words rounded-xl bg-slate-50 p-3 text-sm text-slate-700"><span className="font-bold">The terms: </span>{job.terms}</p>
+      </div>
+      <ul className="divide-y divide-slate-100 text-sm">
+        {job.Expense.map((c) => (
+          <li key={c.id} className="space-y-2 py-4">
+            <p className="text-slate-800">
+              <strong className="tabular-nums">{money(c.amountPence)}</strong> for {expenseLabel(c.category).toLowerCase()}{" "}
+              <span className={`${pill} ${c.status === "claimed" ? "bg-amber-50 text-amber-800" : c.status === "approved" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-700"}`}>{c.status === "claimed" ? "Waiting for you" : (EXPENSE_STATUS_LABEL[c.status] ?? c.status)}</span>
+            </p>
+            <p className="break-words text-slate-700">{c.description}</p>
+            <p className="text-xs text-slate-500">{c.engineerName}, spent {spent.format(c.spentOn)}, claimed {when(c.createdAt)}</p>
+            {c.noReceipt ? (
+              <p className="break-words text-slate-700"><span className="font-bold">No receipt: </span>{c.noReceipt}</p>
+            ) : c.status === "withdrawn" ? (
+              <p className="text-slate-600">The receipt was deleted when the engineer withdrew the claim.</p>
+            ) : (
+              <a href={`/api/engineer/expenses/${c.id}`} target="_blank" rel="noreferrer" className={link}>See the receipt<span className="sr-only"> for {c.description}</span></a>
+            )}
+            {c.reviewNote && <p className="whitespace-pre-line rounded-xl bg-slate-50 p-3 text-slate-700"><span className="font-bold">Our reply: </span>{c.reviewNote}</p>}
+            {c.status === "claimed" && (
+              <form action={decideExpenseAction} className="space-y-3 pt-2">
+                <JobId job={job} />
+                <input type="hidden" name="expenseId" value={c.id} />
+                <div className="space-y-1">
+                  <label htmlFor={`reply-${c.id}`} className={label}>Message to the engineer (needed if you refuse)</label>
+                  <textarea id={`reply-${c.id}`} name="note" maxLength={1000} rows={2} className={field} />
+                </div>
+                <div className="flex flex-wrap gap-3">
+                  <button name="result" value="approve" className={primaryButton}>Approve {money(c.amountPence)}</button>
+                  <button name="result" value="refuse" className={secondaryButton}>Refuse<span className="sr-only"> {money(c.amountPence)} for {c.description}</span></button>
+                </div>
+              </form>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 

@@ -1,10 +1,15 @@
 import * as React from "react";
 import Link from "next/link";
 import { JobRow, OfferCard } from "@/components/engineer/JobCard";
+import { PushNudge } from "@/components/engineer/PushSetting";
 import { QueryNotice } from "@/components/engineer/QueryNotice";
 import { AppLoading, cardClass, secondaryClass } from "@/components/engineer/ui";
-import { heldJobs, openOffers, pastJobs } from "@/lib/field-services/job-views";
+import { heldJobs, leftJobs, openOffers, pastJobs } from "@/lib/field-services/job-views";
+import { currentSessionId } from "@/lib/auth";
+import { pushOnHere } from "@/lib/field-services/push";
+import { pushKeys } from "@/lib/field-services/push-core";
 import { requireEngineer } from "@/lib/field-services/session";
+import { serviceWorkerAllowed } from "@/lib/field-services/switch";
 
 export const metadata = { title: "Jobs" };
 
@@ -25,12 +30,14 @@ export default function JobsPage() {
 
 async function Content() {
   const { profile } = await requireEngineer();
-  const [offers, held, past] = await Promise.all([openOffers(profile), heldJobs(profile), pastJobs(profile)]);
+  const [offers, held, past, left] = await Promise.all([openOffers(profile), heldJobs(profile), pastJobs(profile), leftJobs(profile)]);
   const approved = profile.status === "approved";
+  const offerPush = approved && serviceWorkerAllowed && pushKeys() !== null && !(await pushOnHere(await currentSessionId()));
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">Jobs</h1>
       <QueryNotice />
+      {offerPush && <PushNudge />}
 
       {offers.length > 0 && (
         <section aria-labelledby="offers" className="space-y-2.5">
@@ -48,7 +55,7 @@ async function Content() {
 
       {offers.length + held.length === 0 && (
         <section className={`${cardClass} space-y-4`}>
-          <h2 className="text-lg font-bold">{past.length ? "Nothing on at the moment" : "You have no jobs"}</h2>
+          <h2 className="text-lg font-bold">{past.length + left.length ? "Nothing on at the moment" : "You have no jobs"}</h2>
           <p className="text-base leading-relaxed text-slate-300">
             {approved
               ? "When we have work that fits your skills and area, the offer appears here and we email you. Keep your schedule up to date so we ask you about the right days."
@@ -68,6 +75,14 @@ async function Content() {
         <section className={cardClass} aria-labelledby="past">
           <h2 id="past" className="text-lg font-bold">Finished</h2>
           <ul className="mt-1 divide-y divide-white/10">{past.map((j) => <JobRow key={j.id} job={j} />)}</ul>
+        </section>
+      )}
+
+      {left.length > 0 && (
+        <section className={cardClass} aria-labelledby="left">
+          <h2 id="left" className="text-lg font-bold">No longer yours</h2>
+          <p className="mt-1 text-base leading-relaxed text-slate-300">Jobs you accepted that you are no longer on. Open one to claim an expense, or to see a claim you made.</p>
+          <ul className="mt-1 divide-y divide-white/10">{left.map((j) => <JobRow key={j.id} job={j} />)}</ul>
         </section>
       )}
 

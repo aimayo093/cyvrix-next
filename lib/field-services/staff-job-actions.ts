@@ -5,6 +5,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
 import { normalisePhone, postcodeDistrict, poundsToPence, type Verdict } from "./core";
+import { decideExpense } from "./expenses";
 import { cancelJob, createJob, markPaid, offerJob, releaseJob, reviewReport, undoPaid, updateJob, updateSite, withdrawOffers, type JobInput, type Staff } from "./jobs";
 import { londonToUtc } from "./jobs-core";
 import { drainQuietly } from "./outbox";
@@ -148,6 +149,15 @@ export async function reviewReportAction(fd: FormData) {
 
 export async function removeJobPhotoAction(fd: FormData) {
   await onJob(fd, (staff, id) => removePhoto(staff, id, text(fd, "photoId", 64), text(fd, "reason", 300)), "Photo removed. The file has been deleted.");
+}
+
+export async function decideExpenseAction(fd: FormData) {
+  const approve = text(fd, "result", 10) === "approve";
+  await onJob(
+    fd,
+    (staff, id) => decideExpense(staff, id, text(fd, "expenseId", 64), approve, text(fd, "note", 1000)),
+    approve ? "Expense approved. It is now under Earnings as owed." : "Expense not approved. The engineer has been told."
+  );
 }
 
 async function onEarning(fd: FormData, act: (staff: Staff, id: string) => Promise<Verdict>, message: string) {

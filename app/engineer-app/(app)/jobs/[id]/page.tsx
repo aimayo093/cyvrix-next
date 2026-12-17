@@ -2,6 +2,7 @@ import * as React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { JobFacts, JobTag } from "@/components/engineer/JobCard";
+import { Expenses } from "@/components/engineer/Expenses";
 import { JobPhotos, Picture } from "@/components/engineer/JobPhotos";
 import { QueryNotice } from "@/components/engineer/QueryNotice";
 import { AppLoading, cardClass, Field, focusClass, inputClass, primaryClass, secondaryClass, Tag, textLinkClass } from "@/components/engineer/ui";
@@ -54,7 +55,7 @@ async function Content({ params }: Props) {
         <section className={`${cardClass} text-base leading-relaxed`}>
           <p className="font-bold">{profile.status === "approved" ? offerEndedReason(offer.status) : "Your account is not approved for work at the moment."}</p>
           {shown.why && <p className="my-3 whitespace-pre-line break-words rounded-xl bg-white/5 p-4 text-slate-200">{shown.why}</p>}
-          <p className="mt-1 text-slate-300">There is nothing you need to do.</p>
+          <p className="mt-1 text-slate-300">{shown.expenses.open ? "If you spent money on it that the terms let you claim back, claim it below." : "There is nothing you need to do."}</p>
         </section>
       )}
 
@@ -99,6 +100,8 @@ async function Content({ params }: Props) {
           <Ask reference={jobReference(job.number)} />
         </section>
       )}
+
+      <Expenses job={job} expenses={shown.expenses} />
 
       {shown.view === "mine" && <After shown={shown} />}
     </div>

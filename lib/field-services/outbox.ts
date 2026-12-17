@@ -9,10 +9,13 @@ import { SITE_URL } from "@/lib/structured-data";
 import { isReminder, MAX_ATTEMPTS, REMINDERS, reminderSkipReason, retryDelayMs, type EngineerStatus } from "./core";
 import { accountExistsEmail, installReminderEmail, jobOfferEmail, jobStaffEmail, jobUpdateEmail, statusEmail, welcomeEmail, type EmailContent } from "./emails";
 import { durationText, eventText, HELD_STATUSES, jobReference, jobWhen, offerIsOpen } from "./jobs-core";
+import { hasPushDevice, pushTo, type PushPost } from "./push";
+import { offerPush, PUSH_STALE_MS, pushKeys, pushKindFor, pushOf, statusPush, updatePush, type PushMessage } from "./push-core";
 import { fieldServicesEnabled, installRemindersEnabled } from "./switch";
 
 /**
- * Emails owed to engineers, and to staff about their jobs.
+ * Emails owed to engineers, and to staff about their jobs, and the phone
+ * notifications that go with some of them.
  *
  * A row is written in the same transaction as the event that owes it, so
  * registration never fails because a mail server is down. Sending happens
@@ -24,16 +27,17 @@ type Tx = Prisma.TransactionClient;
 
 export const SUPPORT_EMAIL = "support@cyvrix.co.uk";
 
+/** With a phone notification as well, for those that have one and engineers who turned them on. Each has its own row, so neither can hold up or repeat the other. */
 export async function queueEmail(
   tx: Tx | typeof prisma,
   row: { dedupeKey: string; kind: string; userId: string; payload?: Record<string, string>; dueAt?: Date }
 ): Promise<boolean> {
-  const result = await tx.outboxEmail.createMany({
-    data: [
-      { id: crypto.randomUUID(), dedupeKey: row.dedupeKey, kind: row.kind, userId: row.userId, payload: row.payload ?? {}, dueAt: row.dueAt ?? new Date() },
-    ],
-    skipDuplicates: true,
-  });
+  const common = { userId: row.userId, payload: row.payload ?? {}, dueAt: row.dueAt ?? new Date() };
+  const pushKind = pushKeys() ? pushKindFor(row.kind) : null;
+  if (pushKind && (await hasPushDevice(tx, row.userId))) {
+    await tx.outboxEmail.createMany({ data: [{ id: crypto.randomUUID(), dedupeKey: `push:${row.dedupeKey}`, kind: pushKind, ...common }], skipDuplicates: true });
+  }
+  const result = await tx.outboxEmail.createMany({ data: [{ id: crypto.randomUUID(), dedupeKey: row.dedupeKey, kind: row.kind, ...common }], skipDuplicates: true });
   return result.count === 1;
 }
 
@@ -45,7 +49,7 @@ export async function queueWelcome(tx: Tx, userId: string, now: Date) {
   }
 }
 
-type Claimed = { id: string; kind: string; userId: string; payload: unknown; attempts: number };
+type Claimed = { id: string; kind: string; userId: string; payload: unknown; attempts: number; dueAt: Date };
 
 /**
  * A row left "sending" by a run that died is marked failed rather than retried:
@@ -60,20 +64,25 @@ async function failInterrupted(now: Date) {
 
 /**
  * Takes one row that is due, so two runs at once never send the same one, and a
- * run that is cut off strands at most the email it was sending.
+ * run that is cut off strands at most the email it was sending. Notifications go
+ * first: they are quick, and are no use behind a queue of slow emails.
+ *
+ * "=" and not "IN": with IN, Postgres may run the inner query once for every
+ * row of a small table, which takes them all and sends only the first.
  */
-async function claimNext(now: Date): Promise<Claimed | undefined> {
+async function claimNext(now: Date, emails: boolean): Promise<Claimed | undefined> {
   const rows = await prisma.$queryRaw<Claimed[]>`
     UPDATE "public"."OutboxEmail" SET "status" = 'sending', "lockedAt" = ${now}, "attempts" = "attempts" + 1
-    WHERE "id" IN (
+    WHERE "id" = (
       SELECT "id" FROM "public"."OutboxEmail" WHERE "status" = 'pending' AND "dueAt" <= ${now}
-      ORDER BY "dueAt" LIMIT 1 FOR UPDATE SKIP LOCKED
+        AND (${emails} OR starts_with("kind", 'push_'))
+      ORDER BY starts_with("kind", 'push_') DESC, "dueAt" LIMIT 1 FOR UPDATE SKIP LOCKED
     )
-    RETURNING "id", "kind", "userId", "payload", "attempts"`;
+    RETURNING "id", "kind", "userId", "payload", "attempts", "dueAt"`;
   return rows[0];
 }
 
-type Composed = { send: EmailContent; to: string } | { skip: string };
+type Composed = { send: EmailContent; to: string; push?: PushMessage | null } | { skip: string };
 
 /** Read when it is sent, so a late retry never offers a job that has gone or sends someone to one that is off. */
 async function composeJob(row: Claimed, user: { email: string; name: string | null; active: boolean }, profile: { id: string; status: string }): Promise<Composed> {
@@ -85,6 +94,7 @@ async function composeJob(row: Claimed, user: { email: string; name: string | nu
     if (!offerIsOpen(offer, new Date()) || offer.Job.status !== "offered" || profile.status !== "approved") return { skip: "The offer is no longer open." };
     return {
       to: user.email,
+      push: offerPush({ jobId: offer.jobId, answerBy: jobWhen(offer.expiresAt) }),
       send: jobOfferEmail({
         name: user.name, site: SITE_URL, jobId: offer.jobId, reference: jobReference(offer.Job.number), title: offer.Job.title, town: offer.Job.town,
         when: jobWhen(offer.Job.startsAt), duration: durationText(offer.Job.durationMinutes), answerBy: jobWhen(offer.expiresAt),
@@ -99,7 +109,9 @@ async function composeJob(row: Claimed, user: { email: string; name: string | nu
   if (event.kind === "released" && event.Job.engineerId === profile.id) return { skip: "The engineer has the job again." };
   if (event.kind === "paid" && !(await prisma.fieldJobEarning.count({ where: { jobId: event.jobId, profileId: profile.id, status: "paid" } }))) return { skip: "The payment record was corrected." };
   const send = jobUpdateEmail({ name: user.name, site: SITE_URL, jobId: event.jobId, reference: jobReference(event.Job.number), kind: event.kind, supportEmail: SUPPORT_EMAIL });
-  return send ? { to: user.email, send } : { skip: "No email goes out for this update." };
+  return send
+    ? { to: user.email, send, push: updatePush({ jobId: event.jobId, kind: event.kind }) }
+    : { skip: "No email goes out for this update." };
 }
 
 async function composeJobStaff(row: Claimed, user: { email: string; role: UserRole; active: boolean }): Promise<Composed> {
@@ -157,16 +169,32 @@ async function compose(row: Claimed): Promise<Composed> {
       reason: change.reason,
       supportEmail: SUPPORT_EMAIL,
     });
-    return send ? { to: user.email, send } : { skip: "No email goes out for this status." };
+    // They have just submitted it themselves, with the phone in their hand.
+    return send ? { to: user.email, send, push: change.toStatus === "submitted" ? null : statusPush } : { skip: "No email goes out for this status." };
   }
   return { skip: `Unknown email kind: ${row.kind}.` };
+}
+
+/**
+ * One notification, tried once. Trying again later would mean a phone buzzing
+ * about old news, and the email carries the same message. It is read afresh like
+ * the email, so a job that has gone is not announced.
+ */
+async function sendPushRow(row: Claimed, emailKind: string, now: Date, post?: PushPost): Promise<{ status: "sent" | "failed" | "cancelled"; detail: string | null }> {
+  if (now.getTime() - row.dueAt.getTime() > PUSH_STALE_MS) return { status: "cancelled", detail: "Too late to be worth a notification. The email is separate." };
+  const composed = await compose({ ...row, kind: emailKind });
+  if ("skip" in composed) return { status: "cancelled", detail: composed.skip };
+  if (!composed.push) return { status: "cancelled", detail: "There is no notification for this." };
+  const result = await pushTo(row.userId, composed.push, { send: post });
+  if (result.sent > 0) return { status: "sent", detail: null };
+  return result.failed ? { status: "failed", detail: "The phone's notification service did not accept it. The email is separate." } : { status: "cancelled", detail: "Notifications are turned off." };
 }
 
 export type DrainResult = { sent: number; skipped: number; retrying: number; failed: number };
 
 /** Sends what is due, up to `limit` and until `stopAt`. Never throws for one bad email; each outcome is on its row. */
 export async function drainOutbox(
-  options: { now?: Date; limit?: number; stopAt?: number; send?: (email: OutgoingEmail) => Promise<SendResult> } = {}
+  options: { now?: Date; limit?: number; stopAt?: number; send?: (email: OutgoingEmail) => Promise<SendResult>; push?: PushPost } = {}
 ): Promise<DrainResult> {
   const out: DrainResult = { sent: 0, skipped: 0, retrying: 0, failed: 0 };
   if (!fieldServicesEnabled()) return out;
@@ -174,14 +202,23 @@ export async function drainOutbox(
   const send = options.send ?? sendEmail;
 
   await failInterrupted(now);
-  // Nothing can be sent, so nothing is tried: an attempt would count towards
+  // No email can be sent, so none is tried: an attempt would count towards
   // giving up, and a welcome would end a confirmation link already delivered.
   // The admin's Emails tab and the daily job both say so.
-  if (!options.send && availableTransports().length === 0) return out;
+  const emails = Boolean(options.send) || availableTransports().length > 0;
   for (let n = 0; n < (options.limit ?? 20); n += 1) {
     if (options.stopAt && Date.now() > options.stopAt) break;
-    const row = await claimNext(now);
+    const row = await claimNext(now, emails);
     if (!row) break;
+    const emailKind = pushOf(row.kind);
+    if (emailKind) {
+      const { status, detail } = await sendPushRow(row, emailKind, now, options.push).catch(() => ({ status: "failed" as const, detail: "Something went wrong on our side. The email is separate." }));
+      await prisma.outboxEmail
+        .update({ where: { id: row.id }, data: { status, lastError: detail, lockedAt: null, ...(status === "sent" ? { sentAt: new Date() } : {}) } })
+        .catch((error) => console.error("[field-services] outbox row not updated", error instanceof Error ? error.name : "error"));
+      out[status === "cancelled" ? "skipped" : status] += 1;
+      continue;
+    }
     let problem: string;
     let delivered = false;
     try {

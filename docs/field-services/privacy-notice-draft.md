@@ -24,13 +24,17 @@ be engaged and what you expect to be paid; your business details if you have a
 business; your CV and any certificates or insurance documents you upload; and
 the history of your application, including our reviewers' notes. If we offer you
 jobs: your answers, the times you tell us you are travelling, on site and
-finished, your reports and photos of the work, and what we owe and have paid you. We also record
-whether the Cyvrix Engineer app has been installed, so we stop reminding you.
+finished, your reports and photos of the work, any expenses you claim with their
+receipts, and what we owe and have paid you. We also record
+whether the Cyvrix Engineer app has been installed, so we stop reminding you. If
+you turn on notifications, we hold the address your browser gives us for sending
+them to that phone.
 
 What we do not ask for at this stage: your full address, identity or
 right-to-work documents, or bank details. The app does not track your location:
 it records the time when you press a button, not where you are. When you add a
-photo of your work, we remove the location your phone may have stored in it.
+photo of your work or a receipt, we remove the location your phone may have
+stored in it.
 
 Why, and our lawful basis: to take steps at your request before we agree to
 work together, and our legitimate interest in checking that the people we send
@@ -39,7 +43,14 @@ it.
 
 Who sees it: our administrators. A person makes every decision about your
 application; none is made automatically. We do not give your details to a
-client without telling you first, and we do not pass them to any AI provider.
+client without telling you first, and we do not pass them to any AI provider. If
+you turn on notifications, they are delivered by the company that makes your
+browser or phone, such as Google, Apple, Mozilla or Microsoft. They are encrypted,
+so that company cannot read them. Signing out stops them on that phone. We delete
+the address when you turn them off or sign out. If we or you end your sign-in another
+way, for example when you reset your password, nothing more is sent to that phone and
+we delete the address after about 30 days. If you are only signed out because time has
+passed, notifications carry on for about 30 days, then stop and the address is deleted.
 
 How long we keep it: if you never confirm your email address, your registration
 is deleted after 30 days. If you withdraw, or we do not accept your application
@@ -50,10 +61,10 @@ finish your application, we delete it 12 months after it was last changed. While
 accepted to work with us, we keep it. You can ask us to delete it sooner.
 
 If you have done jobs for us, we keep the record of that work after your account
-is deleted: your name, the times you recorded, your reports and photos, and
-what we paid you. We need it to answer
+is deleted: your name, the times you recorded, your reports and photos, your
+expense claims and receipts, and what we paid you. We need it to answer
 questions about the work and to keep proper business and tax records. We do not
-delete your account while we still owe you money.
+delete your account while we still owe you money or have not answered a claim.
 
 Your rights: you can ask for a copy of what we hold, ask us to correct or
 delete it, or ask for a decision about you to be looked at again, using the
@@ -69,6 +80,8 @@ contact details in this policy.
 - Photos can show people on a customer's site. Engineers are asked to keep them
   out, and an administrator can delete a photo. Ask the adviser whether customers
   should be told that engineers photograph the work.
+- The companies that deliver notifications may be outside the UK. Ask the adviser
+  whether the policy's wording on transfers covers them.
 - How long records of work done are kept has no end date in the software yet.
   Ask the adviser what period to state, then add it here, to the
   daily job and to `/engineer-network`, which says it will be given before

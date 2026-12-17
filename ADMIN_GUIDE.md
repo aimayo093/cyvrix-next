@@ -90,9 +90,10 @@ The CYVRIX Admin dashboard is split into dedicated, secure modules designed to m
 - **Offering a job**: the job's page lists the approved engineers who can take it and says why the others cannot. Choose one or more; the first to accept gets it. You cannot offer jobs while field services is switched off. To change a job that is being offered, withdraw the offers first.
 - **While a job is under way**: the page shows each step as the engineer records it, and whoever created the job is emailed when it is accepted, declined, put on hold, given up or reported. "Take the job back" and "Cancel the job" both ask what the engineer is still owed under the terms they accepted.
 - **Reports**: approve a report, or send it back saying what to change, for example to ask for a photo. Photos are optional and shown with the report; any not sent with one are listed separately on the job's page. Select one to see it full size. The time under a photo is when we received it. "Remove" deletes a photo for good, for example one that shows a person or a password, and keeps your reason. Approving completes the job and records the agreed pay as owed.
+- **Expenses**: an engineer can claim a cost on a job, with a receipt or a reason there is none. The job's page shows the claims under the job's terms. Approve the whole amount, which records it as owed, or refuse it and say why; you cannot change the amount, but they can claim again. Claims waiting are counted on the Overview and listed under Earnings.
 - **Earnings**: what is owed to engineers and what has been paid. The site pays nobody. The founder pays by bank, then records the date and the bank's payment reference, which the engineer sees. Never enter bank details.
 - **Skills catalogue**: add skills, or retire one so it is no longer offered. Engineers who already have it keep it.
-- **Emails**: every email owed to an engineer, or to one of us about a job, and whether our mail provider accepted it. "Send again" is on the engineer's page.
+- **Emails**: every email owed to an engineer, or to one of us about a job, and whether our mail provider accepted it. Phone notifications are listed here too; each goes with an email, so one that fails needs nothing doing. "Send again" is on the engineer's page.
 - Switching on, switching off and what to do when something fails: `docs/field-services/02-runbook.md`.
 
 ---

@@ -1,6 +1,9 @@
 import * as React from "react";
 import { BottomNav } from "@/components/engineer/BottomNav";
 import { EngineerAppRuntime } from "@/components/engineer/EngineerAppRuntime";
+import { currentSessionId } from "@/lib/auth";
+import { pushOnHere } from "@/lib/field-services/push";
+import { pushKeys } from "@/lib/field-services/push-core";
 import { serviceWorkerAllowed } from "@/lib/field-services/switch";
 import { QueryNotice } from "@/components/engineer/QueryNotice";
 import { AppLoading, primaryClass, secondaryClass } from "@/components/engineer/ui";
@@ -41,9 +44,11 @@ async function Content({ children }: { children: React.ReactNode }) {
       </>
     );
   }
+  const keys = pushKeys();
+  const resumePush = keys && !(await pushOnHere(await currentSessionId())) ? keys.publicKey : null;
   return (
     <>
-      <EngineerAppRuntime engineerId={profile.id} useWorker={serviceWorkerAllowed} />
+      <EngineerAppRuntime engineerId={profile.id} useWorker={serviceWorkerAllowed} resumePush={resumePush} />
       <main className="mx-auto max-w-2xl px-5 pb-[calc(6rem+env(safe-area-inset-bottom))] pt-[max(2rem,env(safe-area-inset-top))]">
         {children}
       </main>

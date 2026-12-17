@@ -3,7 +3,8 @@
 ## Switching on
 
 1. Apply migrations `20261216120000_field_services_recruitment`,
-   `20261216180000_field_services_jobs` and `20261217120000_field_services_photos`
+   `20261216180000_field_services_jobs`, `20261217120000_field_services_photos`,
+   `20261217150000_field_services_expenses` and `20261217160000_field_services_push`
    (dry run first, then apply, with the founder's approval, as for every production
    migration). Apply each **before** deploying the code that uses it, and do not
    promote a branch in Vercel: Admin → Field services and the daily job read the
@@ -11,24 +12,33 @@
 2. Settle section 6 of `01-assessment.md`.
 3. Publish the privacy policy section from `privacy-notice-draft.md`.
    Publishing emails every account holder.
-4. In Vercel, set `FIELD_SERVICES_ENABLED=true` for Production and redeploy.
+4. For phone notifications (optional), make a key pair on your own computer with
+   `npx web-push generate-vapid-keys` in this repository. In Vercel, set
+   `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` for Production, the private one as
+   Sensitive. Never paste the private key anywhere else. Keep the pair: changing
+   it stops notifications on each phone until the engineer next opens the app.
+   Then set `FIELD_SERVICES_ENABLED=true` for Production and redeploy.
    It must be a new build: pages built while it was off answer "not found".
 5. Register with an address of your own. Check the welcome email arrives, confirm
    it, install the app on a real Android phone and a real iPhone, upload a PDF,
    and review yourself in Admin → Field services. Then create a test job, offer it
    to yourself, accept it on the phone, work through it, add photos with the camera
-   and from the gallery, and send a report. Cancel
-   the test job rather than approving it, or it is recorded as money owed.
+   and from the gallery, claim an expense with a photo of a receipt, and send a
+   report. Turn notifications on in Profile, lock the phone, and offer yourself
+   another job. Cancel
+   the test jobs and refuse the claim rather than approving them, or they are
+   recorded as money owed.
 6. Add links to `/field-services` and `/engineer-network` in Admin → Navigation.
 
 Admin → Field services → Overview checks the privacy policy, the email, storage and
-virus scanner settings, and the switch. It cannot check the migration, the advice in
+virus scanner settings, the notification keys and the switch. It cannot check the migration, the advice in
 step 2, the phone tests or the navigation links.
 
 | Variable | Effect | Unset |
 | --- | --- | --- |
 | `FIELD_SERVICES_ENABLED` | `true`, `1` or `on` opens `/field-services`, the app, uploads and emails. Registration also needs the privacy policy section | Off |
 | `FIELD_SERVICES_REMINDERS` | `off` stops install reminders not yet sent | On |
+| `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Phone notifications. Both must be set and whole | Not offered; emails go out as usual |
 
 It also uses `CRON_SECRET`, the email settings, `NEXT_PUBLIC_SUPABASE_URL`,
 `SUPABASE_SERVICE_ROLE_KEY` and, for virus scanning, `MALWARE_SCAN_URL` and
@@ -56,7 +66,7 @@ the `ENGINEER` role; end their sessions first.
 | Email provider down | Registrations still work; emails wait and retry | Nothing, or Send again on the engineer's page. See Field services → Emails |
 | An email shows "Interrupted while sending" | It may have gone out | Ask the engineer, then Send again if not |
 | File storage down | Uploads are refused and nothing is recorded | Try later |
-| Log shows `orphaned upload` | A file was stored, its record was not, and the clean-up failed | Delete that path from the `engineer-documents` bucket, or from `job-photos` if the log names it |
+| Log shows `orphaned upload` | A file was stored, its record was not, and the clean-up failed | Delete that path from the `engineer-documents` bucket, or from `job-photos` or `expense-receipts` if the log names it |
 | A bad app release | The new version waits until each engineer presses Update | Fix `public/engineer-app/sw.js`, change `VERSION`, deploy |
 | The service worker itself is faulty | Pages still come from the network | Deploy a `sw.js` that only calls `self.registration.unregister()` |
 | Engineer loses a phone | Nothing private is stored on it, but they may be signed in | They reset their password, which signs out every device |
@@ -66,6 +76,9 @@ the `ENGINEER` role; end their sessions first.
 | A job was accepted with the wrong pay or time | Accepted terms are fixed | Take the job back, correct it and offer it again |
 | Two people say they have the same job | Only one can: the job page names them | Tell the other that the offer had gone |
 | A photo shows a person, a password or customer data | It stays until someone removes it | Open the job, then Remove under the photo, with a reason. The file is deleted for good |
+| An expense was approved by mistake | It is owed, and the claim cannot be changed | Do not pay it or record it as paid. The admin has no undo, so have a developer correct the record |
+| An engineer gets no notifications | They may be off, blocked on the phone, or signed out. The emails still go | Field services → Emails shows "phone notification" rows and what happened. Ask them to turn it off and on in Profile |
+| The log shows `push not accepted` with 401 or 403 | The two keys are not a pair, or were changed | Check both in Vercel, then redeploy |
 | A payment was recorded by mistake | — | Field services → Earnings → Paid → Recorded by mistake? |
 | An account is past 12 months and still there | We owe that engineer money | Pay it and record it; the next daily run deletes the account |
 | Someone asks for their data or its deletion | — | Use the privacy request process. Deleting the `User` row removes the profile, skills, documents' records, history and emails; delete the files in the `engineer-documents` bucket first. Job photos stay with the job's record: remove any that show the person from the job's page |
