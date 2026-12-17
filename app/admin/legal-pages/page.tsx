@@ -4,7 +4,7 @@ import { AlertCircle, CheckCircle2, ExternalLink, FileText, RotateCcw, ShieldChe
 import { requireAdmin } from "@/lib/auth";
 import { saveLegalPage, restoreReviewedLegalPage } from "@/lib/admin-actions";
 import { getDefaultLegalDocument } from "@/lib/legal-content";
-import { toPublicLegalDocument } from "@/lib/public-legal";
+import { legalBodyKey, toPublicLegalDocument } from "@/lib/public-legal";
 import { findPublicLegalPageDefinition, publicLegalPageDefinitions } from "@/lib/legal-page-definitions";
 import { prisma } from "@/lib/prisma";
 
@@ -29,6 +29,21 @@ export default async function LegalPagesPage({
   ]);
   const selectedDefinition = findPublicLegalPageDefinition(params.edit || "") || publicLegalPageDefinitions[0];
   const selectedRecord = records.find((record) => record.slug === selectedDefinition.slug) || null;
+  const parsedPages = publicLegalPageDefinitions.map((page, index) => {
+    const record = records.find((item) => item.slug === page.slug) || null;
+    const template = getDefaultLegalDocument(page.slug);
+    // Parsed the same way the public route parses it, so the warning below
+    // reflects what visitors actually see.
+    const document = record ? toPublicLegalDocument(record, template) : null;
+    return {
+      page,
+      index,
+      record,
+      template,
+      document,
+      key: document ? legalBodyKey(document) : "",
+    };
+  });
 
   return (
     <div className="space-y-8 pb-16">
@@ -50,9 +65,20 @@ export default async function LegalPagesPage({
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:col-span-5">
           <div className="divide-y divide-slate-100">
-            {publicLegalPageDefinitions.map((page) => {
-              const record = records.find((item) => item.slug === page.slug) || null;
+            {parsedPages.map(({ page, index, record, template, document, key }) => {
               const isSelected = page.slug === selectedDefinition.slug;
+              // The public resolver gives the first definition with a body
+              // priority. A later published page with the same wording is
+              // ignored there, so flag it here and offer the restore control.
+              const duplicateOf =
+                key && record?.status === "PUBLISHED"
+                  ? (parsedPages.find(
+                      (other) =>
+                        other.index < index &&
+                        other.record?.status === "PUBLISHED" &&
+                        other.key === key,
+                    ) ?? null)
+                  : null;
 
               return (
                 <div key={page.slug} className={isSelected ? "bg-blue-50/60" : "transition-colors hover:bg-slate-50/70"}>
@@ -66,16 +92,26 @@ export default async function LegalPagesPage({
                       <p className="mt-1 text-xs leading-5 text-slate-500">{page.description}</p>
                       {/*
                         What the record holds versus what the route serves.
-                        toPublicLegalDocument rejects anything under 240
-                        characters, so a stub in the CMS leaves the public page
-                        showing the reviewed wording instead, and an edit here
-                        looks like it did nothing.
+                        A stub (under 240 characters) or a body that duplicates
+                        an earlier legal page leaves the public route showing
+                        the reviewed wording instead, and an edit here looks
+                        like it did nothing.
                       */}
-                      {record && !toPublicLegalDocument(record) && getDefaultLegalDocument(page.slug) && (
+                      {record && template && (!document || duplicateOf) && (
                         <div className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2.5">
                           <p className="text-[11px] font-bold leading-5 text-amber-900">
-                            This record is too short to publish, so {page.route} is serving the reviewed
-                            wording instead. What you edit here is not what visitors see.
+                            {duplicateOf ? (
+                              <>
+                                This record has the same wording as {duplicateOf.page.title}, so {page.route} is
+                                serving the reviewed {page.title} wording instead. It may have been saved under the
+                                wrong legal page.
+                              </>
+                            ) : (
+                              <>
+                                This record is too short to publish, so {page.route} is serving the reviewed wording
+                                instead. What you edit here is not what visitors see.
+                              </>
+                            )}
                           </p>
                           <form action={restoreReviewedLegalPage} className="mt-2">
                             <input type="hidden" name="slug" value={page.slug} />

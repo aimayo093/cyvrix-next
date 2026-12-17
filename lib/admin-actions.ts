@@ -247,7 +247,8 @@ export async function saveLegalPage(formData: FormData) {
   const body = sanitize((formData.get("body") as string) || "");
   const reviewNotice = sanitize((formData.get("reviewNotice") as string) || "");
   const status = formData.get("status") === "PUBLISHED" ? "PUBLISHED" : "DRAFT";
-  const document = toPublicLegalDocument({ title, body, reviewNotice });
+  const fallback = getDefaultLegalDocument(definition.slug);
+  const document = toPublicLegalDocument({ title, body, reviewNotice }, fallback);
 
   if (status === "PUBLISHED") {
     if (formData.get("legalReviewConfirmed") !== "true") {

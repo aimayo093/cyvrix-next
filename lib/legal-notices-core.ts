@@ -24,7 +24,10 @@ export type LegalVersion = { status: string; title: string; body: string | null;
 export function visibleLegalText(slug: string, record: LegalVersion): string {
   const fromRecord =
     record && record.status === "PUBLISHED"
-      ? toPublicLegalDocument({ title: record.title, body: record.body, reviewNotice: record.reviewNotice })
+      ? toPublicLegalDocument(
+          { title: record.title, body: record.body, reviewNotice: record.reviewNotice },
+          getDefaultLegalDocument(slug),
+        )
       : null;
   const document = fromRecord ?? getDefaultLegalDocument(slug);
   if (!document) return "";

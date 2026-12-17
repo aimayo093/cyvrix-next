@@ -28,6 +28,7 @@
     "test:enquiry-source": "tsx scripts/test-enquiry-source.mts",
     "test:email-history": "tsx scripts/test-email-history.mts",
     "test:legal-notices": "tsx scripts/test-legal-notices.mts",
+    "test:legal-pages": "tsx scripts/test-legal-pages.mts",
     "test:password-reset": "tsx scripts/test-password-reset.mts",
     "test:procurement": "tsx scripts/test-procurement.mts",
     "test:procurement-ingest": "tsx scripts/test-procurement-ingest.mts",

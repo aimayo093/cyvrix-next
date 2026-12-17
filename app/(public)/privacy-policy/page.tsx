@@ -1,8 +1,6 @@
 import { ShieldCheck } from "lucide-react";
 import { LegalDocumentPage } from "@/components/public/LegalDocumentPage";
-import { getPublicLegalPage } from "@/lib/public-cache";
-import { toPublicLegalDocument } from "@/lib/public-legal";
-import { getDefaultLegalDocument } from "@/lib/legal-content";
+import { getPublicLegalDocument } from "@/lib/public-legal-resolve";
 
 export const metadata = {
   title: "Privacy Policy",
@@ -11,7 +9,7 @@ export const metadata = {
 };
 
 export default async function PrivacyPolicyPage() {
-  const document = toPublicLegalDocument(await getPublicLegalPage("privacy-policy")) ?? getDefaultLegalDocument("privacy-policy");
+  const document = await getPublicLegalDocument("privacy-policy");
 
   return (
     <LegalDocumentPage
