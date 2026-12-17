@@ -1,6 +1,6 @@
 /**
  * Field service jobs against a real Postgres: offering, two engineers accepting
- * at once, progress, reports, expenses, what is owed, phone notifications, and
+ * at once, progress, reports, expenses, invoices, what is owed, phone notifications, and
  * who can see what.
  *
  * Set up and run as scripts/test-field-services-db.mts, which it follows
@@ -22,6 +22,7 @@ if (!target || !/^postgres(ql)?:$/.test(target.protocol) || !["127.0.0.1", "loca
 }
 process.env.DATABASE_URL = url;
 process.env.FIELD_SERVICES_ENABLED = "true";
+process.env.FIELD_SERVICES_INVOICE_ADDRESS = "1 Test Street, Testham, TE1 1ST";
 for (const key of ["SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "MAIL_HOST", "MAIL_USERNAME", "MAIL_PASSWORD", "MAIL_PORT", "RESEND_API_KEY", "NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY"]) delete process.env[key];
 
 const { prisma } = await import("../lib/prisma");
@@ -29,6 +30,7 @@ const jobs = await import("../lib/field-services/jobs");
 const views = await import("../lib/field-services/job-views");
 const photos = await import("../lib/field-services/photos");
 const expenses = await import("../lib/field-services/expenses");
+const invoices = await import("../lib/field-services/invoices");
 const push = await import("../lib/field-services/push");
 const messages = await import("../lib/field-services/messages");
 const service = await import("../lib/field-services/service");
@@ -137,7 +139,7 @@ check("the job cannot change while they decide", (await jobs.updateJob(admin, j1
 {
   const mail = await post();
   const text = mail.map((m) => m.subject + m.text).join("\n");
-  check("each is emailed once, with no customer, site or pay", [mail.map((m) => m.to.split("-")[0]).sort(), /Secret|Hidden|Delyth|150|£|Margin/.test(text), text.includes(`/engineer-app/jobs/${j1}`)], [["Ann", "Bob"], false, true]);
+  check("each is emailed once, with no customer, site or pay", [mail.map((m) => m.to.split("-")[0]).sort(), /Secret|Hidden|Delyth|150|£|Margin/.test(text.replaceAll(j1, "")), text.includes(`/engineer-app/jobs/${j1}`)], [["Ann", "Bob"], false, true]);
   const seen = JSON.stringify([await views.openOffers(ann), await views.jobForEngineer(ann, j1)]);
   check("the offer shows the pay and terms, not the customer or site", [seen.includes("15000"), seen.includes("Half is paid"), /Secret|Hidden|Delyth|01792|gate three|Margin/.test(seen)], [true, true, false]);
   check("someone not offered it is told nothing", [await views.jobForEngineer(cat, j1), reason(await jobs.acceptOffer(cat.userId, j1))], [null, "That job could not be found."]);
@@ -741,6 +743,155 @@ console.log("\n  Messages");
   await post();
 }
 
+console.log("\n  Invoices");
+{
+  const dan = await engineer("Dylan");
+  const eve = await engineer("Esyllt");
+  const asEngineer = (who: { userId: string }) => ({ id: who.userId, role: "ENGINEER" as const });
+  /** A job done by Dylan and approved, and what is owed for it. */
+  const done = async (over = {}) => {
+    const id = await make({ startsAt: new Date(Date.now() + (12_000 + Math.random() * 90_000) * HOUR), ...over });
+    for (const r of [await jobs.offerJob(admin, id, [dan.id], 24), await jobs.acceptOffer(dan.userId, id)]) if (!r.ok) throw new Error(r.reason);
+    await toReport(dan, id);
+    await jobs.submitReport(dan.userId, id, report);
+    const { id: reportId } = await prisma.fieldJobReport.findFirstOrThrow({ where: { jobId: id } });
+    const r = await jobs.reviewReport(admin, id, reportId, true, "");
+    if (!r.ok) throw new Error(r.reason);
+    return (await prisma.fieldJobEarning.findFirstOrThrow({ where: { jobId: id } })).id;
+  };
+  const bill = (earningIds: string[], over = {}) => ({ id: crypto.randomUUID(), earningIds, number: "INV-1", fromName: "Dan Networks", fromAddress: "2 Test Road\nTestham", vatNumber: null as string | null, ...over });
+  const at = (id: string) => prisma.engineerInvoice.findUniqueOrThrow({ where: { id } });
+  const owing = async (id: string) => (await prisma.fieldJobEarning.findUniqueOrThrow({ where: { id } })).status;
+  const [a, b, c] = [await done(), await done({ payPence: 10001, travelPence: 0 }), await done()];
+
+  // An approved expense, which never goes on an invoice.
+  const spent = crypto.randomUUID();
+  const { jobId: jobA } = await prisma.fieldJobEarning.findUniqueOrThrow({ where: { id: a } });
+  await expenses.claimExpense(dan.userId, jobA, spent, { category: "parking", amountPence: 700, spentOn: today, description: "Station car park", noReceipt: "The machine had no paper" }, null);
+  await expenses.decideExpense(admin, jobA, spent, true, "");
+  const { earningId: expenseOwed } = await prisma.fieldJobExpense.findUniqueOrThrow({ where: { id: spent } });
+  await post();
+
+  const desk = await invoices.invoiceDesk(dan.id);
+  check("the form lists the work owed, and not the expense", [desk.closed, desk.ready?.map((e) => e.id).sort(), desk.start?.number, desk.total], [null, [a, b, c].sort(), "INV-001", { jobs: 3, pence: 44001 }]);
+  delete process.env.FIELD_SERVICES_INVOICE_ADDRESS;
+  check("without our address there is no form, and one cannot be sent anyway", [typeof (await invoices.invoiceDesk(dan.id)).closed, (await invoices.sendInvoice(dan.userId, bill([a]))).ok], ["string", false]);
+  process.env.FIELD_SERVICES_INVOICE_ADDRESS = "1 Test Street, Testham, TE1 1ST";
+  await prisma.engineerProfile.update({ where: { id: dan.id }, data: { engagementClass: "employee" } });
+  const told = (await invoices.invoiceDesk(dan.id)).closed;
+  check("nor by someone recorded as an employee, who is not told that", [(await invoices.sendInvoice(dan.userId, bill([a]))).ok, /employ|class/i.test(told ?? "employ")], [false, false]);
+  await prisma.engineerProfile.update({ where: { id: dan.id }, data: { engagementClass: "subcontract_company" } });
+
+  check("nobody can invoice for someone else's work, an expense or nothing", [(await invoices.sendInvoice(eve.userId, bill([a]))).ok, (await invoices.sendInvoice(dan.userId, bill([a, expenseOwed!]))).ok, (await invoices.sendInvoice(dan.userId, bill([]))).ok, (await invoices.sendInvoice(dan.userId, bill([crypto.randomUUID()]))).ok, await prisma.engineerInvoice.count({ where: { profileId: { in: [dan.id, eve.id] } } })], [false, false, false, false, 0]);
+
+  const first = bill([a, b], { vatNumber: "123 4567 89" });
+  const sent = await Promise.all([invoices.sendInvoice(dan.userId, first), invoices.sendInvoice(dan.userId, first)]);
+  const made = await at(first.id);
+  check("sent twice at once it is one invoice", [sent.map(reason), await prisma.engineerInvoice.count({ where: { profileId: dan.id } })], [["ok", "ok"], 1]);
+  check("the amounts are ours, with VAT on top to the nearest penny", [made.netPence, made.vatPence, made.totalPence, made.vatNumber, made.billTo], [27001, 5400, 32401, "GB123456789", "CYVRIX LIMITED\n1 Test Street\nTestham\nTE1 1ST"]);
+  check("sent again but changed, the first one stands", [(await invoices.sendInvoice(dan.userId, { ...first, fromName: "Someone Else" })).ok, (await at(first.id)).fromName], [false, "Dan Networks"]);
+  check("each administrator is emailed once, without the amount", (await post()).map((m) => [m.to.split("-")[0], m.subject, /324\.01|270\.01|£/.test(m.text)]).sort(), [["admin", "Invoice INV-1 from Dylan", false], ["founder", "Invoice INV-1 from Dylan", false]]);
+  check("the same work cannot be invoiced twice, nor a number used twice", [(await invoices.sendInvoice(dan.userId, bill([b, c], { number: "INV-2" }))).ok, reason(await invoices.sendInvoice(dan.userId, bill([c], { number: "inv-1" })))], [false, "You have already sent us an invoice numbered inv-1. Each one needs its own number."]);
+  const both = await Promise.all([1, 2, 3].map((n) => invoices.sendInvoice(dan.userId, bill([c], { number: `RACE-${n}` }))));
+  check("however fast they arrive", [both.filter((r) => r.ok).length, await prisma.engineerInvoiceLine.count({ where: { earningId: c, live: true } })], [1, 1]);
+  check("another engineer may use the same number, and sees only their own", [await prisma.engineerInvoice.count({ where: { profileId: eve.id } }), await invoices.invoiceForEngineer(eve.id, first.id), (await invoices.myInvoices(eve.id)).length, (await invoices.invoiceForEngineer(dan.id, first.id))?.number], [0, null, 0, "INV-1"]);
+  const seen = JSON.stringify(await invoices.invoiceForEngineer(dan.id, first.id));
+  check("it names no customer, site or member of staff", /Secret|Hidden|Delyth|Margin|reviewedById|paidById/.test(seen), false);
+
+  const race = (await prisma.engineerInvoice.findFirstOrThrow({ where: { profileId: dan.id, number: { startsWith: "RACE" } } })).id;
+  check("only its sender can withdraw it", [(await invoices.withdrawInvoice(eve.userId, race)).ok, (await invoices.withdrawInvoice(dan.userId, race)).ok, (await at(race)).status], [false, true, "withdrawn"]);
+  await prisma.outboxEmail.updateMany({ where: { kind: "invoice_staff", status: "pending" }, data: { dueAt: new Date(0) } });
+  check("and then nobody is emailed about it", (await post()).filter((m) => m.subject.includes("RACE")), []);
+
+  check("only an administrator can answer it", [(await invoices.reviewInvoice(support, first.id, true, "")).ok, (await invoices.reviewInvoice(asEngineer(dan), first.id, true, "")).ok, await invoices.invoiceForStaff(support, first.id)], [false, false, null]);
+  check("sending it back needs a reason", [(await invoices.reviewInvoice(admin, first.id, false, "no")).ok, (await invoices.reviewInvoice(admin, first.id, false, "The address is not the one on your contract.")).ok, (await at(first.id)).status], [false, true, "returned"]);
+  check("the engineer is told, and reads why in the app", [(await post()).filter((m) => m.to.startsWith("Dylan")).map((m) => [m.subject, /contract/.test(m.text)]), (await invoices.invoiceForEngineer(dan.id, first.id))?.reviewNote], [[["Invoice INV-1: please correct your invoice", false]], "The address is not the one on your contract."]);
+  check("what is owed has not changed, and the number of the last one, which was withdrawn, is offered again", [await owing(a), await owing(b), (await invoices.invoiceDesk(dan.id)).start?.number === (await at(race)).number], ["owed", "owed", true]);
+
+  const second = bill([a, b]);
+  check("a corrected one is sent, with the same number", [reason(await invoices.sendInvoice(dan.userId, second)), (await at(second.id)).vatPence], ["ok", 0]);
+  check("an amount on an invoice is not paid on its own", [(await jobs.markPaid(founder, a, today, "FP-1")).ok, await owing(a)], [false, "owed"]);
+  const answers = await Promise.all([invoices.reviewInvoice(admin, second.id, true, ""), invoices.withdrawInvoice(dan.userId, second.id)]);
+  check("accepted and withdrawn at once: only one happens", [answers.filter((r) => r.ok).length, ["accepted", "withdrawn"].includes((await at(second.id)).status)], [1, true]);
+  let third = second.id;
+  if ((await at(second.id)).status === "withdrawn") {
+    third = crypto.randomUUID();
+    await invoices.sendInvoice(dan.userId, { ...second, id: third });
+    await invoices.reviewInvoice(admin, third, true, "");
+  }
+  check("an accepted one cannot be withdrawn", (await invoices.withdrawInvoice(dan.userId, third)).ok, false);
+  await post();
+
+  check("only the founder records a payment, with a real date and reference", [(await invoices.payInvoice(admin, third, today, "FP-3003")).ok, (await invoices.payInvoice(founder, third, "2999-01-01", "FP-3003")).ok, (await invoices.payInvoice(founder, third, today, "x")).ok], [false, false, false]);
+  const paid = await Promise.all([invoices.payInvoice(founder, third, today, "FP-3003"), invoices.payInvoice(founder, third, today, "FP-3003")]);
+  check("paid twice at once it is paid once, with everything on it", [paid.filter((r) => r.ok).length, (await at(third)).status, await owing(a), await owing(b), await owing(c)], [1, "paid", "paid", "paid", "owed"]);
+  check("the engineer gets one email, not one for each job", (await post()).filter((m) => m.to.startsWith("Dylan")).map((m) => [m.subject, /£|FP-3003/.test(m.text)]), [["Invoice INV-1: payment recorded", false]]);
+  check("but each job's history has it", await prisma.fieldJobEvent.count({ where: { kind: "paid", profileId: dan.id } }), 2);
+  check("a part of it cannot be undone on its own", [(await jobs.undoPaid(founder, a, "Wrong account was used")).ok, await owing(a)], [false, "paid"]);
+  check("undoing it needs the founder and a reason, and puts all of it back", [(await invoices.undoInvoicePaid(admin, third, "Wrong account was used")).ok, (await invoices.undoInvoicePaid(founder, third, "x")).ok, (await invoices.undoInvoicePaid(founder, third, "Wrong account was used")).ok, (await at(third)).status, (await at(third)).paidReference, await owing(a), await owing(b)], [false, false, true, "accepted", null, "owed", "owed"]);
+  check("and the engineer is told", (await post()).filter((m) => m.to.startsWith("Dylan")).map((m) => m.subject), ["Invoice INV-1: payment record corrected"]);
+
+  await prisma.engineerProfile.update({ where: { id: dan.id }, data: { status: "suspended" } });
+  const late = bill([c], { number: "INV-2" });
+  check("being suspended does not stop someone invoicing for work already done", reason(await invoices.sendInvoice(dan.userId, late)), "ok");
+  check("one nobody has checked can still be paid, which accepts it", [(await invoices.payInvoice(founder, late.id, today, "FP-3004")).ok, (await at(late.id)).reviewedById === founder.id], [true, true]);
+  const d = await (async () => {
+    await prisma.engineerProfile.update({ where: { id: dan.id }, data: { status: "approved" } });
+    return done();
+  })();
+  check("work can be paid with no invoice at all, and then not invoiced", [(await jobs.markPaid(founder, d, today, "FP-3005")).ok, (await invoices.sendInvoice(dan.userId, bill([d], { number: "INV-3" }))).ok], [true, false]);
+  const e = await done();
+  const clash = bill([e], { number: "INV-4" });
+  const atOnce = await Promise.all([invoices.sendInvoice(dan.userId, clash), jobs.markPaid(founder, e, today, "FP-3006")]);
+  check("invoiced and paid at once: only one happens", [atOnce.filter((r) => r.ok).length, atOnce[0].ok ? await owing(e) === "owed" : await owing(e) === "paid"], [1, true]);
+
+  check("the lists hold what they say", [(await invoices.staffInvoices("open")).some((i) => i.id === third), (await invoices.staffInvoices("paid")).some((i) => i.id === late.id), (await invoices.staffInvoices("closed")).some((i) => i.id === first.id)], [true, true, true]);
+
+  // The database keeps these even if the code is wrong.
+  check("an invoice cannot be altered or deleted", [
+    await refused(() => prisma.engineerInvoice.update({ where: { id: third }, data: { fromName: "x" } }), /cannot be changed/),
+    await refused(() => prisma.engineerInvoice.update({ where: { id: late.id }, data: { paidReference: "other" } }), /cannot be changed/),
+    await refused(() => prisma.engineerInvoice.update({ where: { id: first.id }, data: { status: "accepted", reviewNote: null } }), /cannot go from returned to accepted/),
+    await refused(() => prisma.engineerInvoice.delete({ where: { id: third } }), /cannot be deleted|foreign key|23503/i),
+    await refused(() => prisma.engineerInvoiceLine.updateMany({ where: { invoiceId: third }, data: { live: false } }), /cannot be changed/),
+    await refused(() => prisma.engineerInvoiceLine.deleteMany({ where: { invoiceId: third } }), /cannot be deleted/),
+  ], [true, true, true, true, true, true]);
+  const f = await done();
+  const raw = (over = {}, line: Record<string, unknown> | null = {}) => {
+    const id = crypto.randomUUID();
+    return prisma.$transaction(async (tx) => {
+      await tx.engineerInvoice.create({ data: { id, profileId: dan.id, engineerName: "Dan", number: id.slice(0, 8), issuedOn: new Date(), fromName: "Dan", fromAddress: "Somewhere", billTo: "Us", netPence: 17000, vatPence: 0, totalPence: 17000, ...over } });
+      if (line) await tx.engineerInvoiceLine.create({ data: { id: crypto.randomUUID(), invoiceId: id, earningId: f, description: "x", suppliedOn: new Date(), payPence: 15000, travelPence: 2000, ...line } });
+      throw new Error("rolled back");
+    });
+  };
+  check("a wrong one cannot be written", [
+    await refused(() => raw(), /rolled back/),
+    await refused(() => raw({ vatPence: 3400, totalPence: 20400 }), /vat_check/),
+    await refused(() => raw({ vatNumber: "GB123456789", vatRateBp: 1000, vatPence: 1700, totalPence: 18700 }), /vat_check/),
+    await refused(() => raw({ vatNumber: "GB123456789", vatRateBp: 2000, vatPence: 3400, totalPence: 20400 }), /rolled back/),
+    await refused(() => raw({ totalPence: 1 }), /amount_check/),
+    await refused(() => raw({ status: "accepted" }), /starts as received/),
+    await refused(() => raw({}, { payPence: 15001 }), /must be an amount owed/),
+    await refused(() => raw({}, { earningId: expenseOwed! }), /must be an amount owed/),
+    await refused(() => raw({ profileId: eve.id }), /must be an amount owed/),
+  ], [true, true, true, true, true, true, true, true, true]);
+  const short = crypto.randomUUID();
+  check("nor one whose lines do not add up to it", [
+    await refused(() => prisma.$transaction([prisma.engineerInvoice.create({ data: { id: short, profileId: dan.id, engineerName: "Dan", number: "SHORT", issuedOn: new Date(), fromName: "Dan", fromAddress: "Somewhere", billTo: "Us", netPence: 99, vatPence: 0, totalPence: 99 } }), prisma.engineerInvoiceLine.create({ data: { id: crypto.randomUUID(), invoiceId: short, earningId: f, description: "x", suppliedOn: new Date(), payPence: 15000, travelPence: 2000 } })]), /must add up/),
+    await refused(() => prisma.engineerInvoice.create({ data: { id: short, profileId: dan.id, engineerName: "Dan", number: "SHORT", issuedOn: new Date(), fromName: "Dan", fromAddress: "Somewhere", billTo: "Us", netPence: 99, vatPence: 0, totalPence: 99 } }), /must add up/),
+    await prisma.engineerInvoice.count({ where: { id: short } }),
+  ], [true, true, 0]);
+  check("the audit log holds no names, addresses, numbers or reasons", /Dylan|Test Road|INV-|GB123|contract|FP-300|Wrong account/.test(JSON.stringify(await prisma.auditLog.findMany({ where: { action: { startsWith: "engineer_invoice." } }, select: { metadata: true } }))), false);
+
+  // Closing the account.
+  for (const i of await prisma.engineerInvoice.findMany({ where: { profileId: dan.id, status: { in: ["received", "accepted"] } } })) await invoices.payInvoice(founder, i.id, today, "FP-3007");
+  for (const x of await prisma.fieldJobEarning.findMany({ where: { profileId: dan.id, status: "owed" } })) await jobs.markPaid(founder, x.id, today, "FP-3008");
+  await prisma.user.delete({ where: { id: dan.userId } });
+  const kept = await at(third);
+  check("a paid invoice stays as it was when the account goes", [kept.profileId, kept.engineerName, kept.status, kept.netPence, (await invoices.undoInvoicePaid(founder, third, "Wrong account was used")).ok], [null, "Dylan", "paid", 27001, false]);
+}
+
 console.log("\n  The queue");
 {
   await post();
@@ -761,7 +912,7 @@ check("the audit log holds no names, sites or reasons", /Hidden|Secret|locked|se
 {
   const open = await prisma.$queryRaw<{ t: string }[]>`
     SELECT c.relname AS t FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-    WHERE n.nspname = 'public' AND c.relkind = 'r' AND (c.relname LIKE 'FieldJob%' OR c.relname IN ('EngineerPushDevice', 'EngineerConversation', 'EngineerMessage'))
+    WHERE n.nspname = 'public' AND c.relkind = 'r' AND (c.relname LIKE 'FieldJob%' OR c.relname IN ('EngineerPushDevice', 'EngineerConversation', 'EngineerMessage', 'EngineerInvoice', 'EngineerInvoiceLine'))
       AND (NOT c.relrowsecurity OR has_table_privilege('anon', c.oid, 'SELECT') OR has_table_privilege('authenticated', c.oid, 'SELECT'))`;
   check("no new table can be read through the public API", open, []);
 }

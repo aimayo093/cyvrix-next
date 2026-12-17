@@ -33,9 +33,10 @@ import {
   overlaps, partPaymentProblem, PHOTO_STATUSES, photoStageLabel, reportProblems, scheduleNotes, tellsEngineer, tellsStaff, type ReportInput,
 } from "../lib/field-services/jobs-core";
 import { preparePhoto } from "../lib/field-services/photo-image";
-import { accountExistsEmail, EMAILED_STATUSES, installReminderEmail, jobOfferEmail, jobStaffEmail, jobUpdateEmail, messageEmail, messageStaffEmail, statusEmail, welcomeEmail } from "../lib/field-services/emails";
+import { accountExistsEmail, EMAILED_STATUSES, installReminderEmail, invoiceStaffEmail, invoiceUpdateEmail, jobOfferEmail, jobStaffEmail, jobUpdateEmail, messageEmail, messageStaffEmail, statusEmail, welcomeEmail } from "../lib/field-services/emails";
+import { canInvoiceAs, cleanInvoice, cleanVatNumber, invoiceAddress, invoicePath, invoiceProblem, MAX_LINES, nextInvoiceNumber, ratePercent, staffInvoicePath, VAT_RATE_BP, vatOn } from "../lib/field-services/invoices-core";
 import { canBeUrgent, canDiscuss, cleanMessage, lengthNote, messageProblem, staffThreadPath, threadPath, worthTelling } from "../lib/field-services/messages-core";
-import { messagePush, offerPush, outboxLabel, pushEndpointAllowed, pushKeys, pushKindFor, pushOf, statusPush, updatePush, welcomePush } from "../lib/field-services/push-core";
+import { invoicePush, messagePush, offerPush, outboxLabel, pushEndpointAllowed, pushKeys, pushKindFor, pushOf, statusPush, updatePush, welcomePush } from "../lib/field-services/push-core";
 import { fieldServicesEnabled, installRemindersEnabled, privacyNoticeCoversEngineers } from "../lib/field-services/switch";
 import { claimFindings } from "../lib/claim-rules";
 import { canReviewEngineers, homePathFor, isAdminRole } from "../lib/roles";
@@ -245,6 +246,28 @@ console.log("\n  Expenses");
   ]);
   check("no receipt needs a real reason", [ask({}, false) === null, ask({ noReceipt: "lost" }, false) === null], [false, false]);
   check("an unknown category is shown as it is", [expenseLabel("parts"), expenseLabel("toString")], ["Parts and materials", "toString"]);
+}
+
+console.log("\n  Invoices");
+{
+  check("only people working for themselves are asked for one", ["independent_contractor", "subcontract_company", "agency_worker", "employee", "toString", null].map(canInvoiceAs), [true, true, false, false, false, false]);
+  check("none can be sent until the address is set", [invoiceAddress({}), invoiceAddress({ FIELD_SERVICES_INVOICE_ADDRESS: "  " }), invoiceAddress({ FIELD_SERVICES_INVOICE_ADDRESS: "Neath" }), invoiceAddress({ FIELD_SERVICES_INVOICE_ADDRESS: "1 Test Street, Testham,  TE1 1ST" }), invoiceAddress({ FIELD_SERVICES_INVOICE_ADDRESS: "1 Test Street\nTestham\nTE1 1ST\n" })], [null, null, null, "1 Test Street\nTestham\nTE1 1ST", "1 Test Street\nTestham\nTE1 1ST"]);
+  check("VAT is to the nearest penny, and nothing at no rate", [vatOn(17000, VAT_RATE_BP), vatOn(1002, VAT_RATE_BP), vatOn(1003, VAT_RATE_BP), vatOn(1, VAT_RATE_BP), vatOn(3, VAT_RATE_BP), vatOn(17000, 0), ratePercent(VAT_RATE_BP), ratePercent(1750)], [3400, 200, 201, 0, 1, 0, "20%", "17.5%"]);
+  check("a VAT number is read however it is written", ["123 4567 89", "GB123456789", "gb 123-456-789", "123456789001", "12345678", "FR123456789", "GB12345678X"].map(cleanVatNumber), ["GB123456789", "GB123456789", "GB123456789", "GB123456789001", null, null, null]);
+  check("the next number is suggested", ["INV-009", "2026/99", "7", "A", "INV-001a", null, "INV-1999999999", "9".repeat(30)].map(nextInvoiceNumber), ["INV-010", "2026/100", "8", "", "", "INV-001", "INV-2000000000", ""]);
+  const i = { id: "i", earningIds: ["b", "a", "b"], number: " INV-1 ", fromName: "Sam  Lee", fromAddress: " 2 Test Road \r\n\r\n Testham ", vatNumber: null as string | null };
+  check("it is tidied, and a job is not listed twice", cleanInvoice({ ...i, vatNumber: "123 4567 89" }), { id: "i", earningIds: ["a", "b"], number: "INV-1", fromName: "Sam Lee", fromAddress: "2 Test Road\nTestham", vatNumber: "GB123456789" });
+  const ask = (over: Partial<typeof i> = {}) => invoiceProblem(cleanInvoice({ ...i, ...over }));
+  check("a good one passes", [ask(), ask({ vatNumber: "GB123456789" })], [null, null]);
+  check("each thing wrong is named", [ask({ earningIds: [] }), ask({ earningIds: Array.from({ length: MAX_LINES + 1 }, (_, n) => `${n}`) }), ask({ number: " " }), ask({ number: "<b>" }), ask({ number: "1".repeat(31) }), ask({ fromName: "x" }), ask({ fromAddress: "Neath" }), ask({ fromAddress: "x".repeat(401) }), ask({ vatNumber: "" })].map((p) => p?.split(/[.,:]/)[0]), [
+    "Choose at least one job to invoice for", "Choose up to 50 jobs", "Enter your invoice number", "Use up to 30 letters", "Use up to 30 letters", "Enter the name you trade under", "Enter your full business address", "Enter your full business address", "Enter your VAT number",
+  ]);
+  const site = "https://cyvrix.co.uk";
+  const updates = ["returned", "paid", "payment_corrected"].map((what) => invoiceUpdateEmail({ name: "Sam", site, path: invoicePath("i"), number: "<b>7", what, supportEmail: "support@example.com" }));
+  check("every update has words, and nothing unknown does", [updates.every(Boolean), invoiceUpdateEmail({ name: "Sam", site, path: "/", number: "7", what: "toString", supportEmail: "x" })], [true, null]);
+  const mail = [...updates.map((u) => u!), invoiceStaffEmail({ site, path: staffInvoicePath("i"), number: "7", engineer: "<b>Sam</b>" })];
+  check("the emails lead to the invoice, with no amount, claim or live markup", [new Set(mail.map((m) => m.text.match(/https:\S+/)![0])).size, /£/.test(mail.map((m) => m.text).join()), claimFindings(mail.map((m) => m.text).join("\n")), mail.some((m) => m.html.includes("<b>"))], [2, false, [], false]);
+  check("the phone says there is news, not what", [pushKindFor("invoice_update"), pushKindFor("invoice_staff"), /paid|sent back|£/i.test(JSON.stringify(invoicePush(invoicePath("i")))), invoicePush(invoicePath("i")).path], ["push_invoice_update", null, false, "/engineer-app/earnings/invoices/i"]);
 }
 
 console.log("\n  Phone notifications");

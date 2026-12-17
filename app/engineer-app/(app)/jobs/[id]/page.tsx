@@ -66,6 +66,7 @@ async function Content({ params }: Props) {
         <dl className="border-t border-white/10 pt-3">
           <dt className="text-sm text-slate-300">Assignment payment</dt>
           <dd className="text-xl font-bold tabular-nums">{money(offer.payPence + offer.travelPence)}</dd>
+          {profile.vatRegistered && <dd className="text-sm text-slate-300">Before VAT</dd>}
           {offer.travelPence > 0 && <dd className="text-sm text-slate-300">{money(offer.payPence)} for the job and {money(offer.travelPence)} for travel</dd>}
         </dl>
       </section>

@@ -2,9 +2,12 @@ import * as React from "react";
 import Link from "next/link";
 import { card, field, label, pill, primaryButton, secondaryButton } from "@/components/admin/procurement/ui";
 import type { Prisma } from "@/generated/prisma";
+import { openInvoices } from "@/lib/field-services/invoices";
+import { staffInvoicePath } from "@/lib/field-services/invoices-core";
 import { expenseLabel, HELD_STATUSES, jobReference, jobStatusLabel, jobWhen, londonParts, money } from "@/lib/field-services/jobs-core";
 import { markPaidAction, undoPaidAction } from "@/lib/field-services/staff-job-actions";
 import { prisma } from "@/lib/prisma";
+import { InvoiceList } from "./InvoiceList";
 
 /** The Jobs and Earnings tabs of /admin/field-services. */
 
@@ -28,14 +31,15 @@ type View = keyof typeof VIEWS;
 /** For the overview: what needs someone at CYVRIX. */
 export async function jobFigures() {
   const now = new Date();
-  const [unassigned, review, held, owed, expenses] = await Promise.all([
+  const [unassigned, review, held, owed, expenses, invoices] = await Promise.all([
     prisma.fieldJob.count({ where: VIEWS.unassigned.where(now) }),
     prisma.fieldJob.count({ where: VIEWS.review.where() }),
     prisma.fieldJob.count({ where: VIEWS.held.where() }),
     prisma.fieldJobEarning.aggregate({ where: { status: "owed" }, _sum: { payPence: true, travelPence: true } }),
     prisma.fieldJobExpense.count({ where: { status: "claimed" } }),
+    openInvoices(),
   ]);
-  return { unassigned, review, held, expenses, owedPence: (owed._sum.payPence ?? 0) + (owed._sum.travelPence ?? 0) };
+  return { unassigned, review, held, expenses, invoices, owedPence: (owed._sum.payPence ?? 0) + (owed._sum.travelPence ?? 0) };
 }
 
 export async function Jobs({ view }: { view?: string }) {
@@ -112,24 +116,27 @@ export async function Jobs({ view }: { view?: string }) {
 const dateOnly = (d: Date | null) => (d ? new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" }).format(d) : "");
 const londonDay = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "Europe/London" });
 
-export async function Earnings({ view, founder }: { view?: string; founder: boolean }) {
+export async function Earnings({ view, show, founder }: { view?: string; show?: string; founder: boolean }) {
+  const onInvoices = view === "invoices";
   const paid = view === "paid";
   const status = paid ? "paid" : "owed";
-  const [rows, total, claims] = await Promise.all([
-    prisma.fieldJobEarning.findMany({
+  const [rows, total, claims, waiting] = await Promise.all([
+    onInvoices ? [] : prisma.fieldJobEarning.findMany({
       where: { status },
       orderBy: paid ? { paidOn: "desc" } : { createdAt: "asc" },
       take: 200,
-      include: { Job: { select: { id: true, number: true, title: true } }, Expense: { select: { category: true } } },
+      include: { Job: { select: { id: true, number: true, title: true } }, Expense: { select: { category: true } }, InvoiceLine: { where: { live: true }, select: { Invoice: { select: { id: true, number: true } } } } },
     }),
-    prisma.fieldJobEarning.aggregate({ where: { status }, _sum: { payPence: true, travelPence: true } }),
+    onInvoices ? null : prisma.fieldJobEarning.aggregate({ where: { status }, _sum: { payPence: true, travelPence: true } }),
     prisma.fieldJobExpense.findMany({ where: { status: "claimed" }, orderBy: { createdAt: "asc" }, take: 200, include: { Job: { select: { id: true, number: true, title: true } } } }),
+    openInvoices(),
   ]);
-  const today = londonParts(new Date()).date;
+  const now = new Date();
+  const today = londonParts(now).date;
   return (
     <section className="space-y-4">
       <p className="max-w-3xl text-sm leading-relaxed text-slate-600">
-        What engineers are owed from approved reports, approved expenses and jobs that ended early. This site pays nobody: pay engineers through your bank, then record it here so they can see it. Never enter bank details.
+        What engineers are owed from approved reports, approved expenses and jobs that ended early. This site pays nobody: pay engineers through your bank, then record it here so they can see it. Never enter bank details. It is owed whether or not they send an invoice.
         {!founder && " Only the founder can record a payment."}
       </p>
       {claims.length > 0 && (
@@ -146,12 +153,15 @@ export async function Earnings({ view, founder }: { view?: string; founder: bool
         </section>
       )}
       <nav aria-label="Earnings" className="flex flex-wrap items-center gap-2">
-        {([["owed", "Owed"], ["paid", "Paid"]] as const).map(([k, text]) => (
-          <Link key={k} href={`/admin/field-services?tab=earnings&view=${k}`} aria-current={status === k ? "page" : undefined} className={`${secondaryButton} ${status === k ? "border-[#2691F0]" : ""}`}>{text}</Link>
-        ))}
-        <p className="ml-2 text-sm text-slate-700">Total {paid ? "paid" : "owed"}: <strong className="tabular-nums">{money((total._sum.payPence ?? 0) + (total._sum.travelPence ?? 0))}</strong></p>
+        {([["owed", "Owed"], ["paid", "Paid"], ["invoices", waiting ? `Invoices (${waiting})` : "Invoices"]] as const).map(([k, text]) => {
+          const here = k === (onInvoices ? "invoices" : status);
+          return <Link key={k} href={`/admin/field-services?tab=earnings&view=${k}`} aria-current={here ? "page" : undefined} className={`${secondaryButton} ${here ? "border-[#2691F0]" : ""}`}>{text}</Link>;
+        })}
+        {total && <p className="ml-2 text-sm text-slate-700">Total {paid ? "paid" : "owed"}: <strong className="tabular-nums">{money((total._sum.payPence ?? 0) + (total._sum.travelPence ?? 0))}</strong>, before any VAT</p>}
       </nav>
-      {rows.length === 0 ? (
+      {onInvoices ? (
+        <InvoiceList show={show} now={now.getTime()} />
+      ) : rows.length === 0 ? (
         <p className={`${card} text-sm text-slate-600`}>{paid ? "No payments have been recorded." : "Nothing is owed."}</p>
       ) : (
         <ul className="space-y-3">
@@ -161,9 +171,10 @@ export async function Earnings({ view, founder }: { view?: string; founder: bool
                 <p className="font-outfit text-lg font-black tabular-nums text-[#041635]">{money(e.payPence + e.travelPence)}</p>
                 <p className="text-slate-800">{e.engineerName}{e.travelPence > 0 && <span className="text-slate-500"> · includes {money(e.travelPence)} travel</span>}{e.kind === "part" && <span className="text-slate-500"> · job ended early</span>}{e.kind === "expense" && <span className="text-slate-500"> · expense{e.Expense && `: ${expenseLabel(e.Expense.category).toLowerCase()}`}</span>}</p>
                 <p className="text-slate-500"><Link href={`/admin/field-services/jobs/${e.Job.id}`} className={link}>{jobReference(e.Job.number)}</Link> {e.Job.title} · recorded {londonDay.format(e.createdAt)}</p>
+                {e.InvoiceLine[0] && <p className="text-slate-700">On invoice <Link href={staffInvoicePath(e.InvoiceLine[0].Invoice.id)} className={link}>{e.InvoiceLine[0].Invoice.number}</Link>{!paid && ". Record the payment there."}</p>}
                 {paid && <p className="text-slate-700">Paid {dateOnly(e.paidOn)}, reference {e.paidReference}</p>}
               </div>
-              {founder && !paid && (
+              {founder && !paid && !e.InvoiceLine[0] && (
                 <form action={markPaidAction} className="flex flex-wrap items-end gap-2">
                   <input type="hidden" name="earningId" value={e.id} />
                   <div className="space-y-1">
@@ -177,7 +188,7 @@ export async function Earnings({ view, founder }: { view?: string; founder: bool
                   <button type="submit" className={primaryButton}>Record payment<span className="sr-only"> to {e.engineerName}</span></button>
                 </form>
               )}
-              {founder && paid && e.profileId && (
+              {founder && paid && e.profileId && !e.InvoiceLine[0] && (
                 <details>
                   <summary className="cursor-pointer font-bold text-[#0f5aab]">Recorded by mistake?</summary>
                   <form action={undoPaidAction} className="mt-2 flex flex-wrap items-end gap-2">
@@ -194,7 +205,7 @@ export async function Earnings({ view, founder }: { view?: string; founder: bool
           ))}
         </ul>
       )}
-      {rows.length === 200 && <p className="text-sm text-slate-500">Showing the first 200.</p>}
+      {!onInvoices && rows.length === 200 && <p className="text-sm text-slate-500">Showing the first 200.</p>}
     </section>
   );
 }

@@ -99,6 +99,8 @@ type EventInput = {
   engineer?: { id: string; userId: string } | null;
   note?: string | null;
   internalNote?: string | null;
+  /** Already told some other way, such as one email about a whole invoice. */
+  quiet?: boolean;
 };
 
 /** Writes the history line, the audit entry and any email it owes, all in the caller's transaction. */
@@ -115,6 +117,7 @@ export async function record(tx: Tx, job: { id: string; createdById: string }, e
     data: { id: crypto.randomUUID(), userId: e.actorId, action: `field_job.${e.kind}`, entityType: "FieldJob", entityId: job.id, metadata: { to: e.toStatus, ...metadata } },
   });
   const what = { kind: e.kind, toStatus: e.toStatus, actorKind: e.by };
+  if (e.quiet) return;
   if (e.engineer && tellsEngineer(what)) await queueEmail(tx, { dedupeKey: `job:${id}`, kind: "job_update", userId: e.engineer.userId, payload: { eventId: id } });
   if (tellsStaff(what)) await queueEmail(tx, { dedupeKey: `job_staff:${id}`, kind: "job_staff", userId: job.createdById, payload: { eventId: id } });
 }
@@ -336,32 +339,43 @@ export const reviewReport = (staff: Staff, jobId: string, reportId: string, appr
     return OK;
   });
 
-type Owed = { id: string; jobId: string; profileId: string | null; status: string };
+export type Owed = { id: string; jobId: string; profileId: string | null; status: string };
 
 async function onEarning(founder: Staff, earningId: string, change: (tx: Tx, e: Owed) => Promise<Verdict>): Promise<Verdict> {
   if (founder.role !== "SUPER_ADMIN") return no("Only the founder can record payments.");
   return prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT 1 FROM "public"."FieldJobEarning" WHERE "id" = ${earningId} FOR UPDATE`;
     const e = await tx.fieldJobEarning.findUnique({ where: { id: earningId }, select: { id: true, jobId: true, profileId: true, status: true } });
-    return e ? change(tx, e) : no("That amount could not be found.");
+    if (!e) return no("That amount could not be found.");
+    // The invoice may have VAT on top, so the two are recorded together or they stop matching.
+    const line = await tx.engineerInvoiceLine.findFirst({ where: { earningId, live: true }, select: { Invoice: { select: { number: true } } } });
+    if (line) return no(`That amount is on the engineer's invoice ${line.Invoice.number}. Open the invoice to record the payment, or to correct one.`);
+    return change(tx, e);
   });
 }
 
-async function recordPayment(tx: Tx, founder: Staff, e: Owed, kind: "paid" | "payment_corrected", internalNote: string) {
+export async function recordPayment(tx: Tx, founder: Staff, e: Pick<Owed, "jobId" | "profileId">, kind: "paid" | "payment_corrected", internalNote: string, quiet = false) {
   const job = await tx.fieldJob.findUniqueOrThrow({ where: { id: e.jobId }, select: { id: true, createdById: true, status: true } });
-  await record(tx, job, { kind, toStatus: job.status as JobStatus, by: "staff", actorId: founder.id, engineer: e.profileId ? await holder(tx, e.profileId) : null, internalNote });
+  await record(tx, job, { kind, toStatus: job.status as JobStatus, by: "staff", actorId: founder.id, engineer: e.profileId ? await holder(tx, e.profileId) : null, internalNote, quiet });
+}
+
+/** What is wrong with the details of a payment, or the day it was made. */
+export function paymentDetails(paidOn: string, reference: string): { ok: false; reason: string } | { ok: true; date: Date; reference: string } {
+  const date = new Date(`${paidOn}T00:00:00Z`);
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== paidOn) return no("Enter the date you paid it.");
+  if (paidOn > londonParts(new Date()).date) return no("That date is in the future. Record a payment once you have made it.");
+  if (reference.trim().length < 3) return no("Enter the payment reference from your bank.");
+  return { ok: true, date, reference: reference.trim() };
 }
 
 /** Records a payment the founder has already made at the bank. The site itself moves no money. */
 export const markPaid = (founder: Staff, earningId: string, paidOn: string, reference: string) =>
   onEarning(founder, earningId, async (tx, e) => {
     if (e.status !== "owed") return no("That is already recorded as paid.");
-    const date = new Date(`${paidOn}T00:00:00Z`);
-    if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== paidOn) return no("Enter the date you paid it.");
-    if (paidOn > londonParts(new Date()).date) return no("That date is in the future. Record a payment once you have made it.");
-    if (reference.trim().length < 3) return no("Enter the payment reference from your bank.");
-    await tx.fieldJobEarning.update({ where: { id: e.id }, data: { status: "paid", paidOn: date, paidReference: reference.trim(), paidById: founder.id } });
-    await recordPayment(tx, founder, e, "paid", `Paid on ${paidOn}, reference ${reference.trim()}.`);
+    const paid = paymentDetails(paidOn, reference);
+    if (!paid.ok) return paid;
+    await tx.fieldJobEarning.update({ where: { id: e.id }, data: { status: "paid", paidOn: paid.date, paidReference: paid.reference, paidById: founder.id } });
+    await recordPayment(tx, founder, e, "paid", `Paid on ${paidOn}, reference ${paid.reference}.`);
     return OK;
   });
 

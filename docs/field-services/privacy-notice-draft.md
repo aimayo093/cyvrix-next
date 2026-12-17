@@ -25,7 +25,10 @@ business; your CV and any certificates or insurance documents you upload; and
 the history of your application, including our reviewers' notes. If we offer you
 jobs: your answers, the times you tell us you are travelling, on site and
 finished, your reports and photos of the work, any expenses you claim with their
-receipts, and what we owe and have paid you. We keep the messages you and we send
+receipts, and what we owe and have paid you. If you send us invoices: the
+name, address, invoice number and any VAT number you put on them, their date, the
+jobs and amounts they cover, our answer, and when we paid them with the payment
+reference. We keep the messages you and we send
 each other in the app, and when each was read. We also record
 whether the Cyvrix Engineer app has been installed, so we stop reminding you. If
 you turn on notifications, we hold the address your browser gives us for sending
@@ -63,7 +66,7 @@ accepted to work with us, we keep it. You can ask us to delete it sooner.
 
 If you have done jobs for us, we keep the record of that work after your account
 is deleted: your name, the times you recorded, your reports and photos, your
-expense claims and receipts, and what we paid you. We need it to answer
+expense claims and receipts, your invoices, and what we paid you. We need it to answer
 questions about the work and to keep proper business and tax records. We do not
 delete your account while we still owe you money or have not answered a claim.
 Messages are deleted with your account.

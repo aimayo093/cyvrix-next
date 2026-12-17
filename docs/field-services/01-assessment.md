@@ -128,6 +128,28 @@ job and its pay. Partners and rate cards can fill the same record later.
   administrators. An administrator says yes to the whole amount or no with a
   reason, and the page shows the job's terms above the claims.
   Nothing checks a claim against those terms automatically. VAT is not recorded.
+- **Engineers can invoice for work in the app** (17 December 2026). They choose
+  from what we already owe them and add their own number, name and address. One
+  amount can be on one invoice at a time (partial unique index), and an invoice
+  cannot be altered once sent (trigger): it is withdrawn, or sent back with a
+  reason, and another is sent. An administrator checks it; only the founder
+  records the payment, once, for everything on it, and can undo one recorded by mistake.
+- **No invoice is needed to be paid.** The founder can record a payment for a job
+  with no invoice, and for an invoice nobody has checked, which accepts it.
+  Being suspended does not stop someone invoicing for work already done.
+- **Who can invoice follows CYVRIX's recorded classification**, not the
+  engineer's preference: independent contractors and subcontracting companies.
+  Employees and agency workers are told no invoice is needed. If the
+  classification changes, an open invoice shows administrators a warning.
+- **VAT is added at 20% when the engineer gives a VAT number**, worked out on the
+  whole invoice to the nearest penny. The number's shape is checked, not whether
+  it is theirs: the page links to the gov.uk checker. No other rate, the flat
+  rate scheme, the construction reverse charge or CIS deductions are handled.
+- **Expenses are not put on invoices.** They are paid back from the claim, which
+  has the receipt. Whether a registered engineer should charge VAT on them is a
+  question for the accountant (section 6).
+- **No bank details are asked for or stored**, and no due date is shown, because
+  no payment terms have been agreed. The admin shows how long each has waited.
 - **A claim waiting for an answer holds up the 12-month deletion**, like money owed.
 - **Notifications are per phone and off until the engineer turns them on.** The
   browser asks for permission only when they press the button, and the first
@@ -171,6 +193,8 @@ job and its pay. Partners and rate cards can fill the same record later.
 | Job offer | An offer is made | The offer has ended before it is sent |
 | Job updates to the engineer | Taken off, site changed, report sent back or approved, cancelled, expense approved or refused, payment recorded | The job has moved on |
 | Job updates to staff | Accepted, declined, given up, on hold, report sent, expense claimed | The person no longer manages jobs |
+| Invoice updates to the engineer | Sent back, payment recorded or corrected. One for the whole invoice, not one for each job | The invoice has changed again |
+| New invoice, to staff | An engineer sends one. It goes to every administrator | It was withdrawn or dealt with first |
 | New message, to the engineer | An administrator writes, and nothing from us is already waiting unread | It has been read in the app, or the engineer can no longer discuss the job |
 | New message, to staff | An engineer writes, and nothing from them is already waiting unread. An urgent one is sent even so, but at most every 10 minutes while unread | It has been read |
 | "You already have an account" | Someone registers with a used address | At most one a day |
@@ -181,8 +205,8 @@ retries (5 minutes, 30 minutes, 2 hours, 12 hours, then daily, six tries) go whe
 the next email is sent or the daily job runs. A run that dies mid-send is marked
 failed, not repeated. "Sent" means the mail provider accepted it.
 
-**Phone notifications** go with four of these: job offers, job updates to the
-engineer, messages to the engineer and status changes. Each is its own row in the same table, written only
+**Phone notifications** go with five of these: job offers, job updates to the
+engineer, invoice updates, messages to the engineer and status changes. Each is its own row in the same table, written only
 if the engineer has a phone turned on at that moment. It is tried once, because a
 phone should not buzz about old news and the email carries the same message.
 It goes before any emails waiting, and whether or not email is working.
@@ -202,7 +226,7 @@ what the browser reports. A link click is never counted.
 | 4 | Service catalogue, rate cards, quotations, margins | Not started. The skills catalogue exists |
 | 5 | Matching, dispatch, offers, SLA | Part built: eligibility rules, offers by hand, safe acceptance, clash checks. Not built: scoring, maps and distance, automatic offers, several engineers on a job, SLA timers |
 | 6 | On-site work, evidence, reports | Part built: progress, holds with reasons, written reports, photos. Not built: customer signatures, PDF reports, forms per service |
-| 7 | Quality, earnings, expenses, invoicing | Part built: report review and rework, amounts owed, expense claims, payments recorded by the founder. Not built: engineers' invoices, disputes, customer invoices, accounting. Needs an accounting decision |
+| 7 | Quality, earnings, expenses, invoicing | Part built: report review and rework, amounts owed, expense claims, engineers' invoices, payments recorded by the founder. Not built: self-billing, payment terms and due dates, disputes as their own record, customer invoices, accounting. Needs an accounting decision |
 | 8 | Nexus and AI agents | Not started. No Nexus contract exists here. Engineer data must not reach the DeepSeek agents (`DECISIONS.md` §20, D4) |
 | 9 | Hardening and launch | Not started |
 
@@ -230,6 +254,11 @@ records the outcomes; it does not make the arrangement compliant.
 6. **Virus scanning.** Uploads from the public are now possible. They get the
    site's structural checks; a real scanner runs only if `MALWARE_SCAN_URL` and
    `MALWARE_SCAN_API_KEY` are set. Set one before opening registration.
+
+7. **Tax on what engineers are paid.** Ask an accountant: whether the Construction
+   Industry Scheme or its VAT reverse charge covers any of the work, how expenses
+   should be treated for VAT, and whether the invoice the app makes meets HMRC's
+   rules. The app assumes none of them applies. Also agree when invoices are due.
 
 ## 7. Risks and known limits
 

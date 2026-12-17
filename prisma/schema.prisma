@@ -2580,6 +2580,7 @@ model EngineerProfile {
   Earning              FieldJobEarning[]
   Expense              FieldJobExpense[]
   Conversation         EngineerConversation[]
+  Invoice              EngineerInvoice[]
 
   @@index([status, statusChangedAt])
   @@schema("public")
@@ -2844,6 +2845,7 @@ model FieldJobEarning {
   Offer         FieldJobOffer?   @relation(fields: [offerId], references: [id], onDelete: SetNull)
   Profile       EngineerProfile? @relation(fields: [profileId], references: [id], onDelete: SetNull)
   Expense       FieldJobExpense?
+  InvoiceLine   EngineerInvoiceLine[]
 
   @@index([profileId, createdAt])
   @@index([jobId])
@@ -2886,6 +2888,62 @@ model FieldJobExpense {
   @@index([jobId, createdAt])
   @@index([profileId])
   @@index([status, createdAt])
+  @@schema("public")
+}
+
+/// An invoice an engineer sends CYVRIX for amounts already recorded as owed.
+/// Kept as sent (trigger). A partial unique index keeps an engineer's own
+/// numbers from repeating.
+model EngineerInvoice {
+  /// Made by the engineer's app, so sending it twice makes one invoice.
+  id            String                @id
+  profileId     String?
+  engineerName  String
+  number        String
+  issuedOn      DateTime              @db.Date
+  fromName      String
+  fromAddress   String
+  billTo        String
+  vatNumber     String?
+  /// Hundredths of a percent: 2000 is 20%.
+  vatRateBp     Int                   @default(0)
+  netPence      Int
+  vatPence      Int
+  totalPence    Int
+  /// received, accepted, returned, withdrawn or paid.
+  status        String                @default("received")
+  /// Why it was sent back. Shown to the engineer.
+  reviewNote    String?
+  reviewedById  String?
+  reviewedAt    DateTime?
+  paidOn        DateTime?             @db.Date
+  paidReference String?
+  paidById      String?
+  createdAt     DateTime              @default(now())
+  Profile       EngineerProfile?      @relation(fields: [profileId], references: [id], onDelete: SetNull)
+  Line          EngineerInvoiceLine[]
+
+  @@index([profileId, createdAt])
+  @@index([status, createdAt])
+  @@schema("public")
+}
+
+/// One amount on an invoice. A partial unique index allows one live line for
+/// each amount, so nothing is invoiced twice.
+model EngineerInvoiceLine {
+  id          String          @id
+  invoiceId   String
+  earningId   String
+  description String
+  suppliedOn  DateTime        @db.Date
+  payPence    Int
+  travelPence Int
+  /// False once the invoice is sent back or withdrawn (trigger).
+  live        Boolean         @default(true)
+  Invoice     EngineerInvoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+  Earning     FieldJobEarning @relation(fields: [earningId], references: [id], onDelete: Restrict)
+
+  @@unique([invoiceId, earningId])
   @@schema("public")
 }
 

@@ -1118,6 +1118,18 @@ specification. Full reasoning, coverage and what is missing:
 - **A conversation waits until someone answers it or says no reply is needed.**
   Reading does not clear it, so a message opened and forgotten still shows.
   Messages cannot be altered or deleted (trigger), and go with the account.
+- **An engineer's invoice asks for what is already owed, and never decides it**
+  (17 December 2026). The amounts come from our records, so nobody types a total.
+  It is owed with or without an invoice, and sending one back does not change it:
+  the specification forbids holding up money that is due. Do not add a rule that
+  an invoice must come before a payment can be recorded.
+- **Pay is agreed before VAT** (founder, 17 December 2026). An engineer who is
+  registered adds 20% on their invoice. Expenses are left off invoices and paid
+  back from the claim. Only people recorded as independent contractors or
+  subcontracting companies can send one.
+- **The address on engineers' invoices is a setting, `FIELD_SERVICES_INVOICE_ADDRESS`.**
+  An invoice has to show the customer's address and ours is withheld (§4), so the
+  founder chooses one engineers may see. Until it is set, none can be sent.
 - **A deleted engineer's work stays**, with their name, as a business record.
   Nobody owed money can be deleted.
 

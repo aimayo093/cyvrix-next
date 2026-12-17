@@ -180,6 +180,34 @@ export function messageStaffEmail(i: { site: string; path: string; reference: st
   ]);
 }
 
+const INVOICE_UPDATE: Record<string, { subject: string; body: string }> = {
+  returned: { subject: "please correct your invoice", body: "We have sent your invoice back because something on it needs putting right. The reason is in the app. What we owe you has not changed: send a corrected invoice when you are ready." },
+  paid: { subject: "payment recorded", body: "We have recorded a payment to you for this invoice. The details are in the app. If it has not reached you, please tell us." },
+  payment_corrected: { subject: "payment record corrected", body: "We recorded a payment to you for this invoice by mistake, and have put the record right. It shows as owed until we pay you." },
+};
+
+/** Null when that is not something the engineer is emailed about. `path` is inside the app. */
+export function invoiceUpdateEmail(i: { name: string | null; site: string; path: string; number: string; what: string; supportEmail: string }): EmailContent | null {
+  const words = Object.hasOwn(INVOICE_UPDATE, i.what) ? INVOICE_UPDATE[i.what] : null;
+  if (!words) return null;
+  return render(`Invoice ${i.number}: ${words.subject}`, [
+    { p: `Dear ${firstName(i.name)},` },
+    { p: words.body },
+    { button: { label: "Open the invoice", url: `${i.site}${i.path}` } },
+    { p: `Something wrong? Write to ${i.supportEmail}. Please do not email bank details.` },
+    { p: SIGN_OFF },
+  ]);
+}
+
+/** To each administrator. */
+export function invoiceStaffEmail(i: { site: string; path: string; number: string; engineer: string }): EmailContent {
+  return render(`Invoice ${i.number} from ${i.engineer}`, [
+    { p: `${i.engineer} has sent an invoice, number ${i.number}. Check it, then accept it or send it back.` },
+    { button: { label: "Open the invoice", url: `${i.site}${i.path}` } },
+    { p: "The jobs on it were already recorded as owed. Sending it back does not change what we owe." },
+  ]);
+}
+
 /** To the member of staff who created the job. */
 export function jobStaffEmail(i: { site: string; jobId: string; reference: string; title: string; what: string; engineer: string; hasNote: boolean }): EmailContent {
   return render(`${i.reference}: ${i.what}`, [
