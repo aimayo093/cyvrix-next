@@ -4,7 +4,7 @@ import { AlertCircle, CheckCircle2, ExternalLink, FileText, RotateCcw, ShieldChe
 import { requireAdmin } from "@/lib/auth";
 import { saveLegalPage, restoreReviewedLegalPage } from "@/lib/admin-actions";
 import { getDefaultLegalDocument } from "@/lib/legal-content";
-import { legalBodyKey, toPublicLegalDocument } from "@/lib/public-legal";
+import { duplicateIndexForKey, legalBodyKey, toPublicLegalDocument } from "@/lib/public-legal";
 import { findPublicLegalPageDefinition, publicLegalPageDefinitions } from "@/lib/legal-page-definitions";
 import { prisma } from "@/lib/prisma";
 
@@ -33,17 +33,20 @@ export default async function LegalPagesPage({
     const record = records.find((item) => item.slug === page.slug) || null;
     const template = getDefaultLegalDocument(page.slug);
     // Parsed the same way the public route parses it, so the warning below
-    // reflects what visitors actually see.
+    // reflects what visitors actually see. The effective key includes the
+    // template fallback, matching the public resolver.
     const document = record ? toPublicLegalDocument(record, template) : null;
+    const effective = document ?? template;
     return {
       page,
       index,
       record,
       template,
       document,
-      key: document ? legalBodyKey(document) : "",
+      key: effective ? legalBodyKey(effective) : "",
     };
   });
+  const effectiveKeys = parsedPages.map((entry) => entry.key);
 
   return (
     <div className="space-y-8 pb-16">
@@ -65,20 +68,15 @@ export default async function LegalPagesPage({
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
         <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm lg:col-span-5">
           <div className="divide-y divide-slate-100">
-            {parsedPages.map(({ page, index, record, template, document, key }) => {
+            {parsedPages.map(({ page, index, record, template, document }) => {
               const isSelected = page.slug === selectedDefinition.slug;
               // The public resolver gives the first definition with a body
-              // priority. A later published page with the same wording is
-              // ignored there, so flag it here and offer the restore control.
-              const duplicateOf =
-                key && record?.status === "PUBLISHED"
-                  ? (parsedPages.find(
-                      (other) =>
-                        other.index < index &&
-                        other.record?.status === "PUBLISHED" &&
-                        other.key === key,
-                    ) ?? null)
-                  : null;
+              // priority, including its template fallback. A later published
+              // page with the same effective wording is ignored there, so flag
+              // it here and offer the restore control.
+              const duplicateIndex =
+                record?.status === "PUBLISHED" ? duplicateIndexForKey(effectiveKeys, index) : null;
+              const duplicateOf = duplicateIndex !== null ? parsedPages[duplicateIndex] : null;
 
               return (
                 <div key={page.slug} className={isSelected ? "bg-blue-50/60" : "transition-colors hover:bg-slate-50/70"}>

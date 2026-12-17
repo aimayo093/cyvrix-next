@@ -76,10 +76,10 @@ for (const fn of ["saveLegalPage", "restoreReviewedLegalPage"]) {
   const start = actions.indexOf(`export async function ${fn}(`);
   const end = actions.indexOf("\nexport async function ", start + 1);
   const source = actions.slice(start, end === -1 ? undefined : end);
-  const gate = source.search(/if \((route && )?legalChangeNeedsNotice\(/);
+  const gate = source.search(/if \(changedPages\.length > 0\)/);
   const notify = source.indexOf("notifyLegalChange(");
   // The notify call must be the only one, and inside the block the gate opens.
-  const gateBlockEnd = gate >= 0 ? source.indexOf("\n  }\n", gate) : -1;
+  const gateBlockEnd = gate >= 0 ? source.indexOf("\n    }\n", gate) : -1;
   check(`${fn}: notify only inside the notice gate`, start >= 0 && gate >= 0 && notify > gate && notify < gateBlockEnd && source.split("notifyLegalChange(").length === 2, true);
   const write = source.search(/prisma\.\$transaction\(/);
   check(`${fn}: notice scheduled after the write`, write >= 0 && gate > write, true);

@@ -1,6 +1,6 @@
 import "server-only";
 import { getDefaultLegalDocument } from "@/lib/legal-content";
-import { publicLegalPageDefinitions } from "@/lib/legal-page-definitions";
+import { publicLegalPageDefinitions, type PublicLegalSlug } from "@/lib/legal-page-definitions";
 import { getPublicLegalPage } from "@/lib/public-cache";
 import {
   resolveDistinctLegalDocument,
@@ -15,7 +15,7 @@ import {
  * cases the reviewed default for that slug is used. Each `getPublicLegalPage`
  * read is cached and tagged, so the three reads share the existing cache.
  */
-export async function getPublicLegalDocument(slug: string): Promise<PublicLegalDocument | null> {
+export async function getPublicLegalDocument(slug: PublicLegalSlug): Promise<PublicLegalDocument | null> {
   const candidates: LegalCandidate[] = await Promise.all(
     publicLegalPageDefinitions.map(async (definition) => {
       const template = getDefaultLegalDocument(definition.slug);

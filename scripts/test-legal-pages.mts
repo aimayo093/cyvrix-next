@@ -4,6 +4,7 @@
  * Run: npm run test:legal-pages
  */
 import { getDefaultLegalDocument } from "../lib/legal-content";
+import { changedLegalNoticePages, legalChangeNeedsNotice, visibleLegalText } from "../lib/legal-notices-core";
 import {
   legalBodyKey,
   resolveDistinctLegalDocument,
@@ -69,6 +70,42 @@ check("preamble paragraphs are preserved", withPreamble?.paragraphs, [first, "Yo
 const html = toPublicLegalDocument({ title, body: `<p>${first}</p><p>${second}</p>` });
 check("HTML paragraph tags split", html?.paragraphs, [first, second]);
 
+// Hard-wrapped lines: a continuation that starts with an uppercase proper noun
+// must merge into the sentence above, not become a heading or a new paragraph.
+const wrappedStart = `${substantive} First part that wraps`;
+const wrappedEnd = "Onto a Continuation starting uppercase and finishes the paragraph here.";
+const wrapped = toPublicLegalDocument({
+  title,
+  body: `${wrappedStart}\n${wrappedEnd}\n${second}`,
+});
+check("hard-wrapped uppercase line merges", wrapped?.paragraphs, [`${wrappedStart} ${wrappedEnd}`, second]);
+check("hard-wrapped fragment is not a heading", wrapped?.sections, undefined);
+
+// A real heading from the template still splits single-newline content.
+const privacyTemplate = getDefaultLegalDocument("privacy-policy")!;
+const singleNewlineSectioned = toPublicLegalDocument(
+  { title: privacyTemplate.title, body: `Who we are\n${first}\nYour rights\n${second}` },
+  privacyTemplate,
+);
+check("single-newline template headings become sections", singleNewlineSectioned?.sections?.map((section) => section.heading), [
+  "Who we are",
+  "Your rights",
+]);
+
+// Consecutive heading-like blocks without paragraphs must not lose text.
+const consecutiveHeadings = toPublicLegalDocument({
+  title,
+  body: `Information we collect\n\nName\n\nEmail address\n\n${first}\n\n${second}`,
+});
+check("consecutive heading-like blocks fall back to paragraphs", consecutiveHeadings?.sections, undefined);
+check("consecutive heading-like blocks are all preserved", consecutiveHeadings?.paragraphs, [
+  "Information we collect",
+  "Name",
+  "Email address",
+  first,
+  second,
+]);
+
 // Flattened CMS paste: the reviewed headings let us rebuild the document.
 const cookie = getDefaultLegalDocument("cookie-policy")!;
 const cookieFlat = cookie
@@ -94,6 +131,30 @@ const privacyFromFlat = toPublicLegalDocument({ title: privacy.title, body: with
 const flatText = privacyFromFlat?.sections?.flatMap((section) => section.paragraphs).join(" ") ?? "";
 check("flattened policy keeps its headings", privacyFromFlat?.sections?.length, privacy.sections!.length);
 check("flattened policy does not drop extra wording", flatText.includes(extra), true);
+
+// An in-text mention of a template heading must not become a section boundary.
+const mention = "Our Changing your choice section explains options in detail.";
+const cookieWithMention = cookieFlat.replace(
+  "Changing your choice",
+  `${mention} Changing your choice`,
+);
+const cookieMentioned = toPublicLegalDocument({ title: cookie.title, body: cookieWithMention }, cookie);
+check("in-text heading mention does not split", cookieMentioned?.sections?.map((section) => section.heading), [
+  ...cookie.sections!.map((section) => section.heading),
+]);
+check(
+  "in-text heading mention wording is kept",
+  cookieMentioned?.sections?.flatMap((section) => section.paragraphs).join(" ").includes(mention),
+  true,
+);
+
+// A flat body with text before its first heading cannot be attributed safely.
+const cookieWithPreamble = toPublicLegalDocument(
+  { title: cookie.title, body: `A short preamble before the headings. ${cookieFlat}` },
+  cookie,
+);
+check("flat preamble falls back to paragraphs", cookieWithPreamble?.sections, undefined);
+check("flat preamble text is preserved", cookieWithPreamble?.paragraphs?.[0]?.startsWith("A short preamble"), true);
 
 // Restoring the reviewed wording uses blank lines; parsing must rebuild the
 // same sections that the reviewed default has.
@@ -145,6 +206,60 @@ check("unique cookie document is still served", resolveDistinctLegalDocument("co
   { slug: "terms-of-service", document: termsRecord, template: terms },
   { slug: "cookie-policy", document: cookieRecord, template: cookie },
 ] as LegalCandidate[])?.title, cookie.title);
+
+// A missing or invalid earlier record falls back to its template, and a later
+// record that copies that template must still be suppressed.
+const termsMatchingPrivacyTemplate = toPublicLegalDocument(
+  { title: "Terms and Conditions", body: privacyFlat, reviewNotice: privacy.reviewNotice },
+  terms,
+)!;
+check("duplicate of an earlier template fallback still resolves to terms", resolveDistinctLegalDocument(
+  "terms-of-service",
+  [
+    { slug: "privacy-policy", document: null, template: privacy },
+    { slug: "terms-of-service", document: termsMatchingPrivacyTemplate, template: terms },
+    { slug: "cookie-policy", document: null, template: cookie },
+  ] as LegalCandidate[],
+)?.sections?.map((section) => section.heading), [
+  ...terms.sections!.map((section) => section.heading),
+]);
+
+// Legal notices use the same cross-route duplicate resolution.
+const privacyVersion = { status: "PUBLISHED", title: privacy.title, body: withExtra, reviewNotice: privacy.reviewNotice };
+const termsDuplicateVersion = {
+  status: "PUBLISHED",
+  title: "Terms and Conditions",
+  body: withExtra,
+  reviewNotice: privacy.reviewNotice,
+};
+const restoredTermsBody = terms
+  .sections!.map((section) => [section.heading, ...section.paragraphs].join("\n\n"))
+  .join("\n\n");
+const termsReviewedVersion = {
+  status: "PUBLISHED",
+  title: terms.title,
+  body: restoredTermsBody,
+  reviewNotice: terms.reviewNotice,
+};
+const privacyPeer = [{ slug: "privacy-policy", record: privacyVersion }];
+check(
+  "restoring duplicate terms does not notify",
+  legalChangeNeedsNotice("terms-of-service", termsDuplicateVersion, termsReviewedVersion, privacyPeer),
+  false,
+);
+check(
+  "duplicate terms shows the reviewed terms wording",
+  visibleLegalText("terms-of-service", termsDuplicateVersion, privacyPeer) ===
+    visibleLegalText("terms-of-service", termsReviewedVersion, privacyPeer),
+  true,
+);
+const privacyAfter = { status: "PUBLISHED", title: privacy.title, body: privacyFlat, reviewNotice: privacy.reviewNotice };
+const termsPeers = [{ slug: "terms-of-service", record: termsDuplicateVersion }];
+check(
+  "privacy edit that reveals duplicate terms notifies both routes",
+  changedLegalNoticePages("privacy-policy", privacyVersion, privacyAfter, termsPeers).map((page) => page.slug),
+  ["privacy-policy", "terms-of-service"],
+);
 
 // Keep the type import used in the test and ensure the document shape is stable.
 const shape: PublicLegalDocument = privacy;

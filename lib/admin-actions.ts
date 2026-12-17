@@ -37,12 +37,12 @@ import {
   regenerateRecoveryCodes,
   verifyChallenge,
 } from "@/lib/two-factor";
-import { findPublicLegalPageDefinition } from "@/lib/legal-page-definitions";
+import { findPublicLegalPageDefinition, publicLegalPageDefinitions } from "@/lib/legal-page-definitions";
 import { toPublicLegalDocument } from "@/lib/public-legal";
 import { getEmailIdentity, getServerSmtpConfig } from "@/lib/email-config";
 import { recordOutboundEmail } from "@/lib/email-history";
 import { notifyLegalChange } from "@/lib/legal-notices";
-import { cleanChangeSummary, legalChangeNeedsNotice, legalVersionHash, visibleLegalText } from "@/lib/legal-notices-core";
+import { changedLegalNoticePages, cleanChangeSummary, type LegalPeers } from "@/lib/legal-notices-core";
 import { after } from "next/server";
 import xss from "xss";
 import { z } from "zod";
@@ -234,6 +234,18 @@ export async function updateContactSettings(formData: FormData) {
     encodeURIComponent("Contact details saved. They are now live on the public Contact page."));
 }
 
+/** Published records for the other public legal routes, for duplicate resolution. */
+async function publishedLegalPeers(slug: string): Promise<LegalPeers> {
+  const allowed = new Set<string>(publicLegalPageDefinitions.map((page) => page.slug));
+  const records = await prisma.legalPage.findMany({
+    where: { status: "PUBLISHED", slug: { not: slug } },
+    select: { slug: true, status: true, title: true, body: true, reviewNotice: true },
+  });
+  return records
+    .filter((record) => allowed.has(record.slug))
+    .map((record) => ({ slug: record.slug, record }));
+}
+
 export async function saveLegalPage(formData: FormData) {
   const admin = await requireAdmin();
 
@@ -261,6 +273,7 @@ export async function saveLegalPage(formData: FormData) {
 
   const before = await prisma.legalPage.findUnique({ where: { slug: definition.slug }, select: { status: true, title: true, body: true, reviewNotice: true } });
   const changeSummary = cleanChangeSummary(formData.get("changeSummary") as string | null);
+  const peers = status === "PUBLISHED" ? await publishedLegalPeers(definition.slug) : [];
 
   // The page and its audit entry commit together, so a notice is scheduled
   // only for a change that is both live and recorded.
@@ -300,17 +313,24 @@ export async function saveLegalPage(formData: FormData) {
 
   // A change to public legal text is announced to every account holder
   // (DECISIONS §19), after the response so publishing never waits on mail.
-  if (legalChangeNeedsNotice(definition.slug, before, saved)) {
-    const notice = {
-      slug: definition.slug,
-      title: saved.title,
-      route: definition.route,
-      summary: changeSummary,
-      versionHash: legalVersionHash(visibleLegalText(definition.slug, saved)),
-      effectiveAt: saved.updatedAt,
-      actorId: admin.id,
-    };
-    after(() => notifyLegalChange(notice));
+  // Duplicate suppression means one save can also reveal or hide another
+  // route's wording, so compare every public legal route, not only this slug.
+  if (saved.status === "PUBLISHED") {
+    const changedPages = changedLegalNoticePages(definition.slug, before, saved, peers);
+    if (changedPages.length > 0) {
+      for (const changed of changedPages) {
+        const notice = {
+          slug: changed.slug,
+          title: changed.title,
+          route: changed.route,
+          summary: changed.slug === definition.slug ? changeSummary : "",
+          versionHash: changed.versionHash,
+          effectiveAt: saved.updatedAt,
+          actorId: admin.id,
+        };
+        after(() => notifyLegalChange(notice));
+      }
+    }
   }
 
   revalidatePath("/admin/legal-pages");
@@ -2245,6 +2265,7 @@ export async function restoreReviewedLegalPage(formData: FormData) {
         .join(PARAGRAPH_BREAK)
     : reviewed.paragraphs.join(PARAGRAPH_BREAK);
 
+  const peers = existing.status === "PUBLISHED" ? await publishedLegalPeers(slug) : [];
   const [, restored] = await prisma.$transaction([
     prisma.auditLog.create({
       data: {
@@ -2267,18 +2288,25 @@ export async function restoreReviewedLegalPage(formData: FormData) {
 
   // Scheduled only once the restore has committed: a failed restore must never
   // announce a change. A restore over a stub visitors never saw sends nothing.
+  // Compare every legal route because duplicate suppression can change another
+  // route when this record is restored.
   const route = findPublicLegalPageDefinition(slug)?.route;
-  if (route && legalChangeNeedsNotice(slug, existing, restored)) {
-    const notice = {
-      slug,
-      title: restored.title,
-      route,
-      summary: "",
-      versionHash: legalVersionHash(visibleLegalText(slug, restored)),
-      effectiveAt: restored.updatedAt,
-      actorId: admin.id,
-    };
-    after(() => notifyLegalChange(notice));
+  if (route && restored.status === "PUBLISHED") {
+    const changedPages = changedLegalNoticePages(slug, existing, restored, peers);
+    if (changedPages.length > 0) {
+      for (const changed of changedPages) {
+        const notice = {
+          slug: changed.slug,
+          title: changed.title,
+          route: changed.route,
+          summary: "",
+          versionHash: changed.versionHash,
+          effectiveAt: restored.updatedAt,
+          actorId: admin.id,
+        };
+        after(() => notifyLegalChange(notice));
+      }
+    }
   }
 
   updatePublicCacheTags(PUBLIC_CACHE_TAGS.legalPages, PUBLIC_CACHE_TAGS.seo);

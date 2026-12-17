@@ -64,12 +64,27 @@ function looksLikeHeading(block: string, next: string | undefined): boolean {
   return true;
 }
 
-/** Merge hard-wrapped continuation lines when the source has no blank lines. */
-function joinWrappedLines(lines: string[]): string[] {
+function templateHeadings(template?: PublicLegalDocument | null): Set<string> {
+  return new Set(
+    (template?.sections ?? [])
+      .map((section) => collapse(section.heading).toLowerCase())
+      .filter(Boolean),
+  );
+}
+
+/**
+ * Join hard-wrapped continuation lines. A line that is not a known section
+ * heading continues the previous sentence when the previous line did not end
+ * with sentence punctuation, regardless of whether the next word is upper or
+ * lowercase (proper nouns and acronyms are common in legal text).
+ */
+function joinWrappedLines(lines: string[], headings: Set<string>): string[] {
   const blocks: string[] = [];
   for (const line of lines) {
     const previous = blocks[blocks.length - 1];
-    if (previous && !endsSentence(previous) && /^[a-z]/.test(line)) {
+    const lineIsHeading = headings.has(line.toLowerCase());
+    const previousIsHeading = previous ? headings.has(previous.toLowerCase()) : false;
+    if (previous && !lineIsHeading && !previousIsHeading && !endsSentence(previous)) {
       blocks[blocks.length - 1] = `${previous} ${line}`;
     } else {
       blocks.push(line);
@@ -78,7 +93,7 @@ function joinWrappedLines(lines: string[]): string[] {
   return blocks;
 }
 
-function readBlocks(value: unknown): string[] {
+function readBlocks(value: unknown, template?: PublicLegalDocument | null): string[] {
   const text = readText(value);
   if (!text) return [];
 
@@ -86,7 +101,10 @@ function readBlocks(value: unknown): string[] {
     return text.split(/\n{2,}/).map(collapse).filter(Boolean);
   }
   if (/\n/.test(text)) {
-    return joinWrappedLines(text.split(/\n+/).map(collapse).filter(Boolean));
+    return joinWrappedLines(
+      text.split(/\n+/).map(collapse).filter(Boolean),
+      templateHeadings(template),
+    );
   }
   return [collapse(text)];
 }
@@ -120,15 +138,20 @@ function sectionsFromBlocks(blocks: string[]): { paragraphs: string[]; sections?
     return { paragraphs: blocks.slice(0, MAX_PARAGRAPHS) };
   }
 
-  const useful = sections
-    .filter((section) => section.paragraphs.length > 0)
-    .map((section) => ({
+  // A section with no paragraph (for example two consecutive heading-like
+  // blocks) must not silently lose its heading. Fall back to ordinary
+  // paragraphs so every block remains visible.
+  if (sections.some((section) => section.paragraphs.length === 0)) {
+    return { paragraphs: blocks.slice(0, MAX_PARAGRAPHS) };
+  }
+
+  return {
+    paragraphs: [],
+    sections: sections.map((section) => ({
       heading: section.heading,
       paragraphs: section.paragraphs.slice(0, MAX_PARAGRAPHS),
-    }));
-  if (useful.length === 0) return { paragraphs: blocks.slice(0, MAX_PARAGRAPHS) };
-
-  return { paragraphs: [], sections: useful };
+    })),
+  };
 }
 
 function flattenDocument(document: PublicLegalDocument): string {
@@ -187,7 +210,22 @@ function parseFlatWithTemplate(
   for (let index = 0; index < template.sections.length; index += 1) {
     const heading = collapse(template.sections[index].heading);
     if (!heading) continue;
-    const found = lower.indexOf(heading.toLowerCase(), cursor);
+    const needle = heading.toLowerCase();
+    let searchFrom = cursor;
+    let found = -1;
+    while (searchFrom < lower.length) {
+      const candidate = lower.indexOf(needle, searchFrom);
+      if (candidate === -1) break;
+      // A heading must start a sentence/section; an in-text mention of the
+      // heading phrase must not become the section boundary.
+      const before = flat.slice(0, candidate);
+      const atBoundary = candidate === 0 || /[.!?]\s+$/.test(before);
+      if (atBoundary) {
+        found = candidate;
+        break;
+      }
+      searchFrom = candidate + 1;
+    }
     if (found === -1) continue;
     positions.push({
       sectionIndex: index,
@@ -200,6 +238,11 @@ function parseFlatWithTemplate(
   if (positions.length < 2) return null;
 
   const preamble = collapse(flat.slice(0, positions[0].start));
+  // A flat body with text before its first heading cannot represent that text
+  // as its own block in the section model; leave it on the ordinary paragraph
+  // path instead of attributing the preamble to the first heading.
+  if (preamble) return null;
+
   const sections: LegalSection[] = positions.map((position, index) => {
     const next = positions[index + 1];
     const body = collapse(flat.slice(position.end, next ? next.start : flat.length));
@@ -209,11 +252,10 @@ function parseFlatWithTemplate(
       paragraphs: paragraphsFromTemplateSection(body, templateParagraphs),
     };
   });
-  if (preamble) sections[0].paragraphs.unshift(preamble);
 
-  const useful = sections.filter((section) => section.paragraphs.length > 0);
-  if (useful.length < 2) return null;
-  return { paragraphs: [], sections: useful };
+  if (sections.some((section) => section.paragraphs.length === 0)) return null;
+  if (sections.length < 2) return null;
+  return { paragraphs: [], sections };
 }
 
 /** Canonical body text used to spot a record saved under the wrong legal page. */
@@ -228,7 +270,7 @@ export function toPublicLegalDocument(
   if (!source) return null;
 
   const title = readText(source.title);
-  const blocks = readBlocks(source.body);
+  const blocks = readBlocks(source.body, template);
   let parsed = sectionsFromBlocks(blocks);
   if (blocks.length === 1 && template) {
     parsed = parseFlatWithTemplate(blocks[0], template) ?? parsed;
@@ -257,24 +299,38 @@ export type LegalCandidate = {
   template: PublicLegalDocument | null;
 };
 
-/**
- * Two public legal pages must never publish the same wording. If a record is a
- * duplicate of an earlier slug, that route falls back to its reviewed wording
- * and the admin flags the record for repair.
- */
-export function resolveDistinctLegalDocument(slug: string, candidates: LegalCandidate[]): PublicLegalDocument | null {
-  const seen = new Set<string>();
-  for (const candidate of candidates) {
-    let document = candidate.document;
-    if (document) {
-      const key = legalBodyKey(document);
-      if (key && seen.has(key)) {
-        document = null;
-      } else if (key) {
-        seen.add(key);
-      }
-    }
-    if (candidate.slug === slug) return document ?? candidate.template;
+/** Index of an earlier candidate with the same body key, if any. */
+export function duplicateIndexForKey(keys: string[], index: number): number | null {
+  const key = keys[index];
+  if (!key) return null;
+  for (let earlier = 0; earlier < index; earlier += 1) {
+    if (keys[earlier] === key) return earlier;
   }
   return null;
+}
+
+/**
+ * Resolve every legal route together, so duplicate detection sees the
+ * effective document of each page (its CMS body or its reviewed template).
+ */
+export function resolveDistinctLegalDocuments(
+  candidates: LegalCandidate[],
+): Map<string, PublicLegalDocument | null> {
+  const effective = candidates.map((candidate) => candidate.document ?? candidate.template);
+  const keys = effective.map((document) => (document ? legalBodyKey(document) : ""));
+  const resolved = new Map<string, PublicLegalDocument | null>();
+  candidates.forEach((candidate, index) => {
+    const duplicateOf = duplicateIndexForKey(keys, index);
+    resolved.set(candidate.slug, duplicateOf !== null ? candidate.template : effective[index]);
+  });
+  return resolved;
+}
+
+/**
+ * Two public legal pages must never publish the same wording. If a record is a
+ * duplicate of an earlier slug's effective document, that route falls back to
+ * its reviewed wording and the admin flags the record for repair.
+ */
+export function resolveDistinctLegalDocument(slug: string, candidates: LegalCandidate[]): PublicLegalDocument | null {
+  return resolveDistinctLegalDocuments(candidates).get(slug) ?? null;
 }
