@@ -31,7 +31,7 @@ import {
   type Outcome,
 } from "@/lib/field-services/jobs-core";
 import { canDiscuss, staffThreadPath } from "@/lib/field-services/messages-core";
-import { reportAnswerLabels } from "@/lib/field-services/report-forms";
+import { reportAnswerLabels, reportContextForJob } from "@/lib/field-services/report-forms";
 import { reportAnswerEntries } from "@/lib/field-services/report-forms-core";
 import { decideExpenseAction, endJobAction, offerJobAction, removeJobPhotoAction, reviewReportAction, updateSiteAction, withdrawOffersAction } from "@/lib/field-services/staff-job-actions";
 import { fieldServicesEnabled } from "@/lib/field-services/switch";
@@ -73,7 +73,7 @@ async function Content({ params, searchParams }: Props) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const job = await prisma.fieldJob.findUnique({ where: { id }, include });
   if (!job) notFound();
-  const answerLabels = await reportAnswerLabels([...new Set(job.Report.flatMap((r) => Object.keys(reportAnswerEntries(r.answers))))]);
+  const answerLabels = await reportAnswerLabels([...new Set(job.Report.flatMap((r) => Object.keys(reportAnswerEntries(r.answers))))], await reportContextForJob(job.id));
 
   const now = new Date();
   const open = job.Offer.filter((o) => offerIsOpen(o, now));
@@ -371,7 +371,7 @@ function Report({ r, photos, labels, jobId }: { r: Job["Report"][number]; photos
     ["Still to be done", r.outstanding],
     ["Agreed on site with (as told by the engineer)", r.acknowledgedBy],
   ];
-  const answers = Object.entries(reportAnswerEntries(r.answers)).filter(([, value]) => value !== "" && value !== false);
+  const answers = Object.entries(reportAnswerEntries(r.answers)).filter(([, value]) => value !== "");
   return (
     <>
       <div className="flex flex-wrap items-start justify-between gap-3">

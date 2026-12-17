@@ -24,7 +24,7 @@ export function ReportDocument({ report, job, photos, labels, brandName, reportT
     ["Parts and materials", report.materials], ["How it was checked", report.testing], ["Still to be done", report.outstanding],
   ];
   return (
-    <article className="mx-auto max-w-3xl space-y-6 rounded-2xl bg-white p-8 text-sm text-slate-900 print:max-w-none print:rounded-none print:p-0">
+    <article id="report-document" className="mx-auto max-w-3xl space-y-6 rounded-2xl bg-white p-8 text-sm text-slate-900 print:max-w-none print:rounded-none print:p-0">
       <header className="flex flex-wrap items-start justify-between gap-4 border-b border-slate-300 pb-4">
         <div>
           <p className="text-xs font-black uppercase tracking-[0.18em] text-[#1678CC]">{brandName || "CYVRIX"}</p>

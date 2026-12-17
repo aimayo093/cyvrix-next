@@ -7,7 +7,7 @@ import { PrintButton } from "@/components/field-services/PrintButton";
 import { ReportDocument } from "@/components/field-services/ReportDocument";
 import { PrivateRouteFallback } from "@/components/shared/PrivateRouteFallback";
 import { requireAdmin } from "@/lib/auth";
-import { reportAnswerLabels } from "@/lib/field-services/report-forms";
+import { reportAnswerLabels, reportContextForJob } from "@/lib/field-services/report-forms";
 import { reportAnswerEntries } from "@/lib/field-services/report-forms-core";
 import { prisma } from "@/lib/prisma";
 import { canReviewEngineers } from "@/lib/roles";
@@ -35,7 +35,7 @@ async function Content({ params }: Props) {
     include: { Job: { select: { id: true, number: true, title: true, town: true, postcodeDistrict: true, startsAt: true, durationMinutes: true, engineerName: true, customerName: true, WorkOrder: { select: { Organisation: { select: { name: true, whiteLabelBrandName: true, whiteLabelReportTemplate: true } } } } } }, Photo: { where: { removedAt: null }, orderBy: { createdAt: "asc" } } },
   });
   if (!report) notFound();
-  const labels = await reportAnswerLabels(Object.keys(reportAnswerEntries(report.answers)));
+  const labels = await reportAnswerLabels(Object.keys(reportAnswerEntries(report.answers)), await reportContextForJob(report.Job.id));
   const partner = report.Job.WorkOrder?.Organisation;
   return (
     <div className="space-y-4">

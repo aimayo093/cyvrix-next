@@ -5,7 +5,7 @@ import { connection } from "next/server";
 import { cardClass, linkClass, secondaryButton } from "@/components/partner/ui";
 import { PrintButton } from "@/components/field-services/PrintButton";
 import { ReportDocument } from "@/components/field-services/ReportDocument";
-import { reportAnswerLabels } from "@/lib/field-services/report-forms";
+import { reportAnswerLabels, reportContextForJob } from "@/lib/field-services/report-forms";
 import { reportAnswerEntries } from "@/lib/field-services/report-forms-core";
 import { requirePartnerUser } from "@/lib/field-services/partner-session";
 import { prisma } from "@/lib/prisma";
@@ -32,12 +32,12 @@ async function Content({ params }: Props) {
     select: {
       id: true, number: true, title: true, status: true,
       Organisation: { select: { name: true, whiteLabelBrandName: true, whiteLabelReportTemplate: true } },
-      Job: { select: { number: true, title: true, town: true, postcodeDistrict: true, startsAt: true, durationMinutes: true, engineerName: true, Report: { where: { id: reportId, status: "approved" }, include: { Photo: { where: { removedAt: null }, orderBy: { createdAt: "asc" } } } } } },
+      Job: { select: { id: true, number: true, title: true, town: true, postcodeDistrict: true, startsAt: true, durationMinutes: true, engineerName: true, Report: { where: { id: reportId, status: "approved" }, include: { Photo: { where: { removedAt: null }, orderBy: { createdAt: "asc" } } } } } },
     },
   });
   const report = order?.Job?.Report[0];
   if (!order || !order.Job || !report) notFound();
-  const labels = await reportAnswerLabels(Object.keys(reportAnswerEntries(report.answers)));
+  const labels = await reportAnswerLabels(Object.keys(reportAnswerEntries(report.answers)), await reportContextForJob(order.Job.id));
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">

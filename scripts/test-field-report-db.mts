@@ -98,8 +98,10 @@ const baseField = { key: "serial_numbers", label: "Serial numbers", kind: "text"
   const report = await prisma.fieldJobReport.findFirstOrThrow({ where: { jobId: job.id, version: 1 } });
   check("answers and signature are stored on the immutable report version", [report.answers, report.signaturePng === PNG, report.acknowledgedBy], [{ cable_m: "12.5", site_clean: true, test_result: "Pass", serial_numbers: "ABC123" }, true, "Sam Jones"]);
   check("submitted answers and signature cannot be changed", [await refused(() => prisma.fieldJobReport.update({ where: { id: report.id }, data: { answers: { hacked: true } } }), /cannot be changed/), await refused(() => prisma.fieldJobReport.update({ where: { id: report.id }, data: { signaturePng: null } }), /cannot be changed/)], [true, true]);
-  const labels = await reportForms.reportAnswerLabels(["serial_numbers", "cable_m"]);
-  check("answer labels resolve for printing", [labels.serial_numbers, labels.cable_m], ["Switch serial numbers", "Cable length (m)"]);
+  const labels = await reportForms.reportAnswerLabels(["serial_numbers", "cable_m"], await reportForms.reportContextForJob(job.id));
+  check("answer labels resolve for printing within the report's service scope", [labels.serial_numbers, labels.cable_m], ["Switch serial numbers", "Cable length (m)"]);
+  const otherContext = await reportForms.reportAnswerLabels(["serial_numbers"], { serviceId: "some-other-service", serviceCategory: "Other" });
+  check("a scoped label is not borrowed by an unrelated service", otherContext.serial_numbers, undefined);
   const publicTables = await prisma.$queryRaw<{ t: string }[]>`
     SELECT c.relname AS t FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
     WHERE n.nspname = 'public' AND c.relname = 'ReportFormField'

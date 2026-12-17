@@ -9,7 +9,7 @@ import {
 } from "@/lib/field-services/partners-core";
 import { requirePartnerUser } from "@/lib/field-services/partner-session";
 import { OUTCOMES, durationText, jobStatusLabel, jobWhen, money } from "@/lib/field-services/jobs-core";
-import { reportAnswerLabels } from "@/lib/field-services/report-forms";
+import { reportAnswerLabels, reportContextForJob } from "@/lib/field-services/report-forms";
 import { reportAnswerEntries } from "@/lib/field-services/report-forms-core";
 import { cardClass, hintClass, inputClass, linkClass, Notice, PageHeading, pillClass, primaryButton, secondaryButton, statusTone } from "@/components/partner/ui";
 import { prisma } from "@/lib/prisma";
@@ -63,7 +63,7 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
   const canCancel = canRequest && !order.jobId && partnerCancelProblem(order.status) === null;
   const latestSent = order.Quotation.find((q) => q.status === "sent");
   const reports = order.Job?.Report ?? [];
-  const answerLabels = await reportAnswerLabels([...new Set(reports.flatMap((r) => Object.keys(reportAnswerEntries(r.answers))))]);
+  const answerLabels = await reportAnswerLabels([...new Set(reports.flatMap((r) => Object.keys(reportAnswerEntries(r.answers))))], order.Job ? await reportContextForJob(order.Job.id) : {});
   return (
     <div className="space-y-5">
       <Link href="/partner/work-orders" className={linkClass}>← Work orders</Link>
@@ -164,7 +164,7 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
                   {r.testing && <p><strong>Testing:</strong> <span className="whitespace-pre-line">{r.testing}</span></p>}
                   {r.outstanding && <p><strong>Outstanding:</strong> <span className="whitespace-pre-line">{r.outstanding}</span></p>}
                   {r.acknowledgedBy && <p className="text-slate-600">Acknowledged on site by: {r.acknowledgedBy} (recorded by the engineer)</p>}
-                  {Object.entries(reportAnswerEntries(r.answers)).filter(([, value]) => value !== "" && value !== false).map(([key, value]) => (
+                  {Object.entries(reportAnswerEntries(r.answers)).filter(([, value]) => value !== "").map(([key, value]) => (
                     <p key={key}><strong>{answerLabels[key] ?? key}:</strong> <span className="whitespace-pre-line">{typeof value === "boolean" ? (value ? "Yes" : "No") : value}</span></p>
                   ))}
                   {r.signaturePng && (

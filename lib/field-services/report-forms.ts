@@ -65,8 +65,8 @@ export async function setReportFieldActive(staff: Staff, id: string, active: boo
   });
 }
 
-/** The active form fields for the service (or its category) attached to a job. */
-export async function formFieldsForJob(jobId: string, tx?: Tx) {
+/** The service/category context attached to a job, for resolving its form fields and labels. */
+export async function reportContextForJob(jobId: string, tx?: Tx): Promise<{ serviceId: string | null; serviceCategory: string | null }> {
   const db = tx ?? prisma;
   const job = await db.fieldJob.findUnique({
     where: { id: jobId },
@@ -75,18 +75,30 @@ export async function formFieldsForJob(jobId: string, tx?: Tx) {
       WorkOrder: { select: { Service: { select: { id: true, category: true } } } },
     },
   });
-  const serviceId = job?.Commercial?.serviceId ?? job?.WorkOrder?.Service?.id ?? null;
-  const serviceCategory = job?.Commercial?.Service?.category ?? job?.WorkOrder?.Service?.category ?? null;
-  const all = await db.reportFormField.findMany({ where: { active: true }, orderBy: [{ sortOrder: "asc" }, { label: "asc" }] });
-  return resolveReportFields(all, { serviceId, serviceCategory });
+  return {
+    serviceId: job?.Commercial?.serviceId ?? job?.WorkOrder?.Service?.id ?? null,
+    serviceCategory: job?.Commercial?.Service?.category ?? job?.WorkOrder?.Service?.category ?? null,
+  };
 }
 
-/** Labels for report answers, including retired fields so old reports still read well. */
-export async function reportAnswerLabels(keys: string[]): Promise<Record<string, string>> {
+/** The active form fields for the service (or its category) attached to a job. */
+export async function formFieldsForJob(jobId: string, tx?: Tx) {
+  const db = tx ?? prisma;
+  const context = await reportContextForJob(jobId, tx);
+  const all = await db.reportFormField.findMany({ where: { active: true }, orderBy: [{ sortOrder: "asc" }, { label: "asc" }] });
+  return resolveReportFields(all, context);
+}
+
+/** Labels for report answers within the report's service scope, including retired fields so old reports still read well. */
+export async function reportAnswerLabels(keys: string[], context: { serviceId?: string | null; serviceCategory?: string | null } = {}): Promise<Record<string, string>> {
   if (keys.length === 0) return {};
+  const serviceId = context.serviceId ?? null;
+  const serviceCategory = context.serviceCategory ?? null;
   const fields = await prisma.reportFormField.findMany({ where: { key: { in: keys } }, orderBy: [{ sortOrder: "asc" }, { label: "asc" }], select: { key: true, label: true, serviceId: true, serviceCategory: true } });
   const chosen = new Map<string, { label: string; score: number }>();
   for (const f of fields) {
+    if (f.serviceId && f.serviceId !== serviceId) continue;
+    if (f.serviceCategory && f.serviceCategory !== serviceCategory) continue;
     const score = (f.serviceId ? 2 : 0) + (f.serviceCategory ? 1 : 0);
     const current = chosen.get(f.key);
     if (!current || score > current.score) chosen.set(f.key, { label: f.label, score });
