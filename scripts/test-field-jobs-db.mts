@@ -139,7 +139,7 @@ check("the job cannot change while they decide", (await jobs.updateJob(admin, j1
 {
   const mail = await post();
   const text = mail.map((m) => m.subject + m.text).join("\n");
-  check("each is emailed once, with no customer, site or pay", [mail.map((m) => m.to.split("-")[0]).sort(), /Secret|Hidden|Delyth|£|Margin/.test(text), text.includes(`/engineer-app/jobs/${j1}`)], [["Ann", "Bob"], false, true]);
+  check("each is emailed once, with no customer, site or pay", [mail.map((m) => m.to.split("-")[0]).sort(), /Secret|Hidden|Delyth|150|£|Margin/.test(text.replaceAll(j1, "")), text.includes(`/engineer-app/jobs/${j1}`)], [["Ann", "Bob"], false, true]);
   const seen = JSON.stringify([await views.openOffers(ann), await views.jobForEngineer(ann, j1)]);
   check("the offer shows the pay and terms, not the customer or site", [seen.includes("15000"), seen.includes("Half is paid"), /Secret|Hidden|Delyth|01792|gate three|Margin/.test(seen)], [true, true, false]);
   check("someone not offered it is told nothing", [await views.jobForEngineer(cat, j1), reason(await jobs.acceptOffer(cat.userId, j1))], [null, "That job could not be found."]);
@@ -773,7 +773,7 @@ console.log("\n  Invoices");
   await post();
 
   const desk = await invoices.invoiceDesk(dan.id);
-  check("the form lists the work owed, and not the expense", [desk.closed, desk.ready?.map((e) => e.id).sort(), desk.start?.number], [null, [a, b, c].sort(), "INV-001"]);
+  check("the form lists the work owed, and not the expense", [desk.closed, desk.ready?.map((e) => e.id).sort(), desk.start?.number, desk.total], [null, [a, b, c].sort(), "INV-001", { jobs: 3, pence: 44001 }]);
   delete process.env.FIELD_SERVICES_INVOICE_ADDRESS;
   check("without our address there is no form, and one cannot be sent anyway", [typeof (await invoices.invoiceDesk(dan.id)).closed, (await invoices.sendInvoice(dan.userId, bill([a]))).ok], ["string", false]);
   process.env.FIELD_SERVICES_INVOICE_ADDRESS = "1 Test Street, Testham, TE1 1ST";
@@ -868,12 +868,14 @@ console.log("\n  Invoices");
   check("a wrong one cannot be written", [
     await refused(() => raw(), /rolled back/),
     await refused(() => raw({ vatPence: 3400, totalPence: 20400 }), /vat_check/),
+    await refused(() => raw({ vatNumber: "GB123456789", vatRateBp: 1000, vatPence: 1700, totalPence: 18700 }), /vat_check/),
+    await refused(() => raw({ vatNumber: "GB123456789", vatRateBp: 2000, vatPence: 3400, totalPence: 20400 }), /rolled back/),
     await refused(() => raw({ totalPence: 1 }), /amount_check/),
     await refused(() => raw({ status: "accepted" }), /starts as received/),
     await refused(() => raw({}, { payPence: 15001 }), /must be an amount owed/),
     await refused(() => raw({}, { earningId: expenseOwed! }), /must be an amount owed/),
     await refused(() => raw({ profileId: eve.id }), /must be an amount owed/),
-  ], [true, true, true, true, true, true, true]);
+  ], [true, true, true, true, true, true, true, true, true]);
   const short = crypto.randomUUID();
   check("nor one whose lines do not add up to it", [
     await refused(() => prisma.$transaction([prisma.engineerInvoice.create({ data: { id: short, profileId: dan.id, engineerName: "Dan", number: "SHORT", issuedOn: new Date(), fromName: "Dan", fromAddress: "Somewhere", billTo: "Us", netPence: 99, vatPence: 0, totalPence: 99 } }), prisma.engineerInvoiceLine.create({ data: { id: crypto.randomUUID(), invoiceId: short, earningId: f, description: "x", suppliedOn: new Date(), payPence: 15000, travelPence: 2000 } })]), /must add up/),

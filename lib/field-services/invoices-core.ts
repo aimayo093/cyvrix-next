@@ -48,9 +48,10 @@ export function cleanVatNumber(raw: string): string | null {
 
 /** The engineer's last number with its final digits moved on by one, or a first one. Only a suggestion. */
 export function nextInvoiceNumber(last: string | null): string {
-  const found = last?.match(/^(.*?)(\d{1,9})$/);
+  const found = last?.match(/^(.*?)(\d+)$/);
   if (!last || !found) return last ? "" : "INV-001";
-  return `${found[1]}${String(Number(found[2]) + 1).padStart(found[2].length, "0")}`.slice(0, MAX_NUMBER);
+  const next = `${found[1]}${String(BigInt(found[2]) + BigInt(1)).padStart(found[2].length, "0")}`;
+  return next.length > MAX_NUMBER ? "" : next;
 }
 
 export const MAX_NUMBER = 30;
@@ -88,7 +89,7 @@ export function invoiceProblem(i: InvoiceInput): string | null {
   if (i.number.length > MAX_NUMBER || !/^[A-Za-z0-9][A-Za-z0-9 ./#_-]*$/.test(i.number)) return `Use up to ${MAX_NUMBER} letters, numbers, spaces and dashes for the invoice number.`;
   if (i.fromName.length < 2 || i.fromName.length > 120) return "Enter the name you trade under, up to 120 characters.";
   if (i.fromAddress.length < 10 || i.fromAddress.length > 400) return "Enter your full business address. An invoice has to show it.";
-  if (i.vatNumber !== null && !cleanVatNumber(i.vatNumber)) return "Enter your VAT number: 9 digits, as on your VAT certificate. If you are not registered, choose that instead.";
+  if (i.vatNumber !== null && !cleanVatNumber(i.vatNumber)) return "Enter your VAT number: 9 or 12 digits, as on your VAT certificate. If you are not registered, choose that instead.";
   return null;
 }
 

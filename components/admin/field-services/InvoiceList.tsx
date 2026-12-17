@@ -48,7 +48,7 @@ export async function InvoiceList({ show, now }: { show?: string; now: number })
                   {i.paidOn && `, paid ${plainDay(i.paidOn)}, reference ${i.paidReference}`}
                 </p>
               </div>
-              <span className={`${pill} ${i.status === "received" ? "bg-amber-50 text-amber-800" : i.status === "returned" || i.status === "withdrawn" ? "bg-slate-100 text-slate-700" : "bg-emerald-50 text-emerald-700"}`}>
+              <span className={`${pill} ${i.status === "received" || i.status === "accepted" ? "bg-amber-50 text-amber-800" : i.status === "returned" || i.status === "withdrawn" ? "bg-slate-100 text-slate-700" : "bg-emerald-50 text-emerald-700"}`}>
                 {STAFF_INVOICE_LABEL[i.status as InvoiceStatus]}
               </span>
             </li>

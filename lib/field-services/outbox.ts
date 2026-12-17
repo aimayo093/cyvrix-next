@@ -130,7 +130,6 @@ async function composeJobStaff(row: Claimed, user: { email: string; role: UserRo
   };
 }
 
-/** Skipped once it has been read: opening the app is quicker than the post. */
 /** Read afresh, so an invoice withdrawn or dealt with since is not announced. */
 async function composeInvoice(row: Claimed, user: { email: string; name: string | null; role: UserRole; active: boolean }, profile: { id: string } | null): Promise<Composed> {
   if (!user.active) return { skip: "The account is closed." };
@@ -149,6 +148,7 @@ async function composeInvoice(row: Claimed, user: { email: string; name: string 
   return send ? { to: user.email, send, push: invoicePush(path) } : { skip: "No email goes out for this." };
 }
 
+/** Skipped once it has been read: opening the app is quicker than the post. */
 async function composeMessage(row: Claimed, user: { email: string; name: string | null; role: UserRole; active: boolean }, profile: { id: string; status: string } | null): Promise<Composed> {
   if (!user.active) return { skip: "The account is closed." };
   const message = await prisma.engineerMessage.findUnique({

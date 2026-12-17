@@ -26,7 +26,9 @@ the history of your application, including our reviewers' notes. If we offer you
 jobs: your answers, the times you tell us you are travelling, on site and
 finished, your reports and photos of the work, any expenses you claim with their
 receipts, and what we owe and have paid you. If you send us invoices: the
-business name, address and any VAT number you put on them. We keep the messages you and we send
+name, address, invoice number and any VAT number you put on them, their date, the
+jobs and amounts they cover, our answer, and when we paid them with the payment
+reference. We keep the messages you and we send
 each other in the app, and when each was read. We also record
 whether the Cyvrix Engineer app has been installed, so we stop reminding you. If
 you turn on notifications, we hold the address your browser gives us for sending

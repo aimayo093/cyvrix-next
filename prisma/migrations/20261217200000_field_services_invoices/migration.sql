@@ -37,9 +37,9 @@ CREATE TABLE IF NOT EXISTS "public"."EngineerInvoice" (
   CONSTRAINT "EngineerInvoice_profileId_fkey" FOREIGN KEY ("profileId") REFERENCES "public"."EngineerProfile" ("id") ON DELETE SET NULL ON UPDATE CASCADE,
   CONSTRAINT "EngineerInvoice_status_check" CHECK ("status" IN ('received', 'accepted', 'returned', 'withdrawn', 'paid')),
   CONSTRAINT "EngineerInvoice_amount_check" CHECK ("netPence" > 0 AND "totalPence" = "netPence" + "vatPence"),
-  -- VAT only with a VAT number, and always the rate on the whole, to the nearest penny.
+  -- VAT only with a VAT number, at 20% of the whole, to the nearest penny. A new rate needs a migration as well as VAT_RATE_BP.
   CONSTRAINT "EngineerInvoice_vat_check" CHECK (
-    ("vatNumber" IS NULL) = ("vatRateBp" = 0) AND "vatRateBp" BETWEEN 0 AND 10000
+    ("vatNumber" IS NULL) = ("vatRateBp" = 0) AND "vatRateBp" IN (0, 2000)
     AND "vatPence" = ("netPence"::BIGINT * "vatRateBp" + 5000) / 10000),
   CONSTRAINT "EngineerInvoice_reviewed_check" CHECK (
     ("reviewedById" IS NULL) = ("reviewedAt" IS NULL) AND ("status" IN ('accepted', 'returned', 'paid')) = ("reviewedAt" IS NOT NULL)),

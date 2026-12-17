@@ -121,13 +121,13 @@ export async function Earnings({ view, show, founder }: { view?: string; show?: 
   const paid = view === "paid";
   const status = paid ? "paid" : "owed";
   const [rows, total, claims, waiting] = await Promise.all([
-    prisma.fieldJobEarning.findMany({
+    onInvoices ? [] : prisma.fieldJobEarning.findMany({
       where: { status },
       orderBy: paid ? { paidOn: "desc" } : { createdAt: "asc" },
       take: 200,
       include: { Job: { select: { id: true, number: true, title: true } }, Expense: { select: { category: true } }, InvoiceLine: { where: { live: true }, select: { Invoice: { select: { id: true, number: true } } } } },
     }),
-    prisma.fieldJobEarning.aggregate({ where: { status }, _sum: { payPence: true, travelPence: true } }),
+    onInvoices ? null : prisma.fieldJobEarning.aggregate({ where: { status }, _sum: { payPence: true, travelPence: true } }),
     prisma.fieldJobExpense.findMany({ where: { status: "claimed" }, orderBy: { createdAt: "asc" }, take: 200, include: { Job: { select: { id: true, number: true, title: true } } } }),
     openInvoices(),
   ]);
@@ -157,7 +157,7 @@ export async function Earnings({ view, show, founder }: { view?: string; show?: 
           const here = k === (onInvoices ? "invoices" : status);
           return <Link key={k} href={`/admin/field-services?tab=earnings&view=${k}`} aria-current={here ? "page" : undefined} className={`${secondaryButton} ${here ? "border-[#2691F0]" : ""}`}>{text}</Link>;
         })}
-        {!onInvoices && <p className="ml-2 text-sm text-slate-700">Total {paid ? "paid" : "owed"}: <strong className="tabular-nums">{money((total._sum.payPence ?? 0) + (total._sum.travelPence ?? 0))}</strong>, before any VAT</p>}
+        {total && <p className="ml-2 text-sm text-slate-700">Total {paid ? "paid" : "owed"}: <strong className="tabular-nums">{money((total._sum.payPence ?? 0) + (total._sum.travelPence ?? 0))}</strong>, before any VAT</p>}
       </nav>
       {onInvoices ? (
         <InvoiceList show={show} now={now.getTime()} />

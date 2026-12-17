@@ -57,10 +57,10 @@ async function Content() {
           <h2 id="invoices" className="text-lg font-bold">Invoices</h2>
           {desk.closed !== null ? (
             <p className="text-base leading-relaxed text-slate-300">{desk.closed}</p>
-          ) : desk.ready.length > 0 ? (
+          ) : desk.total.jobs > 0 ? (
             <>
               <p className="text-base leading-relaxed text-slate-300">
-                {desk.ready.length === 1 ? "One job is" : `${desk.ready.length} jobs are`} ready to invoice, for {money(desk.ready.reduce((n, e) => n + e.payPence + e.travelPence, 0))} before any VAT.
+                {desk.total.jobs === 1 ? "One job is" : `${desk.total.jobs} jobs are`} ready to invoice, for {money(desk.total.pence)} before any VAT.
               </p>
               <Link href="/engineer-app/earnings/invoices/new" className={primaryClass}>Send an invoice</Link>
             </>

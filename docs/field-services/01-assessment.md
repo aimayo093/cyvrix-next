@@ -133,14 +133,14 @@ job and its pay. Partners and rate cards can fill the same record later.
   amount can be on one invoice at a time (partial unique index), and an invoice
   cannot be altered once sent (trigger): it is withdrawn, or sent back with a
   reason, and another is sent. An administrator checks it; only the founder
-  records the payment, once, for everything on it.
+  records the payment, once, for everything on it, and can undo one recorded by mistake.
 - **No invoice is needed to be paid.** The founder can record a payment for a job
   with no invoice, and for an invoice nobody has checked, which accepts it.
   Being suspended does not stop someone invoicing for work already done.
 - **Who can invoice follows CYVRIX's recorded classification**, not the
   engineer's preference: independent contractors and subcontracting companies.
   Employees and agency workers are told no invoice is needed. If the
-  classification changes, an invoice already sent shows a warning.
+  classification changes, an invoice not yet paid shows administrators a warning.
 - **VAT is added at 20% when the engineer gives a VAT number**, worked out on the
   whole invoice to the nearest penny. The number's shape is checked, not whether
   it is theirs: the page links to the gov.uk checker. No other rate, the flat

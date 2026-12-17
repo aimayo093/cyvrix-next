@@ -33,6 +33,7 @@ async function Content() {
         ) : (
           <InvoiceForm
             billTo={desk.billTo}
+            more={Math.max(0, desk.total.jobs - desk.ready.length)}
             start={desk.start}
             jobs={desk.ready.map((e) => ({
               id: e.id,

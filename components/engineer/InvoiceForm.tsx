@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { sendInvoiceAction } from "@/lib/field-services/invoice-actions";
-import { invoicePath, MAX_LINES, MAX_NUMBER, ratePercent, VAT_RATE_BP, vatOn, type InvoiceInput } from "@/lib/field-services/invoices-core";
+import { invoicePath, MAX_NUMBER, ratePercent, VAT_RATE_BP, vatOn, type InvoiceInput } from "@/lib/field-services/invoices-core";
 import { money } from "@/lib/field-services/jobs-core";
 import { Field, hintClass, inputClass, primaryClass } from "./ui";
 
@@ -15,9 +15,9 @@ const choice =
 const mark = "h-5 w-5 shrink-0 accent-[#2691F0]";
 
 /** The amounts are ours and cannot be typed. What is shown here is worked out again when it is sent. */
-export function InvoiceForm({ jobs, billTo, start }: { jobs: Job[]; billTo: string; start: Start }) {
+export function InvoiceForm({ jobs, more, billTo, start }: { jobs: Job[]; /** How many do not fit on this invoice. */ more: number; billTo: string; start: Start }) {
   const router = useRouter();
-  const [chosen, setChosen] = React.useState(() => new Set(jobs.slice(0, MAX_LINES).map((j) => j.id)));
+  const [chosen, setChosen] = React.useState(() => new Set(jobs.map((j) => j.id)));
   const [number, setNumber] = React.useState(start.number);
   const [fromName, setFromName] = React.useState(start.fromName);
   const [fromAddress, setFromAddress] = React.useState(start.fromAddress);
@@ -84,6 +84,7 @@ export function InvoiceForm({ jobs, billTo, start }: { jobs: Job[]; billTo: stri
             <span className="font-bold tabular-nums text-white">{money(j.pence)}</span>
           </label>
         ))}
+        {more > 0 && <p className={hintClass}>These are your oldest {jobs.length}, which is as many as one invoice can hold. You can send another for the other {more} afterwards.</p>}
         <p className={hintClass}>Expenses are not listed. We pay those back from your claim, so leave them off your invoices.</p>
       </fieldset>
 
@@ -111,7 +112,7 @@ export function InvoiceForm({ jobs, billTo, start }: { jobs: Job[]; billTo: stri
           Yes, add VAT at {ratePercent(VAT_RATE_BP)}
         </label>
         {registered && (
-          <Field id="vatNumber" label="VAT number" hint="9 digits, as on your VAT certificate.">
+          <Field id="vatNumber" label="VAT number" hint="9 or 12 digits, as on your VAT certificate.">
             <input id="vatNumber" value={vatNumber} onChange={(e) => change(setVatNumber, e.target.value)} maxLength={24} autoComplete="off" aria-describedby="vatNumber-hint" className={inputClass} />
           </Field>
         )}

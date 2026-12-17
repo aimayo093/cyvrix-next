@@ -5,7 +5,7 @@ import { companyFacts } from "@/lib/company-facts";
 import { prisma } from "@/lib/prisma";
 import { canReviewEngineers } from "@/lib/roles";
 import type { Verdict } from "./core";
-import { canInvoiceAs, cleanInvoice, invoiceAddress, invoiceProblem, nextInvoiceNumber, VAT_RATE_BP, vatOn, type InvoiceInput, type InvoiceStatus } from "./invoices-core";
+import { canInvoiceAs, cleanInvoice, invoiceAddress, invoiceProblem, MAX_LINES, nextInvoiceNumber, VAT_RATE_BP, vatOn, type InvoiceInput, type InvoiceStatus } from "./invoices-core";
 import { paymentDetails, recordPayment, type Staff } from "./jobs";
 import { jobReference, londonParts } from "./jobs-core";
 import { queueEmail } from "./outbox";
@@ -53,18 +53,25 @@ export async function invoiceDesk(profileId: string) {
   const billTo = invoiceAddress();
   const closed = closedReason(me.engagementClass, billTo);
   if (closed) return { closed };
-  const ready = await prisma.fieldJobEarning.findMany({
-    where: { ...toInvoice, profileId },
-    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-    take: 200,
-    select: { id: true, kind: true, payPence: true, travelPence: true, Job: { select: { number: true, title: true, startsAt: true } } },
-  });
+  const where = { ...toInvoice, profileId };
+  // As many as one invoice can hold, oldest first. The rest are offered once these are sent.
+  const [ready, all] = await Promise.all([
+    prisma.fieldJobEarning.findMany({
+      where,
+      orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+      take: MAX_LINES,
+      select: { id: true, kind: true, payPence: true, travelPence: true, Job: { select: { number: true, title: true, startsAt: true } } },
+    }),
+    prisma.fieldJobEarning.aggregate({ where, _count: true, _sum: { payPence: true, travelPence: true } }),
+  ]);
   const last = me.Invoice[0];
   const reuse = last?.status === "returned" || last?.status === "withdrawn";
   return {
     closed: null,
     billTo: `${companyFacts.registeredName}\n${billTo}`,
     ready,
+    /** Everything that can be invoiced, including what does not fit on this one. */
+    total: { jobs: all._count, pence: (all._sum.payPence ?? 0) + (all._sum.travelPence ?? 0) },
     start: {
       number: reuse ? last.number : nextInvoiceNumber(last?.number ?? null),
       fromName: last?.fromName ?? me.businessName ?? me.User.name ?? "",
