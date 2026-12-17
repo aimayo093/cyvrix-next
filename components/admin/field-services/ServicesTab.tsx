@@ -1,6 +1,8 @@
 import * as React from "react";
 import { card, field, label, primaryButton, secondaryButton } from "@/components/admin/procurement/ui";
+import { REPORT_FIELD_KINDS, reportFieldKindLabel } from "@/lib/field-services/report-forms-core";
 import { saveServiceItemAction, setServiceActiveAction } from "@/lib/field-services/staff-partner-actions";
+import { saveReportFieldAction, setReportFieldActiveAction } from "@/lib/field-services/staff-report-actions";
 import { prisma } from "@/lib/prisma";
 
 type Skill = { id: string; name: string; category: string };
@@ -55,11 +57,36 @@ function Fields({ service = {}, skills }: { service?: ServiceDefaults; skills: S
   );
 }
 
+function ReportFieldFields({ f, services, categories }: { f?: { id?: string; serviceId?: string | null; serviceCategory?: string | null; key?: string; label?: string; kind?: string; required?: boolean; options?: string[]; helpText?: string | null; sortOrder?: number; active?: boolean }; services: { id: string; name: string }[]; categories: string[] }) {
+  const key = f?.id ?? "new";
+  return (
+    <div className="space-y-4">
+      {f?.id && <input type="hidden" name="fieldId" value={f.id} />}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="space-y-1"><label className={label} htmlFor={`rf-key-${key}`}>Field key</label><input id={`rf-key-${key}`} name="fieldKey" required maxLength={41} defaultValue={f?.key ?? ""} placeholder="e.g. serial_numbers" className={field} /></div>
+        <div className="space-y-1"><label className={label} htmlFor={`rf-label-${key}`}>Question / label</label><input id={`rf-label-${key}`} name="label" required maxLength={160} defaultValue={f?.label ?? ""} className={field} /></div>
+        <div className="space-y-1"><label className={label} htmlFor={`rf-kind-${key}`}>Type</label><select id={`rf-kind-${key}`} name="kind" defaultValue={f?.kind ?? "text"} className={field}>{Object.entries(REPORT_FIELD_KINDS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></div>
+        <div className="space-y-1"><label className={label} htmlFor={`rf-sort-${key}`}>Sort order</label><input id={`rf-sort-${key}`} name="sortOrder" type="number" min={0} max={10000} defaultValue={f?.sortOrder ?? 10} className={field} /></div>
+        <div className="space-y-1"><label className={label} htmlFor={`rf-service-${key}`}>Service (optional)</label><select id={`rf-service-${key}`} name="serviceId" defaultValue={f?.serviceId ?? ""} className={field}><option value="">Any service</option>{services.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}</select></div>
+        <div className="space-y-1"><label className={label} htmlFor={`rf-cat-${key}`}>Service category (optional)</label><select id={`rf-cat-${key}`} name="serviceCategory" defaultValue={f?.serviceCategory ?? ""} className={field}><option value="">Any category</option>{categories.map((c) => <option key={c} value={c}>{c}</option>)}</select></div>
+        <div className="space-y-1"><label className={label} htmlFor={`rf-help-${key}`}>Help text (optional)</label><input id={`rf-help-${key}`} name="helpText" maxLength={500} defaultValue={f?.helpText ?? ""} className={field} /></div>
+        <div className="space-y-1"><label className={label} htmlFor={`rf-options-${key}`}>Options for choose-from-list (one per line)</label><textarea id={`rf-options-${key}`} name="options" rows={2} className={`${field} min-h-16`} defaultValue={(f?.options ?? []).join("\n")} /></div>
+      </div>
+      <div className="flex flex-wrap gap-4 text-sm">
+        <label className="flex min-h-9 items-center gap-2"><input type="checkbox" name="required" defaultChecked={f?.required} className="h-4 w-4 accent-[#0f5aab]" /> Required</label>
+      </div>
+    </div>
+  );
+}
+
 export async function ServicesTab() {
-  const [services, skills] = await Promise.all([
+  const [services, skills, reportFields] = await Promise.all([
     prisma.serviceCatalogueItem.findMany({ orderBy: [{ category: "asc" }, { name: "asc" }], include: { Skill: { select: { skillId: true } } } }),
     prisma.skillCatalogueItem.findMany({ where: { active: true }, orderBy: [{ category: "asc" }, { name: "asc" }], select: { id: true, name: true, category: true } }),
+    prisma.reportFormField.findMany({ orderBy: [{ sortOrder: "asc" }, { label: "asc" }] }),
   ]);
+  const categories = [...new Set(services.map((s) => s.category))];
+  const serviceOptions = services.map((s) => ({ id: s.id, name: s.name }));
   return (
     <div className="space-y-5">
       <p className="max-w-3xl text-sm leading-relaxed text-slate-600">
@@ -94,6 +121,48 @@ export async function ServicesTab() {
           </details>
         ))}
       </div>
+
+      <section className="space-y-3" aria-labelledby="report-fields">
+        <div>
+          <h2 id="report-fields" className="font-outfit text-lg font-black text-[#041635]">Report form fields</h2>
+          <p className="mt-1 max-w-4xl text-sm leading-relaxed text-slate-600">Extra questions on the engineer&apos;s report form. A field can apply to one service, one service category, or all work. A service-specific field with the same key overrides a category or global field. Answers, signatures and report versions are frozen once the report is sent.</p>
+        </div>
+        <details className={card}>
+          <summary className="cursor-pointer font-outfit text-base font-black text-[#041635]">Add a report field</summary>
+          <form action={saveReportFieldAction} className="mt-4 space-y-4">
+            <ReportFieldFields services={serviceOptions} categories={categories} />
+            <button type="submit" className={primaryButton}>Add report field</button>
+          </form>
+        </details>
+        {reportFields.length === 0 ? <p className={`${card} text-sm text-slate-600`}>No extra report fields are configured. The standard report fields are always shown.</p> : (
+          <div className="space-y-3">
+            {reportFields.map((f) => (
+              <details key={f.id} className={card}>
+                <summary className="flex cursor-pointer flex-wrap items-center justify-between gap-2">
+                  <span className="font-outfit text-base font-black text-[#041635]">{f.label} <span className="text-sm font-semibold text-slate-500">· {reportFieldKindLabel(f.kind)}</span></span>
+                  <span className="flex flex-wrap gap-2 text-xs font-bold">
+                    <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-slate-600">{f.serviceId ? serviceOptions.find((s) => s.id === f.serviceId)?.name ?? "Service" : f.serviceCategory ?? "All work"}</span>
+                    {f.required && <span className="rounded-full bg-amber-50 px-2.5 py-0.5 text-amber-800">Required</span>}
+                    <span className={`rounded-full px-2.5 py-0.5 ${f.active ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{f.active ? "Active" : "Retired"}</span>
+                  </span>
+                </summary>
+                <div className="mt-4 space-y-4">
+                  <p className="text-xs text-slate-500">Key: {f.key} · sort order {f.sortOrder}{f.options.length > 0 ? ` · options: ${f.options.join(", ")}` : ""}</p>
+                  <form action={saveReportFieldAction} className="space-y-4">
+                    <ReportFieldFields f={f} services={serviceOptions} categories={categories} />
+                    <button type="submit" className={primaryButton}>Save report field</button>
+                  </form>
+                  <form action={setReportFieldActiveAction}>
+                    <input type="hidden" name="fieldId" value={f.id} />
+                    <input type="hidden" name="active" value={f.active ? "no" : "yes"} />
+                    <button type="submit" className={secondaryButton}>{f.active ? "Retire field" : "Restore field"}</button>
+                  </form>
+                </div>
+              </details>
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 }

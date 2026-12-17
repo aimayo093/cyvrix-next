@@ -2785,6 +2785,10 @@ model FieldJobReport {
   outstanding    String?
   /// As the engineer told us. Not a signature.
   acknowledgedBy String?
+  /// Optional drawn customer signature, stored as a small PNG data URL, frozen with the report.
+  signaturePng   String?
+  /// Answers to the configured service-report form fields.
+  answers        Json             @default("{}")
   status         String           @default("submitted")
   reviewNote     String?
   reviewedById   String?
@@ -3294,6 +3298,7 @@ model ServiceCatalogueItem {
   RateCardVersion         RateCardVersion[]
   PartnerWorkOrder        PartnerWorkOrder[]
   Commercial              FieldJobCommercial[]
+  ReportFormField         ReportFormField[]
 
   @@index([category, active])
   @@schema("public")
@@ -3474,6 +3479,29 @@ model FieldSlaPolicy {
 }
 
 /// Snapshot of the SLA targets and business calendar applied to one job.
+/// Configurable field shown on an engineer's report for a service or service category.
+model ReportFormField {
+  id              String                @id
+  serviceId       String?
+  serviceCategory String?
+  key             String
+  label           String
+  /// text, textarea, number, date, checkbox or select
+  kind            String                @default("text")
+  required        Boolean               @default(false)
+  options         String[]              @default([])
+  helpText        String?
+  sortOrder       Int                   @default(0)
+  active          Boolean               @default(true)
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @default(now()) @updatedAt
+  Service         ServiceCatalogueItem? @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  @@index([serviceId, sortOrder])
+  @@index([serviceCategory, sortOrder])
+  @@schema("public")
+}
+
 model FieldJobSla {
   id                 String          @id
   jobId              String          @unique

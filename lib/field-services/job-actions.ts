@@ -68,12 +68,25 @@ export async function withdrawExpenseAction(fd: FormData) {
 }
 
 const REPORT_FIELDS = ["outcome", "workDone", "findings", "equipment", "materials", "testing", "outstanding", "acknowledgedBy"] as const;
-export type ReportState = { error: string | null; values: Partial<Record<(typeof REPORT_FIELDS)[number], string>> };
+export type ReportState = { error: string | null; values: Record<string, string> };
 
 /** Answers with what was typed, so a refusal never loses a report written on a phone. */
 export async function submitReportAction(_previous: ReportState, fd: FormData): Promise<ReportState> {
   const { user } = await requireEngineer();
-  const values = Object.fromEntries(REPORT_FIELDS.map((k) => [k, text(fd, k, k === "acknowledgedBy" ? 120 : 4000)])) as Record<(typeof REPORT_FIELDS)[number], string>;
+  const values: Record<string, string> = Object.fromEntries(REPORT_FIELDS.map((k) => [k, text(fd, k, k === "acknowledgedBy" ? 120 : 4000)]));
+  const answers: Record<string, string> = {};
+  for (const [key, value] of fd.entries()) {
+    if (key.startsWith("field_") && typeof value === "string") {
+      const fieldKey = key.slice(6);
+      if (/^[a-z][a-z0-9_]{0,40}$/.test(fieldKey)) {
+        const clean = text(fd, key, 4000);
+        answers[fieldKey] = clean;
+        values[key] = clean;
+      }
+    }
+  }
+  const signatureRaw = fd.get("signaturePng");
+  const signaturePng = typeof signatureRaw === "string" && signatureRaw.trim() ? signatureRaw.trim().slice(0, 180_000) : null;
   const id = text(fd, "jobId", 64);
   if (!z.uuid().safeParse(id).success) return { error: "That job could not be found.", values };
   if (!Object.hasOwn(OUTCOMES, values.outcome)) return { error: "Choose how the job went.", values };
@@ -86,6 +99,8 @@ export async function submitReportAction(_previous: ReportState, fd: FormData): 
     testing: values.testing || null,
     outstanding: values.outstanding || null,
     acknowledgedBy: values.acknowledgedBy || null,
+    answers,
+    signaturePng,
   };
   const wait = await tooMany(user.id);
   if (wait) return { error: wait, values };

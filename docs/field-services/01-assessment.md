@@ -5,7 +5,7 @@ December 2026 for the partner portal and commercial engine. The founder's
 specification (Cyvrix Field Services, 46 sections) is the source; section
 numbers below are the specification's.
 
-**Status: Phases 1, 3, 4 and 5, and a first version of jobs and the engineer
+**Status: Phases 1, 3, 4, 5 and 6, and a first version of jobs and the engineer
 app, are built and switched off.** Phase 1 covers recruitment, registration,
 the application, staff review, the welcome email and an installable app. Jobs
 (section 3a) covers creating a job, offering it, accepting it, doing it,
@@ -14,12 +14,13 @@ owed. Phase 3 adds the partner portal and work orders; Phase 4 adds the
 configurable service catalogue, separate customer and engineer rate cards,
 quotations, commercial snapshots and margin controls (section 3b); Phase 5 adds
 the explainable matching engine, dispatch board views and SLA policies,
-snapshots and countdowns (section 3c). Only `/engineer-network`, which explains
-how joining works, is public until `FIELD_SERVICES_ENABLED=true` is set.
-Registration stays closed until the privacy policy covers engineers (and
-partner registration until it covers partner organisations and their people).
-The rest of Phases 2 and 6 to 9 is a plan, not a feature. Section 5 gives the
-state of each phase.
+snapshots and countdowns (section 3c); Phase 6 adds configurable service report
+forms, customer signature capture and print-ready report versions (section 3d).
+Only `/engineer-network`, which explains how joining works, is public until
+`FIELD_SERVICES_ENABLED=true` is set. Registration stays closed until the
+privacy policy covers engineers (and partner registration until it covers
+partner organisations and their people). The rest of Phases 2 and 7 to 9 is a
+plan, not a feature. Section 5 gives the state of each phase.
 
 ## 1. What already exists, and what is reused
 
@@ -293,6 +294,37 @@ job and its pay. Partners and rate cards can fill the same record later.
   `DATABASE_URL` still uses the session pooler with 15 connections (section 7);
   configure the transaction pooler before running live dispatch/SLA traffic.
 
+## 3d. Decisions made for report forms, signatures and PDF reports
+
+- **Report forms are configurable data (`ReportFormField`).** Administrators
+  add fields scoped to a service, a service category or all work, with a
+  stable key, label, type (short text, long text, number, date, yes/no or
+  choose-from-list), required flag, options, help text and sort order. A
+  service-specific field with the same key overrides a category field, then a
+  global field. Retired fields are kept so old reports still display labels.
+- **Answers and signatures are snapshotted with the report version.** The
+  engineer's answers are validated and cleaned on the server, stored in
+  `FieldJobReport.answers`, and included in the report immutability trigger: a
+  sent version cannot have its answers or signature changed. A correction is a
+  new report version.
+- **A customer signature is optional and evidence, not proof of identity.** The
+  signature pad captures a small PNG in the browser; the server validates its
+  format, PNG magic bytes and size, and requires the name of the person who
+  signed. It is labelled as recorded by the engineer, not as a verified
+  digital signature. No signature is collected without the customer's
+  agreement; the engineer can leave it blank.
+- **Print-ready report pages, with PDF via the browser.** Staff and partners
+  can open an approved report version at a dedicated print page and use the
+  browser's Print / Save as PDF. No server-side PDF library is added; this keeps
+  the dependency surface small and renders the same immutable version. Partner
+  pages show the partner's recorded white-label brand/report note only when
+  configured by CYVRIX; approved evidence photos are served through a separate
+  partner-authorised route scoped to that organisation's work orders.
+- **Still missing from Phase 6:** per-service photo-count minimums/enforcement,
+  offline report capture (deliberately not added without a privacy assessment),
+  and a separate customer-facing portal signature ceremony. The engineer's
+  device browser is the signing surface.
+
 ## 4. Email
 
 | Email | When | Stops when |
@@ -335,18 +367,19 @@ what the browser reports. A link click is never counted.
 | 3 | Partner portal | Built, switched off with field services: registration and approval, organisation team roles, sites, work orders, quotations and approval, bulk CSV request import, completion acceptance/rework, work-order and general messages, white-label settings, admin partner pages. Not built: separate finance documents/invoices UI; message attachments |
 | 4 | Service catalogue, rate cards, quotations, margins | Built: service catalogue, customer and engineer rate cards with versioning and effective dates, deterministic resolution, margin controls, job commercial snapshots, accepted quotations, admin pages. Not built: using an accepted quotation to generate a customer invoice (Phase 7); multicurrency accounting/exchange-rate records beyond storing a currency code |
 | 5 | Matching, dispatch, offers, SLA | Built: eligibility rules, explainable weighted matching, dispatch views (list, Kanban, calendar, timeline, workload, coverage, partner queue), configurable SLA policies, per-job SLA snapshots, pause/resume on hold, warnings and lateness. Not built: maps/routing distances, automatic offers/allocation, several engineers on one job, external SLA alert messages, customer-specific board permissions beyond existing partner scoping |
-| 6 | On-site work, evidence, reports | Part built: progress, holds with reasons, written reports, photos. Not built: customer signatures, PDF reports, forms per service |
+| 6 | On-site work, evidence, reports | Built: progress, holds with reasons, written report versions, photos, configurable service/category report fields, optional customer signature capture, print-ready report versions with PDF via browser print, partner-authorised approved photo access. Not built: enforced minimum photo counts, customer-facing portal signing ceremony, offline reporting |
 | 7 | Quality, earnings, expenses, invoicing | Part built: report review and rework, amounts owed, expense claims, engineers' invoices, payments recorded by the founder. Not built: self-billing, payment terms and due dates, disputes as their own record, customer invoices, accounting. Needs an accounting decision |
 | 8 | Nexus and AI agents | Not started. No Nexus contract exists here. Engineer data must not reach the DeepSeek agents (`DECISIONS.md` §20, D4) |
 | 9 | Hardening and launch | Not started |
 
 Build order from here: still settle the reviewed agreements and the privacy
 policy sections, configure the transaction pooler (section 7) before live
-dispatch/SLA use, then Phase 6 customer signatures, PDF reports and
-service-specific forms, and Phase 7 customer invoicing and accounting (Xero or
-manual until credentials exist). Phases 3 to 5 are ready for setup and testing
-now, but field services and partner registration remain switched off until the
-launch steps in the runbook are completed.
+dispatch/SLA use, then Phase 7 customer invoicing and accounting (Xero or
+manual until credentials exist) and Phase 8 Nexus reporting/agents (no Nexus
+contract exists; keep engineer data away from the DeepSeek agents). Phases 3 to
+6 are ready for setup and testing now, but field services and partner
+registration remain switched off until the launch steps in the runbook are
+completed.
 
 ## 6. To settle before switching on
 

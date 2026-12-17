@@ -4,8 +4,10 @@ import * as React from "react";
 import { unstable_rethrow } from "next/navigation";
 import { submitReportAction, type ReportState } from "@/lib/field-services/job-actions";
 import { OUTCOMES } from "@/lib/field-services/jobs-core";
+import type { ReportFieldView } from "@/lib/field-services/report-forms-core";
 import { JobPhotos, type ShownPhoto } from "./JobPhotos";
-import { cardClass, Field, inputClass, labelClass, primaryClass } from "./ui";
+import { SignaturePad } from "./SignaturePad";
+import { cardClass, Field, hintClass, inputClass, labelClass, primaryClass } from "./ui";
 
 /** Sends it, and treats a lost connection as one more refusal, so the report stays on the screen. */
 async function send(previous: ReportState, fd: FormData): Promise<ReportState> {
@@ -19,7 +21,7 @@ async function send(previous: ReportState, fd: FormData): Promise<ReportState> {
 }
 
 /** A refused report comes back with every word still in it. */
-export function ReportForm({ jobId, initial, photos }: { jobId: string; initial: ReportState["values"]; photos: ShownPhoto[] }) {
+export function ReportForm({ jobId, initial, photos, fields = [] }: { jobId: string; initial: ReportState["values"]; photos: ShownPhoto[]; fields?: ReportFieldView[] }) {
   const [state, submit, pending] = React.useActionState(send, { error: null, values: initial });
   const v = state.values;
   // A report sent now would leave behind the photos still on their way.
@@ -63,9 +65,49 @@ export function ReportForm({ jobId, initial, photos }: { jobId: string; initial:
         {area("materials", "Parts and materials used", undefined, 2)}
         {area("testing", "How you checked it", "For example what you tested, and the result.", 3, outcome === "complete")}
         {area("outstanding", "Still to be done", undefined, 3, outcome === "partial" || outcome === "not_done")}
-        <Field id="acknowledgedBy" label="Who on site agreed the work (optional)" hint="Their name, only if they agreed it with you. This is not a signature.">
+        {fields.length > 0 && (
+          <section className="space-y-4 rounded-xl border border-white/10 p-4" aria-label="Service report fields">
+            <p className="text-sm font-bold text-slate-200">Extra details for this service</p>
+            {fields.map((f) => {
+              const id = `field_${f.key}`;
+              const label = `${f.label}${f.required ? "" : " (optional)"}`;
+              if (f.kind === "checkbox") {
+                return (
+                  <label key={f.id} className="flex min-h-12 cursor-pointer items-center gap-3 rounded-xl border border-white/15 bg-[#0a1322] px-4 py-3 text-base text-slate-200">
+                    <input type="checkbox" id={id} name={id} value="on" required={f.required} disabled={pending} defaultChecked={v[id] === "on"} className="h-5 w-5 shrink-0 accent-[#2691F0]" />
+                    <span>{label}{f.helpText && <span className={`block ${hintClass}`}>{f.helpText}</span>}</span>
+                  </label>
+                );
+              }
+              if (f.kind === "select") {
+                return (
+                  <Field key={f.id} id={id} label={label} hint={f.helpText ?? undefined}>
+                    <select id={id} name={id} required={f.required} disabled={pending} defaultValue={v[id] ?? ""} className={inputClass} aria-describedby={f.helpText ? `${id}-hint` : undefined}>
+                      <option value="">Choose an option</option>
+                      {f.options.map((o) => <option key={o} value={o}>{o}</option>)}
+                    </select>
+                  </Field>
+                );
+              }
+              if (f.kind === "textarea") {
+                return (
+                  <Field key={f.id} id={id} label={label} hint={f.helpText ?? undefined}>
+                    <textarea id={id} name={id} rows={3} required={f.required} maxLength={4000} disabled={pending} defaultValue={v[id] ?? ""} className={inputClass} aria-describedby={f.helpText ? `${id}-hint` : undefined} />
+                  </Field>
+                );
+              }
+              return (
+                <Field key={f.id} id={id} label={label} hint={f.helpText ?? undefined}>
+                  <input id={id} name={id} type={f.kind === "number" ? "number" : f.kind === "date" ? "date" : "text"} step={f.kind === "number" ? "any" : undefined} required={f.required} maxLength={f.kind === "text" ? 4000 : undefined} disabled={pending} defaultValue={v[id] ?? ""} className={inputClass} aria-describedby={f.helpText ? `${id}-hint` : undefined} />
+                </Field>
+              );
+            })}
+          </section>
+        )}
+        <Field id="acknowledgedBy" label="Who on site agreed the work (optional)" hint="Their name, only if they agreed it with you. Add their signature below if they are willing to sign.">
           <input id="acknowledgedBy" name="acknowledgedBy" maxLength={120} readOnly={pending} defaultValue={v.acknowledgedBy} className={inputClass} aria-describedby="acknowledgedBy-hint" />
         </Field>
+        <SignaturePad disabled={pending} />
         <p className="text-sm leading-relaxed text-slate-300">Please leave out passwords and personal details about people on site. Once sent, a report cannot be changed unless we send it back to you.</p>
         <button type="submit" disabled={pending || sendingPhotos} className={`${primaryClass} disabled:opacity-60`}>{pending ? "Sending" : sendingPhotos ? "Waiting for your photos" : "Send report"}</button>
       </form>

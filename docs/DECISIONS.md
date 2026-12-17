@@ -1173,6 +1173,19 @@ specification. Full reasoning, coverage and what is missing:
   before `DATABASE_URL` uses the transaction pooler. Full reasoning:
   `docs/field-services/01-assessment.md`, section 3c.
 
+- **Report forms, answers and signatures belong to the report version** (18
+  December 2026, Phase 6). Administrators configure `ReportFormField` rows per
+  service, service category or all work; service-specific fields override
+  category/global fields with the same key. Answers are validated on the server,
+  stored in `FieldJobReport.answers`, and frozen with the optional PNG customer
+  signature by the report immutability trigger. The signature is captured in the
+  engineer's browser and validated for PNG format/magic/size; it is recorded
+  evidence with the named person, not a verified digital identity. Staff and
+  partners can print an immutable report version and save it as PDF through the
+  browser; no server-side PDF dependency was added. Partners can fetch approved
+  report photos only through an organisation-scoped route. Full reasoning:
+  `docs/field-services/01-assessment.md`, section 3d.
+
 **Would change it:** an app on its own subdomain (needs its own sign-in or a
 shared cookie); offline job reports (needs a separate privacy assessment);
 giving any AI agent engineer data (D4: not while agents run on DeepSeek).

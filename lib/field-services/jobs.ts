@@ -31,6 +31,8 @@ import { canDiscuss } from "./messages-core";
 import { queueEmail } from "./outbox";
 import { refreshSlaForJobTx, resumeSlaTx, pauseSlaTx } from "./sla";
 import { rankedCandidatesFor } from "./matching";
+import { formFieldsForJob } from "./report-forms";
+import { cleanReportAnswers, signatureProblem } from "./report-forms-core";
 import { workOrderStatusForJob } from "./partners-core";
 import { fieldServicesEnabled } from "./switch";
 
@@ -541,9 +543,22 @@ export const submitReport = (userId: string, jobId: string, input: ReportInput) 
     if (!REPORT_STATUSES.includes(job.status)) return no("Finish the visit before you send a report.");
     const problems = reportProblems(input);
     if (problems.length) return no(problems.join(" "));
+    const fields = await formFieldsForJob(jobId, tx);
+    const cleaned = cleanReportAnswers(fields, input.answers ?? {});
+    if (!cleaned.ok) return no(cleaned.problems.join(" "));
+    const signaturePng = input.signaturePng?.trim() || null;
+    const signature = signatureProblem(input.acknowledgedBy, signaturePng);
+    if (signature) return no(signature);
     const version = (await tx.fieldJobReport.count({ where: { jobId } })) + 1;
     const id = crypto.randomUUID();
-    await tx.fieldJobReport.create({ data: { id, jobId, version, profileId: me.id, engineerName: job.engineerName ?? nameOf(me), ...input } });
+    await tx.fieldJobReport.create({
+      data: {
+        id, jobId, version, profileId: me.id, engineerName: job.engineerName ?? nameOf(me),
+        outcome: input.outcome, workDone: input.workDone, findings: input.findings, equipment: input.equipment,
+        materials: input.materials, testing: input.testing, outstanding: input.outstanding, acknowledgedBy: input.acknowledgedBy,
+        answers: cleaned.answers as Prisma.InputJsonValue, signaturePng,
+      },
+    });
     // Only this engineer's own: someone who held the job before may have left some.
     const photos = await tx.fieldJobPhoto.updateMany({ where: { jobId, profileId: me.id, reportId: null, removedAt: null }, data: { reportId: id } });
     await tx.fieldJob.update({ where: { id: jobId }, data: { status: "report_submitted" } });
