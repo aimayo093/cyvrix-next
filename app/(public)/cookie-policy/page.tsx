@@ -1,8 +1,6 @@
 import { Cookie } from "lucide-react";
 import { LegalDocumentPage } from "@/components/public/LegalDocumentPage";
-import { getPublicLegalPage } from "@/lib/public-cache";
-import { toPublicLegalDocument } from "@/lib/public-legal";
-import { getDefaultLegalDocument } from "@/lib/legal-content";
+import { getPublicLegalDocument } from "@/lib/public-legal-resolve";
 
 export const metadata = {
   title: "Cookie Policy",
@@ -11,7 +9,7 @@ export const metadata = {
 };
 
 export default async function CookiePolicyPage() {
-  const document = toPublicLegalDocument(await getPublicLegalPage("cookie-policy")) ?? getDefaultLegalDocument("cookie-policy");
+  const document = await getPublicLegalDocument("cookie-policy");
 
   return (
     <LegalDocumentPage
