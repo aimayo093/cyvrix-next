@@ -31,6 +31,8 @@ import {
   type Outcome,
 } from "@/lib/field-services/jobs-core";
 import { canDiscuss, staffThreadPath } from "@/lib/field-services/messages-core";
+import { reportAnswerLabels, reportContextForJob } from "@/lib/field-services/report-forms";
+import { reportAnswerEntries } from "@/lib/field-services/report-forms-core";
 import { decideExpenseAction, endJobAction, offerJobAction, removeJobPhotoAction, reviewReportAction, updateSiteAction, withdrawOffersAction } from "@/lib/field-services/staff-job-actions";
 import { fieldServicesEnabled } from "@/lib/field-services/switch";
 import { prisma } from "@/lib/prisma";
@@ -71,6 +73,7 @@ async function Content({ params, searchParams }: Props) {
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const job = await prisma.fieldJob.findUnique({ where: { id }, include });
   if (!job) notFound();
+  const answerLabels = await reportAnswerLabels([...new Set(job.Report.flatMap((r) => Object.keys(reportAnswerEntries(r.answers))))], await reportContextForJob(job.id));
 
   const now = new Date();
   const open = job.Offer.filter((o) => offerIsOpen(o, now));
@@ -107,7 +110,7 @@ async function Content({ params, searchParams }: Props) {
 
       <div className="grid items-start gap-6 xl:grid-cols-[1fr_24rem]">
         <div className="space-y-6">
-          {waiting && <Review job={job} report={waiting} />}
+          {waiting && <Review job={job} report={waiting} labels={answerLabels} />}
           {status === "draft" && <OfferForm job={job} />}
           {job.Offer.length > 0 && <Offers job={job} now={now} canWithdraw={open.length > 0} />}
           {status === "draft" ? (
@@ -116,7 +119,7 @@ async function Content({ params, searchParams }: Props) {
             <Details job={job} />
           )}
           {job.Report.filter((r) => r.id !== waiting?.id).map((r) => (
-            <section key={r.id} className={`${card} space-y-4`}><Report r={r} photos={job.Photo.filter((p) => p.reportId === r.id)} /></section>
+            <section key={r.id} className={`${card} space-y-4`}><Report r={r} photos={job.Photo.filter((p) => p.reportId === r.id)} labels={answerLabels} jobId={job.id} /></section>
           ))}
           {unsent.length > 0 && (
             <section className={`${card} space-y-4`}>
@@ -358,7 +361,7 @@ function Photos({ photos, named = false }: { photos: Job["Photo"]; named?: boole
   );
 }
 
-function Report({ r, photos }: { r: Job["Report"][number]; photos: Job["Photo"] }) {
+function Report({ r, photos, labels, jobId }: { r: Job["Report"][number]; photos: Job["Photo"]; labels: Record<string, string>; jobId?: string }) {
   const rows: [string, string | null][] = [
     ["Work done", r.workDone],
     ["What they found", r.findings],
@@ -368,11 +371,15 @@ function Report({ r, photos }: { r: Job["Report"][number]; photos: Job["Photo"] 
     ["Still to be done", r.outstanding],
     ["Agreed on site with (as told by the engineer)", r.acknowledgedBy],
   ];
+  const answers = Object.entries(reportAnswerEntries(r.answers)).filter(([, value]) => value !== "");
   return (
     <>
-      <div>
-        <h2 className={h2}>Report {r.version} <span className={`${pill} bg-slate-100 text-slate-700`}>{r.status === "approved" ? "Approved" : r.status === "returned" ? "Sent back" : "Waiting for you"}</span></h2>
-        <p className="text-xs text-slate-500">Sent by {r.engineerName}, {when(r.createdAt)}</p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className={h2}>Report {r.version} <span className={`${pill} bg-slate-100 text-slate-700`}>{r.status === "approved" ? "Approved" : r.status === "returned" ? "Sent back" : "Waiting for you"}</span></h2>
+          <p className="text-xs text-slate-500">Sent by {r.engineerName}, {when(r.createdAt)}</p>
+        </div>
+        {jobId && <Link href={`/admin/field-services/jobs/${jobId}/reports/${r.id}`} className={`text-xs ${link}`}>Print / save PDF</Link>}
       </div>
       <p className="text-sm font-bold text-slate-800">{OUTCOMES[r.outcome as Outcome] ?? r.outcome}</p>
       <dl className="space-y-3 text-sm">
@@ -382,7 +389,20 @@ function Report({ r, photos }: { r: Job["Report"][number]; photos: Job["Photo"] 
             <dd className="mt-0.5 whitespace-pre-line break-words text-slate-800">{v}</dd>
           </div>
         ))}
+        {answers.map(([key, value]) => (
+          <div key={key}>
+            <dt className={label}>{labels[key] ?? key}</dt>
+            <dd className="mt-0.5 whitespace-pre-line break-words text-slate-800">{typeof value === "boolean" ? (value ? "Yes" : "No") : value}</dd>
+          </div>
+        ))}
       </dl>
+      {r.signaturePng && (
+        <div>
+          <p className={label}>Customer signature</p>
+          {/* eslint-disable-next-line @next/next/no-img-element -- inline signature PNG validated on upload */}
+          <img src={r.signaturePng} alt={`Signature of ${r.acknowledgedBy ?? "customer"}`} className="mt-1 h-24 w-auto max-w-full rounded border border-slate-200 bg-white" />
+        </div>
+      )}
       {photos.length > 0 ? (
         <div className="space-y-2">
           <h3 className={label}>Photos</h3>
@@ -442,11 +462,11 @@ function Expenses({ job }: { job: Job }) {
   );
 }
 
-function Review({ job, report }: { job: Job; report: Job["Report"][number] }) {
+function Review({ job, report, labels }: { job: Job; report: Job["Report"][number]; labels: Record<string, string> }) {
   const offer = job.Offer.find((o) => o.status === "accepted");
   return (
     <section className={`${card} space-y-4 border-[#2691F0]`}>
-      <Report r={report} photos={job.Photo.filter((p) => p.reportId === report.id)} />
+      <Report r={report} photos={job.Photo.filter((p) => p.reportId === report.id)} labels={labels} jobId={job.id} />
       <form action={reviewReportAction} className="space-y-3 border-t border-slate-100 pt-4">
         <JobId job={job} />
         <input type="hidden" name="reportId" value={report.id} />

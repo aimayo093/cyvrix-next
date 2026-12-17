@@ -168,13 +168,14 @@
   }
 }
 
-/* A page showing an engineer's invoice prints the invoice and nothing around it: what neither holds it nor is in it goes. */
+/* A page showing an engineer's invoice or a field report prints that document and nothing around it:
+   what neither holds it nor is in it goes, and ancestor scroll/height constraints are released. */
 @media print {
-  body:has(#invoice-document) :not(:has(#invoice-document), #invoice-document, #invoice-document *) {
+  body:has(#invoice-document, #report-document) :not(:has(#invoice-document, #report-document), #invoice-document, #invoice-document *, #report-document, #report-document *) {
     display: none !important;
   }
-  html:has(#invoice-document),
-  :has(#invoice-document) {
+  html:has(#invoice-document, #report-document),
+  :has(#invoice-document, #report-document) {
     display: block !important;
     position: static !important;
     width: auto !important;

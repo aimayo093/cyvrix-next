@@ -1951,6 +1951,8 @@ exports.Prisma.FieldJobReportScalarFieldEnum = {
   testing: 'testing',
   outstanding: 'outstanding',
   acknowledgedBy: 'acknowledgedBy',
+  signaturePng: 'signaturePng',
+  answers: 'answers',
   status: 'status',
   reviewNote: 'reviewNote',
   reviewedById: 'reviewedById',
@@ -2389,6 +2391,22 @@ exports.Prisma.FieldSlaPolicyScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.ReportFormFieldScalarFieldEnum = {
+  id: 'id',
+  serviceId: 'serviceId',
+  serviceCategory: 'serviceCategory',
+  key: 'key',
+  label: 'label',
+  kind: 'kind',
+  required: 'required',
+  options: 'options',
+  helpText: 'helpText',
+  sortOrder: 'sortOrder',
+  active: 'active',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.FieldJobSlaScalarFieldEnum = {
   id: 'id',
   jobId: 'jobId',
@@ -2721,6 +2739,7 @@ exports.Prisma.ModelName = {
   FieldCommercialSetting: 'FieldCommercialSetting',
   FieldMatchingSetting: 'FieldMatchingSetting',
   FieldSlaPolicy: 'FieldSlaPolicy',
+  ReportFormField: 'ReportFormField',
   FieldJobSla: 'FieldJobSla'
 };
 

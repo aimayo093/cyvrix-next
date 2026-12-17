@@ -66,6 +66,7 @@ jobs:
           npm run test:field-services
           npm run test:field-services-partners
           npm run test:field-services-dispatch
+          npm run test:field-services-reports
       - name: Production build
         # No database in CI; the build falls back as it does locally.
         env:

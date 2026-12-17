@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-17T11:59:22.302Z",
-  "fileCount": 430,
-  "apiRouteCount": 36,
+  "generatedAt": "2026-12-17T12:33:43.625Z",
+  "fileCount": 438,
+  "apiRouteCount": 37,
   "mutatingRouteCount": 17,
   "findings": [
     {

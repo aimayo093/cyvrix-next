@@ -5,6 +5,8 @@ import { ReportForm } from "@/components/engineer/ReportForm";
 import { AppLoading, textLinkClass } from "@/components/engineer/ui";
 import { jobForEngineer } from "@/lib/field-services/job-views";
 import { jobReference, REPORT_STATUSES } from "@/lib/field-services/jobs-core";
+import { formFieldsForJob } from "@/lib/field-services/report-forms";
+import { reportAnswerEntries } from "@/lib/field-services/report-forms-core";
 import { requireEngineer } from "@/lib/field-services/session";
 
 export const metadata = { title: "Job report" };
@@ -29,6 +31,16 @@ async function Content({ params }: Props) {
   if (shown.view !== "mine" || profile.status !== "approved" || !REPORT_STATUSES.includes(shown.job.status)) redirect(path);
   // Changing a report that came back starts from what was sent, not from nothing.
   const last = shown.job.status === "rework_required" ? shown.reports[0] : undefined;
+  const fields = await formFieldsForJob(id);
+  const previous = reportAnswerEntries(last?.answers);
+  const initial: Record<string, string> = {
+    outcome: last?.outcome ?? "", workDone: last?.workDone ?? "", findings: last?.findings ?? "", equipment: last?.equipment ?? "", materials: last?.materials ?? "",
+    testing: last?.testing ?? "", outstanding: last?.outstanding ?? "", acknowledgedBy: last?.acknowledgedBy ?? "",
+  };
+  for (const f of fields) {
+    const value = previous[f.key];
+    initial[`field_${f.key}`] = typeof value === "boolean" ? (value ? "on" : "") : value ?? "";
+  }
   return (
     <div className="space-y-4">
       <Link href={path} className={`${textLinkClass} inline-flex min-h-11 items-center text-base`}>Back to the job</Link>
@@ -46,10 +58,8 @@ async function Content({ params }: Props) {
         key={id}
         jobId={id}
         photos={shown.photos.filter((p) => p.reportId === null)}
-        initial={{
-          outcome: last?.outcome ?? "", workDone: last?.workDone ?? "", findings: last?.findings ?? "", equipment: last?.equipment ?? "", materials: last?.materials ?? "",
-          testing: last?.testing ?? "", outstanding: last?.outstanding ?? "", acknowledgedBy: last?.acknowledgedBy ?? "",
-        }}
+        fields={fields.map((f) => ({ id: f.id, key: f.key, label: f.label, kind: f.kind, required: f.required, options: f.options, helpText: f.helpText, sortOrder: f.sortOrder, serviceId: f.serviceId, serviceCategory: f.serviceCategory }))}
+        initial={initial}
       />
     </div>
   );

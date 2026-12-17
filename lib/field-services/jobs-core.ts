@@ -220,6 +220,10 @@ export type ReportInput = {
   testing: string | null;
   outstanding: string | null;
   acknowledgedBy: string | null;
+  /** Answers to configured service report fields. */
+  answers?: Record<string, unknown>;
+  /** Optional drawn customer signature as a small PNG data URL. */
+  signaturePng?: string | null;
 };
 
 /** What a report still needs. The engineer is told; nothing is filled in for them. */

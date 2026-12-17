@@ -845,8 +845,14 @@ export type FieldMatchingSetting = $Result.DefaultSelection<Prisma.$FieldMatchin
  */
 export type FieldSlaPolicy = $Result.DefaultSelection<Prisma.$FieldSlaPolicyPayload>
 /**
- * Model FieldJobSla
+ * Model ReportFormField
  * Snapshot of the SLA targets and business calendar applied to one job.
+ * Configurable field shown on an engineer's report for a service or service category.
+ */
+export type ReportFormField = $Result.DefaultSelection<Prisma.$ReportFormFieldPayload>
+/**
+ * Model FieldJobSla
+ * 
  */
 export type FieldJobSla = $Result.DefaultSelection<Prisma.$FieldJobSlaPayload>
 
@@ -2779,6 +2785,16 @@ export class PrismaClient<
   get fieldSlaPolicy(): Prisma.FieldSlaPolicyDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.reportFormField`: Exposes CRUD operations for the **ReportFormField** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more ReportFormFields
+    * const reportFormFields = await prisma.reportFormField.findMany()
+    * ```
+    */
+  get reportFormField(): Prisma.ReportFormFieldDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.fieldJobSla`: Exposes CRUD operations for the **FieldJobSla** model.
     * Example usage:
     * ```ts
@@ -3391,6 +3407,7 @@ export namespace Prisma {
     FieldCommercialSetting: 'FieldCommercialSetting',
     FieldMatchingSetting: 'FieldMatchingSetting',
     FieldSlaPolicy: 'FieldSlaPolicy',
+    ReportFormField: 'ReportFormField',
     FieldJobSla: 'FieldJobSla'
   };
 
@@ -3407,7 +3424,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "audit_log_entries" | "custom_oauth_providers" | "flow_state" | "identities" | "instances" | "mfa_amr_claims" | "mfa_challenges" | "mfa_factors" | "oauth_authorizations" | "oauth_client_states" | "oauth_clients" | "oauth_consents" | "one_time_tokens" | "refresh_tokens" | "saml_providers" | "saml_relay_states" | "schema_migrations" | "sessions" | "sso_domains" | "sso_providers" | "users" | "webauthn_challenges" | "webauthn_credentials" | "auditLog" | "blogPost" | "careerJob" | "caseStudy" | "clientCompany" | "clientDocument" | "cmsPage" | "contact" | "contentBlock" | "fAQ" | "industry" | "jobApplication" | "knowledgeBaseArticle" | "landingPage" | "lead" | "leadNote" | "legalPage" | "mediaAsset" | "navigationItem" | "newsletterSubscriber" | "notification" | "proposal" | "proposalItem" | "quoteRequest" | "service" | "servicePackage" | "siteSetting" | "testimonial" | "ticket" | "ticketAttachment" | "ticketMessage" | "user" | "userSession" | "rateLimitBucket" | "verificationToken" | "websiteSection" | "audit_logs" | "blog_categories" | "blog_posts" | "career_applications" | "career_jobs" | "case_studies" | "client_companies" | "client_company_users" | "client_documents" | "leads" | "media_assets" | "navigation_items" | "notifications" | "pages" | "profiles" | "quote_requests" | "service_faqs" | "services" | "site_settings" | "support_tickets" | "ticket_messages" | "brandAsset" | "menu" | "menuItem" | "footerSection" | "footerLink" | "pageSection" | "partnerLogo" | "trustedBusinessLogo" | "complianceCard" | "socialLink" | "surveySetting" | "surveyRequest" | "surveyResponse" | "workOrder" | "agentDraft" | "passwordResetToken" | "emailMessage" | "organisation" | "opportunitySource" | "ingestionRun" | "procurementNotice" | "opportunity" | "opportunityEvidence" | "companyDocument" | "companyDocumentVersion" | "companyFact" | "package" | "packageItem" | "approvalRequest" | "approvalDecision" | "executionRecord" | "receipt" | "costEntry" | "supplierPortal" | "supplierAccount" | "partnershipProgramme" | "bidAssessment" | "tenderDocument" | "tenderRequirement" | "skillCatalogueItem" | "engineerProfile" | "engineerSkill" | "engineerDocument" | "engineerCertification" | "engineerStatusHistory" | "fieldJob" | "fieldJobSkill" | "fieldJobOffer" | "fieldJobEvent" | "fieldJobReport" | "fieldJobPhoto" | "fieldJobEarning" | "fieldJobExpense" | "engineerInvoice" | "engineerInvoiceLine" | "engineerConversation" | "engineerMessage" | "outboxEmail" | "engineerPushDevice" | "partnerApplication" | "partnerOrganisation" | "partnerMembership" | "partnerSite" | "partnerWorkOrder" | "partnerWorkOrderEvent" | "workOrderQuotation" | "workOrderQuotationItem" | "partnerMessage" | "serviceCatalogueItem" | "serviceCatalogueSkill" | "rateCard" | "rateCardVersion" | "rateCardEntry" | "fieldJobCommercial" | "fieldCommercialSetting" | "fieldMatchingSetting" | "fieldSlaPolicy" | "fieldJobSla"
+      modelProps: "audit_log_entries" | "custom_oauth_providers" | "flow_state" | "identities" | "instances" | "mfa_amr_claims" | "mfa_challenges" | "mfa_factors" | "oauth_authorizations" | "oauth_client_states" | "oauth_clients" | "oauth_consents" | "one_time_tokens" | "refresh_tokens" | "saml_providers" | "saml_relay_states" | "schema_migrations" | "sessions" | "sso_domains" | "sso_providers" | "users" | "webauthn_challenges" | "webauthn_credentials" | "auditLog" | "blogPost" | "careerJob" | "caseStudy" | "clientCompany" | "clientDocument" | "cmsPage" | "contact" | "contentBlock" | "fAQ" | "industry" | "jobApplication" | "knowledgeBaseArticle" | "landingPage" | "lead" | "leadNote" | "legalPage" | "mediaAsset" | "navigationItem" | "newsletterSubscriber" | "notification" | "proposal" | "proposalItem" | "quoteRequest" | "service" | "servicePackage" | "siteSetting" | "testimonial" | "ticket" | "ticketAttachment" | "ticketMessage" | "user" | "userSession" | "rateLimitBucket" | "verificationToken" | "websiteSection" | "audit_logs" | "blog_categories" | "blog_posts" | "career_applications" | "career_jobs" | "case_studies" | "client_companies" | "client_company_users" | "client_documents" | "leads" | "media_assets" | "navigation_items" | "notifications" | "pages" | "profiles" | "quote_requests" | "service_faqs" | "services" | "site_settings" | "support_tickets" | "ticket_messages" | "brandAsset" | "menu" | "menuItem" | "footerSection" | "footerLink" | "pageSection" | "partnerLogo" | "trustedBusinessLogo" | "complianceCard" | "socialLink" | "surveySetting" | "surveyRequest" | "surveyResponse" | "workOrder" | "agentDraft" | "passwordResetToken" | "emailMessage" | "organisation" | "opportunitySource" | "ingestionRun" | "procurementNotice" | "opportunity" | "opportunityEvidence" | "companyDocument" | "companyDocumentVersion" | "companyFact" | "package" | "packageItem" | "approvalRequest" | "approvalDecision" | "executionRecord" | "receipt" | "costEntry" | "supplierPortal" | "supplierAccount" | "partnershipProgramme" | "bidAssessment" | "tenderDocument" | "tenderRequirement" | "skillCatalogueItem" | "engineerProfile" | "engineerSkill" | "engineerDocument" | "engineerCertification" | "engineerStatusHistory" | "fieldJob" | "fieldJobSkill" | "fieldJobOffer" | "fieldJobEvent" | "fieldJobReport" | "fieldJobPhoto" | "fieldJobEarning" | "fieldJobExpense" | "engineerInvoice" | "engineerInvoiceLine" | "engineerConversation" | "engineerMessage" | "outboxEmail" | "engineerPushDevice" | "partnerApplication" | "partnerOrganisation" | "partnerMembership" | "partnerSite" | "partnerWorkOrder" | "partnerWorkOrderEvent" | "workOrderQuotation" | "workOrderQuotationItem" | "partnerMessage" | "serviceCatalogueItem" | "serviceCatalogueSkill" | "rateCard" | "rateCardVersion" | "rateCardEntry" | "fieldJobCommercial" | "fieldCommercialSetting" | "fieldMatchingSetting" | "fieldSlaPolicy" | "reportFormField" | "fieldJobSla"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -15029,6 +15046,80 @@ export namespace Prisma {
           }
         }
       }
+      ReportFormField: {
+        payload: Prisma.$ReportFormFieldPayload<ExtArgs>
+        fields: Prisma.ReportFormFieldFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.ReportFormFieldFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReportFormFieldPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.ReportFormFieldFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReportFormFieldPayload>
+          }
+          findFirst: {
+            args: Prisma.ReportFormFieldFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReportFormFieldPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.ReportFormFieldFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReportFormFieldPayload>
+          }
+          findMany: {
+            args: Prisma.ReportFormFieldFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReportFormFieldPayload>[]
+          }
+          create: {
+            args: Prisma.ReportFormFieldCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReportFormFieldPayload>
+          }
+          createMany: {
+            args: Prisma.ReportFormFieldCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.ReportFormFieldCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReportFormFieldPayload>[]
+          }
+          delete: {
+            args: Prisma.ReportFormFieldDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReportFormFieldPayload>
+          }
+          update: {
+            args: Prisma.ReportFormFieldUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReportFormFieldPayload>
+          }
+          deleteMany: {
+            args: Prisma.ReportFormFieldDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.ReportFormFieldUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.ReportFormFieldUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReportFormFieldPayload>[]
+          }
+          upsert: {
+            args: Prisma.ReportFormFieldUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$ReportFormFieldPayload>
+          }
+          aggregate: {
+            args: Prisma.ReportFormFieldAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateReportFormField>
+          }
+          groupBy: {
+            args: Prisma.ReportFormFieldGroupByArgs<ExtArgs>
+            result: $Utils.Optional<ReportFormFieldGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.ReportFormFieldCountArgs<ExtArgs>
+            result: $Utils.Optional<ReportFormFieldCountAggregateOutputType> | number
+          }
+        }
+      }
       FieldJobSla: {
         payload: Prisma.$FieldJobSlaPayload<ExtArgs>
         fields: Prisma.FieldJobSlaFieldRefs
@@ -15383,6 +15474,7 @@ export namespace Prisma {
     fieldCommercialSetting?: FieldCommercialSettingOmit
     fieldMatchingSetting?: FieldMatchingSettingOmit
     fieldSlaPolicy?: FieldSlaPolicyOmit
+    reportFormField?: ReportFormFieldOmit
     fieldJobSla?: FieldJobSlaOmit
   }
 
@@ -17788,6 +17880,7 @@ export namespace Prisma {
     RateCardVersion: number
     PartnerWorkOrder: number
     Commercial: number
+    ReportFormField: number
   }
 
   export type ServiceCatalogueItemCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -17795,6 +17888,7 @@ export namespace Prisma {
     RateCardVersion?: boolean | ServiceCatalogueItemCountOutputTypeCountRateCardVersionArgs
     PartnerWorkOrder?: boolean | ServiceCatalogueItemCountOutputTypeCountPartnerWorkOrderArgs
     Commercial?: boolean | ServiceCatalogueItemCountOutputTypeCountCommercialArgs
+    ReportFormField?: boolean | ServiceCatalogueItemCountOutputTypeCountReportFormFieldArgs
   }
 
   // Custom InputTypes
@@ -17834,6 +17928,13 @@ export namespace Prisma {
    */
   export type ServiceCatalogueItemCountOutputTypeCountCommercialArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: FieldJobCommercialWhereInput
+  }
+
+  /**
+   * ServiceCatalogueItemCountOutputType without action
+   */
+  export type ServiceCatalogueItemCountOutputTypeCountReportFormFieldArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ReportFormFieldWhereInput
   }
 
 
@@ -169335,6 +169436,7 @@ export namespace Prisma {
     testing: string | null
     outstanding: string | null
     acknowledgedBy: string | null
+    signaturePng: string | null
     status: string | null
     reviewNote: string | null
     reviewedById: string | null
@@ -169356,6 +169458,7 @@ export namespace Prisma {
     testing: string | null
     outstanding: string | null
     acknowledgedBy: string | null
+    signaturePng: string | null
     status: string | null
     reviewNote: string | null
     reviewedById: string | null
@@ -169377,6 +169480,8 @@ export namespace Prisma {
     testing: number
     outstanding: number
     acknowledgedBy: number
+    signaturePng: number
+    answers: number
     status: number
     reviewNote: number
     reviewedById: number
@@ -169408,6 +169513,7 @@ export namespace Prisma {
     testing?: true
     outstanding?: true
     acknowledgedBy?: true
+    signaturePng?: true
     status?: true
     reviewNote?: true
     reviewedById?: true
@@ -169429,6 +169535,7 @@ export namespace Prisma {
     testing?: true
     outstanding?: true
     acknowledgedBy?: true
+    signaturePng?: true
     status?: true
     reviewNote?: true
     reviewedById?: true
@@ -169450,6 +169557,8 @@ export namespace Prisma {
     testing?: true
     outstanding?: true
     acknowledgedBy?: true
+    signaturePng?: true
+    answers?: true
     status?: true
     reviewNote?: true
     reviewedById?: true
@@ -169558,6 +169667,8 @@ export namespace Prisma {
     testing: string | null
     outstanding: string | null
     acknowledgedBy: string | null
+    signaturePng: string | null
+    answers: JsonValue
     status: string
     reviewNote: string | null
     reviewedById: string | null
@@ -169598,6 +169709,8 @@ export namespace Prisma {
     testing?: boolean
     outstanding?: boolean
     acknowledgedBy?: boolean
+    signaturePng?: boolean
+    answers?: boolean
     status?: boolean
     reviewNote?: boolean
     reviewedById?: boolean
@@ -169623,6 +169736,8 @@ export namespace Prisma {
     testing?: boolean
     outstanding?: boolean
     acknowledgedBy?: boolean
+    signaturePng?: boolean
+    answers?: boolean
     status?: boolean
     reviewNote?: boolean
     reviewedById?: boolean
@@ -169646,6 +169761,8 @@ export namespace Prisma {
     testing?: boolean
     outstanding?: boolean
     acknowledgedBy?: boolean
+    signaturePng?: boolean
+    answers?: boolean
     status?: boolean
     reviewNote?: boolean
     reviewedById?: boolean
@@ -169669,6 +169786,8 @@ export namespace Prisma {
     testing?: boolean
     outstanding?: boolean
     acknowledgedBy?: boolean
+    signaturePng?: boolean
+    answers?: boolean
     status?: boolean
     reviewNote?: boolean
     reviewedById?: boolean
@@ -169676,7 +169795,7 @@ export namespace Prisma {
     createdAt?: boolean
   }
 
-  export type FieldJobReportOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "jobId" | "version" | "profileId" | "engineerName" | "outcome" | "workDone" | "findings" | "equipment" | "materials" | "testing" | "outstanding" | "acknowledgedBy" | "status" | "reviewNote" | "reviewedById" | "reviewedAt" | "createdAt", ExtArgs["result"]["fieldJobReport"]>
+  export type FieldJobReportOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "jobId" | "version" | "profileId" | "engineerName" | "outcome" | "workDone" | "findings" | "equipment" | "materials" | "testing" | "outstanding" | "acknowledgedBy" | "signaturePng" | "answers" | "status" | "reviewNote" | "reviewedById" | "reviewedAt" | "createdAt", ExtArgs["result"]["fieldJobReport"]>
   export type FieldJobReportInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
     Profile?: boolean | FieldJobReport$ProfileArgs<ExtArgs>
@@ -169716,6 +169835,14 @@ export namespace Prisma {
        * As the engineer told us. Not a signature.
        */
       acknowledgedBy: string | null
+      /**
+       * Optional drawn customer signature, stored as a small PNG data URL, frozen with the report.
+       */
+      signaturePng: string | null
+      /**
+       * Answers to the configured service-report form fields.
+       */
+      answers: Prisma.JsonValue
       status: string
       reviewNote: string | null
       reviewedById: string | null
@@ -170160,6 +170287,8 @@ export namespace Prisma {
     readonly testing: FieldRef<"FieldJobReport", 'String'>
     readonly outstanding: FieldRef<"FieldJobReport", 'String'>
     readonly acknowledgedBy: FieldRef<"FieldJobReport", 'String'>
+    readonly signaturePng: FieldRef<"FieldJobReport", 'String'>
+    readonly answers: FieldRef<"FieldJobReport", 'Json'>
     readonly status: FieldRef<"FieldJobReport", 'String'>
     readonly reviewNote: FieldRef<"FieldJobReport", 'String'>
     readonly reviewedById: FieldRef<"FieldJobReport", 'String'>
@@ -193335,6 +193464,7 @@ export namespace Prisma {
     RateCardVersion?: boolean | ServiceCatalogueItem$RateCardVersionArgs<ExtArgs>
     PartnerWorkOrder?: boolean | ServiceCatalogueItem$PartnerWorkOrderArgs<ExtArgs>
     Commercial?: boolean | ServiceCatalogueItem$CommercialArgs<ExtArgs>
+    ReportFormField?: boolean | ServiceCatalogueItem$ReportFormFieldArgs<ExtArgs>
     _count?: boolean | ServiceCatalogueItemCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["serviceCatalogueItem"]>
 
@@ -193410,6 +193540,7 @@ export namespace Prisma {
     RateCardVersion?: boolean | ServiceCatalogueItem$RateCardVersionArgs<ExtArgs>
     PartnerWorkOrder?: boolean | ServiceCatalogueItem$PartnerWorkOrderArgs<ExtArgs>
     Commercial?: boolean | ServiceCatalogueItem$CommercialArgs<ExtArgs>
+    ReportFormField?: boolean | ServiceCatalogueItem$ReportFormFieldArgs<ExtArgs>
     _count?: boolean | ServiceCatalogueItemCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type ServiceCatalogueItemIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -193422,6 +193553,7 @@ export namespace Prisma {
       RateCardVersion: Prisma.$RateCardVersionPayload<ExtArgs>[]
       PartnerWorkOrder: Prisma.$PartnerWorkOrderPayload<ExtArgs>[]
       Commercial: Prisma.$FieldJobCommercialPayload<ExtArgs>[]
+      ReportFormField: Prisma.$ReportFormFieldPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -193841,6 +193973,7 @@ export namespace Prisma {
     RateCardVersion<T extends ServiceCatalogueItem$RateCardVersionArgs<ExtArgs> = {}>(args?: Subset<T, ServiceCatalogueItem$RateCardVersionArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RateCardVersionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     PartnerWorkOrder<T extends ServiceCatalogueItem$PartnerWorkOrderArgs<ExtArgs> = {}>(args?: Subset<T, ServiceCatalogueItem$PartnerWorkOrderArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PartnerWorkOrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     Commercial<T extends ServiceCatalogueItem$CommercialArgs<ExtArgs> = {}>(args?: Subset<T, ServiceCatalogueItem$CommercialArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobCommercialPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    ReportFormField<T extends ServiceCatalogueItem$ReportFormFieldArgs<ExtArgs> = {}>(args?: Subset<T, ServiceCatalogueItem$ReportFormFieldArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ReportFormFieldPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -194375,6 +194508,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: FieldJobCommercialScalarFieldEnum | FieldJobCommercialScalarFieldEnum[]
+  }
+
+  /**
+   * ServiceCatalogueItem.ReportFormField
+   */
+  export type ServiceCatalogueItem$ReportFormFieldArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportFormField
+     */
+    select?: ReportFormFieldSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReportFormField
+     */
+    omit?: ReportFormFieldOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportFormFieldInclude<ExtArgs> | null
+    where?: ReportFormFieldWhereInput
+    orderBy?: ReportFormFieldOrderByWithRelationInput | ReportFormFieldOrderByWithRelationInput[]
+    cursor?: ReportFormFieldWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: ReportFormFieldScalarFieldEnum | ReportFormFieldScalarFieldEnum[]
   }
 
   /**
@@ -203979,6 +204136,1225 @@ export namespace Prisma {
 
 
   /**
+   * Model ReportFormField
+   */
+
+  export type AggregateReportFormField = {
+    _count: ReportFormFieldCountAggregateOutputType | null
+    _avg: ReportFormFieldAvgAggregateOutputType | null
+    _sum: ReportFormFieldSumAggregateOutputType | null
+    _min: ReportFormFieldMinAggregateOutputType | null
+    _max: ReportFormFieldMaxAggregateOutputType | null
+  }
+
+  export type ReportFormFieldAvgAggregateOutputType = {
+    sortOrder: number | null
+  }
+
+  export type ReportFormFieldSumAggregateOutputType = {
+    sortOrder: number | null
+  }
+
+  export type ReportFormFieldMinAggregateOutputType = {
+    id: string | null
+    serviceId: string | null
+    serviceCategory: string | null
+    key: string | null
+    label: string | null
+    kind: string | null
+    required: boolean | null
+    helpText: string | null
+    sortOrder: number | null
+    active: boolean | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ReportFormFieldMaxAggregateOutputType = {
+    id: string | null
+    serviceId: string | null
+    serviceCategory: string | null
+    key: string | null
+    label: string | null
+    kind: string | null
+    required: boolean | null
+    helpText: string | null
+    sortOrder: number | null
+    active: boolean | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type ReportFormFieldCountAggregateOutputType = {
+    id: number
+    serviceId: number
+    serviceCategory: number
+    key: number
+    label: number
+    kind: number
+    required: number
+    options: number
+    helpText: number
+    sortOrder: number
+    active: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type ReportFormFieldAvgAggregateInputType = {
+    sortOrder?: true
+  }
+
+  export type ReportFormFieldSumAggregateInputType = {
+    sortOrder?: true
+  }
+
+  export type ReportFormFieldMinAggregateInputType = {
+    id?: true
+    serviceId?: true
+    serviceCategory?: true
+    key?: true
+    label?: true
+    kind?: true
+    required?: true
+    helpText?: true
+    sortOrder?: true
+    active?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ReportFormFieldMaxAggregateInputType = {
+    id?: true
+    serviceId?: true
+    serviceCategory?: true
+    key?: true
+    label?: true
+    kind?: true
+    required?: true
+    helpText?: true
+    sortOrder?: true
+    active?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type ReportFormFieldCountAggregateInputType = {
+    id?: true
+    serviceId?: true
+    serviceCategory?: true
+    key?: true
+    label?: true
+    kind?: true
+    required?: true
+    options?: true
+    helpText?: true
+    sortOrder?: true
+    active?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type ReportFormFieldAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ReportFormField to aggregate.
+     */
+    where?: ReportFormFieldWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ReportFormFields to fetch.
+     */
+    orderBy?: ReportFormFieldOrderByWithRelationInput | ReportFormFieldOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: ReportFormFieldWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ReportFormFields from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ReportFormFields.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned ReportFormFields
+    **/
+    _count?: true | ReportFormFieldCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: ReportFormFieldAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: ReportFormFieldSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: ReportFormFieldMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: ReportFormFieldMaxAggregateInputType
+  }
+
+  export type GetReportFormFieldAggregateType<T extends ReportFormFieldAggregateArgs> = {
+        [P in keyof T & keyof AggregateReportFormField]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateReportFormField[P]>
+      : GetScalarType<T[P], AggregateReportFormField[P]>
+  }
+
+
+
+
+  export type ReportFormFieldGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: ReportFormFieldWhereInput
+    orderBy?: ReportFormFieldOrderByWithAggregationInput | ReportFormFieldOrderByWithAggregationInput[]
+    by: ReportFormFieldScalarFieldEnum[] | ReportFormFieldScalarFieldEnum
+    having?: ReportFormFieldScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: ReportFormFieldCountAggregateInputType | true
+    _avg?: ReportFormFieldAvgAggregateInputType
+    _sum?: ReportFormFieldSumAggregateInputType
+    _min?: ReportFormFieldMinAggregateInputType
+    _max?: ReportFormFieldMaxAggregateInputType
+  }
+
+  export type ReportFormFieldGroupByOutputType = {
+    id: string
+    serviceId: string | null
+    serviceCategory: string | null
+    key: string
+    label: string
+    kind: string
+    required: boolean
+    options: string[]
+    helpText: string | null
+    sortOrder: number
+    active: boolean
+    createdAt: Date
+    updatedAt: Date
+    _count: ReportFormFieldCountAggregateOutputType | null
+    _avg: ReportFormFieldAvgAggregateOutputType | null
+    _sum: ReportFormFieldSumAggregateOutputType | null
+    _min: ReportFormFieldMinAggregateOutputType | null
+    _max: ReportFormFieldMaxAggregateOutputType | null
+  }
+
+  type GetReportFormFieldGroupByPayload<T extends ReportFormFieldGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<ReportFormFieldGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof ReportFormFieldGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], ReportFormFieldGroupByOutputType[P]>
+            : GetScalarType<T[P], ReportFormFieldGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type ReportFormFieldSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    serviceId?: boolean
+    serviceCategory?: boolean
+    key?: boolean
+    label?: boolean
+    kind?: boolean
+    required?: boolean
+    options?: boolean
+    helpText?: boolean
+    sortOrder?: boolean
+    active?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    Service?: boolean | ReportFormField$ServiceArgs<ExtArgs>
+  }, ExtArgs["result"]["reportFormField"]>
+
+  export type ReportFormFieldSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    serviceId?: boolean
+    serviceCategory?: boolean
+    key?: boolean
+    label?: boolean
+    kind?: boolean
+    required?: boolean
+    options?: boolean
+    helpText?: boolean
+    sortOrder?: boolean
+    active?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    Service?: boolean | ReportFormField$ServiceArgs<ExtArgs>
+  }, ExtArgs["result"]["reportFormField"]>
+
+  export type ReportFormFieldSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    serviceId?: boolean
+    serviceCategory?: boolean
+    key?: boolean
+    label?: boolean
+    kind?: boolean
+    required?: boolean
+    options?: boolean
+    helpText?: boolean
+    sortOrder?: boolean
+    active?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    Service?: boolean | ReportFormField$ServiceArgs<ExtArgs>
+  }, ExtArgs["result"]["reportFormField"]>
+
+  export type ReportFormFieldSelectScalar = {
+    id?: boolean
+    serviceId?: boolean
+    serviceCategory?: boolean
+    key?: boolean
+    label?: boolean
+    kind?: boolean
+    required?: boolean
+    options?: boolean
+    helpText?: boolean
+    sortOrder?: boolean
+    active?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type ReportFormFieldOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "serviceId" | "serviceCategory" | "key" | "label" | "kind" | "required" | "options" | "helpText" | "sortOrder" | "active" | "createdAt" | "updatedAt", ExtArgs["result"]["reportFormField"]>
+  export type ReportFormFieldInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Service?: boolean | ReportFormField$ServiceArgs<ExtArgs>
+  }
+  export type ReportFormFieldIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Service?: boolean | ReportFormField$ServiceArgs<ExtArgs>
+  }
+  export type ReportFormFieldIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Service?: boolean | ReportFormField$ServiceArgs<ExtArgs>
+  }
+
+  export type $ReportFormFieldPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "ReportFormField"
+    objects: {
+      Service: Prisma.$ServiceCatalogueItemPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      serviceId: string | null
+      serviceCategory: string | null
+      key: string
+      label: string
+      /**
+       * text, textarea, number, date, checkbox or select
+       */
+      kind: string
+      required: boolean
+      options: string[]
+      helpText: string | null
+      sortOrder: number
+      active: boolean
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["reportFormField"]>
+    composites: {}
+  }
+
+  type ReportFormFieldGetPayload<S extends boolean | null | undefined | ReportFormFieldDefaultArgs> = $Result.GetResult<Prisma.$ReportFormFieldPayload, S>
+
+  type ReportFormFieldCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<ReportFormFieldFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: ReportFormFieldCountAggregateInputType | true
+    }
+
+  export interface ReportFormFieldDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['ReportFormField'], meta: { name: 'ReportFormField' } }
+    /**
+     * Find zero or one ReportFormField that matches the filter.
+     * @param {ReportFormFieldFindUniqueArgs} args - Arguments to find a ReportFormField
+     * @example
+     * // Get one ReportFormField
+     * const reportFormField = await prisma.reportFormField.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends ReportFormFieldFindUniqueArgs>(args: SelectSubset<T, ReportFormFieldFindUniqueArgs<ExtArgs>>): Prisma__ReportFormFieldClient<$Result.GetResult<Prisma.$ReportFormFieldPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one ReportFormField that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {ReportFormFieldFindUniqueOrThrowArgs} args - Arguments to find a ReportFormField
+     * @example
+     * // Get one ReportFormField
+     * const reportFormField = await prisma.reportFormField.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends ReportFormFieldFindUniqueOrThrowArgs>(args: SelectSubset<T, ReportFormFieldFindUniqueOrThrowArgs<ExtArgs>>): Prisma__ReportFormFieldClient<$Result.GetResult<Prisma.$ReportFormFieldPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ReportFormField that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReportFormFieldFindFirstArgs} args - Arguments to find a ReportFormField
+     * @example
+     * // Get one ReportFormField
+     * const reportFormField = await prisma.reportFormField.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends ReportFormFieldFindFirstArgs>(args?: SelectSubset<T, ReportFormFieldFindFirstArgs<ExtArgs>>): Prisma__ReportFormFieldClient<$Result.GetResult<Prisma.$ReportFormFieldPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first ReportFormField that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReportFormFieldFindFirstOrThrowArgs} args - Arguments to find a ReportFormField
+     * @example
+     * // Get one ReportFormField
+     * const reportFormField = await prisma.reportFormField.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends ReportFormFieldFindFirstOrThrowArgs>(args?: SelectSubset<T, ReportFormFieldFindFirstOrThrowArgs<ExtArgs>>): Prisma__ReportFormFieldClient<$Result.GetResult<Prisma.$ReportFormFieldPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more ReportFormFields that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReportFormFieldFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all ReportFormFields
+     * const reportFormFields = await prisma.reportFormField.findMany()
+     * 
+     * // Get first 10 ReportFormFields
+     * const reportFormFields = await prisma.reportFormField.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const reportFormFieldWithIdOnly = await prisma.reportFormField.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends ReportFormFieldFindManyArgs>(args?: SelectSubset<T, ReportFormFieldFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ReportFormFieldPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a ReportFormField.
+     * @param {ReportFormFieldCreateArgs} args - Arguments to create a ReportFormField.
+     * @example
+     * // Create one ReportFormField
+     * const ReportFormField = await prisma.reportFormField.create({
+     *   data: {
+     *     // ... data to create a ReportFormField
+     *   }
+     * })
+     * 
+     */
+    create<T extends ReportFormFieldCreateArgs>(args: SelectSubset<T, ReportFormFieldCreateArgs<ExtArgs>>): Prisma__ReportFormFieldClient<$Result.GetResult<Prisma.$ReportFormFieldPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many ReportFormFields.
+     * @param {ReportFormFieldCreateManyArgs} args - Arguments to create many ReportFormFields.
+     * @example
+     * // Create many ReportFormFields
+     * const reportFormField = await prisma.reportFormField.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends ReportFormFieldCreateManyArgs>(args?: SelectSubset<T, ReportFormFieldCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many ReportFormFields and returns the data saved in the database.
+     * @param {ReportFormFieldCreateManyAndReturnArgs} args - Arguments to create many ReportFormFields.
+     * @example
+     * // Create many ReportFormFields
+     * const reportFormField = await prisma.reportFormField.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many ReportFormFields and only return the `id`
+     * const reportFormFieldWithIdOnly = await prisma.reportFormField.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends ReportFormFieldCreateManyAndReturnArgs>(args?: SelectSubset<T, ReportFormFieldCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ReportFormFieldPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a ReportFormField.
+     * @param {ReportFormFieldDeleteArgs} args - Arguments to delete one ReportFormField.
+     * @example
+     * // Delete one ReportFormField
+     * const ReportFormField = await prisma.reportFormField.delete({
+     *   where: {
+     *     // ... filter to delete one ReportFormField
+     *   }
+     * })
+     * 
+     */
+    delete<T extends ReportFormFieldDeleteArgs>(args: SelectSubset<T, ReportFormFieldDeleteArgs<ExtArgs>>): Prisma__ReportFormFieldClient<$Result.GetResult<Prisma.$ReportFormFieldPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one ReportFormField.
+     * @param {ReportFormFieldUpdateArgs} args - Arguments to update one ReportFormField.
+     * @example
+     * // Update one ReportFormField
+     * const reportFormField = await prisma.reportFormField.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends ReportFormFieldUpdateArgs>(args: SelectSubset<T, ReportFormFieldUpdateArgs<ExtArgs>>): Prisma__ReportFormFieldClient<$Result.GetResult<Prisma.$ReportFormFieldPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more ReportFormFields.
+     * @param {ReportFormFieldDeleteManyArgs} args - Arguments to filter ReportFormFields to delete.
+     * @example
+     * // Delete a few ReportFormFields
+     * const { count } = await prisma.reportFormField.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends ReportFormFieldDeleteManyArgs>(args?: SelectSubset<T, ReportFormFieldDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ReportFormFields.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReportFormFieldUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many ReportFormFields
+     * const reportFormField = await prisma.reportFormField.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends ReportFormFieldUpdateManyArgs>(args: SelectSubset<T, ReportFormFieldUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more ReportFormFields and returns the data updated in the database.
+     * @param {ReportFormFieldUpdateManyAndReturnArgs} args - Arguments to update many ReportFormFields.
+     * @example
+     * // Update many ReportFormFields
+     * const reportFormField = await prisma.reportFormField.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more ReportFormFields and only return the `id`
+     * const reportFormFieldWithIdOnly = await prisma.reportFormField.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends ReportFormFieldUpdateManyAndReturnArgs>(args: SelectSubset<T, ReportFormFieldUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$ReportFormFieldPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one ReportFormField.
+     * @param {ReportFormFieldUpsertArgs} args - Arguments to update or create a ReportFormField.
+     * @example
+     * // Update or create a ReportFormField
+     * const reportFormField = await prisma.reportFormField.upsert({
+     *   create: {
+     *     // ... data to create a ReportFormField
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the ReportFormField we want to update
+     *   }
+     * })
+     */
+    upsert<T extends ReportFormFieldUpsertArgs>(args: SelectSubset<T, ReportFormFieldUpsertArgs<ExtArgs>>): Prisma__ReportFormFieldClient<$Result.GetResult<Prisma.$ReportFormFieldPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of ReportFormFields.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReportFormFieldCountArgs} args - Arguments to filter ReportFormFields to count.
+     * @example
+     * // Count the number of ReportFormFields
+     * const count = await prisma.reportFormField.count({
+     *   where: {
+     *     // ... the filter for the ReportFormFields we want to count
+     *   }
+     * })
+    **/
+    count<T extends ReportFormFieldCountArgs>(
+      args?: Subset<T, ReportFormFieldCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], ReportFormFieldCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a ReportFormField.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReportFormFieldAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends ReportFormFieldAggregateArgs>(args: Subset<T, ReportFormFieldAggregateArgs>): Prisma.PrismaPromise<GetReportFormFieldAggregateType<T>>
+
+    /**
+     * Group by ReportFormField.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {ReportFormFieldGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends ReportFormFieldGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: ReportFormFieldGroupByArgs['orderBy'] }
+        : { orderBy?: ReportFormFieldGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, ReportFormFieldGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetReportFormFieldGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the ReportFormField model
+   */
+  readonly fields: ReportFormFieldFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for ReportFormField.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__ReportFormFieldClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    Service<T extends ReportFormField$ServiceArgs<ExtArgs> = {}>(args?: Subset<T, ReportFormField$ServiceArgs<ExtArgs>>): Prisma__ServiceCatalogueItemClient<$Result.GetResult<Prisma.$ServiceCatalogueItemPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the ReportFormField model
+   */
+  interface ReportFormFieldFieldRefs {
+    readonly id: FieldRef<"ReportFormField", 'String'>
+    readonly serviceId: FieldRef<"ReportFormField", 'String'>
+    readonly serviceCategory: FieldRef<"ReportFormField", 'String'>
+    readonly key: FieldRef<"ReportFormField", 'String'>
+    readonly label: FieldRef<"ReportFormField", 'String'>
+    readonly kind: FieldRef<"ReportFormField", 'String'>
+    readonly required: FieldRef<"ReportFormField", 'Boolean'>
+    readonly options: FieldRef<"ReportFormField", 'String[]'>
+    readonly helpText: FieldRef<"ReportFormField", 'String'>
+    readonly sortOrder: FieldRef<"ReportFormField", 'Int'>
+    readonly active: FieldRef<"ReportFormField", 'Boolean'>
+    readonly createdAt: FieldRef<"ReportFormField", 'DateTime'>
+    readonly updatedAt: FieldRef<"ReportFormField", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * ReportFormField findUnique
+   */
+  export type ReportFormFieldFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportFormField
+     */
+    select?: ReportFormFieldSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReportFormField
+     */
+    omit?: ReportFormFieldOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportFormFieldInclude<ExtArgs> | null
+    /**
+     * Filter, which ReportFormField to fetch.
+     */
+    where: ReportFormFieldWhereUniqueInput
+  }
+
+  /**
+   * ReportFormField findUniqueOrThrow
+   */
+  export type ReportFormFieldFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportFormField
+     */
+    select?: ReportFormFieldSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReportFormField
+     */
+    omit?: ReportFormFieldOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportFormFieldInclude<ExtArgs> | null
+    /**
+     * Filter, which ReportFormField to fetch.
+     */
+    where: ReportFormFieldWhereUniqueInput
+  }
+
+  /**
+   * ReportFormField findFirst
+   */
+  export type ReportFormFieldFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportFormField
+     */
+    select?: ReportFormFieldSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReportFormField
+     */
+    omit?: ReportFormFieldOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportFormFieldInclude<ExtArgs> | null
+    /**
+     * Filter, which ReportFormField to fetch.
+     */
+    where?: ReportFormFieldWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ReportFormFields to fetch.
+     */
+    orderBy?: ReportFormFieldOrderByWithRelationInput | ReportFormFieldOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ReportFormFields.
+     */
+    cursor?: ReportFormFieldWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ReportFormFields from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ReportFormFields.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ReportFormFields.
+     */
+    distinct?: ReportFormFieldScalarFieldEnum | ReportFormFieldScalarFieldEnum[]
+  }
+
+  /**
+   * ReportFormField findFirstOrThrow
+   */
+  export type ReportFormFieldFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportFormField
+     */
+    select?: ReportFormFieldSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReportFormField
+     */
+    omit?: ReportFormFieldOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportFormFieldInclude<ExtArgs> | null
+    /**
+     * Filter, which ReportFormField to fetch.
+     */
+    where?: ReportFormFieldWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ReportFormFields to fetch.
+     */
+    orderBy?: ReportFormFieldOrderByWithRelationInput | ReportFormFieldOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for ReportFormFields.
+     */
+    cursor?: ReportFormFieldWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ReportFormFields from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ReportFormFields.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ReportFormFields.
+     */
+    distinct?: ReportFormFieldScalarFieldEnum | ReportFormFieldScalarFieldEnum[]
+  }
+
+  /**
+   * ReportFormField findMany
+   */
+  export type ReportFormFieldFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportFormField
+     */
+    select?: ReportFormFieldSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReportFormField
+     */
+    omit?: ReportFormFieldOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportFormFieldInclude<ExtArgs> | null
+    /**
+     * Filter, which ReportFormFields to fetch.
+     */
+    where?: ReportFormFieldWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of ReportFormFields to fetch.
+     */
+    orderBy?: ReportFormFieldOrderByWithRelationInput | ReportFormFieldOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing ReportFormFields.
+     */
+    cursor?: ReportFormFieldWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` ReportFormFields from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` ReportFormFields.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of ReportFormFields.
+     */
+    distinct?: ReportFormFieldScalarFieldEnum | ReportFormFieldScalarFieldEnum[]
+  }
+
+  /**
+   * ReportFormField create
+   */
+  export type ReportFormFieldCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportFormField
+     */
+    select?: ReportFormFieldSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReportFormField
+     */
+    omit?: ReportFormFieldOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportFormFieldInclude<ExtArgs> | null
+    /**
+     * The data needed to create a ReportFormField.
+     */
+    data: XOR<ReportFormFieldCreateInput, ReportFormFieldUncheckedCreateInput>
+  }
+
+  /**
+   * ReportFormField createMany
+   */
+  export type ReportFormFieldCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many ReportFormFields.
+     */
+    data: ReportFormFieldCreateManyInput | ReportFormFieldCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * ReportFormField createManyAndReturn
+   */
+  export type ReportFormFieldCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportFormField
+     */
+    select?: ReportFormFieldSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReportFormField
+     */
+    omit?: ReportFormFieldOmit<ExtArgs> | null
+    /**
+     * The data used to create many ReportFormFields.
+     */
+    data: ReportFormFieldCreateManyInput | ReportFormFieldCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportFormFieldIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ReportFormField update
+   */
+  export type ReportFormFieldUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportFormField
+     */
+    select?: ReportFormFieldSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReportFormField
+     */
+    omit?: ReportFormFieldOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportFormFieldInclude<ExtArgs> | null
+    /**
+     * The data needed to update a ReportFormField.
+     */
+    data: XOR<ReportFormFieldUpdateInput, ReportFormFieldUncheckedUpdateInput>
+    /**
+     * Choose, which ReportFormField to update.
+     */
+    where: ReportFormFieldWhereUniqueInput
+  }
+
+  /**
+   * ReportFormField updateMany
+   */
+  export type ReportFormFieldUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update ReportFormFields.
+     */
+    data: XOR<ReportFormFieldUpdateManyMutationInput, ReportFormFieldUncheckedUpdateManyInput>
+    /**
+     * Filter which ReportFormFields to update
+     */
+    where?: ReportFormFieldWhereInput
+    /**
+     * Limit how many ReportFormFields to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * ReportFormField updateManyAndReturn
+   */
+  export type ReportFormFieldUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportFormField
+     */
+    select?: ReportFormFieldSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReportFormField
+     */
+    omit?: ReportFormFieldOmit<ExtArgs> | null
+    /**
+     * The data used to update ReportFormFields.
+     */
+    data: XOR<ReportFormFieldUpdateManyMutationInput, ReportFormFieldUncheckedUpdateManyInput>
+    /**
+     * Filter which ReportFormFields to update
+     */
+    where?: ReportFormFieldWhereInput
+    /**
+     * Limit how many ReportFormFields to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportFormFieldIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * ReportFormField upsert
+   */
+  export type ReportFormFieldUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportFormField
+     */
+    select?: ReportFormFieldSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReportFormField
+     */
+    omit?: ReportFormFieldOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportFormFieldInclude<ExtArgs> | null
+    /**
+     * The filter to search for the ReportFormField to update in case it exists.
+     */
+    where: ReportFormFieldWhereUniqueInput
+    /**
+     * In case the ReportFormField found by the `where` argument doesn't exist, create a new ReportFormField with this data.
+     */
+    create: XOR<ReportFormFieldCreateInput, ReportFormFieldUncheckedCreateInput>
+    /**
+     * In case the ReportFormField was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<ReportFormFieldUpdateInput, ReportFormFieldUncheckedUpdateInput>
+  }
+
+  /**
+   * ReportFormField delete
+   */
+  export type ReportFormFieldDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportFormField
+     */
+    select?: ReportFormFieldSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReportFormField
+     */
+    omit?: ReportFormFieldOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportFormFieldInclude<ExtArgs> | null
+    /**
+     * Filter which ReportFormField to delete.
+     */
+    where: ReportFormFieldWhereUniqueInput
+  }
+
+  /**
+   * ReportFormField deleteMany
+   */
+  export type ReportFormFieldDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which ReportFormFields to delete
+     */
+    where?: ReportFormFieldWhereInput
+    /**
+     * Limit how many ReportFormFields to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * ReportFormField.Service
+   */
+  export type ReportFormField$ServiceArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ServiceCatalogueItem
+     */
+    select?: ServiceCatalogueItemSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ServiceCatalogueItem
+     */
+    omit?: ServiceCatalogueItemOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ServiceCatalogueItemInclude<ExtArgs> | null
+    where?: ServiceCatalogueItemWhereInput
+  }
+
+  /**
+   * ReportFormField without action
+   */
+  export type ReportFormFieldDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the ReportFormField
+     */
+    select?: ReportFormFieldSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the ReportFormField
+     */
+    omit?: ReportFormFieldOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: ReportFormFieldInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Model FieldJobSla
    */
 
@@ -207570,6 +208946,8 @@ export namespace Prisma {
     testing: 'testing',
     outstanding: 'outstanding',
     acknowledgedBy: 'acknowledgedBy',
+    signaturePng: 'signaturePng',
+    answers: 'answers',
     status: 'status',
     reviewNote: 'reviewNote',
     reviewedById: 'reviewedById',
@@ -208090,6 +209468,25 @@ export namespace Prisma {
   };
 
   export type FieldSlaPolicyScalarFieldEnum = (typeof FieldSlaPolicyScalarFieldEnum)[keyof typeof FieldSlaPolicyScalarFieldEnum]
+
+
+  export const ReportFormFieldScalarFieldEnum: {
+    id: 'id',
+    serviceId: 'serviceId',
+    serviceCategory: 'serviceCategory',
+    key: 'key',
+    label: 'label',
+    kind: 'kind',
+    required: 'required',
+    options: 'options',
+    helpText: 'helpText',
+    sortOrder: 'sortOrder',
+    active: 'active',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type ReportFormFieldScalarFieldEnum = (typeof ReportFormFieldScalarFieldEnum)[keyof typeof ReportFormFieldScalarFieldEnum]
 
 
   export const FieldJobSlaScalarFieldEnum: {
@@ -219994,6 +221391,8 @@ export namespace Prisma {
     testing?: StringNullableFilter<"FieldJobReport"> | string | null
     outstanding?: StringNullableFilter<"FieldJobReport"> | string | null
     acknowledgedBy?: StringNullableFilter<"FieldJobReport"> | string | null
+    signaturePng?: StringNullableFilter<"FieldJobReport"> | string | null
+    answers?: JsonFilter<"FieldJobReport">
     status?: StringFilter<"FieldJobReport"> | string
     reviewNote?: StringNullableFilter<"FieldJobReport"> | string | null
     reviewedById?: StringNullableFilter<"FieldJobReport"> | string | null
@@ -220018,6 +221417,8 @@ export namespace Prisma {
     testing?: SortOrderInput | SortOrder
     outstanding?: SortOrderInput | SortOrder
     acknowledgedBy?: SortOrderInput | SortOrder
+    signaturePng?: SortOrderInput | SortOrder
+    answers?: SortOrder
     status?: SortOrder
     reviewNote?: SortOrderInput | SortOrder
     reviewedById?: SortOrderInput | SortOrder
@@ -220046,6 +221447,8 @@ export namespace Prisma {
     testing?: StringNullableFilter<"FieldJobReport"> | string | null
     outstanding?: StringNullableFilter<"FieldJobReport"> | string | null
     acknowledgedBy?: StringNullableFilter<"FieldJobReport"> | string | null
+    signaturePng?: StringNullableFilter<"FieldJobReport"> | string | null
+    answers?: JsonFilter<"FieldJobReport">
     status?: StringFilter<"FieldJobReport"> | string
     reviewNote?: StringNullableFilter<"FieldJobReport"> | string | null
     reviewedById?: StringNullableFilter<"FieldJobReport"> | string | null
@@ -220070,6 +221473,8 @@ export namespace Prisma {
     testing?: SortOrderInput | SortOrder
     outstanding?: SortOrderInput | SortOrder
     acknowledgedBy?: SortOrderInput | SortOrder
+    signaturePng?: SortOrderInput | SortOrder
+    answers?: SortOrder
     status?: SortOrder
     reviewNote?: SortOrderInput | SortOrder
     reviewedById?: SortOrderInput | SortOrder
@@ -220099,6 +221504,8 @@ export namespace Prisma {
     testing?: StringNullableWithAggregatesFilter<"FieldJobReport"> | string | null
     outstanding?: StringNullableWithAggregatesFilter<"FieldJobReport"> | string | null
     acknowledgedBy?: StringNullableWithAggregatesFilter<"FieldJobReport"> | string | null
+    signaturePng?: StringNullableWithAggregatesFilter<"FieldJobReport"> | string | null
+    answers?: JsonWithAggregatesFilter<"FieldJobReport">
     status?: StringWithAggregatesFilter<"FieldJobReport"> | string
     reviewNote?: StringNullableWithAggregatesFilter<"FieldJobReport"> | string | null
     reviewedById?: StringNullableWithAggregatesFilter<"FieldJobReport"> | string | null
@@ -222000,6 +223407,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionListRelationFilter
     PartnerWorkOrder?: PartnerWorkOrderListRelationFilter
     Commercial?: FieldJobCommercialListRelationFilter
+    ReportFormField?: ReportFormFieldListRelationFilter
   }
 
   export type ServiceCatalogueItemOrderByWithRelationInput = {
@@ -222026,6 +223434,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionOrderByRelationAggregateInput
     PartnerWorkOrder?: PartnerWorkOrderOrderByRelationAggregateInput
     Commercial?: FieldJobCommercialOrderByRelationAggregateInput
+    ReportFormField?: ReportFormFieldOrderByRelationAggregateInput
   }
 
   export type ServiceCatalogueItemWhereUniqueInput = Prisma.AtLeast<{
@@ -222055,6 +223464,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionListRelationFilter
     PartnerWorkOrder?: PartnerWorkOrderListRelationFilter
     Commercial?: FieldJobCommercialListRelationFilter
+    ReportFormField?: ReportFormFieldListRelationFilter
   }, "id" | "key">
 
   export type ServiceCatalogueItemOrderByWithAggregationInput = {
@@ -222829,6 +224239,103 @@ export namespace Prisma {
     active?: BoolWithAggregatesFilter<"FieldSlaPolicy"> | boolean
     createdAt?: DateTimeWithAggregatesFilter<"FieldSlaPolicy"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"FieldSlaPolicy"> | Date | string
+  }
+
+  export type ReportFormFieldWhereInput = {
+    AND?: ReportFormFieldWhereInput | ReportFormFieldWhereInput[]
+    OR?: ReportFormFieldWhereInput[]
+    NOT?: ReportFormFieldWhereInput | ReportFormFieldWhereInput[]
+    id?: StringFilter<"ReportFormField"> | string
+    serviceId?: StringNullableFilter<"ReportFormField"> | string | null
+    serviceCategory?: StringNullableFilter<"ReportFormField"> | string | null
+    key?: StringFilter<"ReportFormField"> | string
+    label?: StringFilter<"ReportFormField"> | string
+    kind?: StringFilter<"ReportFormField"> | string
+    required?: BoolFilter<"ReportFormField"> | boolean
+    options?: StringNullableListFilter<"ReportFormField">
+    helpText?: StringNullableFilter<"ReportFormField"> | string | null
+    sortOrder?: IntFilter<"ReportFormField"> | number
+    active?: BoolFilter<"ReportFormField"> | boolean
+    createdAt?: DateTimeFilter<"ReportFormField"> | Date | string
+    updatedAt?: DateTimeFilter<"ReportFormField"> | Date | string
+    Service?: XOR<ServiceCatalogueItemNullableScalarRelationFilter, ServiceCatalogueItemWhereInput> | null
+  }
+
+  export type ReportFormFieldOrderByWithRelationInput = {
+    id?: SortOrder
+    serviceId?: SortOrderInput | SortOrder
+    serviceCategory?: SortOrderInput | SortOrder
+    key?: SortOrder
+    label?: SortOrder
+    kind?: SortOrder
+    required?: SortOrder
+    options?: SortOrder
+    helpText?: SortOrderInput | SortOrder
+    sortOrder?: SortOrder
+    active?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    Service?: ServiceCatalogueItemOrderByWithRelationInput
+  }
+
+  export type ReportFormFieldWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: ReportFormFieldWhereInput | ReportFormFieldWhereInput[]
+    OR?: ReportFormFieldWhereInput[]
+    NOT?: ReportFormFieldWhereInput | ReportFormFieldWhereInput[]
+    serviceId?: StringNullableFilter<"ReportFormField"> | string | null
+    serviceCategory?: StringNullableFilter<"ReportFormField"> | string | null
+    key?: StringFilter<"ReportFormField"> | string
+    label?: StringFilter<"ReportFormField"> | string
+    kind?: StringFilter<"ReportFormField"> | string
+    required?: BoolFilter<"ReportFormField"> | boolean
+    options?: StringNullableListFilter<"ReportFormField">
+    helpText?: StringNullableFilter<"ReportFormField"> | string | null
+    sortOrder?: IntFilter<"ReportFormField"> | number
+    active?: BoolFilter<"ReportFormField"> | boolean
+    createdAt?: DateTimeFilter<"ReportFormField"> | Date | string
+    updatedAt?: DateTimeFilter<"ReportFormField"> | Date | string
+    Service?: XOR<ServiceCatalogueItemNullableScalarRelationFilter, ServiceCatalogueItemWhereInput> | null
+  }, "id">
+
+  export type ReportFormFieldOrderByWithAggregationInput = {
+    id?: SortOrder
+    serviceId?: SortOrderInput | SortOrder
+    serviceCategory?: SortOrderInput | SortOrder
+    key?: SortOrder
+    label?: SortOrder
+    kind?: SortOrder
+    required?: SortOrder
+    options?: SortOrder
+    helpText?: SortOrderInput | SortOrder
+    sortOrder?: SortOrder
+    active?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: ReportFormFieldCountOrderByAggregateInput
+    _avg?: ReportFormFieldAvgOrderByAggregateInput
+    _max?: ReportFormFieldMaxOrderByAggregateInput
+    _min?: ReportFormFieldMinOrderByAggregateInput
+    _sum?: ReportFormFieldSumOrderByAggregateInput
+  }
+
+  export type ReportFormFieldScalarWhereWithAggregatesInput = {
+    AND?: ReportFormFieldScalarWhereWithAggregatesInput | ReportFormFieldScalarWhereWithAggregatesInput[]
+    OR?: ReportFormFieldScalarWhereWithAggregatesInput[]
+    NOT?: ReportFormFieldScalarWhereWithAggregatesInput | ReportFormFieldScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"ReportFormField"> | string
+    serviceId?: StringNullableWithAggregatesFilter<"ReportFormField"> | string | null
+    serviceCategory?: StringNullableWithAggregatesFilter<"ReportFormField"> | string | null
+    key?: StringWithAggregatesFilter<"ReportFormField"> | string
+    label?: StringWithAggregatesFilter<"ReportFormField"> | string
+    kind?: StringWithAggregatesFilter<"ReportFormField"> | string
+    required?: BoolWithAggregatesFilter<"ReportFormField"> | boolean
+    options?: StringNullableListFilter<"ReportFormField">
+    helpText?: StringNullableWithAggregatesFilter<"ReportFormField"> | string | null
+    sortOrder?: IntWithAggregatesFilter<"ReportFormField"> | number
+    active?: BoolWithAggregatesFilter<"ReportFormField"> | boolean
+    createdAt?: DateTimeWithAggregatesFilter<"ReportFormField"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"ReportFormField"> | Date | string
   }
 
   export type FieldJobSlaWhereInput = {
@@ -236114,6 +237621,8 @@ export namespace Prisma {
     testing?: string | null
     outstanding?: string | null
     acknowledgedBy?: string | null
+    signaturePng?: string | null
+    answers?: JsonNullValueInput | InputJsonValue
     status?: string
     reviewNote?: string | null
     reviewedById?: string | null
@@ -236138,6 +237647,8 @@ export namespace Prisma {
     testing?: string | null
     outstanding?: string | null
     acknowledgedBy?: string | null
+    signaturePng?: string | null
+    answers?: JsonNullValueInput | InputJsonValue
     status?: string
     reviewNote?: string | null
     reviewedById?: string | null
@@ -236158,6 +237669,8 @@ export namespace Prisma {
     testing?: NullableStringFieldUpdateOperationsInput | string | null
     outstanding?: NullableStringFieldUpdateOperationsInput | string | null
     acknowledgedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    signaturePng?: NullableStringFieldUpdateOperationsInput | string | null
+    answers?: JsonNullValueInput | InputJsonValue
     status?: StringFieldUpdateOperationsInput | string
     reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -236182,6 +237695,8 @@ export namespace Prisma {
     testing?: NullableStringFieldUpdateOperationsInput | string | null
     outstanding?: NullableStringFieldUpdateOperationsInput | string | null
     acknowledgedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    signaturePng?: NullableStringFieldUpdateOperationsInput | string | null
+    answers?: JsonNullValueInput | InputJsonValue
     status?: StringFieldUpdateOperationsInput | string
     reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -236204,6 +237719,8 @@ export namespace Prisma {
     testing?: string | null
     outstanding?: string | null
     acknowledgedBy?: string | null
+    signaturePng?: string | null
+    answers?: JsonNullValueInput | InputJsonValue
     status?: string
     reviewNote?: string | null
     reviewedById?: string | null
@@ -236223,6 +237740,8 @@ export namespace Prisma {
     testing?: NullableStringFieldUpdateOperationsInput | string | null
     outstanding?: NullableStringFieldUpdateOperationsInput | string | null
     acknowledgedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    signaturePng?: NullableStringFieldUpdateOperationsInput | string | null
+    answers?: JsonNullValueInput | InputJsonValue
     status?: StringFieldUpdateOperationsInput | string
     reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -236244,6 +237763,8 @@ export namespace Prisma {
     testing?: NullableStringFieldUpdateOperationsInput | string | null
     outstanding?: NullableStringFieldUpdateOperationsInput | string | null
     acknowledgedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    signaturePng?: NullableStringFieldUpdateOperationsInput | string | null
+    answers?: JsonNullValueInput | InputJsonValue
     status?: StringFieldUpdateOperationsInput | string
     reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -238389,6 +239910,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionCreateNestedManyWithoutServiceInput
     PartnerWorkOrder?: PartnerWorkOrderCreateNestedManyWithoutServiceInput
     Commercial?: FieldJobCommercialCreateNestedManyWithoutServiceInput
+    ReportFormField?: ReportFormFieldCreateNestedManyWithoutServiceInput
   }
 
   export type ServiceCatalogueItemUncheckedCreateInput = {
@@ -238415,6 +239937,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionUncheckedCreateNestedManyWithoutServiceInput
     PartnerWorkOrder?: PartnerWorkOrderUncheckedCreateNestedManyWithoutServiceInput
     Commercial?: FieldJobCommercialUncheckedCreateNestedManyWithoutServiceInput
+    ReportFormField?: ReportFormFieldUncheckedCreateNestedManyWithoutServiceInput
   }
 
   export type ServiceCatalogueItemUpdateInput = {
@@ -238441,6 +239964,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionUpdateManyWithoutServiceNestedInput
     PartnerWorkOrder?: PartnerWorkOrderUpdateManyWithoutServiceNestedInput
     Commercial?: FieldJobCommercialUpdateManyWithoutServiceNestedInput
+    ReportFormField?: ReportFormFieldUpdateManyWithoutServiceNestedInput
   }
 
   export type ServiceCatalogueItemUncheckedUpdateInput = {
@@ -238467,6 +239991,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionUncheckedUpdateManyWithoutServiceNestedInput
     PartnerWorkOrder?: PartnerWorkOrderUncheckedUpdateManyWithoutServiceNestedInput
     Commercial?: FieldJobCommercialUncheckedUpdateManyWithoutServiceNestedInput
+    ReportFormField?: ReportFormFieldUncheckedUpdateManyWithoutServiceNestedInput
   }
 
   export type ServiceCatalogueItemCreateManyInput = {
@@ -239323,6 +240848,117 @@ export namespace Prisma {
     restoreMinutes?: IntFieldUpdateOperationsInput | number
     resolveMinutes?: IntFieldUpdateOperationsInput | number
     escalationMinutes?: IntFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ReportFormFieldCreateInput = {
+    id: string
+    serviceCategory?: string | null
+    key: string
+    label: string
+    kind?: string
+    required?: boolean
+    options?: ReportFormFieldCreateoptionsInput | string[]
+    helpText?: string | null
+    sortOrder?: number
+    active?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Service?: ServiceCatalogueItemCreateNestedOneWithoutReportFormFieldInput
+  }
+
+  export type ReportFormFieldUncheckedCreateInput = {
+    id: string
+    serviceId?: string | null
+    serviceCategory?: string | null
+    key: string
+    label: string
+    kind?: string
+    required?: boolean
+    options?: ReportFormFieldCreateoptionsInput | string[]
+    helpText?: string | null
+    sortOrder?: number
+    active?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ReportFormFieldUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    serviceCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    key?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    required?: BoolFieldUpdateOperationsInput | boolean
+    options?: ReportFormFieldUpdateoptionsInput | string[]
+    helpText?: NullableStringFieldUpdateOperationsInput | string | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Service?: ServiceCatalogueItemUpdateOneWithoutReportFormFieldNestedInput
+  }
+
+  export type ReportFormFieldUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    serviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    key?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    required?: BoolFieldUpdateOperationsInput | boolean
+    options?: ReportFormFieldUpdateoptionsInput | string[]
+    helpText?: NullableStringFieldUpdateOperationsInput | string | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ReportFormFieldCreateManyInput = {
+    id: string
+    serviceId?: string | null
+    serviceCategory?: string | null
+    key: string
+    label: string
+    kind?: string
+    required?: boolean
+    options?: ReportFormFieldCreateoptionsInput | string[]
+    helpText?: string | null
+    sortOrder?: number
+    active?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ReportFormFieldUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    serviceCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    key?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    required?: BoolFieldUpdateOperationsInput | boolean
+    options?: ReportFormFieldUpdateoptionsInput | string[]
+    helpText?: NullableStringFieldUpdateOperationsInput | string | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ReportFormFieldUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    serviceId?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    key?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    required?: BoolFieldUpdateOperationsInput | boolean
+    options?: ReportFormFieldUpdateoptionsInput | string[]
+    helpText?: NullableStringFieldUpdateOperationsInput | string | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -247254,6 +248890,8 @@ export namespace Prisma {
     testing?: SortOrder
     outstanding?: SortOrder
     acknowledgedBy?: SortOrder
+    signaturePng?: SortOrder
+    answers?: SortOrder
     status?: SortOrder
     reviewNote?: SortOrder
     reviewedById?: SortOrder
@@ -247279,6 +248917,7 @@ export namespace Prisma {
     testing?: SortOrder
     outstanding?: SortOrder
     acknowledgedBy?: SortOrder
+    signaturePng?: SortOrder
     status?: SortOrder
     reviewNote?: SortOrder
     reviewedById?: SortOrder
@@ -247300,6 +248939,7 @@ export namespace Prisma {
     testing?: SortOrder
     outstanding?: SortOrder
     acknowledgedBy?: SortOrder
+    signaturePng?: SortOrder
     status?: SortOrder
     reviewNote?: SortOrder
     reviewedById?: SortOrder
@@ -248514,6 +250154,16 @@ export namespace Prisma {
     createdAt?: SortOrder
   }
 
+  export type ReportFormFieldListRelationFilter = {
+    every?: ReportFormFieldWhereInput
+    some?: ReportFormFieldWhereInput
+    none?: ReportFormFieldWhereInput
+  }
+
+  export type ReportFormFieldOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type ServiceCatalogueItemCountOrderByAggregateInput = {
     id?: SortOrder
     key?: SortOrder
@@ -249051,6 +250701,60 @@ export namespace Prisma {
     restoreMinutes?: SortOrder
     resolveMinutes?: SortOrder
     escalationMinutes?: SortOrder
+  }
+
+  export type ReportFormFieldCountOrderByAggregateInput = {
+    id?: SortOrder
+    serviceId?: SortOrder
+    serviceCategory?: SortOrder
+    key?: SortOrder
+    label?: SortOrder
+    kind?: SortOrder
+    required?: SortOrder
+    options?: SortOrder
+    helpText?: SortOrder
+    sortOrder?: SortOrder
+    active?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ReportFormFieldAvgOrderByAggregateInput = {
+    sortOrder?: SortOrder
+  }
+
+  export type ReportFormFieldMaxOrderByAggregateInput = {
+    id?: SortOrder
+    serviceId?: SortOrder
+    serviceCategory?: SortOrder
+    key?: SortOrder
+    label?: SortOrder
+    kind?: SortOrder
+    required?: SortOrder
+    helpText?: SortOrder
+    sortOrder?: SortOrder
+    active?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ReportFormFieldMinOrderByAggregateInput = {
+    id?: SortOrder
+    serviceId?: SortOrder
+    serviceCategory?: SortOrder
+    key?: SortOrder
+    label?: SortOrder
+    kind?: SortOrder
+    required?: SortOrder
+    helpText?: SortOrder
+    sortOrder?: SortOrder
+    active?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type ReportFormFieldSumOrderByAggregateInput = {
+    sortOrder?: SortOrder
   }
 
   export type FieldSlaPolicyNullableScalarRelationFilter = {
@@ -257641,6 +259345,13 @@ export namespace Prisma {
     connect?: FieldJobCommercialWhereUniqueInput | FieldJobCommercialWhereUniqueInput[]
   }
 
+  export type ReportFormFieldCreateNestedManyWithoutServiceInput = {
+    create?: XOR<ReportFormFieldCreateWithoutServiceInput, ReportFormFieldUncheckedCreateWithoutServiceInput> | ReportFormFieldCreateWithoutServiceInput[] | ReportFormFieldUncheckedCreateWithoutServiceInput[]
+    connectOrCreate?: ReportFormFieldCreateOrConnectWithoutServiceInput | ReportFormFieldCreateOrConnectWithoutServiceInput[]
+    createMany?: ReportFormFieldCreateManyServiceInputEnvelope
+    connect?: ReportFormFieldWhereUniqueInput | ReportFormFieldWhereUniqueInput[]
+  }
+
   export type ServiceCatalogueSkillUncheckedCreateNestedManyWithoutServiceInput = {
     create?: XOR<ServiceCatalogueSkillCreateWithoutServiceInput, ServiceCatalogueSkillUncheckedCreateWithoutServiceInput> | ServiceCatalogueSkillCreateWithoutServiceInput[] | ServiceCatalogueSkillUncheckedCreateWithoutServiceInput[]
     connectOrCreate?: ServiceCatalogueSkillCreateOrConnectWithoutServiceInput | ServiceCatalogueSkillCreateOrConnectWithoutServiceInput[]
@@ -257667,6 +259378,13 @@ export namespace Prisma {
     connectOrCreate?: FieldJobCommercialCreateOrConnectWithoutServiceInput | FieldJobCommercialCreateOrConnectWithoutServiceInput[]
     createMany?: FieldJobCommercialCreateManyServiceInputEnvelope
     connect?: FieldJobCommercialWhereUniqueInput | FieldJobCommercialWhereUniqueInput[]
+  }
+
+  export type ReportFormFieldUncheckedCreateNestedManyWithoutServiceInput = {
+    create?: XOR<ReportFormFieldCreateWithoutServiceInput, ReportFormFieldUncheckedCreateWithoutServiceInput> | ReportFormFieldCreateWithoutServiceInput[] | ReportFormFieldUncheckedCreateWithoutServiceInput[]
+    connectOrCreate?: ReportFormFieldCreateOrConnectWithoutServiceInput | ReportFormFieldCreateOrConnectWithoutServiceInput[]
+    createMany?: ReportFormFieldCreateManyServiceInputEnvelope
+    connect?: ReportFormFieldWhereUniqueInput | ReportFormFieldWhereUniqueInput[]
   }
 
   export type ServiceCatalogueSkillUpdateManyWithoutServiceNestedInput = {
@@ -257725,6 +259443,20 @@ export namespace Prisma {
     deleteMany?: FieldJobCommercialScalarWhereInput | FieldJobCommercialScalarWhereInput[]
   }
 
+  export type ReportFormFieldUpdateManyWithoutServiceNestedInput = {
+    create?: XOR<ReportFormFieldCreateWithoutServiceInput, ReportFormFieldUncheckedCreateWithoutServiceInput> | ReportFormFieldCreateWithoutServiceInput[] | ReportFormFieldUncheckedCreateWithoutServiceInput[]
+    connectOrCreate?: ReportFormFieldCreateOrConnectWithoutServiceInput | ReportFormFieldCreateOrConnectWithoutServiceInput[]
+    upsert?: ReportFormFieldUpsertWithWhereUniqueWithoutServiceInput | ReportFormFieldUpsertWithWhereUniqueWithoutServiceInput[]
+    createMany?: ReportFormFieldCreateManyServiceInputEnvelope
+    set?: ReportFormFieldWhereUniqueInput | ReportFormFieldWhereUniqueInput[]
+    disconnect?: ReportFormFieldWhereUniqueInput | ReportFormFieldWhereUniqueInput[]
+    delete?: ReportFormFieldWhereUniqueInput | ReportFormFieldWhereUniqueInput[]
+    connect?: ReportFormFieldWhereUniqueInput | ReportFormFieldWhereUniqueInput[]
+    update?: ReportFormFieldUpdateWithWhereUniqueWithoutServiceInput | ReportFormFieldUpdateWithWhereUniqueWithoutServiceInput[]
+    updateMany?: ReportFormFieldUpdateManyWithWhereWithoutServiceInput | ReportFormFieldUpdateManyWithWhereWithoutServiceInput[]
+    deleteMany?: ReportFormFieldScalarWhereInput | ReportFormFieldScalarWhereInput[]
+  }
+
   export type ServiceCatalogueSkillUncheckedUpdateManyWithoutServiceNestedInput = {
     create?: XOR<ServiceCatalogueSkillCreateWithoutServiceInput, ServiceCatalogueSkillUncheckedCreateWithoutServiceInput> | ServiceCatalogueSkillCreateWithoutServiceInput[] | ServiceCatalogueSkillUncheckedCreateWithoutServiceInput[]
     connectOrCreate?: ServiceCatalogueSkillCreateOrConnectWithoutServiceInput | ServiceCatalogueSkillCreateOrConnectWithoutServiceInput[]
@@ -257779,6 +259511,20 @@ export namespace Prisma {
     update?: FieldJobCommercialUpdateWithWhereUniqueWithoutServiceInput | FieldJobCommercialUpdateWithWhereUniqueWithoutServiceInput[]
     updateMany?: FieldJobCommercialUpdateManyWithWhereWithoutServiceInput | FieldJobCommercialUpdateManyWithWhereWithoutServiceInput[]
     deleteMany?: FieldJobCommercialScalarWhereInput | FieldJobCommercialScalarWhereInput[]
+  }
+
+  export type ReportFormFieldUncheckedUpdateManyWithoutServiceNestedInput = {
+    create?: XOR<ReportFormFieldCreateWithoutServiceInput, ReportFormFieldUncheckedCreateWithoutServiceInput> | ReportFormFieldCreateWithoutServiceInput[] | ReportFormFieldUncheckedCreateWithoutServiceInput[]
+    connectOrCreate?: ReportFormFieldCreateOrConnectWithoutServiceInput | ReportFormFieldCreateOrConnectWithoutServiceInput[]
+    upsert?: ReportFormFieldUpsertWithWhereUniqueWithoutServiceInput | ReportFormFieldUpsertWithWhereUniqueWithoutServiceInput[]
+    createMany?: ReportFormFieldCreateManyServiceInputEnvelope
+    set?: ReportFormFieldWhereUniqueInput | ReportFormFieldWhereUniqueInput[]
+    disconnect?: ReportFormFieldWhereUniqueInput | ReportFormFieldWhereUniqueInput[]
+    delete?: ReportFormFieldWhereUniqueInput | ReportFormFieldWhereUniqueInput[]
+    connect?: ReportFormFieldWhereUniqueInput | ReportFormFieldWhereUniqueInput[]
+    update?: ReportFormFieldUpdateWithWhereUniqueWithoutServiceInput | ReportFormFieldUpdateWithWhereUniqueWithoutServiceInput[]
+    updateMany?: ReportFormFieldUpdateManyWithWhereWithoutServiceInput | ReportFormFieldUpdateManyWithWhereWithoutServiceInput[]
+    deleteMany?: ReportFormFieldScalarWhereInput | ReportFormFieldScalarWhereInput[]
   }
 
   export type ServiceCatalogueItemCreateNestedOneWithoutSkillInput = {
@@ -258189,6 +259935,31 @@ export namespace Prisma {
     update?: FieldJobSlaUpdateWithWhereUniqueWithoutPolicyInput | FieldJobSlaUpdateWithWhereUniqueWithoutPolicyInput[]
     updateMany?: FieldJobSlaUpdateManyWithWhereWithoutPolicyInput | FieldJobSlaUpdateManyWithWhereWithoutPolicyInput[]
     deleteMany?: FieldJobSlaScalarWhereInput | FieldJobSlaScalarWhereInput[]
+  }
+
+  export type ReportFormFieldCreateoptionsInput = {
+    set: string[]
+  }
+
+  export type ServiceCatalogueItemCreateNestedOneWithoutReportFormFieldInput = {
+    create?: XOR<ServiceCatalogueItemCreateWithoutReportFormFieldInput, ServiceCatalogueItemUncheckedCreateWithoutReportFormFieldInput>
+    connectOrCreate?: ServiceCatalogueItemCreateOrConnectWithoutReportFormFieldInput
+    connect?: ServiceCatalogueItemWhereUniqueInput
+  }
+
+  export type ReportFormFieldUpdateoptionsInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
+  export type ServiceCatalogueItemUpdateOneWithoutReportFormFieldNestedInput = {
+    create?: XOR<ServiceCatalogueItemCreateWithoutReportFormFieldInput, ServiceCatalogueItemUncheckedCreateWithoutReportFormFieldInput>
+    connectOrCreate?: ServiceCatalogueItemCreateOrConnectWithoutReportFormFieldInput
+    upsert?: ServiceCatalogueItemUpsertWithoutReportFormFieldInput
+    disconnect?: ServiceCatalogueItemWhereInput | boolean
+    delete?: ServiceCatalogueItemWhereInput | boolean
+    connect?: ServiceCatalogueItemWhereUniqueInput
+    update?: XOR<XOR<ServiceCatalogueItemUpdateToOneWithWhereWithoutReportFormFieldInput, ServiceCatalogueItemUpdateWithoutReportFormFieldInput>, ServiceCatalogueItemUncheckedUpdateWithoutReportFormFieldInput>
   }
 
   export type FieldJobSlaCreateworkingDaysInput = {
@@ -278924,6 +280695,8 @@ export namespace Prisma {
     testing?: string | null
     outstanding?: string | null
     acknowledgedBy?: string | null
+    signaturePng?: string | null
+    answers?: JsonNullValueInput | InputJsonValue
     status?: string
     reviewNote?: string | null
     reviewedById?: string | null
@@ -278946,6 +280719,8 @@ export namespace Prisma {
     testing?: string | null
     outstanding?: string | null
     acknowledgedBy?: string | null
+    signaturePng?: string | null
+    answers?: JsonNullValueInput | InputJsonValue
     status?: string
     reviewNote?: string | null
     reviewedById?: string | null
@@ -279486,6 +281261,8 @@ export namespace Prisma {
     testing?: StringNullableFilter<"FieldJobReport"> | string | null
     outstanding?: StringNullableFilter<"FieldJobReport"> | string | null
     acknowledgedBy?: StringNullableFilter<"FieldJobReport"> | string | null
+    signaturePng?: StringNullableFilter<"FieldJobReport"> | string | null
+    answers?: JsonFilter<"FieldJobReport">
     status?: StringFilter<"FieldJobReport"> | string
     reviewNote?: StringNullableFilter<"FieldJobReport"> | string | null
     reviewedById?: StringNullableFilter<"FieldJobReport"> | string | null
@@ -280758,6 +282535,8 @@ export namespace Prisma {
     testing?: string | null
     outstanding?: string | null
     acknowledgedBy?: string | null
+    signaturePng?: string | null
+    answers?: JsonNullValueInput | InputJsonValue
     status?: string
     reviewNote?: string | null
     reviewedById?: string | null
@@ -280780,6 +282559,8 @@ export namespace Prisma {
     testing?: string | null
     outstanding?: string | null
     acknowledgedBy?: string | null
+    signaturePng?: string | null
+    answers?: JsonNullValueInput | InputJsonValue
     status?: string
     reviewNote?: string | null
     reviewedById?: string | null
@@ -282919,6 +284700,8 @@ export namespace Prisma {
     testing?: string | null
     outstanding?: string | null
     acknowledgedBy?: string | null
+    signaturePng?: string | null
+    answers?: JsonNullValueInput | InputJsonValue
     status?: string
     reviewNote?: string | null
     reviewedById?: string | null
@@ -282942,6 +284725,8 @@ export namespace Prisma {
     testing?: string | null
     outstanding?: string | null
     acknowledgedBy?: string | null
+    signaturePng?: string | null
+    answers?: JsonNullValueInput | InputJsonValue
     status?: string
     reviewNote?: string | null
     reviewedById?: string | null
@@ -283160,6 +284945,8 @@ export namespace Prisma {
     testing?: NullableStringFieldUpdateOperationsInput | string | null
     outstanding?: NullableStringFieldUpdateOperationsInput | string | null
     acknowledgedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    signaturePng?: NullableStringFieldUpdateOperationsInput | string | null
+    answers?: JsonNullValueInput | InputJsonValue
     status?: StringFieldUpdateOperationsInput | string
     reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -283183,6 +284970,8 @@ export namespace Prisma {
     testing?: NullableStringFieldUpdateOperationsInput | string | null
     outstanding?: NullableStringFieldUpdateOperationsInput | string | null
     acknowledgedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    signaturePng?: NullableStringFieldUpdateOperationsInput | string | null
+    answers?: JsonNullValueInput | InputJsonValue
     status?: StringFieldUpdateOperationsInput | string
     reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -286953,6 +288742,7 @@ export namespace Prisma {
     Skill?: ServiceCatalogueSkillCreateNestedManyWithoutServiceInput
     RateCardVersion?: RateCardVersionCreateNestedManyWithoutServiceInput
     Commercial?: FieldJobCommercialCreateNestedManyWithoutServiceInput
+    ReportFormField?: ReportFormFieldCreateNestedManyWithoutServiceInput
   }
 
   export type ServiceCatalogueItemUncheckedCreateWithoutPartnerWorkOrderInput = {
@@ -286978,6 +288768,7 @@ export namespace Prisma {
     Skill?: ServiceCatalogueSkillUncheckedCreateNestedManyWithoutServiceInput
     RateCardVersion?: RateCardVersionUncheckedCreateNestedManyWithoutServiceInput
     Commercial?: FieldJobCommercialUncheckedCreateNestedManyWithoutServiceInput
+    ReportFormField?: ReportFormFieldUncheckedCreateNestedManyWithoutServiceInput
   }
 
   export type ServiceCatalogueItemCreateOrConnectWithoutPartnerWorkOrderInput = {
@@ -287316,6 +289107,7 @@ export namespace Prisma {
     Skill?: ServiceCatalogueSkillUpdateManyWithoutServiceNestedInput
     RateCardVersion?: RateCardVersionUpdateManyWithoutServiceNestedInput
     Commercial?: FieldJobCommercialUpdateManyWithoutServiceNestedInput
+    ReportFormField?: ReportFormFieldUpdateManyWithoutServiceNestedInput
   }
 
   export type ServiceCatalogueItemUncheckedUpdateWithoutPartnerWorkOrderInput = {
@@ -287341,6 +289133,7 @@ export namespace Prisma {
     Skill?: ServiceCatalogueSkillUncheckedUpdateManyWithoutServiceNestedInput
     RateCardVersion?: RateCardVersionUncheckedUpdateManyWithoutServiceNestedInput
     Commercial?: FieldJobCommercialUncheckedUpdateManyWithoutServiceNestedInput
+    ReportFormField?: ReportFormFieldUncheckedUpdateManyWithoutServiceNestedInput
   }
 
   export type FieldJobUpsertWithoutWorkOrderInput = {
@@ -288393,6 +290186,46 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type ReportFormFieldCreateWithoutServiceInput = {
+    id: string
+    serviceCategory?: string | null
+    key: string
+    label: string
+    kind?: string
+    required?: boolean
+    options?: ReportFormFieldCreateoptionsInput | string[]
+    helpText?: string | null
+    sortOrder?: number
+    active?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ReportFormFieldUncheckedCreateWithoutServiceInput = {
+    id: string
+    serviceCategory?: string | null
+    key: string
+    label: string
+    kind?: string
+    required?: boolean
+    options?: ReportFormFieldCreateoptionsInput | string[]
+    helpText?: string | null
+    sortOrder?: number
+    active?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type ReportFormFieldCreateOrConnectWithoutServiceInput = {
+    where: ReportFormFieldWhereUniqueInput
+    create: XOR<ReportFormFieldCreateWithoutServiceInput, ReportFormFieldUncheckedCreateWithoutServiceInput>
+  }
+
+  export type ReportFormFieldCreateManyServiceInputEnvelope = {
+    data: ReportFormFieldCreateManyServiceInput | ReportFormFieldCreateManyServiceInput[]
+    skipDuplicates?: boolean
+  }
+
   export type ServiceCatalogueSkillUpsertWithWhereUniqueWithoutServiceInput = {
     where: ServiceCatalogueSkillWhereUniqueInput
     update: XOR<ServiceCatalogueSkillUpdateWithoutServiceInput, ServiceCatalogueSkillUncheckedUpdateWithoutServiceInput>
@@ -288457,6 +290290,41 @@ export namespace Prisma {
     data: XOR<FieldJobCommercialUpdateManyMutationInput, FieldJobCommercialUncheckedUpdateManyWithoutServiceInput>
   }
 
+  export type ReportFormFieldUpsertWithWhereUniqueWithoutServiceInput = {
+    where: ReportFormFieldWhereUniqueInput
+    update: XOR<ReportFormFieldUpdateWithoutServiceInput, ReportFormFieldUncheckedUpdateWithoutServiceInput>
+    create: XOR<ReportFormFieldCreateWithoutServiceInput, ReportFormFieldUncheckedCreateWithoutServiceInput>
+  }
+
+  export type ReportFormFieldUpdateWithWhereUniqueWithoutServiceInput = {
+    where: ReportFormFieldWhereUniqueInput
+    data: XOR<ReportFormFieldUpdateWithoutServiceInput, ReportFormFieldUncheckedUpdateWithoutServiceInput>
+  }
+
+  export type ReportFormFieldUpdateManyWithWhereWithoutServiceInput = {
+    where: ReportFormFieldScalarWhereInput
+    data: XOR<ReportFormFieldUpdateManyMutationInput, ReportFormFieldUncheckedUpdateManyWithoutServiceInput>
+  }
+
+  export type ReportFormFieldScalarWhereInput = {
+    AND?: ReportFormFieldScalarWhereInput | ReportFormFieldScalarWhereInput[]
+    OR?: ReportFormFieldScalarWhereInput[]
+    NOT?: ReportFormFieldScalarWhereInput | ReportFormFieldScalarWhereInput[]
+    id?: StringFilter<"ReportFormField"> | string
+    serviceId?: StringNullableFilter<"ReportFormField"> | string | null
+    serviceCategory?: StringNullableFilter<"ReportFormField"> | string | null
+    key?: StringFilter<"ReportFormField"> | string
+    label?: StringFilter<"ReportFormField"> | string
+    kind?: StringFilter<"ReportFormField"> | string
+    required?: BoolFilter<"ReportFormField"> | boolean
+    options?: StringNullableListFilter<"ReportFormField">
+    helpText?: StringNullableFilter<"ReportFormField"> | string | null
+    sortOrder?: IntFilter<"ReportFormField"> | number
+    active?: BoolFilter<"ReportFormField"> | boolean
+    createdAt?: DateTimeFilter<"ReportFormField"> | Date | string
+    updatedAt?: DateTimeFilter<"ReportFormField"> | Date | string
+  }
+
   export type ServiceCatalogueItemCreateWithoutSkillInput = {
     id: string
     key: string
@@ -288480,6 +290348,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionCreateNestedManyWithoutServiceInput
     PartnerWorkOrder?: PartnerWorkOrderCreateNestedManyWithoutServiceInput
     Commercial?: FieldJobCommercialCreateNestedManyWithoutServiceInput
+    ReportFormField?: ReportFormFieldCreateNestedManyWithoutServiceInput
   }
 
   export type ServiceCatalogueItemUncheckedCreateWithoutSkillInput = {
@@ -288505,6 +290374,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionUncheckedCreateNestedManyWithoutServiceInput
     PartnerWorkOrder?: PartnerWorkOrderUncheckedCreateNestedManyWithoutServiceInput
     Commercial?: FieldJobCommercialUncheckedCreateNestedManyWithoutServiceInput
+    ReportFormField?: ReportFormFieldUncheckedCreateNestedManyWithoutServiceInput
   }
 
   export type ServiceCatalogueItemCreateOrConnectWithoutSkillInput = {
@@ -288573,6 +290443,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionUpdateManyWithoutServiceNestedInput
     PartnerWorkOrder?: PartnerWorkOrderUpdateManyWithoutServiceNestedInput
     Commercial?: FieldJobCommercialUpdateManyWithoutServiceNestedInput
+    ReportFormField?: ReportFormFieldUpdateManyWithoutServiceNestedInput
   }
 
   export type ServiceCatalogueItemUncheckedUpdateWithoutSkillInput = {
@@ -288598,6 +290469,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionUncheckedUpdateManyWithoutServiceNestedInput
     PartnerWorkOrder?: PartnerWorkOrderUncheckedUpdateManyWithoutServiceNestedInput
     Commercial?: FieldJobCommercialUncheckedUpdateManyWithoutServiceNestedInput
+    ReportFormField?: ReportFormFieldUncheckedUpdateManyWithoutServiceNestedInput
   }
 
   export type SkillCatalogueItemUpsertWithoutServiceInput = {
@@ -288820,6 +290692,7 @@ export namespace Prisma {
     Skill?: ServiceCatalogueSkillCreateNestedManyWithoutServiceInput
     PartnerWorkOrder?: PartnerWorkOrderCreateNestedManyWithoutServiceInput
     Commercial?: FieldJobCommercialCreateNestedManyWithoutServiceInput
+    ReportFormField?: ReportFormFieldCreateNestedManyWithoutServiceInput
   }
 
   export type ServiceCatalogueItemUncheckedCreateWithoutRateCardVersionInput = {
@@ -288845,6 +290718,7 @@ export namespace Prisma {
     Skill?: ServiceCatalogueSkillUncheckedCreateNestedManyWithoutServiceInput
     PartnerWorkOrder?: PartnerWorkOrderUncheckedCreateNestedManyWithoutServiceInput
     Commercial?: FieldJobCommercialUncheckedCreateNestedManyWithoutServiceInput
+    ReportFormField?: ReportFormFieldUncheckedCreateNestedManyWithoutServiceInput
   }
 
   export type ServiceCatalogueItemCreateOrConnectWithoutRateCardVersionInput = {
@@ -289092,6 +290966,7 @@ export namespace Prisma {
     Skill?: ServiceCatalogueSkillUpdateManyWithoutServiceNestedInput
     PartnerWorkOrder?: PartnerWorkOrderUpdateManyWithoutServiceNestedInput
     Commercial?: FieldJobCommercialUpdateManyWithoutServiceNestedInput
+    ReportFormField?: ReportFormFieldUpdateManyWithoutServiceNestedInput
   }
 
   export type ServiceCatalogueItemUncheckedUpdateWithoutRateCardVersionInput = {
@@ -289117,6 +290992,7 @@ export namespace Prisma {
     Skill?: ServiceCatalogueSkillUncheckedUpdateManyWithoutServiceNestedInput
     PartnerWorkOrder?: PartnerWorkOrderUncheckedUpdateManyWithoutServiceNestedInput
     Commercial?: FieldJobCommercialUncheckedUpdateManyWithoutServiceNestedInput
+    ReportFormField?: ReportFormFieldUncheckedUpdateManyWithoutServiceNestedInput
   }
 
   export type RateCardEntryUpsertWithWhereUniqueWithoutVersionInput = {
@@ -289471,6 +291347,7 @@ export namespace Prisma {
     Skill?: ServiceCatalogueSkillCreateNestedManyWithoutServiceInput
     RateCardVersion?: RateCardVersionCreateNestedManyWithoutServiceInput
     PartnerWorkOrder?: PartnerWorkOrderCreateNestedManyWithoutServiceInput
+    ReportFormField?: ReportFormFieldCreateNestedManyWithoutServiceInput
   }
 
   export type ServiceCatalogueItemUncheckedCreateWithoutCommercialInput = {
@@ -289496,6 +291373,7 @@ export namespace Prisma {
     Skill?: ServiceCatalogueSkillUncheckedCreateNestedManyWithoutServiceInput
     RateCardVersion?: RateCardVersionUncheckedCreateNestedManyWithoutServiceInput
     PartnerWorkOrder?: PartnerWorkOrderUncheckedCreateNestedManyWithoutServiceInput
+    ReportFormField?: ReportFormFieldUncheckedCreateNestedManyWithoutServiceInput
   }
 
   export type ServiceCatalogueItemCreateOrConnectWithoutCommercialInput = {
@@ -289812,6 +291690,7 @@ export namespace Prisma {
     Skill?: ServiceCatalogueSkillUpdateManyWithoutServiceNestedInput
     RateCardVersion?: RateCardVersionUpdateManyWithoutServiceNestedInput
     PartnerWorkOrder?: PartnerWorkOrderUpdateManyWithoutServiceNestedInput
+    ReportFormField?: ReportFormFieldUpdateManyWithoutServiceNestedInput
   }
 
   export type ServiceCatalogueItemUncheckedUpdateWithoutCommercialInput = {
@@ -289837,6 +291716,7 @@ export namespace Prisma {
     Skill?: ServiceCatalogueSkillUncheckedUpdateManyWithoutServiceNestedInput
     RateCardVersion?: RateCardVersionUncheckedUpdateManyWithoutServiceNestedInput
     PartnerWorkOrder?: PartnerWorkOrderUncheckedUpdateManyWithoutServiceNestedInput
+    ReportFormField?: ReportFormFieldUncheckedUpdateManyWithoutServiceNestedInput
   }
 
   export type RateCardVersionUpsertWithoutCustomerCommercialInput = {
@@ -290197,6 +292077,126 @@ export namespace Prisma {
     resolveDueAt?: DateTimeFilter<"FieldJobSla"> | Date | string
     pausedAt?: DateTimeNullableFilter<"FieldJobSla"> | Date | string | null
     createdAt?: DateTimeFilter<"FieldJobSla"> | Date | string
+  }
+
+  export type ServiceCatalogueItemCreateWithoutReportFormFieldInput = {
+    id: string
+    key: string
+    name: string
+    category: string
+    description?: string | null
+    minExperienceYears?: number | null
+    requiredCertifications?: string | null
+    requiredTools?: string | null
+    insuranceRequirements?: string | null
+    securityRequirements?: string | null
+    standardDurationMinutes?: number | null
+    slaRequirements?: string | null
+    pricingNotes?: string | null
+    reportingRequirements?: string | null
+    evidenceRequirements?: string | null
+    regionalAvailability?: string | null
+    active?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Skill?: ServiceCatalogueSkillCreateNestedManyWithoutServiceInput
+    RateCardVersion?: RateCardVersionCreateNestedManyWithoutServiceInput
+    PartnerWorkOrder?: PartnerWorkOrderCreateNestedManyWithoutServiceInput
+    Commercial?: FieldJobCommercialCreateNestedManyWithoutServiceInput
+  }
+
+  export type ServiceCatalogueItemUncheckedCreateWithoutReportFormFieldInput = {
+    id: string
+    key: string
+    name: string
+    category: string
+    description?: string | null
+    minExperienceYears?: number | null
+    requiredCertifications?: string | null
+    requiredTools?: string | null
+    insuranceRequirements?: string | null
+    securityRequirements?: string | null
+    standardDurationMinutes?: number | null
+    slaRequirements?: string | null
+    pricingNotes?: string | null
+    reportingRequirements?: string | null
+    evidenceRequirements?: string | null
+    regionalAvailability?: string | null
+    active?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Skill?: ServiceCatalogueSkillUncheckedCreateNestedManyWithoutServiceInput
+    RateCardVersion?: RateCardVersionUncheckedCreateNestedManyWithoutServiceInput
+    PartnerWorkOrder?: PartnerWorkOrderUncheckedCreateNestedManyWithoutServiceInput
+    Commercial?: FieldJobCommercialUncheckedCreateNestedManyWithoutServiceInput
+  }
+
+  export type ServiceCatalogueItemCreateOrConnectWithoutReportFormFieldInput = {
+    where: ServiceCatalogueItemWhereUniqueInput
+    create: XOR<ServiceCatalogueItemCreateWithoutReportFormFieldInput, ServiceCatalogueItemUncheckedCreateWithoutReportFormFieldInput>
+  }
+
+  export type ServiceCatalogueItemUpsertWithoutReportFormFieldInput = {
+    update: XOR<ServiceCatalogueItemUpdateWithoutReportFormFieldInput, ServiceCatalogueItemUncheckedUpdateWithoutReportFormFieldInput>
+    create: XOR<ServiceCatalogueItemCreateWithoutReportFormFieldInput, ServiceCatalogueItemUncheckedCreateWithoutReportFormFieldInput>
+    where?: ServiceCatalogueItemWhereInput
+  }
+
+  export type ServiceCatalogueItemUpdateToOneWithWhereWithoutReportFormFieldInput = {
+    where?: ServiceCatalogueItemWhereInput
+    data: XOR<ServiceCatalogueItemUpdateWithoutReportFormFieldInput, ServiceCatalogueItemUncheckedUpdateWithoutReportFormFieldInput>
+  }
+
+  export type ServiceCatalogueItemUpdateWithoutReportFormFieldInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    minExperienceYears?: NullableIntFieldUpdateOperationsInput | number | null
+    requiredCertifications?: NullableStringFieldUpdateOperationsInput | string | null
+    requiredTools?: NullableStringFieldUpdateOperationsInput | string | null
+    insuranceRequirements?: NullableStringFieldUpdateOperationsInput | string | null
+    securityRequirements?: NullableStringFieldUpdateOperationsInput | string | null
+    standardDurationMinutes?: NullableIntFieldUpdateOperationsInput | number | null
+    slaRequirements?: NullableStringFieldUpdateOperationsInput | string | null
+    pricingNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingRequirements?: NullableStringFieldUpdateOperationsInput | string | null
+    evidenceRequirements?: NullableStringFieldUpdateOperationsInput | string | null
+    regionalAvailability?: NullableStringFieldUpdateOperationsInput | string | null
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Skill?: ServiceCatalogueSkillUpdateManyWithoutServiceNestedInput
+    RateCardVersion?: RateCardVersionUpdateManyWithoutServiceNestedInput
+    PartnerWorkOrder?: PartnerWorkOrderUpdateManyWithoutServiceNestedInput
+    Commercial?: FieldJobCommercialUpdateManyWithoutServiceNestedInput
+  }
+
+  export type ServiceCatalogueItemUncheckedUpdateWithoutReportFormFieldInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    description?: NullableStringFieldUpdateOperationsInput | string | null
+    minExperienceYears?: NullableIntFieldUpdateOperationsInput | number | null
+    requiredCertifications?: NullableStringFieldUpdateOperationsInput | string | null
+    requiredTools?: NullableStringFieldUpdateOperationsInput | string | null
+    insuranceRequirements?: NullableStringFieldUpdateOperationsInput | string | null
+    securityRequirements?: NullableStringFieldUpdateOperationsInput | string | null
+    standardDurationMinutes?: NullableIntFieldUpdateOperationsInput | number | null
+    slaRequirements?: NullableStringFieldUpdateOperationsInput | string | null
+    pricingNotes?: NullableStringFieldUpdateOperationsInput | string | null
+    reportingRequirements?: NullableStringFieldUpdateOperationsInput | string | null
+    evidenceRequirements?: NullableStringFieldUpdateOperationsInput | string | null
+    regionalAvailability?: NullableStringFieldUpdateOperationsInput | string | null
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Skill?: ServiceCatalogueSkillUncheckedUpdateManyWithoutServiceNestedInput
+    RateCardVersion?: RateCardVersionUncheckedUpdateManyWithoutServiceNestedInput
+    PartnerWorkOrder?: PartnerWorkOrderUncheckedUpdateManyWithoutServiceNestedInput
+    Commercial?: FieldJobCommercialUncheckedUpdateManyWithoutServiceNestedInput
   }
 
   export type FieldSlaPolicyCreateWithoutJobInput = {
@@ -295816,6 +297816,8 @@ export namespace Prisma {
     testing?: string | null
     outstanding?: string | null
     acknowledgedBy?: string | null
+    signaturePng?: string | null
+    answers?: JsonNullValueInput | InputJsonValue
     status?: string
     reviewNote?: string | null
     reviewedById?: string | null
@@ -296216,6 +298218,8 @@ export namespace Prisma {
     testing?: NullableStringFieldUpdateOperationsInput | string | null
     outstanding?: NullableStringFieldUpdateOperationsInput | string | null
     acknowledgedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    signaturePng?: NullableStringFieldUpdateOperationsInput | string | null
+    answers?: JsonNullValueInput | InputJsonValue
     status?: StringFieldUpdateOperationsInput | string
     reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -296238,6 +298242,8 @@ export namespace Prisma {
     testing?: NullableStringFieldUpdateOperationsInput | string | null
     outstanding?: NullableStringFieldUpdateOperationsInput | string | null
     acknowledgedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    signaturePng?: NullableStringFieldUpdateOperationsInput | string | null
+    answers?: JsonNullValueInput | InputJsonValue
     status?: StringFieldUpdateOperationsInput | string
     reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -296259,6 +298265,8 @@ export namespace Prisma {
     testing?: NullableStringFieldUpdateOperationsInput | string | null
     outstanding?: NullableStringFieldUpdateOperationsInput | string | null
     acknowledgedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    signaturePng?: NullableStringFieldUpdateOperationsInput | string | null
+    answers?: JsonNullValueInput | InputJsonValue
     status?: StringFieldUpdateOperationsInput | string
     reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -296580,6 +298588,8 @@ export namespace Prisma {
     testing?: string | null
     outstanding?: string | null
     acknowledgedBy?: string | null
+    signaturePng?: string | null
+    answers?: JsonNullValueInput | InputJsonValue
     status?: string
     reviewNote?: string | null
     reviewedById?: string | null
@@ -296753,6 +298763,8 @@ export namespace Prisma {
     testing?: NullableStringFieldUpdateOperationsInput | string | null
     outstanding?: NullableStringFieldUpdateOperationsInput | string | null
     acknowledgedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    signaturePng?: NullableStringFieldUpdateOperationsInput | string | null
+    answers?: JsonNullValueInput | InputJsonValue
     status?: StringFieldUpdateOperationsInput | string
     reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -296775,6 +298787,8 @@ export namespace Prisma {
     testing?: NullableStringFieldUpdateOperationsInput | string | null
     outstanding?: NullableStringFieldUpdateOperationsInput | string | null
     acknowledgedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    signaturePng?: NullableStringFieldUpdateOperationsInput | string | null
+    answers?: JsonNullValueInput | InputJsonValue
     status?: StringFieldUpdateOperationsInput | string
     reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -296796,6 +298810,8 @@ export namespace Prisma {
     testing?: NullableStringFieldUpdateOperationsInput | string | null
     outstanding?: NullableStringFieldUpdateOperationsInput | string | null
     acknowledgedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    signaturePng?: NullableStringFieldUpdateOperationsInput | string | null
+    answers?: JsonNullValueInput | InputJsonValue
     status?: StringFieldUpdateOperationsInput | string
     reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
@@ -298238,6 +300254,21 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type ReportFormFieldCreateManyServiceInput = {
+    id: string
+    serviceCategory?: string | null
+    key: string
+    label: string
+    kind?: string
+    required?: boolean
+    options?: ReportFormFieldCreateoptionsInput | string[]
+    helpText?: string | null
+    sortOrder?: number
+    active?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type ServiceCatalogueSkillUpdateWithoutServiceInput = {
     Skill?: SkillCatalogueItemUpdateOneRequiredWithoutServiceNestedInput
   }
@@ -298473,6 +300504,51 @@ export namespace Prisma {
     exceptionReason?: NullableStringFieldUpdateOperationsInput | string | null
     approvedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ReportFormFieldUpdateWithoutServiceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    serviceCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    key?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    required?: BoolFieldUpdateOperationsInput | boolean
+    options?: ReportFormFieldUpdateoptionsInput | string[]
+    helpText?: NullableStringFieldUpdateOperationsInput | string | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ReportFormFieldUncheckedUpdateWithoutServiceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    serviceCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    key?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    required?: BoolFieldUpdateOperationsInput | boolean
+    options?: ReportFormFieldUpdateoptionsInput | string[]
+    helpText?: NullableStringFieldUpdateOperationsInput | string | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type ReportFormFieldUncheckedUpdateManyWithoutServiceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    serviceCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    key?: StringFieldUpdateOperationsInput | string
+    label?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    required?: BoolFieldUpdateOperationsInput | boolean
+    options?: ReportFormFieldUpdateoptionsInput | string[]
+    helpText?: NullableStringFieldUpdateOperationsInput | string | null
+    sortOrder?: IntFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
