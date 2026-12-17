@@ -9,6 +9,21 @@ export const MAX_MESSAGE = 2000;
 /** The address of the conversation that is about no job. */
 export const GENERAL = "general";
 
+/** Nobody types this much. Work on a message stops here, and it is refused as too long. */
+const FAR_TOO_LONG = 20_000;
+
+/** What is kept of what was typed: line breaks stay, other control characters and the space around it go. */
+export const cleanMessage = (v: unknown) =>
+  typeof v === "string" ? v.slice(0, FAR_TOO_LONG).replace(/\r\n?/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g, " ").trim() : "";
+
+/** Said under the box as someone nears the limit. Counts what would be sent. */
+export function lengthNote(typed: string): string | null {
+  if (typed.length <= MAX_MESSAGE - 200) return null;
+  if (typed.length > FAR_TOO_LONG) return "Far too long. Send it in parts.";
+  const left = MAX_MESSAGE - messageLength(cleanMessage(typed));
+  return left >= 200 ? null : left >= 0 ? `${left} characters left` : `${-left} characters too long`;
+}
+
 /** Counted as the database does, so an emoji is one character. */
 export const messageLength = (body: string) => [...body].length;
 

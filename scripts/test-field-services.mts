@@ -34,7 +34,7 @@ import {
 } from "../lib/field-services/jobs-core";
 import { preparePhoto } from "../lib/field-services/photo-image";
 import { accountExistsEmail, EMAILED_STATUSES, installReminderEmail, jobOfferEmail, jobStaffEmail, jobUpdateEmail, messageEmail, messageStaffEmail, statusEmail, welcomeEmail } from "../lib/field-services/emails";
-import { canBeUrgent, canDiscuss, messageProblem, staffThreadPath, threadPath, worthTelling } from "../lib/field-services/messages-core";
+import { canBeUrgent, canDiscuss, cleanMessage, lengthNote, messageProblem, staffThreadPath, threadPath, worthTelling } from "../lib/field-services/messages-core";
 import { messagePush, offerPush, outboxLabel, pushEndpointAllowed, pushKeys, pushKindFor, pushOf, statusPush, updatePush, welcomePush } from "../lib/field-services/push-core";
 import { fieldServicesEnabled, installRemindersEnabled, privacyNoticeCoversEngineers } from "../lib/field-services/switch";
 import { claimFindings } from "../lib/claim-rules";
@@ -364,6 +364,8 @@ console.log("\n  Messages");
   check("a typed reference finds its job", ["CYV-FS-10001", " cyv-fs-10042 ", "10001", "10000", "1", "parking"].map(jobNumberOf), [1, 42, 1, null, null, null]);
   check("urgent is for someone with the job in hand", [canBeUrgent({ engineerId: "a", status: "on_site" }, "a"), canBeUrgent({ engineerId: "b", status: "on_site" }, "a"), canBeUrgent({ engineerId: "a", status: "completed" }, "a"), canBeUrgent(null, "a")], [true, false, false, false]);
   check("a message must say something, and fit", [messageProblem(" \n ") === null, messageProblem("Hi"), messageProblem("x".repeat(2000)), messageProblem("x".repeat(2001)) === null, messageProblem("👍".repeat(2000))], [false, null, null, false, null]);
+  check("the count is of what would be sent", ["hello", "x".repeat(1801), "x".repeat(2005), "x".repeat(1500) + " ".repeat(900), "👍".repeat(1900), "x".repeat(20_001)].map(lengthNote), [null, "199 characters left", "5 characters too long", null, "100 characters left", "Far too long. Send it in parts."]);
+  check("line breaks stay, other control characters go", [cleanMessage("  one\r\ntwo\u0000\tthree \n"), cleanMessage(null), messageProblem(cleanMessage("x".repeat(50_000))) === null], ["one\ntwo three", "", false]);
   const ago = (minutes: number, urgent = false) => [{ createdAt: new Date(now.getTime() - minutes * 60_000), urgent }];
   check("one email while unread, then another after 12 hours", [worthTelling([], false, now), worthTelling(ago(5), false, now), worthTelling(ago(12 * 60 + 1), false, now)], [true, false, true]);
   check("an urgent one is told even so, but not again within ten minutes", [worthTelling(ago(5), true, now), worthTelling(ago(5, true), true, now), worthTelling(ago(11, true), true, now)], [true, false, true]);
