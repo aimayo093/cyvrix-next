@@ -5,22 +5,26 @@ December 2026 for the partner portal and commercial engine. The founder's
 specification (Cyvrix Field Services, 46 sections) is the source; section
 numbers below are the specification's.
 
-**Status: Phases 1, 3, 4, 5 and 6, and a first version of jobs and the engineer
-app, are built and switched off.** Phase 1 covers recruitment, registration,
-the application, staff review, the welcome email and an installable app. Jobs
-(section 3a) covers creating a job, offering it, accepting it, doing it,
-reporting on it, claiming expenses, engineers' invoices and recording what is
-owed. Phase 3 adds the partner portal and work orders; Phase 4 adds the
-configurable service catalogue, separate customer and engineer rate cards,
-quotations, commercial snapshots and margin controls (section 3b); Phase 5 adds
-the explainable matching engine, dispatch board views and SLA policies,
-snapshots and countdowns (section 3c); Phase 6 adds configurable service report
-forms, customer signature capture and print-ready report versions (section 3d).
-Only `/engineer-network`, which explains how joining works, is public until
-`FIELD_SERVICES_ENABLED=true` is set. Registration stays closed until the
-privacy policy covers engineers (and partner registration until it covers
-partner organisations and their people). The rest of Phases 2 and 7 to 9 is a
-plan, not a feature. Section 5 gives the state of each phase.
+**Status: Phases 1, 3, 4, 5, 6 and the manual part of Phase 7, and a first
+version of jobs and the engineer app, are built and switched off.** Phase 1
+covers recruitment, registration, the application, staff review, the welcome
+email and an installable app. Jobs (section 3a) covers creating a job, offering
+it, accepting it, doing it, reporting on it, claiming expenses, engineers'
+invoices and recording what is owed. Phase 3 adds the partner portal and work
+orders; Phase 4 adds the configurable service catalogue, separate customer and
+engineer rate cards, quotations, commercial snapshots and margin controls
+(section 3b); Phase 5 adds the explainable matching engine, dispatch board views
+and SLA policies, snapshots and countdowns (section 3c); Phase 6 adds
+configurable service report forms, customer signature capture and print-ready
+report versions (section 3d); Phase 7 adds customer invoices, payment terms,
+receipts, disputes, aged-debt reporting and a manual accounting CSV export
+(section 3e). Only `/engineer-network`, which explains how joining works, is
+public until `FIELD_SERVICES_ENABLED=true` is set. Registration stays closed
+until the privacy policy covers engineers (and partner registration until it
+covers partner organisations and their people). Xero integration and
+self-billing are deferred pending credentials and the accountant's decision;
+the rest of Phases 2 and 8 to 9 is a plan, not a feature. Section 5 gives the
+state of each phase.
 
 ## 1. What already exists, and what is reused
 
@@ -325,6 +329,53 @@ job and its pay. Partners and rate cards can fill the same record later.
   and a separate customer-facing portal signature ceremony. The engineer's
   device browser is the signing surface.
 
+## 3e. Decisions made for customer invoices, payment terms and disputes
+
+- **Customer invoices are raised from the accepted commercial record, not
+  retyped.** A staff draft from a partner work order snapshots the accepted
+  quotation's lines and totals when there is one, otherwise the linked
+  completed job's `FieldJobCommercial` charge and VAT treatment. A completed
+  job without a partner work order can be invoiced from its commercial snapshot.
+  One active invoice is allowed per work order and per job by partial unique
+  indexes; voiding an invoice frees the source for a fresh invoice.
+- **Issued invoices are frozen.** Drafts may be edited before issue. On issue
+  the server records the issue date, due date calculated from the invoice's
+  payment terms (0 to 120 days), the issuer name/address snapshot from
+  `FIELD_SERVICES_CUSTOMER_INVOICE_ISSUER` and optional payment instructions
+  from `FIELD_SERVICES_CUSTOMER_PAYMENT_DETAILS`. Database triggers freeze the
+  bill-to, lines, totals, VAT, source links, dates and issuer snapshot once
+  issued. Lines, payments, disputes and history are append-only, with only the
+  controlled transitions allowed. Voiding keeps the record and needs a reason;
+  an invoice with recorded payments must have those reversed first.
+- **Partner payment terms are configuration.** `PartnerOrganisation.paymentTermsDays`
+  defaults to 30 and is set on the partner's admin page; the draft copies it
+  and staff may override the draft terms before issue. Due dates are calendar
+  days from the issue date and are displayed as date-only values in UTC.
+- **Receipts are recorded, never moved.** Only the founder can record or
+  reverse a customer payment. Partial payments are allowed; the balance updates
+  automatically. The site holds no bank details and moves no money. A reversal
+  keeps the original payment row and records who reversed it and why.
+- **Disputes are their own record.** Organisation administrators and finance
+  users can open one dispute at a time on an issued invoice and withdraw it
+  while open; staff resolve it with a written note. An open dispute pauses
+  payment recording and shows the invoice as disputed in aged-debt views.
+- **Partner visibility is scoped.** Only `org_admin` and `finance_user` partner
+  roles see invoices. Drafts are staff-only; issued and void invoices are
+  visible only inside the owning organisation. The invoice print page is
+  print-ready and uses the same browser Print / Save as PDF approach as reports
+  and engineers' invoices.
+- **Manual accounting, not Xero yet.** The admin Customer billing tab shows
+  outstanding, overdue, disputed and paid figures, aged-debt buckets and a
+  downloadable CSV register of issued/void invoices and payments for import
+  into an accounting system. Xero/API integration needs credentials and an
+  accounting decision; self-billing and credit notes are not built yet. Only
+  GBP and 0%/20% VAT are handled, consistent with the rest of the field
+  services build.
+- **Operational requirement:** set `FIELD_SERVICES_CUSTOMER_INVOICE_ISSUER`
+  before issuing invoices; issuing is refused without it. The issuer and
+  payment details are frozen into each issued invoice so later environment
+  changes do not rewrite history.
+
 ## 4. Email
 
 | Email | When | Stops when |
@@ -368,18 +419,23 @@ what the browser reports. A link click is never counted.
 | 4 | Service catalogue, rate cards, quotations, margins | Built: service catalogue, customer and engineer rate cards with versioning and effective dates, deterministic resolution, margin controls, job commercial snapshots, accepted quotations, admin pages. Not built: using an accepted quotation to generate a customer invoice (Phase 7); multicurrency accounting/exchange-rate records beyond storing a currency code |
 | 5 | Matching, dispatch, offers, SLA | Built: eligibility rules, explainable weighted matching, dispatch views (list, Kanban, calendar, timeline, workload, coverage, partner queue), configurable SLA policies, per-job SLA snapshots, pause/resume on hold, warnings and lateness. Not built: maps/routing distances, automatic offers/allocation, several engineers on one job, external SLA alert messages, customer-specific board permissions beyond existing partner scoping |
 | 6 | On-site work, evidence, reports | Built: progress, holds with reasons, written report versions, photos, configurable service/category report fields, optional customer signature capture, print-ready report versions with PDF via browser print, partner-authorised approved photo access. Not built: enforced minimum photo counts, customer-facing portal signing ceremony, offline reporting |
-| 7 | Quality, earnings, expenses, invoicing | Part built: report review and rework, amounts owed, expense claims, engineers' invoices, payments recorded by the founder. Not built: self-billing, payment terms and due dates, disputes as their own record, customer invoices, accounting. Needs an accounting decision |
+| 7 | Quality, earnings, expenses, invoicing | Built (manual accounting): report review and rework, amounts owed, expense claims, engineers' invoices, payments recorded by the founder, customer invoices from accepted quotations or completed jobs, partner payment terms and due dates, receipts and reversals, partner disputes, aged-debt view and CSV register. Not built: Xero/API accounting integration, self-billing, credit notes/refunds and multi-currency accounting. Needs an accounting decision and credentials |
 | 8 | Nexus and AI agents | Not started. No Nexus contract exists here. Engineer data must not reach the DeepSeek agents (`DECISIONS.md` §20, D4) |
 | 9 | Hardening and launch | Not started |
 
 Build order from here: still settle the reviewed agreements and the privacy
 policy sections, configure the transaction pooler (section 7) before live
-dispatch/SLA use, then Phase 7 customer invoicing and accounting (Xero or
-manual until credentials exist) and Phase 8 Nexus reporting/agents (no Nexus
-contract exists; keep engineer data away from the DeepSeek agents). Phases 3 to
-6 are ready for setup and testing now, but field services and partner
-registration remain switched off until the launch steps in the runbook are
-completed.
+dispatch/SLA use, and give the accountant the payment terms, VAT and
+self-billing decisions. Xero integration waits for credentials; the manual CSV
+register is available now. Phase 8 Nexus reporting/agents remains blocked
+because no Nexus contract exists; keep engineer data away from the DeepSeek
+agents. The remaining gaps are the Phase 2 items (agreements, references,
+interviews, phone verification, calendar leave and notification choices),
+Phase 5/6 refinements (maps/routing, automatic allocation, multi-engineer jobs,
+minimum photo counts, customer-facing signing), Phase 9 hardening and real-device
+testing. Phases 3 to 7 are ready for setup and testing now, but field services
+and partner registration remain switched off until the launch steps in the
+runbook are completed.
 
 ## 6. To settle before switching on
 

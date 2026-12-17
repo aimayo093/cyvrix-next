@@ -7,17 +7,19 @@ const items = [
   { href: "/partner", label: "Overview", exact: true },
   { href: "/partner/work-orders", label: "Work orders" },
   { href: "/partner/work-orders/new", label: "New request" },
+  { href: "/partner/invoices", label: "Invoices" },
   { href: "/partner/sites", label: "Sites" },
   { href: "/partner/team", label: "Team" },
   { href: "/partner/messages", label: "Messages" },
   { href: "/partner/profile", label: "Profile" },
 ];
 
-export function PartnerNav() {
+export function PartnerNav({ showInvoices = true }: { showInvoices?: boolean }) {
   const pathname = usePathname();
+  const visible = showInvoices ? items : items.filter((item) => item.href !== "/partner/invoices");
   return (
     <nav aria-label="Partner portal" className="flex flex-wrap gap-2">
-      {items.map((item) => {
+      {visible.map((item) => {
         const active = item.exact
           ? pathname === item.href
           : item.href === "/partner/work-orders"

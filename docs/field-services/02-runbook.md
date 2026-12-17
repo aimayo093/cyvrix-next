@@ -8,8 +8,9 @@
    `20261217180000_field_services_messages`, `20261217200000_field_services_invoices`,
    `20261218090000_field_services_partners_commercial`,
    `20261218100000_field_services_partner_rework`,
-   `20261218120000_field_services_dispatch_sla` and
-   `20261218140000_field_services_report_forms`
+   `20261218120000_field_services_dispatch_sla`,
+   `20261218140000_field_services_report_forms` and
+   `20261218160000_field_services_customer_invoices`
    (dry run first, then apply, with the founder's approval, as for every production
    migration). Apply each **before** deploying the code that uses it, and do not
    promote a branch in Vercel: Admin → Field services and the daily job read the
@@ -23,12 +24,15 @@
    add or retire entries. In Rates & margins, set the target and minimum
    contribution margins and create/activate the customer and engineer rate cards
    (draft → submit for review → approve → activate). Configure partner
-   organisations and their white-label arrangements in Partners. In Dispatch,
+   organisations and their white-label arrangements in Partners, including each
+   partner's agreed payment terms in days. In Dispatch,
    review the matching weights (default 30/25/20/15/10, total 100%) and add any
    active SLA policies you actually intend to keep; in Services add any
    service/category report fields you need; check the transaction pooler is
-   configured before live dispatch/SLA traffic. Do not publish rates, coverage
-   or SLA claims on the public site.
+   configured before live dispatch/SLA traffic. Set
+   `FIELD_SERVICES_CUSTOMER_INVOICE_ISSUER` to the issuer name/address lines
+   and optionally `FIELD_SERVICES_CUSTOMER_PAYMENT_DETAILS` before issuing any
+   customer invoice. Do not publish rates, coverage or SLA claims on the public site.
 5. For phone notifications (optional), make a key pair on your own computer with
    `npx web-push generate-vapid-keys` in this repository. In Vercel, set
    `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` for Production, the private one as
@@ -56,8 +60,12 @@
    the commercial snapshot, margin and SLA snapshot on the job page. Check the
    matching recommendations explain their scores. Test a service-specific
    report field, a customer signature and the Print / save PDF page as both
-   staff and partner. Do not leave test rate cards, test report fields or test
-   SLA policies active for real work.
+   staff and partner. Then open Customer billing, create a draft invoice from
+   the work order's accepted quotation or completed job, check the partner
+   payment terms and due date, issue it, print it as the partner finance user,
+   raise and resolve a dispute, record a partial test payment, download the CSV
+   register and then reverse or void the test records. Do not leave test rate
+   cards, test report fields, test invoices or test SLA policies active for real work.
 
 Admin → Field services → Overview checks the privacy policy, the email, storage and
 virus scanner settings, the notification keys, the invoice address and the switch. It cannot check the migration, the advice in
@@ -71,6 +79,8 @@ database refuses overlapping versions at the same precedence and scope.
 | `FIELD_SERVICES_REMINDERS` | `off` stops install reminders not yet sent | On |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Phone notifications. Both must be set and whole | Not offered; emails go out as usual |
 | `FIELD_SERVICES_INVOICE_ADDRESS` | The address on engineers' invoices, under the company name. At least three parts, with commas or new lines between them | Engineers cannot send invoices. Payments can still be recorded |
+| `FIELD_SERVICES_CUSTOMER_INVOICE_ISSUER` | The issuer name and address lines printed on customer invoices, with new lines between them; frozen into each invoice at issue | Customer invoices cannot be issued |
+| `FIELD_SERVICES_CUSTOMER_PAYMENT_DETAILS` | Optional payment instructions printed on issued customer invoices; frozen at issue | No payment instructions block is printed |
 
 It also uses `CRON_SECRET`, the email settings, `NEXT_PUBLIC_SUPABASE_URL`,
 `SUPABASE_SERVICE_ROLE_KEY` and, for virus scanning, `MALWARE_SCAN_URL` and
@@ -121,6 +131,7 @@ the `ENGINEER` role; end their sessions first.
 ## Testing
 
 ```bash
-npm run test:field-services      # rules, emails, service worker: no database
-npm run test:field-services-db   # recruitment, then jobs; needs a throwaway local Postgres; see the file's header
+npm run test:field-services          # rules, emails, service worker: no database
+npm run test:field-services-billing  # customer billing rules: no database
+npm run test:field-services-db       # recruitment through customer billing; needs a throwaway local Postgres; see the file's header
 ```

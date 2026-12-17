@@ -6,7 +6,7 @@ import { Logo } from "@/components/nav-main/Logo";
 import { PartnerNav } from "@/components/partner/PartnerNav";
 import { pillClass } from "@/components/partner/ui";
 import { PrivateRouteFallback } from "@/components/shared/PrivateRouteFallback";
-import { partnerRoleLabel } from "@/lib/field-services/partners-core";
+import { canViewPartnerInvoices, partnerRoleLabel } from "@/lib/field-services/partners-core";
 import { requirePartnerUser } from "@/lib/field-services/partner-session";
 
 export const metadata: Metadata = {
@@ -43,7 +43,7 @@ async function PartnerShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <div className="mx-auto max-w-6xl space-y-5 px-5 py-6 lg:px-8">
-        <PartnerNav />
+        <PartnerNav showInvoices={canViewPartnerInvoices(actor.role)} />
         {actor.orgStatus !== "active" && (
           <p role="status" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">
             This organisation&apos;s partner account is {actor.orgStatus}. You can read records, but changes and new requests are disabled.

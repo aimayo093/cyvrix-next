@@ -4,9 +4,10 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { answerQuotationAction, cancelWorkOrderAction, respondCompletionAction, sendPartnerMessageAction } from "@/lib/field-services/partner-actions";
 import {
-  canApprovePartnerQuotation, canCreatePartnerWorkOrder, canMessagePartner, canSeePartnerCosts, partnerCancelProblem, workOrderReference,
+  canApprovePartnerQuotation, canCreatePartnerWorkOrder, canMessagePartner, canSeePartnerCosts, canViewPartnerInvoices, partnerCancelProblem, workOrderReference,
   workOrderStatusLabel,
 } from "@/lib/field-services/partners-core";
+import { customerInvoiceReference, invoiceBalance } from "@/lib/field-services/billing-core";
 import { requirePartnerUser } from "@/lib/field-services/partner-session";
 import { OUTCOMES, durationText, jobStatusLabel, jobWhen, money } from "@/lib/field-services/jobs-core";
 import { reportAnswerLabels, reportContextForJob } from "@/lib/field-services/report-forms";
@@ -41,6 +42,7 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
       Site: true,
       Service: { select: { name: true, category: true } },
       Quotation: { orderBy: { version: "desc" }, include: { Item: true } },
+      CustomerInvoice: { where: { status: { in: ["issued", "void"] } }, orderBy: { createdAt: "desc" }, select: { id: true, number: true, status: true, issuedOn: true, dueOn: true, totalPence: true, Payment: { select: { amountPence: true, reversedAt: true } } } },
       Event: { orderBy: { createdAt: "desc" }, take: 30 },
       Message: { orderBy: { createdAt: "asc" }, take: 100 },
       Job: {
@@ -58,6 +60,7 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
   await prisma.partnerMessage.updateMany({ where: { organisationId: actor.organisationId, workOrderId: order.id, fromPartner: false, readAt: null }, data: { readAt: new Date() } });
   const active = actor.orgStatus === "active";
   const showCosts = canSeePartnerCosts(actor.role);
+  const showInvoices = canViewPartnerInvoices(actor.role);
   const canApprove = active && canApprovePartnerQuotation(actor.role);
   const canRequest = active && canCreatePartnerWorkOrder(actor.role);
   const canCancel = canRequest && !order.jobId && partnerCancelProblem(order.status) === null;
@@ -144,6 +147,31 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
               </ul>
             )}
           </section>
+
+          {showInvoices && order.CustomerInvoice.length > 0 && (
+            <section className={`${cardClass} space-y-3`} aria-labelledby="invoices">
+              <h2 id="invoices" className={h2}>Invoices</h2>
+              <ul className="space-y-2 text-sm">
+                {order.CustomerInvoice.map((invoice) => {
+                  const paid = invoice.Payment.filter((p) => p.reversedAt === null).reduce((sum, p) => sum + p.amountPence, 0);
+                  return (
+                    <li key={invoice.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 p-3">
+                      <div>
+                        <Link href={`/partner/invoices/${invoice.id}`} className={linkClass}>{customerInvoiceReference(invoice.number)}</Link>
+                        <p className="text-xs text-slate-500">
+                          {invoice.status === "draft" ? "Draft" : invoice.status === "void" ? "Void" : invoice.issuedOn ? `Issued ${dayOnly.format(invoice.issuedOn)} · due ${invoice.dueOn ? dayOnly.format(invoice.dueOn) : "not set"}` : "Not issued"}
+                          {invoice.status === "issued" && ` · balance ${money(invoiceBalance(invoice.totalPence, paid))}`}
+                        </p>
+                      </div>
+                      <span className={`${pillClass} ${invoice.status === "void" ? "bg-slate-100 text-slate-600" : invoice.status === "draft" ? "bg-slate-100 text-slate-700" : "bg-sky-50 text-sky-800"}`}>
+                        {invoice.status === "issued" && paid >= invoice.totalPence ? "Paid" : invoice.status === "draft" ? "Draft" : invoice.status === "void" ? "Void" : "Issued"}
+                      </span>
+                    </li>
+                  );
+                })}
+              </ul>
+            </section>
+          )}
 
           {reports.length > 0 && (
             <section className={`${cardClass} space-y-4`} aria-labelledby="reports">

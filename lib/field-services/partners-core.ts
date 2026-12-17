@@ -36,6 +36,12 @@ export function canViewPartnerReports(role: string): boolean {
 export function canSeePartnerCosts(role: string): boolean {
   return role === "org_admin" || role === "finance_user";
 }
+export function canViewPartnerInvoices(role: string): boolean {
+  return role === "org_admin" || role === "finance_user";
+}
+export function canDisputePartnerInvoice(role: string): boolean {
+  return role === "org_admin" || role === "finance_user";
+}
 export function canMessagePartner(role: string): boolean {
   return role !== "reporting_user";
 }

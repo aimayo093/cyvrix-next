@@ -52,6 +52,7 @@ export async function updatePartnerOrgAction(fd: FormData) {
     whiteLabelOnSiteId: text(fd, "whiteLabelOnSiteId", 4000) || null,
     whiteLabelEscalation: text(fd, "whiteLabelEscalation", 4000) || null,
     whiteLabelConfidentiality: text(fd, "whiteLabelConfidentiality", 4000) || null,
+    paymentTermsDays: Number(text(fd, "paymentTermsDays", 4) || "30"),
   });
   if (!result.ok) return go(`${HOME}/partners/${id}`, "error", result.reason);
   go(`${HOME}/partners/${id}`, "success", "Partner organisation saved.");

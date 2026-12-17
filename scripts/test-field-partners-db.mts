@@ -122,11 +122,13 @@ let org1Id = "", org2Id = "";
     name: "Example MSP Ltd", registrationNumber: "12345678", registeredAddress: appBase.registeredAddress, country: "GB", website: "https://example.test",
     whiteLabelBrandName: "Example On Site", whiteLabelReportTemplate: "Example template v1", whiteLabelContactRules: "Speak only to the partner dispatcher.",
     whiteLabelOnSiteId: "Example badge and authorisation letter", whiteLabelEscalation: "Call the partner duty manager.", whiteLabelConfidentiality: "Signed NDA applies.",
+    paymentTermsDays: 21,
   })).ok, true);
   check("white-label settings are stored against that partner only", [
     (await prisma.partnerOrganisation.findUniqueOrThrow({ where: { id: org1Id } })).whiteLabelBrandName,
     (await prisma.partnerOrganisation.findUniqueOrThrow({ where: { id: org2Id } })).whiteLabelBrandName,
-  ], ["Example On Site", null]);
+    (await prisma.partnerOrganisation.findUniqueOrThrow({ where: { id: org1Id } })).paymentTermsDays,
+  ], ["Example On Site", null, 21]);
 }
 
 console.log("\n  Sites and team");
