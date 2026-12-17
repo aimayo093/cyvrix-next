@@ -4,7 +4,7 @@ const LONGEST_SIDE = 2048;
 const MAX_BYTES = 4 * 1024 * 1024;
 
 /** What to say when shrinkPhoto gives nothing. */
-export const TOO_LARGE = "This phone could not open that file to shrink it, and it is too large to send as it is. Use a JPEG or PNG smaller than 4 MB.";
+export const TOO_LARGE = `This phone could not open that file to shrink it, and it is too large to send as it is. Use a JPEG or PNG of ${MAX_BYTES / 1024 / 1024} MB or smaller.`;
 
 /**
  * Shrinks a photo on the phone, so it sends on a weak signal. Drawing it again

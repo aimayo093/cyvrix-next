@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useFormStatus } from "react-dom";
 import { withdrawExpenseAction } from "@/lib/field-services/job-actions";
 import { secondaryClass, textLinkClass } from "./ui";
 
@@ -31,8 +32,18 @@ export function WithdrawClaim({ jobId, expenseId, description, hasReceipt }: { j
       <input type="hidden" name="jobId" value={jobId} />
       <input type="hidden" name="expenseId" value={expenseId} />
       <p id={question} className="text-base leading-relaxed text-slate-200">Withdraw this claim?{hasReceipt && " We will delete the receipt, so keep your own copy if you need it."} You can claim again later.</p>
-      <button ref={keep} type="button" onClick={() => setAsking(false)} aria-describedby={question} className={secondaryClass}>Keep the claim</button>
-      <button type="submit" className={`${textLinkClass} min-h-11 text-base`}>Yes, withdraw it</button>
+      <Answer keep={keep} question={question} onKeep={() => setAsking(false)} />
     </form>
+  );
+}
+
+/** Its own component because useFormStatus reads the form around it. */
+function Answer({ keep, question, onKeep }: { keep: React.Ref<HTMLButtonElement>; question: string; onKeep: () => void }) {
+  const { pending } = useFormStatus();
+  return (
+    <>
+      <button ref={keep} type="button" onClick={onKeep} disabled={pending} aria-describedby={question} className={`${secondaryClass} disabled:opacity-60`}>Keep the claim</button>
+      <button type="submit" disabled={pending} className={`${textLinkClass} min-h-11 text-base disabled:opacity-60`}>{pending ? "Withdrawing" : "Yes, withdraw it"}</button>
+    </>
   );
 }

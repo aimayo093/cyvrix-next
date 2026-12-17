@@ -55,7 +55,7 @@ async function Content() {
 
       {offers.length + held.length === 0 && (
         <section className={`${cardClass} space-y-4`}>
-          <h2 className="text-lg font-bold">{past.length ? "Nothing on at the moment" : "You have no jobs"}</h2>
+          <h2 className="text-lg font-bold">{past.length + left.length ? "Nothing on at the moment" : "You have no jobs"}</h2>
           <p className="text-base leading-relaxed text-slate-300">
             {approved
               ? "When we have work that fits your skills and area, the offer appears here and we email you. Keep your schedule up to date so we ask you about the right days."
@@ -81,7 +81,7 @@ async function Content() {
       {left.length > 0 && (
         <section className={cardClass} aria-labelledby="left">
           <h2 id="left" className="text-lg font-bold">No longer yours</h2>
-          <p className="mt-1 text-base leading-relaxed text-slate-300">Jobs you accepted and then left. Open one to claim an expense, or to see a claim you made.</p>
+          <p className="mt-1 text-base leading-relaxed text-slate-300">Jobs you accepted that you are no longer on. Open one to claim an expense, or to see a claim you made.</p>
           <ul className="mt-1 divide-y divide-white/10">{left.map((j) => <JobRow key={j.id} job={j} />)}</ul>
         </section>
       )}

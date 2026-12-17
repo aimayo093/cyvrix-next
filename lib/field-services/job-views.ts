@@ -45,12 +45,18 @@ export const pastJobs = (me: Viewer) =>
   prisma.fieldJob.findMany({ where: { engineerId: me.id, status: { in: ["completed", "cancelled"] } }, orderBy: { startsAt: "desc" }, take: 50, select: LISTED });
 
 /**
- * Jobs they accepted and then left, so they can still reach their expenses.
- * Not the job's status or pay: those now belong to whoever has it.
+ * Jobs they accepted and no longer have, whether they gave them up or we took
+ * them back, so they can still reach their expenses. Not the job's status or
+ * pay: those now belong to whoever has it. One offered to them again is listed
+ * with their offers.
  */
-export const leftJobs = (me: Viewer) =>
+export const leftJobs = (me: Viewer, now = new Date()) =>
   prisma.fieldJob.findMany({
-    where: { OR: [{ engineerId: null }, { engineerId: { not: me.id } }], Offer: { some: { profileId: me.id, status: { in: [...TAKEN_STATUSES] } } } },
+    where: {
+      OR: [{ engineerId: null }, { engineerId: { not: me.id } }],
+      Offer: { some: { profileId: me.id, status: { in: [...TAKEN_STATUSES] } } },
+      NOT: { status: "offered", Offer: { some: { profileId: me.id, status: "open", expiresAt: { gt: now } } } },
+    },
     orderBy: { startsAt: "desc" },
     take: 50,
     select: { id: true, number: true, title: true, town: true, postcodeDistrict: true, startsAt: true, durationMinutes: true },

@@ -47,9 +47,10 @@ client without telling you first, and we do not pass them to any AI provider. If
 you turn on notifications, they are delivered by the company that makes your
 browser or phone, such as Google, Apple, Mozilla or Microsoft. They are encrypted,
 so that company cannot read them. Signing out stops them on that phone. We delete
-the address when you turn them off or sign out. If your sign-in ends another way,
-for example when you reset your password, nothing more is sent to that phone and the
-address is deleted within about 30 days, or sooner if you turn them on elsewhere.
+the address when you turn them off or sign out. If we or you end your sign-in another
+way, for example when you reset your password, nothing more is sent to that phone and
+we delete the address after about 30 days. If you are only signed out because time has
+passed, notifications carry on for about 30 days, then stop and the address is deleted.
 
 How long we keep it: if you never confirm your email address, your registration
 is deleted after 30 days. If you withdraw, or we do not accept your application
