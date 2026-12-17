@@ -833,6 +833,22 @@ export type FieldJobCommercial = $Result.DefaultSelection<Prisma.$FieldJobCommer
  * Singleton commercial policy. Amounts are integer pence; margins are basis points.
  */
 export type FieldCommercialSetting = $Result.DefaultSelection<Prisma.$FieldCommercialSettingPayload>
+/**
+ * Model FieldMatchingSetting
+ * Adjustable weighting for the deterministic matching engine (basis points summing to 10,000).
+ */
+export type FieldMatchingSetting = $Result.DefaultSelection<Prisma.$FieldMatchingSettingPayload>
+/**
+ * Model FieldSlaPolicy
+ * Configurable service-level policy. Deadlines are calculated in business
+ * minutes using the policy's working days, hours and holiday dates.
+ */
+export type FieldSlaPolicy = $Result.DefaultSelection<Prisma.$FieldSlaPolicyPayload>
+/**
+ * Model FieldJobSla
+ * Snapshot of the SLA targets and business calendar applied to one job.
+ */
+export type FieldJobSla = $Result.DefaultSelection<Prisma.$FieldJobSlaPayload>
 
 /**
  * Enums
@@ -2741,6 +2757,36 @@ export class PrismaClient<
     * ```
     */
   get fieldCommercialSetting(): Prisma.FieldCommercialSettingDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.fieldMatchingSetting`: Exposes CRUD operations for the **FieldMatchingSetting** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more FieldMatchingSettings
+    * const fieldMatchingSettings = await prisma.fieldMatchingSetting.findMany()
+    * ```
+    */
+  get fieldMatchingSetting(): Prisma.FieldMatchingSettingDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.fieldSlaPolicy`: Exposes CRUD operations for the **FieldSlaPolicy** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more FieldSlaPolicies
+    * const fieldSlaPolicies = await prisma.fieldSlaPolicy.findMany()
+    * ```
+    */
+  get fieldSlaPolicy(): Prisma.FieldSlaPolicyDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.fieldJobSla`: Exposes CRUD operations for the **FieldJobSla** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more FieldJobSlas
+    * const fieldJobSlas = await prisma.fieldJobSla.findMany()
+    * ```
+    */
+  get fieldJobSla(): Prisma.FieldJobSlaDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -3342,7 +3388,10 @@ export namespace Prisma {
     RateCardVersion: 'RateCardVersion',
     RateCardEntry: 'RateCardEntry',
     FieldJobCommercial: 'FieldJobCommercial',
-    FieldCommercialSetting: 'FieldCommercialSetting'
+    FieldCommercialSetting: 'FieldCommercialSetting',
+    FieldMatchingSetting: 'FieldMatchingSetting',
+    FieldSlaPolicy: 'FieldSlaPolicy',
+    FieldJobSla: 'FieldJobSla'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -3358,7 +3407,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "audit_log_entries" | "custom_oauth_providers" | "flow_state" | "identities" | "instances" | "mfa_amr_claims" | "mfa_challenges" | "mfa_factors" | "oauth_authorizations" | "oauth_client_states" | "oauth_clients" | "oauth_consents" | "one_time_tokens" | "refresh_tokens" | "saml_providers" | "saml_relay_states" | "schema_migrations" | "sessions" | "sso_domains" | "sso_providers" | "users" | "webauthn_challenges" | "webauthn_credentials" | "auditLog" | "blogPost" | "careerJob" | "caseStudy" | "clientCompany" | "clientDocument" | "cmsPage" | "contact" | "contentBlock" | "fAQ" | "industry" | "jobApplication" | "knowledgeBaseArticle" | "landingPage" | "lead" | "leadNote" | "legalPage" | "mediaAsset" | "navigationItem" | "newsletterSubscriber" | "notification" | "proposal" | "proposalItem" | "quoteRequest" | "service" | "servicePackage" | "siteSetting" | "testimonial" | "ticket" | "ticketAttachment" | "ticketMessage" | "user" | "userSession" | "rateLimitBucket" | "verificationToken" | "websiteSection" | "audit_logs" | "blog_categories" | "blog_posts" | "career_applications" | "career_jobs" | "case_studies" | "client_companies" | "client_company_users" | "client_documents" | "leads" | "media_assets" | "navigation_items" | "notifications" | "pages" | "profiles" | "quote_requests" | "service_faqs" | "services" | "site_settings" | "support_tickets" | "ticket_messages" | "brandAsset" | "menu" | "menuItem" | "footerSection" | "footerLink" | "pageSection" | "partnerLogo" | "trustedBusinessLogo" | "complianceCard" | "socialLink" | "surveySetting" | "surveyRequest" | "surveyResponse" | "workOrder" | "agentDraft" | "passwordResetToken" | "emailMessage" | "organisation" | "opportunitySource" | "ingestionRun" | "procurementNotice" | "opportunity" | "opportunityEvidence" | "companyDocument" | "companyDocumentVersion" | "companyFact" | "package" | "packageItem" | "approvalRequest" | "approvalDecision" | "executionRecord" | "receipt" | "costEntry" | "supplierPortal" | "supplierAccount" | "partnershipProgramme" | "bidAssessment" | "tenderDocument" | "tenderRequirement" | "skillCatalogueItem" | "engineerProfile" | "engineerSkill" | "engineerDocument" | "engineerCertification" | "engineerStatusHistory" | "fieldJob" | "fieldJobSkill" | "fieldJobOffer" | "fieldJobEvent" | "fieldJobReport" | "fieldJobPhoto" | "fieldJobEarning" | "fieldJobExpense" | "engineerInvoice" | "engineerInvoiceLine" | "engineerConversation" | "engineerMessage" | "outboxEmail" | "engineerPushDevice" | "partnerApplication" | "partnerOrganisation" | "partnerMembership" | "partnerSite" | "partnerWorkOrder" | "partnerWorkOrderEvent" | "workOrderQuotation" | "workOrderQuotationItem" | "partnerMessage" | "serviceCatalogueItem" | "serviceCatalogueSkill" | "rateCard" | "rateCardVersion" | "rateCardEntry" | "fieldJobCommercial" | "fieldCommercialSetting"
+      modelProps: "audit_log_entries" | "custom_oauth_providers" | "flow_state" | "identities" | "instances" | "mfa_amr_claims" | "mfa_challenges" | "mfa_factors" | "oauth_authorizations" | "oauth_client_states" | "oauth_clients" | "oauth_consents" | "one_time_tokens" | "refresh_tokens" | "saml_providers" | "saml_relay_states" | "schema_migrations" | "sessions" | "sso_domains" | "sso_providers" | "users" | "webauthn_challenges" | "webauthn_credentials" | "auditLog" | "blogPost" | "careerJob" | "caseStudy" | "clientCompany" | "clientDocument" | "cmsPage" | "contact" | "contentBlock" | "fAQ" | "industry" | "jobApplication" | "knowledgeBaseArticle" | "landingPage" | "lead" | "leadNote" | "legalPage" | "mediaAsset" | "navigationItem" | "newsletterSubscriber" | "notification" | "proposal" | "proposalItem" | "quoteRequest" | "service" | "servicePackage" | "siteSetting" | "testimonial" | "ticket" | "ticketAttachment" | "ticketMessage" | "user" | "userSession" | "rateLimitBucket" | "verificationToken" | "websiteSection" | "audit_logs" | "blog_categories" | "blog_posts" | "career_applications" | "career_jobs" | "case_studies" | "client_companies" | "client_company_users" | "client_documents" | "leads" | "media_assets" | "navigation_items" | "notifications" | "pages" | "profiles" | "quote_requests" | "service_faqs" | "services" | "site_settings" | "support_tickets" | "ticket_messages" | "brandAsset" | "menu" | "menuItem" | "footerSection" | "footerLink" | "pageSection" | "partnerLogo" | "trustedBusinessLogo" | "complianceCard" | "socialLink" | "surveySetting" | "surveyRequest" | "surveyResponse" | "workOrder" | "agentDraft" | "passwordResetToken" | "emailMessage" | "organisation" | "opportunitySource" | "ingestionRun" | "procurementNotice" | "opportunity" | "opportunityEvidence" | "companyDocument" | "companyDocumentVersion" | "companyFact" | "package" | "packageItem" | "approvalRequest" | "approvalDecision" | "executionRecord" | "receipt" | "costEntry" | "supplierPortal" | "supplierAccount" | "partnershipProgramme" | "bidAssessment" | "tenderDocument" | "tenderRequirement" | "skillCatalogueItem" | "engineerProfile" | "engineerSkill" | "engineerDocument" | "engineerCertification" | "engineerStatusHistory" | "fieldJob" | "fieldJobSkill" | "fieldJobOffer" | "fieldJobEvent" | "fieldJobReport" | "fieldJobPhoto" | "fieldJobEarning" | "fieldJobExpense" | "engineerInvoice" | "engineerInvoiceLine" | "engineerConversation" | "engineerMessage" | "outboxEmail" | "engineerPushDevice" | "partnerApplication" | "partnerOrganisation" | "partnerMembership" | "partnerSite" | "partnerWorkOrder" | "partnerWorkOrderEvent" | "workOrderQuotation" | "workOrderQuotationItem" | "partnerMessage" | "serviceCatalogueItem" | "serviceCatalogueSkill" | "rateCard" | "rateCardVersion" | "rateCardEntry" | "fieldJobCommercial" | "fieldCommercialSetting" | "fieldMatchingSetting" | "fieldSlaPolicy" | "fieldJobSla"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -14832,6 +14881,228 @@ export namespace Prisma {
           }
         }
       }
+      FieldMatchingSetting: {
+        payload: Prisma.$FieldMatchingSettingPayload<ExtArgs>
+        fields: Prisma.FieldMatchingSettingFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.FieldMatchingSettingFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldMatchingSettingPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.FieldMatchingSettingFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldMatchingSettingPayload>
+          }
+          findFirst: {
+            args: Prisma.FieldMatchingSettingFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldMatchingSettingPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.FieldMatchingSettingFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldMatchingSettingPayload>
+          }
+          findMany: {
+            args: Prisma.FieldMatchingSettingFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldMatchingSettingPayload>[]
+          }
+          create: {
+            args: Prisma.FieldMatchingSettingCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldMatchingSettingPayload>
+          }
+          createMany: {
+            args: Prisma.FieldMatchingSettingCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.FieldMatchingSettingCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldMatchingSettingPayload>[]
+          }
+          delete: {
+            args: Prisma.FieldMatchingSettingDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldMatchingSettingPayload>
+          }
+          update: {
+            args: Prisma.FieldMatchingSettingUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldMatchingSettingPayload>
+          }
+          deleteMany: {
+            args: Prisma.FieldMatchingSettingDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.FieldMatchingSettingUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.FieldMatchingSettingUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldMatchingSettingPayload>[]
+          }
+          upsert: {
+            args: Prisma.FieldMatchingSettingUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldMatchingSettingPayload>
+          }
+          aggregate: {
+            args: Prisma.FieldMatchingSettingAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateFieldMatchingSetting>
+          }
+          groupBy: {
+            args: Prisma.FieldMatchingSettingGroupByArgs<ExtArgs>
+            result: $Utils.Optional<FieldMatchingSettingGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.FieldMatchingSettingCountArgs<ExtArgs>
+            result: $Utils.Optional<FieldMatchingSettingCountAggregateOutputType> | number
+          }
+        }
+      }
+      FieldSlaPolicy: {
+        payload: Prisma.$FieldSlaPolicyPayload<ExtArgs>
+        fields: Prisma.FieldSlaPolicyFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.FieldSlaPolicyFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldSlaPolicyPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.FieldSlaPolicyFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldSlaPolicyPayload>
+          }
+          findFirst: {
+            args: Prisma.FieldSlaPolicyFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldSlaPolicyPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.FieldSlaPolicyFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldSlaPolicyPayload>
+          }
+          findMany: {
+            args: Prisma.FieldSlaPolicyFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldSlaPolicyPayload>[]
+          }
+          create: {
+            args: Prisma.FieldSlaPolicyCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldSlaPolicyPayload>
+          }
+          createMany: {
+            args: Prisma.FieldSlaPolicyCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.FieldSlaPolicyCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldSlaPolicyPayload>[]
+          }
+          delete: {
+            args: Prisma.FieldSlaPolicyDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldSlaPolicyPayload>
+          }
+          update: {
+            args: Prisma.FieldSlaPolicyUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldSlaPolicyPayload>
+          }
+          deleteMany: {
+            args: Prisma.FieldSlaPolicyDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.FieldSlaPolicyUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.FieldSlaPolicyUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldSlaPolicyPayload>[]
+          }
+          upsert: {
+            args: Prisma.FieldSlaPolicyUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldSlaPolicyPayload>
+          }
+          aggregate: {
+            args: Prisma.FieldSlaPolicyAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateFieldSlaPolicy>
+          }
+          groupBy: {
+            args: Prisma.FieldSlaPolicyGroupByArgs<ExtArgs>
+            result: $Utils.Optional<FieldSlaPolicyGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.FieldSlaPolicyCountArgs<ExtArgs>
+            result: $Utils.Optional<FieldSlaPolicyCountAggregateOutputType> | number
+          }
+        }
+      }
+      FieldJobSla: {
+        payload: Prisma.$FieldJobSlaPayload<ExtArgs>
+        fields: Prisma.FieldJobSlaFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.FieldJobSlaFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobSlaPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.FieldJobSlaFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobSlaPayload>
+          }
+          findFirst: {
+            args: Prisma.FieldJobSlaFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobSlaPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.FieldJobSlaFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobSlaPayload>
+          }
+          findMany: {
+            args: Prisma.FieldJobSlaFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobSlaPayload>[]
+          }
+          create: {
+            args: Prisma.FieldJobSlaCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobSlaPayload>
+          }
+          createMany: {
+            args: Prisma.FieldJobSlaCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.FieldJobSlaCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobSlaPayload>[]
+          }
+          delete: {
+            args: Prisma.FieldJobSlaDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobSlaPayload>
+          }
+          update: {
+            args: Prisma.FieldJobSlaUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobSlaPayload>
+          }
+          deleteMany: {
+            args: Prisma.FieldJobSlaDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.FieldJobSlaUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.FieldJobSlaUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobSlaPayload>[]
+          }
+          upsert: {
+            args: Prisma.FieldJobSlaUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobSlaPayload>
+          }
+          aggregate: {
+            args: Prisma.FieldJobSlaAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateFieldJobSla>
+          }
+          groupBy: {
+            args: Prisma.FieldJobSlaGroupByArgs<ExtArgs>
+            result: $Utils.Optional<FieldJobSlaGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.FieldJobSlaCountArgs<ExtArgs>
+            result: $Utils.Optional<FieldJobSlaCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -15110,6 +15381,9 @@ export namespace Prisma {
     rateCardEntry?: RateCardEntryOmit
     fieldJobCommercial?: FieldJobCommercialOmit
     fieldCommercialSetting?: FieldCommercialSettingOmit
+    fieldMatchingSetting?: FieldMatchingSettingOmit
+    fieldSlaPolicy?: FieldSlaPolicyOmit
+    fieldJobSla?: FieldJobSlaOmit
   }
 
   /* Types for Logging */
@@ -17312,6 +17586,7 @@ export namespace Prisma {
     RateCardVersion: number
     Commercial: number
     Message: number
+    SlaPolicy: number
   }
 
   export type PartnerOrganisationCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -17322,6 +17597,7 @@ export namespace Prisma {
     RateCardVersion?: boolean | PartnerOrganisationCountOutputTypeCountRateCardVersionArgs
     Commercial?: boolean | PartnerOrganisationCountOutputTypeCountCommercialArgs
     Message?: boolean | PartnerOrganisationCountOutputTypeCountMessageArgs
+    SlaPolicy?: boolean | PartnerOrganisationCountOutputTypeCountSlaPolicyArgs
   }
 
   // Custom InputTypes
@@ -17382,6 +17658,13 @@ export namespace Prisma {
    */
   export type PartnerOrganisationCountOutputTypeCountMessageArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: PartnerMessageWhereInput
+  }
+
+  /**
+   * PartnerOrganisationCountOutputType without action
+   */
+  export type PartnerOrganisationCountOutputTypeCountSlaPolicyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FieldSlaPolicyWhereInput
   }
 
 
@@ -17631,6 +17914,37 @@ export namespace Prisma {
    */
   export type RateCardVersionCountOutputTypeCountEngineerCommercialArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: FieldJobCommercialWhereInput
+  }
+
+
+  /**
+   * Count Type FieldSlaPolicyCountOutputType
+   */
+
+  export type FieldSlaPolicyCountOutputType = {
+    Job: number
+  }
+
+  export type FieldSlaPolicyCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Job?: boolean | FieldSlaPolicyCountOutputTypeCountJobArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * FieldSlaPolicyCountOutputType without action
+   */
+  export type FieldSlaPolicyCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldSlaPolicyCountOutputType
+     */
+    select?: FieldSlaPolicyCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * FieldSlaPolicyCountOutputType without action
+   */
+  export type FieldSlaPolicyCountOutputTypeCountJobArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FieldJobSlaWhereInput
   }
 
 
@@ -164302,6 +164616,7 @@ export namespace Prisma {
     Conversation?: boolean | FieldJob$ConversationArgs<ExtArgs>
     WorkOrder?: boolean | FieldJob$WorkOrderArgs<ExtArgs>
     Commercial?: boolean | FieldJob$CommercialArgs<ExtArgs>
+    Sla?: boolean | FieldJob$SlaArgs<ExtArgs>
     _count?: boolean | FieldJobCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["fieldJob"]>
 
@@ -164401,6 +164716,7 @@ export namespace Prisma {
     Conversation?: boolean | FieldJob$ConversationArgs<ExtArgs>
     WorkOrder?: boolean | FieldJob$WorkOrderArgs<ExtArgs>
     Commercial?: boolean | FieldJob$CommercialArgs<ExtArgs>
+    Sla?: boolean | FieldJob$SlaArgs<ExtArgs>
     _count?: boolean | FieldJobCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type FieldJobIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -164424,6 +164740,7 @@ export namespace Prisma {
       Conversation: Prisma.$EngineerConversationPayload<ExtArgs>[]
       WorkOrder: Prisma.$PartnerWorkOrderPayload<ExtArgs> | null
       Commercial: Prisma.$FieldJobCommercialPayload<ExtArgs> | null
+      Sla: Prisma.$FieldJobSlaPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -164864,6 +165181,7 @@ export namespace Prisma {
     Conversation<T extends FieldJob$ConversationArgs<ExtArgs> = {}>(args?: Subset<T, FieldJob$ConversationArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EngineerConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     WorkOrder<T extends FieldJob$WorkOrderArgs<ExtArgs> = {}>(args?: Subset<T, FieldJob$WorkOrderArgs<ExtArgs>>): Prisma__PartnerWorkOrderClient<$Result.GetResult<Prisma.$PartnerWorkOrderPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     Commercial<T extends FieldJob$CommercialArgs<ExtArgs> = {}>(args?: Subset<T, FieldJob$CommercialArgs<ExtArgs>>): Prisma__FieldJobCommercialClient<$Result.GetResult<Prisma.$FieldJobCommercialPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    Sla<T extends FieldJob$SlaArgs<ExtArgs> = {}>(args?: Subset<T, FieldJob$SlaArgs<ExtArgs>>): Prisma__FieldJobSlaClient<$Result.GetResult<Prisma.$FieldJobSlaPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -165564,6 +165882,25 @@ export namespace Prisma {
      */
     include?: FieldJobCommercialInclude<ExtArgs> | null
     where?: FieldJobCommercialWhereInput
+  }
+
+  /**
+   * FieldJob.Sla
+   */
+  export type FieldJob$SlaArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobSla
+     */
+    select?: FieldJobSlaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobSla
+     */
+    omit?: FieldJobSlaOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobSlaInclude<ExtArgs> | null
+    where?: FieldJobSlaWhereInput
   }
 
   /**
@@ -183010,6 +183347,7 @@ export namespace Prisma {
     RateCardVersion?: boolean | PartnerOrganisation$RateCardVersionArgs<ExtArgs>
     Commercial?: boolean | PartnerOrganisation$CommercialArgs<ExtArgs>
     Message?: boolean | PartnerOrganisation$MessageArgs<ExtArgs>
+    SlaPolicy?: boolean | PartnerOrganisation$SlaPolicyArgs<ExtArgs>
     _count?: boolean | PartnerOrganisationCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["partnerOrganisation"]>
 
@@ -183076,6 +183414,7 @@ export namespace Prisma {
     RateCardVersion?: boolean | PartnerOrganisation$RateCardVersionArgs<ExtArgs>
     Commercial?: boolean | PartnerOrganisation$CommercialArgs<ExtArgs>
     Message?: boolean | PartnerOrganisation$MessageArgs<ExtArgs>
+    SlaPolicy?: boolean | PartnerOrganisation$SlaPolicyArgs<ExtArgs>
     _count?: boolean | PartnerOrganisationCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type PartnerOrganisationIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
@@ -183091,6 +183430,7 @@ export namespace Prisma {
       RateCardVersion: Prisma.$RateCardVersionPayload<ExtArgs>[]
       Commercial: Prisma.$FieldJobCommercialPayload<ExtArgs>[]
       Message: Prisma.$PartnerMessagePayload<ExtArgs>[]
+      SlaPolicy: Prisma.$FieldSlaPolicyPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -183512,6 +183852,7 @@ export namespace Prisma {
     RateCardVersion<T extends PartnerOrganisation$RateCardVersionArgs<ExtArgs> = {}>(args?: Subset<T, PartnerOrganisation$RateCardVersionArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$RateCardVersionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     Commercial<T extends PartnerOrganisation$CommercialArgs<ExtArgs> = {}>(args?: Subset<T, PartnerOrganisation$CommercialArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobCommercialPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     Message<T extends PartnerOrganisation$MessageArgs<ExtArgs> = {}>(args?: Subset<T, PartnerOrganisation$MessageArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PartnerMessagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    SlaPolicy<T extends PartnerOrganisation$SlaPolicyArgs<ExtArgs> = {}>(args?: Subset<T, PartnerOrganisation$SlaPolicyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldSlaPolicyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -184114,6 +184455,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: PartnerMessageScalarFieldEnum | PartnerMessageScalarFieldEnum[]
+  }
+
+  /**
+   * PartnerOrganisation.SlaPolicy
+   */
+  export type PartnerOrganisation$SlaPolicyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldSlaPolicy
+     */
+    select?: FieldSlaPolicySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldSlaPolicy
+     */
+    omit?: FieldSlaPolicyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldSlaPolicyInclude<ExtArgs> | null
+    where?: FieldSlaPolicyWhereInput
+    orderBy?: FieldSlaPolicyOrderByWithRelationInput | FieldSlaPolicyOrderByWithRelationInput[]
+    cursor?: FieldSlaPolicyWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: FieldSlaPolicyScalarFieldEnum | FieldSlaPolicyScalarFieldEnum[]
   }
 
   /**
@@ -201172,6 +201537,3808 @@ export namespace Prisma {
 
 
   /**
+   * Model FieldMatchingSetting
+   */
+
+  export type AggregateFieldMatchingSetting = {
+    _count: FieldMatchingSettingCountAggregateOutputType | null
+    _avg: FieldMatchingSettingAvgAggregateOutputType | null
+    _sum: FieldMatchingSettingSumAggregateOutputType | null
+    _min: FieldMatchingSettingMinAggregateOutputType | null
+    _max: FieldMatchingSettingMaxAggregateOutputType | null
+  }
+
+  export type FieldMatchingSettingAvgAggregateOutputType = {
+    skillWeightBp: number | null
+    geographicWeightBp: number | null
+    availabilityWeightBp: number | null
+    qualityWeightBp: number | null
+    commercialWeightBp: number | null
+  }
+
+  export type FieldMatchingSettingSumAggregateOutputType = {
+    skillWeightBp: number | null
+    geographicWeightBp: number | null
+    availabilityWeightBp: number | null
+    qualityWeightBp: number | null
+    commercialWeightBp: number | null
+  }
+
+  export type FieldMatchingSettingMinAggregateOutputType = {
+    id: string | null
+    skillWeightBp: number | null
+    geographicWeightBp: number | null
+    availabilityWeightBp: number | null
+    qualityWeightBp: number | null
+    commercialWeightBp: number | null
+    updatedById: string | null
+    updatedAt: Date | null
+  }
+
+  export type FieldMatchingSettingMaxAggregateOutputType = {
+    id: string | null
+    skillWeightBp: number | null
+    geographicWeightBp: number | null
+    availabilityWeightBp: number | null
+    qualityWeightBp: number | null
+    commercialWeightBp: number | null
+    updatedById: string | null
+    updatedAt: Date | null
+  }
+
+  export type FieldMatchingSettingCountAggregateOutputType = {
+    id: number
+    skillWeightBp: number
+    geographicWeightBp: number
+    availabilityWeightBp: number
+    qualityWeightBp: number
+    commercialWeightBp: number
+    updatedById: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type FieldMatchingSettingAvgAggregateInputType = {
+    skillWeightBp?: true
+    geographicWeightBp?: true
+    availabilityWeightBp?: true
+    qualityWeightBp?: true
+    commercialWeightBp?: true
+  }
+
+  export type FieldMatchingSettingSumAggregateInputType = {
+    skillWeightBp?: true
+    geographicWeightBp?: true
+    availabilityWeightBp?: true
+    qualityWeightBp?: true
+    commercialWeightBp?: true
+  }
+
+  export type FieldMatchingSettingMinAggregateInputType = {
+    id?: true
+    skillWeightBp?: true
+    geographicWeightBp?: true
+    availabilityWeightBp?: true
+    qualityWeightBp?: true
+    commercialWeightBp?: true
+    updatedById?: true
+    updatedAt?: true
+  }
+
+  export type FieldMatchingSettingMaxAggregateInputType = {
+    id?: true
+    skillWeightBp?: true
+    geographicWeightBp?: true
+    availabilityWeightBp?: true
+    qualityWeightBp?: true
+    commercialWeightBp?: true
+    updatedById?: true
+    updatedAt?: true
+  }
+
+  export type FieldMatchingSettingCountAggregateInputType = {
+    id?: true
+    skillWeightBp?: true
+    geographicWeightBp?: true
+    availabilityWeightBp?: true
+    qualityWeightBp?: true
+    commercialWeightBp?: true
+    updatedById?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type FieldMatchingSettingAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FieldMatchingSetting to aggregate.
+     */
+    where?: FieldMatchingSettingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldMatchingSettings to fetch.
+     */
+    orderBy?: FieldMatchingSettingOrderByWithRelationInput | FieldMatchingSettingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: FieldMatchingSettingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldMatchingSettings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldMatchingSettings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned FieldMatchingSettings
+    **/
+    _count?: true | FieldMatchingSettingCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: FieldMatchingSettingAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: FieldMatchingSettingSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: FieldMatchingSettingMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: FieldMatchingSettingMaxAggregateInputType
+  }
+
+  export type GetFieldMatchingSettingAggregateType<T extends FieldMatchingSettingAggregateArgs> = {
+        [P in keyof T & keyof AggregateFieldMatchingSetting]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateFieldMatchingSetting[P]>
+      : GetScalarType<T[P], AggregateFieldMatchingSetting[P]>
+  }
+
+
+
+
+  export type FieldMatchingSettingGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FieldMatchingSettingWhereInput
+    orderBy?: FieldMatchingSettingOrderByWithAggregationInput | FieldMatchingSettingOrderByWithAggregationInput[]
+    by: FieldMatchingSettingScalarFieldEnum[] | FieldMatchingSettingScalarFieldEnum
+    having?: FieldMatchingSettingScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: FieldMatchingSettingCountAggregateInputType | true
+    _avg?: FieldMatchingSettingAvgAggregateInputType
+    _sum?: FieldMatchingSettingSumAggregateInputType
+    _min?: FieldMatchingSettingMinAggregateInputType
+    _max?: FieldMatchingSettingMaxAggregateInputType
+  }
+
+  export type FieldMatchingSettingGroupByOutputType = {
+    id: string
+    skillWeightBp: number
+    geographicWeightBp: number
+    availabilityWeightBp: number
+    qualityWeightBp: number
+    commercialWeightBp: number
+    updatedById: string | null
+    updatedAt: Date
+    _count: FieldMatchingSettingCountAggregateOutputType | null
+    _avg: FieldMatchingSettingAvgAggregateOutputType | null
+    _sum: FieldMatchingSettingSumAggregateOutputType | null
+    _min: FieldMatchingSettingMinAggregateOutputType | null
+    _max: FieldMatchingSettingMaxAggregateOutputType | null
+  }
+
+  type GetFieldMatchingSettingGroupByPayload<T extends FieldMatchingSettingGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<FieldMatchingSettingGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof FieldMatchingSettingGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], FieldMatchingSettingGroupByOutputType[P]>
+            : GetScalarType<T[P], FieldMatchingSettingGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type FieldMatchingSettingSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    skillWeightBp?: boolean
+    geographicWeightBp?: boolean
+    availabilityWeightBp?: boolean
+    qualityWeightBp?: boolean
+    commercialWeightBp?: boolean
+    updatedById?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["fieldMatchingSetting"]>
+
+  export type FieldMatchingSettingSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    skillWeightBp?: boolean
+    geographicWeightBp?: boolean
+    availabilityWeightBp?: boolean
+    qualityWeightBp?: boolean
+    commercialWeightBp?: boolean
+    updatedById?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["fieldMatchingSetting"]>
+
+  export type FieldMatchingSettingSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    skillWeightBp?: boolean
+    geographicWeightBp?: boolean
+    availabilityWeightBp?: boolean
+    qualityWeightBp?: boolean
+    commercialWeightBp?: boolean
+    updatedById?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["fieldMatchingSetting"]>
+
+  export type FieldMatchingSettingSelectScalar = {
+    id?: boolean
+    skillWeightBp?: boolean
+    geographicWeightBp?: boolean
+    availabilityWeightBp?: boolean
+    qualityWeightBp?: boolean
+    commercialWeightBp?: boolean
+    updatedById?: boolean
+    updatedAt?: boolean
+  }
+
+  export type FieldMatchingSettingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "skillWeightBp" | "geographicWeightBp" | "availabilityWeightBp" | "qualityWeightBp" | "commercialWeightBp" | "updatedById" | "updatedAt", ExtArgs["result"]["fieldMatchingSetting"]>
+
+  export type $FieldMatchingSettingPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "FieldMatchingSetting"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      skillWeightBp: number
+      geographicWeightBp: number
+      availabilityWeightBp: number
+      qualityWeightBp: number
+      commercialWeightBp: number
+      updatedById: string | null
+      updatedAt: Date
+    }, ExtArgs["result"]["fieldMatchingSetting"]>
+    composites: {}
+  }
+
+  type FieldMatchingSettingGetPayload<S extends boolean | null | undefined | FieldMatchingSettingDefaultArgs> = $Result.GetResult<Prisma.$FieldMatchingSettingPayload, S>
+
+  type FieldMatchingSettingCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<FieldMatchingSettingFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: FieldMatchingSettingCountAggregateInputType | true
+    }
+
+  export interface FieldMatchingSettingDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['FieldMatchingSetting'], meta: { name: 'FieldMatchingSetting' } }
+    /**
+     * Find zero or one FieldMatchingSetting that matches the filter.
+     * @param {FieldMatchingSettingFindUniqueArgs} args - Arguments to find a FieldMatchingSetting
+     * @example
+     * // Get one FieldMatchingSetting
+     * const fieldMatchingSetting = await prisma.fieldMatchingSetting.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends FieldMatchingSettingFindUniqueArgs>(args: SelectSubset<T, FieldMatchingSettingFindUniqueArgs<ExtArgs>>): Prisma__FieldMatchingSettingClient<$Result.GetResult<Prisma.$FieldMatchingSettingPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one FieldMatchingSetting that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {FieldMatchingSettingFindUniqueOrThrowArgs} args - Arguments to find a FieldMatchingSetting
+     * @example
+     * // Get one FieldMatchingSetting
+     * const fieldMatchingSetting = await prisma.fieldMatchingSetting.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends FieldMatchingSettingFindUniqueOrThrowArgs>(args: SelectSubset<T, FieldMatchingSettingFindUniqueOrThrowArgs<ExtArgs>>): Prisma__FieldMatchingSettingClient<$Result.GetResult<Prisma.$FieldMatchingSettingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FieldMatchingSetting that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldMatchingSettingFindFirstArgs} args - Arguments to find a FieldMatchingSetting
+     * @example
+     * // Get one FieldMatchingSetting
+     * const fieldMatchingSetting = await prisma.fieldMatchingSetting.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends FieldMatchingSettingFindFirstArgs>(args?: SelectSubset<T, FieldMatchingSettingFindFirstArgs<ExtArgs>>): Prisma__FieldMatchingSettingClient<$Result.GetResult<Prisma.$FieldMatchingSettingPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FieldMatchingSetting that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldMatchingSettingFindFirstOrThrowArgs} args - Arguments to find a FieldMatchingSetting
+     * @example
+     * // Get one FieldMatchingSetting
+     * const fieldMatchingSetting = await prisma.fieldMatchingSetting.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends FieldMatchingSettingFindFirstOrThrowArgs>(args?: SelectSubset<T, FieldMatchingSettingFindFirstOrThrowArgs<ExtArgs>>): Prisma__FieldMatchingSettingClient<$Result.GetResult<Prisma.$FieldMatchingSettingPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more FieldMatchingSettings that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldMatchingSettingFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all FieldMatchingSettings
+     * const fieldMatchingSettings = await prisma.fieldMatchingSetting.findMany()
+     * 
+     * // Get first 10 FieldMatchingSettings
+     * const fieldMatchingSettings = await prisma.fieldMatchingSetting.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const fieldMatchingSettingWithIdOnly = await prisma.fieldMatchingSetting.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends FieldMatchingSettingFindManyArgs>(args?: SelectSubset<T, FieldMatchingSettingFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldMatchingSettingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a FieldMatchingSetting.
+     * @param {FieldMatchingSettingCreateArgs} args - Arguments to create a FieldMatchingSetting.
+     * @example
+     * // Create one FieldMatchingSetting
+     * const FieldMatchingSetting = await prisma.fieldMatchingSetting.create({
+     *   data: {
+     *     // ... data to create a FieldMatchingSetting
+     *   }
+     * })
+     * 
+     */
+    create<T extends FieldMatchingSettingCreateArgs>(args: SelectSubset<T, FieldMatchingSettingCreateArgs<ExtArgs>>): Prisma__FieldMatchingSettingClient<$Result.GetResult<Prisma.$FieldMatchingSettingPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many FieldMatchingSettings.
+     * @param {FieldMatchingSettingCreateManyArgs} args - Arguments to create many FieldMatchingSettings.
+     * @example
+     * // Create many FieldMatchingSettings
+     * const fieldMatchingSetting = await prisma.fieldMatchingSetting.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends FieldMatchingSettingCreateManyArgs>(args?: SelectSubset<T, FieldMatchingSettingCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many FieldMatchingSettings and returns the data saved in the database.
+     * @param {FieldMatchingSettingCreateManyAndReturnArgs} args - Arguments to create many FieldMatchingSettings.
+     * @example
+     * // Create many FieldMatchingSettings
+     * const fieldMatchingSetting = await prisma.fieldMatchingSetting.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many FieldMatchingSettings and only return the `id`
+     * const fieldMatchingSettingWithIdOnly = await prisma.fieldMatchingSetting.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends FieldMatchingSettingCreateManyAndReturnArgs>(args?: SelectSubset<T, FieldMatchingSettingCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldMatchingSettingPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a FieldMatchingSetting.
+     * @param {FieldMatchingSettingDeleteArgs} args - Arguments to delete one FieldMatchingSetting.
+     * @example
+     * // Delete one FieldMatchingSetting
+     * const FieldMatchingSetting = await prisma.fieldMatchingSetting.delete({
+     *   where: {
+     *     // ... filter to delete one FieldMatchingSetting
+     *   }
+     * })
+     * 
+     */
+    delete<T extends FieldMatchingSettingDeleteArgs>(args: SelectSubset<T, FieldMatchingSettingDeleteArgs<ExtArgs>>): Prisma__FieldMatchingSettingClient<$Result.GetResult<Prisma.$FieldMatchingSettingPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one FieldMatchingSetting.
+     * @param {FieldMatchingSettingUpdateArgs} args - Arguments to update one FieldMatchingSetting.
+     * @example
+     * // Update one FieldMatchingSetting
+     * const fieldMatchingSetting = await prisma.fieldMatchingSetting.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends FieldMatchingSettingUpdateArgs>(args: SelectSubset<T, FieldMatchingSettingUpdateArgs<ExtArgs>>): Prisma__FieldMatchingSettingClient<$Result.GetResult<Prisma.$FieldMatchingSettingPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more FieldMatchingSettings.
+     * @param {FieldMatchingSettingDeleteManyArgs} args - Arguments to filter FieldMatchingSettings to delete.
+     * @example
+     * // Delete a few FieldMatchingSettings
+     * const { count } = await prisma.fieldMatchingSetting.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends FieldMatchingSettingDeleteManyArgs>(args?: SelectSubset<T, FieldMatchingSettingDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FieldMatchingSettings.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldMatchingSettingUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many FieldMatchingSettings
+     * const fieldMatchingSetting = await prisma.fieldMatchingSetting.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends FieldMatchingSettingUpdateManyArgs>(args: SelectSubset<T, FieldMatchingSettingUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FieldMatchingSettings and returns the data updated in the database.
+     * @param {FieldMatchingSettingUpdateManyAndReturnArgs} args - Arguments to update many FieldMatchingSettings.
+     * @example
+     * // Update many FieldMatchingSettings
+     * const fieldMatchingSetting = await prisma.fieldMatchingSetting.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more FieldMatchingSettings and only return the `id`
+     * const fieldMatchingSettingWithIdOnly = await prisma.fieldMatchingSetting.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends FieldMatchingSettingUpdateManyAndReturnArgs>(args: SelectSubset<T, FieldMatchingSettingUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldMatchingSettingPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one FieldMatchingSetting.
+     * @param {FieldMatchingSettingUpsertArgs} args - Arguments to update or create a FieldMatchingSetting.
+     * @example
+     * // Update or create a FieldMatchingSetting
+     * const fieldMatchingSetting = await prisma.fieldMatchingSetting.upsert({
+     *   create: {
+     *     // ... data to create a FieldMatchingSetting
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the FieldMatchingSetting we want to update
+     *   }
+     * })
+     */
+    upsert<T extends FieldMatchingSettingUpsertArgs>(args: SelectSubset<T, FieldMatchingSettingUpsertArgs<ExtArgs>>): Prisma__FieldMatchingSettingClient<$Result.GetResult<Prisma.$FieldMatchingSettingPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of FieldMatchingSettings.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldMatchingSettingCountArgs} args - Arguments to filter FieldMatchingSettings to count.
+     * @example
+     * // Count the number of FieldMatchingSettings
+     * const count = await prisma.fieldMatchingSetting.count({
+     *   where: {
+     *     // ... the filter for the FieldMatchingSettings we want to count
+     *   }
+     * })
+    **/
+    count<T extends FieldMatchingSettingCountArgs>(
+      args?: Subset<T, FieldMatchingSettingCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], FieldMatchingSettingCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a FieldMatchingSetting.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldMatchingSettingAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends FieldMatchingSettingAggregateArgs>(args: Subset<T, FieldMatchingSettingAggregateArgs>): Prisma.PrismaPromise<GetFieldMatchingSettingAggregateType<T>>
+
+    /**
+     * Group by FieldMatchingSetting.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldMatchingSettingGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends FieldMatchingSettingGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: FieldMatchingSettingGroupByArgs['orderBy'] }
+        : { orderBy?: FieldMatchingSettingGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, FieldMatchingSettingGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetFieldMatchingSettingGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the FieldMatchingSetting model
+   */
+  readonly fields: FieldMatchingSettingFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for FieldMatchingSetting.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__FieldMatchingSettingClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the FieldMatchingSetting model
+   */
+  interface FieldMatchingSettingFieldRefs {
+    readonly id: FieldRef<"FieldMatchingSetting", 'String'>
+    readonly skillWeightBp: FieldRef<"FieldMatchingSetting", 'Int'>
+    readonly geographicWeightBp: FieldRef<"FieldMatchingSetting", 'Int'>
+    readonly availabilityWeightBp: FieldRef<"FieldMatchingSetting", 'Int'>
+    readonly qualityWeightBp: FieldRef<"FieldMatchingSetting", 'Int'>
+    readonly commercialWeightBp: FieldRef<"FieldMatchingSetting", 'Int'>
+    readonly updatedById: FieldRef<"FieldMatchingSetting", 'String'>
+    readonly updatedAt: FieldRef<"FieldMatchingSetting", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * FieldMatchingSetting findUnique
+   */
+  export type FieldMatchingSettingFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldMatchingSetting
+     */
+    select?: FieldMatchingSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldMatchingSetting
+     */
+    omit?: FieldMatchingSettingOmit<ExtArgs> | null
+    /**
+     * Filter, which FieldMatchingSetting to fetch.
+     */
+    where: FieldMatchingSettingWhereUniqueInput
+  }
+
+  /**
+   * FieldMatchingSetting findUniqueOrThrow
+   */
+  export type FieldMatchingSettingFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldMatchingSetting
+     */
+    select?: FieldMatchingSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldMatchingSetting
+     */
+    omit?: FieldMatchingSettingOmit<ExtArgs> | null
+    /**
+     * Filter, which FieldMatchingSetting to fetch.
+     */
+    where: FieldMatchingSettingWhereUniqueInput
+  }
+
+  /**
+   * FieldMatchingSetting findFirst
+   */
+  export type FieldMatchingSettingFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldMatchingSetting
+     */
+    select?: FieldMatchingSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldMatchingSetting
+     */
+    omit?: FieldMatchingSettingOmit<ExtArgs> | null
+    /**
+     * Filter, which FieldMatchingSetting to fetch.
+     */
+    where?: FieldMatchingSettingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldMatchingSettings to fetch.
+     */
+    orderBy?: FieldMatchingSettingOrderByWithRelationInput | FieldMatchingSettingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FieldMatchingSettings.
+     */
+    cursor?: FieldMatchingSettingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldMatchingSettings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldMatchingSettings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FieldMatchingSettings.
+     */
+    distinct?: FieldMatchingSettingScalarFieldEnum | FieldMatchingSettingScalarFieldEnum[]
+  }
+
+  /**
+   * FieldMatchingSetting findFirstOrThrow
+   */
+  export type FieldMatchingSettingFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldMatchingSetting
+     */
+    select?: FieldMatchingSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldMatchingSetting
+     */
+    omit?: FieldMatchingSettingOmit<ExtArgs> | null
+    /**
+     * Filter, which FieldMatchingSetting to fetch.
+     */
+    where?: FieldMatchingSettingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldMatchingSettings to fetch.
+     */
+    orderBy?: FieldMatchingSettingOrderByWithRelationInput | FieldMatchingSettingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FieldMatchingSettings.
+     */
+    cursor?: FieldMatchingSettingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldMatchingSettings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldMatchingSettings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FieldMatchingSettings.
+     */
+    distinct?: FieldMatchingSettingScalarFieldEnum | FieldMatchingSettingScalarFieldEnum[]
+  }
+
+  /**
+   * FieldMatchingSetting findMany
+   */
+  export type FieldMatchingSettingFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldMatchingSetting
+     */
+    select?: FieldMatchingSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldMatchingSetting
+     */
+    omit?: FieldMatchingSettingOmit<ExtArgs> | null
+    /**
+     * Filter, which FieldMatchingSettings to fetch.
+     */
+    where?: FieldMatchingSettingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldMatchingSettings to fetch.
+     */
+    orderBy?: FieldMatchingSettingOrderByWithRelationInput | FieldMatchingSettingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing FieldMatchingSettings.
+     */
+    cursor?: FieldMatchingSettingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldMatchingSettings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldMatchingSettings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FieldMatchingSettings.
+     */
+    distinct?: FieldMatchingSettingScalarFieldEnum | FieldMatchingSettingScalarFieldEnum[]
+  }
+
+  /**
+   * FieldMatchingSetting create
+   */
+  export type FieldMatchingSettingCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldMatchingSetting
+     */
+    select?: FieldMatchingSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldMatchingSetting
+     */
+    omit?: FieldMatchingSettingOmit<ExtArgs> | null
+    /**
+     * The data needed to create a FieldMatchingSetting.
+     */
+    data?: XOR<FieldMatchingSettingCreateInput, FieldMatchingSettingUncheckedCreateInput>
+  }
+
+  /**
+   * FieldMatchingSetting createMany
+   */
+  export type FieldMatchingSettingCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many FieldMatchingSettings.
+     */
+    data: FieldMatchingSettingCreateManyInput | FieldMatchingSettingCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * FieldMatchingSetting createManyAndReturn
+   */
+  export type FieldMatchingSettingCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldMatchingSetting
+     */
+    select?: FieldMatchingSettingSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldMatchingSetting
+     */
+    omit?: FieldMatchingSettingOmit<ExtArgs> | null
+    /**
+     * The data used to create many FieldMatchingSettings.
+     */
+    data: FieldMatchingSettingCreateManyInput | FieldMatchingSettingCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * FieldMatchingSetting update
+   */
+  export type FieldMatchingSettingUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldMatchingSetting
+     */
+    select?: FieldMatchingSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldMatchingSetting
+     */
+    omit?: FieldMatchingSettingOmit<ExtArgs> | null
+    /**
+     * The data needed to update a FieldMatchingSetting.
+     */
+    data: XOR<FieldMatchingSettingUpdateInput, FieldMatchingSettingUncheckedUpdateInput>
+    /**
+     * Choose, which FieldMatchingSetting to update.
+     */
+    where: FieldMatchingSettingWhereUniqueInput
+  }
+
+  /**
+   * FieldMatchingSetting updateMany
+   */
+  export type FieldMatchingSettingUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update FieldMatchingSettings.
+     */
+    data: XOR<FieldMatchingSettingUpdateManyMutationInput, FieldMatchingSettingUncheckedUpdateManyInput>
+    /**
+     * Filter which FieldMatchingSettings to update
+     */
+    where?: FieldMatchingSettingWhereInput
+    /**
+     * Limit how many FieldMatchingSettings to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * FieldMatchingSetting updateManyAndReturn
+   */
+  export type FieldMatchingSettingUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldMatchingSetting
+     */
+    select?: FieldMatchingSettingSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldMatchingSetting
+     */
+    omit?: FieldMatchingSettingOmit<ExtArgs> | null
+    /**
+     * The data used to update FieldMatchingSettings.
+     */
+    data: XOR<FieldMatchingSettingUpdateManyMutationInput, FieldMatchingSettingUncheckedUpdateManyInput>
+    /**
+     * Filter which FieldMatchingSettings to update
+     */
+    where?: FieldMatchingSettingWhereInput
+    /**
+     * Limit how many FieldMatchingSettings to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * FieldMatchingSetting upsert
+   */
+  export type FieldMatchingSettingUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldMatchingSetting
+     */
+    select?: FieldMatchingSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldMatchingSetting
+     */
+    omit?: FieldMatchingSettingOmit<ExtArgs> | null
+    /**
+     * The filter to search for the FieldMatchingSetting to update in case it exists.
+     */
+    where: FieldMatchingSettingWhereUniqueInput
+    /**
+     * In case the FieldMatchingSetting found by the `where` argument doesn't exist, create a new FieldMatchingSetting with this data.
+     */
+    create: XOR<FieldMatchingSettingCreateInput, FieldMatchingSettingUncheckedCreateInput>
+    /**
+     * In case the FieldMatchingSetting was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<FieldMatchingSettingUpdateInput, FieldMatchingSettingUncheckedUpdateInput>
+  }
+
+  /**
+   * FieldMatchingSetting delete
+   */
+  export type FieldMatchingSettingDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldMatchingSetting
+     */
+    select?: FieldMatchingSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldMatchingSetting
+     */
+    omit?: FieldMatchingSettingOmit<ExtArgs> | null
+    /**
+     * Filter which FieldMatchingSetting to delete.
+     */
+    where: FieldMatchingSettingWhereUniqueInput
+  }
+
+  /**
+   * FieldMatchingSetting deleteMany
+   */
+  export type FieldMatchingSettingDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FieldMatchingSettings to delete
+     */
+    where?: FieldMatchingSettingWhereInput
+    /**
+     * Limit how many FieldMatchingSettings to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * FieldMatchingSetting without action
+   */
+  export type FieldMatchingSettingDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldMatchingSetting
+     */
+    select?: FieldMatchingSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldMatchingSetting
+     */
+    omit?: FieldMatchingSettingOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model FieldSlaPolicy
+   */
+
+  export type AggregateFieldSlaPolicy = {
+    _count: FieldSlaPolicyCountAggregateOutputType | null
+    _avg: FieldSlaPolicyAvgAggregateOutputType | null
+    _sum: FieldSlaPolicySumAggregateOutputType | null
+    _min: FieldSlaPolicyMinAggregateOutputType | null
+    _max: FieldSlaPolicyMaxAggregateOutputType | null
+  }
+
+  export type FieldSlaPolicyAvgAggregateOutputType = {
+    acknowledgeMinutes: number | null
+    acceptMinutes: number | null
+    arriveMinutes: number | null
+    restoreMinutes: number | null
+    resolveMinutes: number | null
+    escalationMinutes: number | null
+  }
+
+  export type FieldSlaPolicySumAggregateOutputType = {
+    acknowledgeMinutes: number | null
+    acceptMinutes: number | null
+    arriveMinutes: number | null
+    restoreMinutes: number | null
+    resolveMinutes: number | null
+    escalationMinutes: number | null
+  }
+
+  export type FieldSlaPolicyMinAggregateOutputType = {
+    id: string | null
+    name: string | null
+    serviceLevel: string | null
+    partnerOrganisationId: string | null
+    serviceCategory: string | null
+    country: string | null
+    timeZone: string | null
+    startTime: string | null
+    endTime: string | null
+    acknowledgeMinutes: number | null
+    acceptMinutes: number | null
+    arriveMinutes: number | null
+    restoreMinutes: number | null
+    resolveMinutes: number | null
+    escalationMinutes: number | null
+    active: boolean | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type FieldSlaPolicyMaxAggregateOutputType = {
+    id: string | null
+    name: string | null
+    serviceLevel: string | null
+    partnerOrganisationId: string | null
+    serviceCategory: string | null
+    country: string | null
+    timeZone: string | null
+    startTime: string | null
+    endTime: string | null
+    acknowledgeMinutes: number | null
+    acceptMinutes: number | null
+    arriveMinutes: number | null
+    restoreMinutes: number | null
+    resolveMinutes: number | null
+    escalationMinutes: number | null
+    active: boolean | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type FieldSlaPolicyCountAggregateOutputType = {
+    id: number
+    name: number
+    serviceLevel: number
+    partnerOrganisationId: number
+    serviceCategory: number
+    country: number
+    timeZone: number
+    workingDays: number
+    startTime: number
+    endTime: number
+    holidays: number
+    acknowledgeMinutes: number
+    acceptMinutes: number
+    arriveMinutes: number
+    restoreMinutes: number
+    resolveMinutes: number
+    escalationMinutes: number
+    active: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type FieldSlaPolicyAvgAggregateInputType = {
+    acknowledgeMinutes?: true
+    acceptMinutes?: true
+    arriveMinutes?: true
+    restoreMinutes?: true
+    resolveMinutes?: true
+    escalationMinutes?: true
+  }
+
+  export type FieldSlaPolicySumAggregateInputType = {
+    acknowledgeMinutes?: true
+    acceptMinutes?: true
+    arriveMinutes?: true
+    restoreMinutes?: true
+    resolveMinutes?: true
+    escalationMinutes?: true
+  }
+
+  export type FieldSlaPolicyMinAggregateInputType = {
+    id?: true
+    name?: true
+    serviceLevel?: true
+    partnerOrganisationId?: true
+    serviceCategory?: true
+    country?: true
+    timeZone?: true
+    startTime?: true
+    endTime?: true
+    acknowledgeMinutes?: true
+    acceptMinutes?: true
+    arriveMinutes?: true
+    restoreMinutes?: true
+    resolveMinutes?: true
+    escalationMinutes?: true
+    active?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type FieldSlaPolicyMaxAggregateInputType = {
+    id?: true
+    name?: true
+    serviceLevel?: true
+    partnerOrganisationId?: true
+    serviceCategory?: true
+    country?: true
+    timeZone?: true
+    startTime?: true
+    endTime?: true
+    acknowledgeMinutes?: true
+    acceptMinutes?: true
+    arriveMinutes?: true
+    restoreMinutes?: true
+    resolveMinutes?: true
+    escalationMinutes?: true
+    active?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type FieldSlaPolicyCountAggregateInputType = {
+    id?: true
+    name?: true
+    serviceLevel?: true
+    partnerOrganisationId?: true
+    serviceCategory?: true
+    country?: true
+    timeZone?: true
+    workingDays?: true
+    startTime?: true
+    endTime?: true
+    holidays?: true
+    acknowledgeMinutes?: true
+    acceptMinutes?: true
+    arriveMinutes?: true
+    restoreMinutes?: true
+    resolveMinutes?: true
+    escalationMinutes?: true
+    active?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type FieldSlaPolicyAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FieldSlaPolicy to aggregate.
+     */
+    where?: FieldSlaPolicyWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldSlaPolicies to fetch.
+     */
+    orderBy?: FieldSlaPolicyOrderByWithRelationInput | FieldSlaPolicyOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: FieldSlaPolicyWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldSlaPolicies from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldSlaPolicies.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned FieldSlaPolicies
+    **/
+    _count?: true | FieldSlaPolicyCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: FieldSlaPolicyAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: FieldSlaPolicySumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: FieldSlaPolicyMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: FieldSlaPolicyMaxAggregateInputType
+  }
+
+  export type GetFieldSlaPolicyAggregateType<T extends FieldSlaPolicyAggregateArgs> = {
+        [P in keyof T & keyof AggregateFieldSlaPolicy]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateFieldSlaPolicy[P]>
+      : GetScalarType<T[P], AggregateFieldSlaPolicy[P]>
+  }
+
+
+
+
+  export type FieldSlaPolicyGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FieldSlaPolicyWhereInput
+    orderBy?: FieldSlaPolicyOrderByWithAggregationInput | FieldSlaPolicyOrderByWithAggregationInput[]
+    by: FieldSlaPolicyScalarFieldEnum[] | FieldSlaPolicyScalarFieldEnum
+    having?: FieldSlaPolicyScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: FieldSlaPolicyCountAggregateInputType | true
+    _avg?: FieldSlaPolicyAvgAggregateInputType
+    _sum?: FieldSlaPolicySumAggregateInputType
+    _min?: FieldSlaPolicyMinAggregateInputType
+    _max?: FieldSlaPolicyMaxAggregateInputType
+  }
+
+  export type FieldSlaPolicyGroupByOutputType = {
+    id: string
+    name: string
+    serviceLevel: string | null
+    partnerOrganisationId: string | null
+    serviceCategory: string | null
+    country: string
+    timeZone: string
+    workingDays: string[]
+    startTime: string
+    endTime: string
+    holidays: string[]
+    acknowledgeMinutes: number
+    acceptMinutes: number
+    arriveMinutes: number
+    restoreMinutes: number
+    resolveMinutes: number
+    escalationMinutes: number
+    active: boolean
+    createdAt: Date
+    updatedAt: Date
+    _count: FieldSlaPolicyCountAggregateOutputType | null
+    _avg: FieldSlaPolicyAvgAggregateOutputType | null
+    _sum: FieldSlaPolicySumAggregateOutputType | null
+    _min: FieldSlaPolicyMinAggregateOutputType | null
+    _max: FieldSlaPolicyMaxAggregateOutputType | null
+  }
+
+  type GetFieldSlaPolicyGroupByPayload<T extends FieldSlaPolicyGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<FieldSlaPolicyGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof FieldSlaPolicyGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], FieldSlaPolicyGroupByOutputType[P]>
+            : GetScalarType<T[P], FieldSlaPolicyGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type FieldSlaPolicySelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    serviceLevel?: boolean
+    partnerOrganisationId?: boolean
+    serviceCategory?: boolean
+    country?: boolean
+    timeZone?: boolean
+    workingDays?: boolean
+    startTime?: boolean
+    endTime?: boolean
+    holidays?: boolean
+    acknowledgeMinutes?: boolean
+    acceptMinutes?: boolean
+    arriveMinutes?: boolean
+    restoreMinutes?: boolean
+    resolveMinutes?: boolean
+    escalationMinutes?: boolean
+    active?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    Organisation?: boolean | FieldSlaPolicy$OrganisationArgs<ExtArgs>
+    Job?: boolean | FieldSlaPolicy$JobArgs<ExtArgs>
+    _count?: boolean | FieldSlaPolicyCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["fieldSlaPolicy"]>
+
+  export type FieldSlaPolicySelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    serviceLevel?: boolean
+    partnerOrganisationId?: boolean
+    serviceCategory?: boolean
+    country?: boolean
+    timeZone?: boolean
+    workingDays?: boolean
+    startTime?: boolean
+    endTime?: boolean
+    holidays?: boolean
+    acknowledgeMinutes?: boolean
+    acceptMinutes?: boolean
+    arriveMinutes?: boolean
+    restoreMinutes?: boolean
+    resolveMinutes?: boolean
+    escalationMinutes?: boolean
+    active?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    Organisation?: boolean | FieldSlaPolicy$OrganisationArgs<ExtArgs>
+  }, ExtArgs["result"]["fieldSlaPolicy"]>
+
+  export type FieldSlaPolicySelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    name?: boolean
+    serviceLevel?: boolean
+    partnerOrganisationId?: boolean
+    serviceCategory?: boolean
+    country?: boolean
+    timeZone?: boolean
+    workingDays?: boolean
+    startTime?: boolean
+    endTime?: boolean
+    holidays?: boolean
+    acknowledgeMinutes?: boolean
+    acceptMinutes?: boolean
+    arriveMinutes?: boolean
+    restoreMinutes?: boolean
+    resolveMinutes?: boolean
+    escalationMinutes?: boolean
+    active?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    Organisation?: boolean | FieldSlaPolicy$OrganisationArgs<ExtArgs>
+  }, ExtArgs["result"]["fieldSlaPolicy"]>
+
+  export type FieldSlaPolicySelectScalar = {
+    id?: boolean
+    name?: boolean
+    serviceLevel?: boolean
+    partnerOrganisationId?: boolean
+    serviceCategory?: boolean
+    country?: boolean
+    timeZone?: boolean
+    workingDays?: boolean
+    startTime?: boolean
+    endTime?: boolean
+    holidays?: boolean
+    acknowledgeMinutes?: boolean
+    acceptMinutes?: boolean
+    arriveMinutes?: boolean
+    restoreMinutes?: boolean
+    resolveMinutes?: boolean
+    escalationMinutes?: boolean
+    active?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type FieldSlaPolicyOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "serviceLevel" | "partnerOrganisationId" | "serviceCategory" | "country" | "timeZone" | "workingDays" | "startTime" | "endTime" | "holidays" | "acknowledgeMinutes" | "acceptMinutes" | "arriveMinutes" | "restoreMinutes" | "resolveMinutes" | "escalationMinutes" | "active" | "createdAt" | "updatedAt", ExtArgs["result"]["fieldSlaPolicy"]>
+  export type FieldSlaPolicyInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Organisation?: boolean | FieldSlaPolicy$OrganisationArgs<ExtArgs>
+    Job?: boolean | FieldSlaPolicy$JobArgs<ExtArgs>
+    _count?: boolean | FieldSlaPolicyCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type FieldSlaPolicyIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Organisation?: boolean | FieldSlaPolicy$OrganisationArgs<ExtArgs>
+  }
+  export type FieldSlaPolicyIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Organisation?: boolean | FieldSlaPolicy$OrganisationArgs<ExtArgs>
+  }
+
+  export type $FieldSlaPolicyPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "FieldSlaPolicy"
+    objects: {
+      Organisation: Prisma.$PartnerOrganisationPayload<ExtArgs> | null
+      Job: Prisma.$FieldJobSlaPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      name: string
+      serviceLevel: string | null
+      partnerOrganisationId: string | null
+      serviceCategory: string | null
+      country: string
+      timeZone: string
+      workingDays: string[]
+      startTime: string
+      endTime: string
+      holidays: string[]
+      acknowledgeMinutes: number
+      acceptMinutes: number
+      arriveMinutes: number
+      restoreMinutes: number
+      resolveMinutes: number
+      escalationMinutes: number
+      active: boolean
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["fieldSlaPolicy"]>
+    composites: {}
+  }
+
+  type FieldSlaPolicyGetPayload<S extends boolean | null | undefined | FieldSlaPolicyDefaultArgs> = $Result.GetResult<Prisma.$FieldSlaPolicyPayload, S>
+
+  type FieldSlaPolicyCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<FieldSlaPolicyFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: FieldSlaPolicyCountAggregateInputType | true
+    }
+
+  export interface FieldSlaPolicyDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['FieldSlaPolicy'], meta: { name: 'FieldSlaPolicy' } }
+    /**
+     * Find zero or one FieldSlaPolicy that matches the filter.
+     * @param {FieldSlaPolicyFindUniqueArgs} args - Arguments to find a FieldSlaPolicy
+     * @example
+     * // Get one FieldSlaPolicy
+     * const fieldSlaPolicy = await prisma.fieldSlaPolicy.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends FieldSlaPolicyFindUniqueArgs>(args: SelectSubset<T, FieldSlaPolicyFindUniqueArgs<ExtArgs>>): Prisma__FieldSlaPolicyClient<$Result.GetResult<Prisma.$FieldSlaPolicyPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one FieldSlaPolicy that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {FieldSlaPolicyFindUniqueOrThrowArgs} args - Arguments to find a FieldSlaPolicy
+     * @example
+     * // Get one FieldSlaPolicy
+     * const fieldSlaPolicy = await prisma.fieldSlaPolicy.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends FieldSlaPolicyFindUniqueOrThrowArgs>(args: SelectSubset<T, FieldSlaPolicyFindUniqueOrThrowArgs<ExtArgs>>): Prisma__FieldSlaPolicyClient<$Result.GetResult<Prisma.$FieldSlaPolicyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FieldSlaPolicy that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldSlaPolicyFindFirstArgs} args - Arguments to find a FieldSlaPolicy
+     * @example
+     * // Get one FieldSlaPolicy
+     * const fieldSlaPolicy = await prisma.fieldSlaPolicy.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends FieldSlaPolicyFindFirstArgs>(args?: SelectSubset<T, FieldSlaPolicyFindFirstArgs<ExtArgs>>): Prisma__FieldSlaPolicyClient<$Result.GetResult<Prisma.$FieldSlaPolicyPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FieldSlaPolicy that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldSlaPolicyFindFirstOrThrowArgs} args - Arguments to find a FieldSlaPolicy
+     * @example
+     * // Get one FieldSlaPolicy
+     * const fieldSlaPolicy = await prisma.fieldSlaPolicy.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends FieldSlaPolicyFindFirstOrThrowArgs>(args?: SelectSubset<T, FieldSlaPolicyFindFirstOrThrowArgs<ExtArgs>>): Prisma__FieldSlaPolicyClient<$Result.GetResult<Prisma.$FieldSlaPolicyPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more FieldSlaPolicies that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldSlaPolicyFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all FieldSlaPolicies
+     * const fieldSlaPolicies = await prisma.fieldSlaPolicy.findMany()
+     * 
+     * // Get first 10 FieldSlaPolicies
+     * const fieldSlaPolicies = await prisma.fieldSlaPolicy.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const fieldSlaPolicyWithIdOnly = await prisma.fieldSlaPolicy.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends FieldSlaPolicyFindManyArgs>(args?: SelectSubset<T, FieldSlaPolicyFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldSlaPolicyPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a FieldSlaPolicy.
+     * @param {FieldSlaPolicyCreateArgs} args - Arguments to create a FieldSlaPolicy.
+     * @example
+     * // Create one FieldSlaPolicy
+     * const FieldSlaPolicy = await prisma.fieldSlaPolicy.create({
+     *   data: {
+     *     // ... data to create a FieldSlaPolicy
+     *   }
+     * })
+     * 
+     */
+    create<T extends FieldSlaPolicyCreateArgs>(args: SelectSubset<T, FieldSlaPolicyCreateArgs<ExtArgs>>): Prisma__FieldSlaPolicyClient<$Result.GetResult<Prisma.$FieldSlaPolicyPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many FieldSlaPolicies.
+     * @param {FieldSlaPolicyCreateManyArgs} args - Arguments to create many FieldSlaPolicies.
+     * @example
+     * // Create many FieldSlaPolicies
+     * const fieldSlaPolicy = await prisma.fieldSlaPolicy.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends FieldSlaPolicyCreateManyArgs>(args?: SelectSubset<T, FieldSlaPolicyCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many FieldSlaPolicies and returns the data saved in the database.
+     * @param {FieldSlaPolicyCreateManyAndReturnArgs} args - Arguments to create many FieldSlaPolicies.
+     * @example
+     * // Create many FieldSlaPolicies
+     * const fieldSlaPolicy = await prisma.fieldSlaPolicy.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many FieldSlaPolicies and only return the `id`
+     * const fieldSlaPolicyWithIdOnly = await prisma.fieldSlaPolicy.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends FieldSlaPolicyCreateManyAndReturnArgs>(args?: SelectSubset<T, FieldSlaPolicyCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldSlaPolicyPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a FieldSlaPolicy.
+     * @param {FieldSlaPolicyDeleteArgs} args - Arguments to delete one FieldSlaPolicy.
+     * @example
+     * // Delete one FieldSlaPolicy
+     * const FieldSlaPolicy = await prisma.fieldSlaPolicy.delete({
+     *   where: {
+     *     // ... filter to delete one FieldSlaPolicy
+     *   }
+     * })
+     * 
+     */
+    delete<T extends FieldSlaPolicyDeleteArgs>(args: SelectSubset<T, FieldSlaPolicyDeleteArgs<ExtArgs>>): Prisma__FieldSlaPolicyClient<$Result.GetResult<Prisma.$FieldSlaPolicyPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one FieldSlaPolicy.
+     * @param {FieldSlaPolicyUpdateArgs} args - Arguments to update one FieldSlaPolicy.
+     * @example
+     * // Update one FieldSlaPolicy
+     * const fieldSlaPolicy = await prisma.fieldSlaPolicy.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends FieldSlaPolicyUpdateArgs>(args: SelectSubset<T, FieldSlaPolicyUpdateArgs<ExtArgs>>): Prisma__FieldSlaPolicyClient<$Result.GetResult<Prisma.$FieldSlaPolicyPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more FieldSlaPolicies.
+     * @param {FieldSlaPolicyDeleteManyArgs} args - Arguments to filter FieldSlaPolicies to delete.
+     * @example
+     * // Delete a few FieldSlaPolicies
+     * const { count } = await prisma.fieldSlaPolicy.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends FieldSlaPolicyDeleteManyArgs>(args?: SelectSubset<T, FieldSlaPolicyDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FieldSlaPolicies.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldSlaPolicyUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many FieldSlaPolicies
+     * const fieldSlaPolicy = await prisma.fieldSlaPolicy.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends FieldSlaPolicyUpdateManyArgs>(args: SelectSubset<T, FieldSlaPolicyUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FieldSlaPolicies and returns the data updated in the database.
+     * @param {FieldSlaPolicyUpdateManyAndReturnArgs} args - Arguments to update many FieldSlaPolicies.
+     * @example
+     * // Update many FieldSlaPolicies
+     * const fieldSlaPolicy = await prisma.fieldSlaPolicy.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more FieldSlaPolicies and only return the `id`
+     * const fieldSlaPolicyWithIdOnly = await prisma.fieldSlaPolicy.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends FieldSlaPolicyUpdateManyAndReturnArgs>(args: SelectSubset<T, FieldSlaPolicyUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldSlaPolicyPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one FieldSlaPolicy.
+     * @param {FieldSlaPolicyUpsertArgs} args - Arguments to update or create a FieldSlaPolicy.
+     * @example
+     * // Update or create a FieldSlaPolicy
+     * const fieldSlaPolicy = await prisma.fieldSlaPolicy.upsert({
+     *   create: {
+     *     // ... data to create a FieldSlaPolicy
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the FieldSlaPolicy we want to update
+     *   }
+     * })
+     */
+    upsert<T extends FieldSlaPolicyUpsertArgs>(args: SelectSubset<T, FieldSlaPolicyUpsertArgs<ExtArgs>>): Prisma__FieldSlaPolicyClient<$Result.GetResult<Prisma.$FieldSlaPolicyPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of FieldSlaPolicies.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldSlaPolicyCountArgs} args - Arguments to filter FieldSlaPolicies to count.
+     * @example
+     * // Count the number of FieldSlaPolicies
+     * const count = await prisma.fieldSlaPolicy.count({
+     *   where: {
+     *     // ... the filter for the FieldSlaPolicies we want to count
+     *   }
+     * })
+    **/
+    count<T extends FieldSlaPolicyCountArgs>(
+      args?: Subset<T, FieldSlaPolicyCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], FieldSlaPolicyCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a FieldSlaPolicy.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldSlaPolicyAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends FieldSlaPolicyAggregateArgs>(args: Subset<T, FieldSlaPolicyAggregateArgs>): Prisma.PrismaPromise<GetFieldSlaPolicyAggregateType<T>>
+
+    /**
+     * Group by FieldSlaPolicy.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldSlaPolicyGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends FieldSlaPolicyGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: FieldSlaPolicyGroupByArgs['orderBy'] }
+        : { orderBy?: FieldSlaPolicyGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, FieldSlaPolicyGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetFieldSlaPolicyGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the FieldSlaPolicy model
+   */
+  readonly fields: FieldSlaPolicyFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for FieldSlaPolicy.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__FieldSlaPolicyClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    Organisation<T extends FieldSlaPolicy$OrganisationArgs<ExtArgs> = {}>(args?: Subset<T, FieldSlaPolicy$OrganisationArgs<ExtArgs>>): Prisma__PartnerOrganisationClient<$Result.GetResult<Prisma.$PartnerOrganisationPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    Job<T extends FieldSlaPolicy$JobArgs<ExtArgs> = {}>(args?: Subset<T, FieldSlaPolicy$JobArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobSlaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the FieldSlaPolicy model
+   */
+  interface FieldSlaPolicyFieldRefs {
+    readonly id: FieldRef<"FieldSlaPolicy", 'String'>
+    readonly name: FieldRef<"FieldSlaPolicy", 'String'>
+    readonly serviceLevel: FieldRef<"FieldSlaPolicy", 'String'>
+    readonly partnerOrganisationId: FieldRef<"FieldSlaPolicy", 'String'>
+    readonly serviceCategory: FieldRef<"FieldSlaPolicy", 'String'>
+    readonly country: FieldRef<"FieldSlaPolicy", 'String'>
+    readonly timeZone: FieldRef<"FieldSlaPolicy", 'String'>
+    readonly workingDays: FieldRef<"FieldSlaPolicy", 'String[]'>
+    readonly startTime: FieldRef<"FieldSlaPolicy", 'String'>
+    readonly endTime: FieldRef<"FieldSlaPolicy", 'String'>
+    readonly holidays: FieldRef<"FieldSlaPolicy", 'String[]'>
+    readonly acknowledgeMinutes: FieldRef<"FieldSlaPolicy", 'Int'>
+    readonly acceptMinutes: FieldRef<"FieldSlaPolicy", 'Int'>
+    readonly arriveMinutes: FieldRef<"FieldSlaPolicy", 'Int'>
+    readonly restoreMinutes: FieldRef<"FieldSlaPolicy", 'Int'>
+    readonly resolveMinutes: FieldRef<"FieldSlaPolicy", 'Int'>
+    readonly escalationMinutes: FieldRef<"FieldSlaPolicy", 'Int'>
+    readonly active: FieldRef<"FieldSlaPolicy", 'Boolean'>
+    readonly createdAt: FieldRef<"FieldSlaPolicy", 'DateTime'>
+    readonly updatedAt: FieldRef<"FieldSlaPolicy", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * FieldSlaPolicy findUnique
+   */
+  export type FieldSlaPolicyFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldSlaPolicy
+     */
+    select?: FieldSlaPolicySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldSlaPolicy
+     */
+    omit?: FieldSlaPolicyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldSlaPolicyInclude<ExtArgs> | null
+    /**
+     * Filter, which FieldSlaPolicy to fetch.
+     */
+    where: FieldSlaPolicyWhereUniqueInput
+  }
+
+  /**
+   * FieldSlaPolicy findUniqueOrThrow
+   */
+  export type FieldSlaPolicyFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldSlaPolicy
+     */
+    select?: FieldSlaPolicySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldSlaPolicy
+     */
+    omit?: FieldSlaPolicyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldSlaPolicyInclude<ExtArgs> | null
+    /**
+     * Filter, which FieldSlaPolicy to fetch.
+     */
+    where: FieldSlaPolicyWhereUniqueInput
+  }
+
+  /**
+   * FieldSlaPolicy findFirst
+   */
+  export type FieldSlaPolicyFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldSlaPolicy
+     */
+    select?: FieldSlaPolicySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldSlaPolicy
+     */
+    omit?: FieldSlaPolicyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldSlaPolicyInclude<ExtArgs> | null
+    /**
+     * Filter, which FieldSlaPolicy to fetch.
+     */
+    where?: FieldSlaPolicyWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldSlaPolicies to fetch.
+     */
+    orderBy?: FieldSlaPolicyOrderByWithRelationInput | FieldSlaPolicyOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FieldSlaPolicies.
+     */
+    cursor?: FieldSlaPolicyWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldSlaPolicies from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldSlaPolicies.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FieldSlaPolicies.
+     */
+    distinct?: FieldSlaPolicyScalarFieldEnum | FieldSlaPolicyScalarFieldEnum[]
+  }
+
+  /**
+   * FieldSlaPolicy findFirstOrThrow
+   */
+  export type FieldSlaPolicyFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldSlaPolicy
+     */
+    select?: FieldSlaPolicySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldSlaPolicy
+     */
+    omit?: FieldSlaPolicyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldSlaPolicyInclude<ExtArgs> | null
+    /**
+     * Filter, which FieldSlaPolicy to fetch.
+     */
+    where?: FieldSlaPolicyWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldSlaPolicies to fetch.
+     */
+    orderBy?: FieldSlaPolicyOrderByWithRelationInput | FieldSlaPolicyOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FieldSlaPolicies.
+     */
+    cursor?: FieldSlaPolicyWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldSlaPolicies from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldSlaPolicies.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FieldSlaPolicies.
+     */
+    distinct?: FieldSlaPolicyScalarFieldEnum | FieldSlaPolicyScalarFieldEnum[]
+  }
+
+  /**
+   * FieldSlaPolicy findMany
+   */
+  export type FieldSlaPolicyFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldSlaPolicy
+     */
+    select?: FieldSlaPolicySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldSlaPolicy
+     */
+    omit?: FieldSlaPolicyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldSlaPolicyInclude<ExtArgs> | null
+    /**
+     * Filter, which FieldSlaPolicies to fetch.
+     */
+    where?: FieldSlaPolicyWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldSlaPolicies to fetch.
+     */
+    orderBy?: FieldSlaPolicyOrderByWithRelationInput | FieldSlaPolicyOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing FieldSlaPolicies.
+     */
+    cursor?: FieldSlaPolicyWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldSlaPolicies from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldSlaPolicies.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FieldSlaPolicies.
+     */
+    distinct?: FieldSlaPolicyScalarFieldEnum | FieldSlaPolicyScalarFieldEnum[]
+  }
+
+  /**
+   * FieldSlaPolicy create
+   */
+  export type FieldSlaPolicyCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldSlaPolicy
+     */
+    select?: FieldSlaPolicySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldSlaPolicy
+     */
+    omit?: FieldSlaPolicyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldSlaPolicyInclude<ExtArgs> | null
+    /**
+     * The data needed to create a FieldSlaPolicy.
+     */
+    data: XOR<FieldSlaPolicyCreateInput, FieldSlaPolicyUncheckedCreateInput>
+  }
+
+  /**
+   * FieldSlaPolicy createMany
+   */
+  export type FieldSlaPolicyCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many FieldSlaPolicies.
+     */
+    data: FieldSlaPolicyCreateManyInput | FieldSlaPolicyCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * FieldSlaPolicy createManyAndReturn
+   */
+  export type FieldSlaPolicyCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldSlaPolicy
+     */
+    select?: FieldSlaPolicySelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldSlaPolicy
+     */
+    omit?: FieldSlaPolicyOmit<ExtArgs> | null
+    /**
+     * The data used to create many FieldSlaPolicies.
+     */
+    data: FieldSlaPolicyCreateManyInput | FieldSlaPolicyCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldSlaPolicyIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * FieldSlaPolicy update
+   */
+  export type FieldSlaPolicyUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldSlaPolicy
+     */
+    select?: FieldSlaPolicySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldSlaPolicy
+     */
+    omit?: FieldSlaPolicyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldSlaPolicyInclude<ExtArgs> | null
+    /**
+     * The data needed to update a FieldSlaPolicy.
+     */
+    data: XOR<FieldSlaPolicyUpdateInput, FieldSlaPolicyUncheckedUpdateInput>
+    /**
+     * Choose, which FieldSlaPolicy to update.
+     */
+    where: FieldSlaPolicyWhereUniqueInput
+  }
+
+  /**
+   * FieldSlaPolicy updateMany
+   */
+  export type FieldSlaPolicyUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update FieldSlaPolicies.
+     */
+    data: XOR<FieldSlaPolicyUpdateManyMutationInput, FieldSlaPolicyUncheckedUpdateManyInput>
+    /**
+     * Filter which FieldSlaPolicies to update
+     */
+    where?: FieldSlaPolicyWhereInput
+    /**
+     * Limit how many FieldSlaPolicies to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * FieldSlaPolicy updateManyAndReturn
+   */
+  export type FieldSlaPolicyUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldSlaPolicy
+     */
+    select?: FieldSlaPolicySelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldSlaPolicy
+     */
+    omit?: FieldSlaPolicyOmit<ExtArgs> | null
+    /**
+     * The data used to update FieldSlaPolicies.
+     */
+    data: XOR<FieldSlaPolicyUpdateManyMutationInput, FieldSlaPolicyUncheckedUpdateManyInput>
+    /**
+     * Filter which FieldSlaPolicies to update
+     */
+    where?: FieldSlaPolicyWhereInput
+    /**
+     * Limit how many FieldSlaPolicies to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldSlaPolicyIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * FieldSlaPolicy upsert
+   */
+  export type FieldSlaPolicyUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldSlaPolicy
+     */
+    select?: FieldSlaPolicySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldSlaPolicy
+     */
+    omit?: FieldSlaPolicyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldSlaPolicyInclude<ExtArgs> | null
+    /**
+     * The filter to search for the FieldSlaPolicy to update in case it exists.
+     */
+    where: FieldSlaPolicyWhereUniqueInput
+    /**
+     * In case the FieldSlaPolicy found by the `where` argument doesn't exist, create a new FieldSlaPolicy with this data.
+     */
+    create: XOR<FieldSlaPolicyCreateInput, FieldSlaPolicyUncheckedCreateInput>
+    /**
+     * In case the FieldSlaPolicy was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<FieldSlaPolicyUpdateInput, FieldSlaPolicyUncheckedUpdateInput>
+  }
+
+  /**
+   * FieldSlaPolicy delete
+   */
+  export type FieldSlaPolicyDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldSlaPolicy
+     */
+    select?: FieldSlaPolicySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldSlaPolicy
+     */
+    omit?: FieldSlaPolicyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldSlaPolicyInclude<ExtArgs> | null
+    /**
+     * Filter which FieldSlaPolicy to delete.
+     */
+    where: FieldSlaPolicyWhereUniqueInput
+  }
+
+  /**
+   * FieldSlaPolicy deleteMany
+   */
+  export type FieldSlaPolicyDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FieldSlaPolicies to delete
+     */
+    where?: FieldSlaPolicyWhereInput
+    /**
+     * Limit how many FieldSlaPolicies to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * FieldSlaPolicy.Organisation
+   */
+  export type FieldSlaPolicy$OrganisationArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the PartnerOrganisation
+     */
+    select?: PartnerOrganisationSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the PartnerOrganisation
+     */
+    omit?: PartnerOrganisationOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: PartnerOrganisationInclude<ExtArgs> | null
+    where?: PartnerOrganisationWhereInput
+  }
+
+  /**
+   * FieldSlaPolicy.Job
+   */
+  export type FieldSlaPolicy$JobArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobSla
+     */
+    select?: FieldJobSlaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobSla
+     */
+    omit?: FieldJobSlaOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobSlaInclude<ExtArgs> | null
+    where?: FieldJobSlaWhereInput
+    orderBy?: FieldJobSlaOrderByWithRelationInput | FieldJobSlaOrderByWithRelationInput[]
+    cursor?: FieldJobSlaWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: FieldJobSlaScalarFieldEnum | FieldJobSlaScalarFieldEnum[]
+  }
+
+  /**
+   * FieldSlaPolicy without action
+   */
+  export type FieldSlaPolicyDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldSlaPolicy
+     */
+    select?: FieldSlaPolicySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldSlaPolicy
+     */
+    omit?: FieldSlaPolicyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldSlaPolicyInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model FieldJobSla
+   */
+
+  export type AggregateFieldJobSla = {
+    _count: FieldJobSlaCountAggregateOutputType | null
+    _avg: FieldJobSlaAvgAggregateOutputType | null
+    _sum: FieldJobSlaSumAggregateOutputType | null
+    _min: FieldJobSlaMinAggregateOutputType | null
+    _max: FieldJobSlaMaxAggregateOutputType | null
+  }
+
+  export type FieldJobSlaAvgAggregateOutputType = {
+    acknowledgeMinutes: number | null
+    acceptMinutes: number | null
+    arriveMinutes: number | null
+    restoreMinutes: number | null
+    resolveMinutes: number | null
+    escalationMinutes: number | null
+  }
+
+  export type FieldJobSlaSumAggregateOutputType = {
+    acknowledgeMinutes: number | null
+    acceptMinutes: number | null
+    arriveMinutes: number | null
+    restoreMinutes: number | null
+    resolveMinutes: number | null
+    escalationMinutes: number | null
+  }
+
+  export type FieldJobSlaMinAggregateOutputType = {
+    id: string | null
+    jobId: string | null
+    policyId: string | null
+    policyName: string | null
+    timeZone: string | null
+    startTime: string | null
+    endTime: string | null
+    acknowledgeMinutes: number | null
+    acceptMinutes: number | null
+    arriveMinutes: number | null
+    restoreMinutes: number | null
+    resolveMinutes: number | null
+    escalationMinutes: number | null
+    acknowledgeDueAt: Date | null
+    acceptDueAt: Date | null
+    arriveDueAt: Date | null
+    restoreDueAt: Date | null
+    resolveDueAt: Date | null
+    pausedAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type FieldJobSlaMaxAggregateOutputType = {
+    id: string | null
+    jobId: string | null
+    policyId: string | null
+    policyName: string | null
+    timeZone: string | null
+    startTime: string | null
+    endTime: string | null
+    acknowledgeMinutes: number | null
+    acceptMinutes: number | null
+    arriveMinutes: number | null
+    restoreMinutes: number | null
+    resolveMinutes: number | null
+    escalationMinutes: number | null
+    acknowledgeDueAt: Date | null
+    acceptDueAt: Date | null
+    arriveDueAt: Date | null
+    restoreDueAt: Date | null
+    resolveDueAt: Date | null
+    pausedAt: Date | null
+    createdAt: Date | null
+  }
+
+  export type FieldJobSlaCountAggregateOutputType = {
+    id: number
+    jobId: number
+    policyId: number
+    policyName: number
+    timeZone: number
+    workingDays: number
+    startTime: number
+    endTime: number
+    holidays: number
+    acknowledgeMinutes: number
+    acceptMinutes: number
+    arriveMinutes: number
+    restoreMinutes: number
+    resolveMinutes: number
+    escalationMinutes: number
+    acknowledgeDueAt: number
+    acceptDueAt: number
+    arriveDueAt: number
+    restoreDueAt: number
+    resolveDueAt: number
+    pausedAt: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type FieldJobSlaAvgAggregateInputType = {
+    acknowledgeMinutes?: true
+    acceptMinutes?: true
+    arriveMinutes?: true
+    restoreMinutes?: true
+    resolveMinutes?: true
+    escalationMinutes?: true
+  }
+
+  export type FieldJobSlaSumAggregateInputType = {
+    acknowledgeMinutes?: true
+    acceptMinutes?: true
+    arriveMinutes?: true
+    restoreMinutes?: true
+    resolveMinutes?: true
+    escalationMinutes?: true
+  }
+
+  export type FieldJobSlaMinAggregateInputType = {
+    id?: true
+    jobId?: true
+    policyId?: true
+    policyName?: true
+    timeZone?: true
+    startTime?: true
+    endTime?: true
+    acknowledgeMinutes?: true
+    acceptMinutes?: true
+    arriveMinutes?: true
+    restoreMinutes?: true
+    resolveMinutes?: true
+    escalationMinutes?: true
+    acknowledgeDueAt?: true
+    acceptDueAt?: true
+    arriveDueAt?: true
+    restoreDueAt?: true
+    resolveDueAt?: true
+    pausedAt?: true
+    createdAt?: true
+  }
+
+  export type FieldJobSlaMaxAggregateInputType = {
+    id?: true
+    jobId?: true
+    policyId?: true
+    policyName?: true
+    timeZone?: true
+    startTime?: true
+    endTime?: true
+    acknowledgeMinutes?: true
+    acceptMinutes?: true
+    arriveMinutes?: true
+    restoreMinutes?: true
+    resolveMinutes?: true
+    escalationMinutes?: true
+    acknowledgeDueAt?: true
+    acceptDueAt?: true
+    arriveDueAt?: true
+    restoreDueAt?: true
+    resolveDueAt?: true
+    pausedAt?: true
+    createdAt?: true
+  }
+
+  export type FieldJobSlaCountAggregateInputType = {
+    id?: true
+    jobId?: true
+    policyId?: true
+    policyName?: true
+    timeZone?: true
+    workingDays?: true
+    startTime?: true
+    endTime?: true
+    holidays?: true
+    acknowledgeMinutes?: true
+    acceptMinutes?: true
+    arriveMinutes?: true
+    restoreMinutes?: true
+    resolveMinutes?: true
+    escalationMinutes?: true
+    acknowledgeDueAt?: true
+    acceptDueAt?: true
+    arriveDueAt?: true
+    restoreDueAt?: true
+    resolveDueAt?: true
+    pausedAt?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type FieldJobSlaAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FieldJobSla to aggregate.
+     */
+    where?: FieldJobSlaWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldJobSlas to fetch.
+     */
+    orderBy?: FieldJobSlaOrderByWithRelationInput | FieldJobSlaOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: FieldJobSlaWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldJobSlas from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldJobSlas.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned FieldJobSlas
+    **/
+    _count?: true | FieldJobSlaCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: FieldJobSlaAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: FieldJobSlaSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: FieldJobSlaMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: FieldJobSlaMaxAggregateInputType
+  }
+
+  export type GetFieldJobSlaAggregateType<T extends FieldJobSlaAggregateArgs> = {
+        [P in keyof T & keyof AggregateFieldJobSla]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateFieldJobSla[P]>
+      : GetScalarType<T[P], AggregateFieldJobSla[P]>
+  }
+
+
+
+
+  export type FieldJobSlaGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FieldJobSlaWhereInput
+    orderBy?: FieldJobSlaOrderByWithAggregationInput | FieldJobSlaOrderByWithAggregationInput[]
+    by: FieldJobSlaScalarFieldEnum[] | FieldJobSlaScalarFieldEnum
+    having?: FieldJobSlaScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: FieldJobSlaCountAggregateInputType | true
+    _avg?: FieldJobSlaAvgAggregateInputType
+    _sum?: FieldJobSlaSumAggregateInputType
+    _min?: FieldJobSlaMinAggregateInputType
+    _max?: FieldJobSlaMaxAggregateInputType
+  }
+
+  export type FieldJobSlaGroupByOutputType = {
+    id: string
+    jobId: string
+    policyId: string | null
+    policyName: string
+    timeZone: string
+    workingDays: string[]
+    startTime: string
+    endTime: string
+    holidays: string[]
+    acknowledgeMinutes: number
+    acceptMinutes: number
+    arriveMinutes: number
+    restoreMinutes: number
+    resolveMinutes: number
+    escalationMinutes: number
+    acknowledgeDueAt: Date
+    acceptDueAt: Date
+    arriveDueAt: Date
+    restoreDueAt: Date
+    resolveDueAt: Date
+    pausedAt: Date | null
+    createdAt: Date
+    _count: FieldJobSlaCountAggregateOutputType | null
+    _avg: FieldJobSlaAvgAggregateOutputType | null
+    _sum: FieldJobSlaSumAggregateOutputType | null
+    _min: FieldJobSlaMinAggregateOutputType | null
+    _max: FieldJobSlaMaxAggregateOutputType | null
+  }
+
+  type GetFieldJobSlaGroupByPayload<T extends FieldJobSlaGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<FieldJobSlaGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof FieldJobSlaGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], FieldJobSlaGroupByOutputType[P]>
+            : GetScalarType<T[P], FieldJobSlaGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type FieldJobSlaSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    jobId?: boolean
+    policyId?: boolean
+    policyName?: boolean
+    timeZone?: boolean
+    workingDays?: boolean
+    startTime?: boolean
+    endTime?: boolean
+    holidays?: boolean
+    acknowledgeMinutes?: boolean
+    acceptMinutes?: boolean
+    arriveMinutes?: boolean
+    restoreMinutes?: boolean
+    resolveMinutes?: boolean
+    escalationMinutes?: boolean
+    acknowledgeDueAt?: boolean
+    acceptDueAt?: boolean
+    arriveDueAt?: boolean
+    restoreDueAt?: boolean
+    resolveDueAt?: boolean
+    pausedAt?: boolean
+    createdAt?: boolean
+    Policy?: boolean | FieldJobSla$PolicyArgs<ExtArgs>
+    Job?: boolean | FieldJobDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["fieldJobSla"]>
+
+  export type FieldJobSlaSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    jobId?: boolean
+    policyId?: boolean
+    policyName?: boolean
+    timeZone?: boolean
+    workingDays?: boolean
+    startTime?: boolean
+    endTime?: boolean
+    holidays?: boolean
+    acknowledgeMinutes?: boolean
+    acceptMinutes?: boolean
+    arriveMinutes?: boolean
+    restoreMinutes?: boolean
+    resolveMinutes?: boolean
+    escalationMinutes?: boolean
+    acknowledgeDueAt?: boolean
+    acceptDueAt?: boolean
+    arriveDueAt?: boolean
+    restoreDueAt?: boolean
+    resolveDueAt?: boolean
+    pausedAt?: boolean
+    createdAt?: boolean
+    Policy?: boolean | FieldJobSla$PolicyArgs<ExtArgs>
+    Job?: boolean | FieldJobDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["fieldJobSla"]>
+
+  export type FieldJobSlaSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    jobId?: boolean
+    policyId?: boolean
+    policyName?: boolean
+    timeZone?: boolean
+    workingDays?: boolean
+    startTime?: boolean
+    endTime?: boolean
+    holidays?: boolean
+    acknowledgeMinutes?: boolean
+    acceptMinutes?: boolean
+    arriveMinutes?: boolean
+    restoreMinutes?: boolean
+    resolveMinutes?: boolean
+    escalationMinutes?: boolean
+    acknowledgeDueAt?: boolean
+    acceptDueAt?: boolean
+    arriveDueAt?: boolean
+    restoreDueAt?: boolean
+    resolveDueAt?: boolean
+    pausedAt?: boolean
+    createdAt?: boolean
+    Policy?: boolean | FieldJobSla$PolicyArgs<ExtArgs>
+    Job?: boolean | FieldJobDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["fieldJobSla"]>
+
+  export type FieldJobSlaSelectScalar = {
+    id?: boolean
+    jobId?: boolean
+    policyId?: boolean
+    policyName?: boolean
+    timeZone?: boolean
+    workingDays?: boolean
+    startTime?: boolean
+    endTime?: boolean
+    holidays?: boolean
+    acknowledgeMinutes?: boolean
+    acceptMinutes?: boolean
+    arriveMinutes?: boolean
+    restoreMinutes?: boolean
+    resolveMinutes?: boolean
+    escalationMinutes?: boolean
+    acknowledgeDueAt?: boolean
+    acceptDueAt?: boolean
+    arriveDueAt?: boolean
+    restoreDueAt?: boolean
+    resolveDueAt?: boolean
+    pausedAt?: boolean
+    createdAt?: boolean
+  }
+
+  export type FieldJobSlaOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "jobId" | "policyId" | "policyName" | "timeZone" | "workingDays" | "startTime" | "endTime" | "holidays" | "acknowledgeMinutes" | "acceptMinutes" | "arriveMinutes" | "restoreMinutes" | "resolveMinutes" | "escalationMinutes" | "acknowledgeDueAt" | "acceptDueAt" | "arriveDueAt" | "restoreDueAt" | "resolveDueAt" | "pausedAt" | "createdAt", ExtArgs["result"]["fieldJobSla"]>
+  export type FieldJobSlaInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Policy?: boolean | FieldJobSla$PolicyArgs<ExtArgs>
+    Job?: boolean | FieldJobDefaultArgs<ExtArgs>
+  }
+  export type FieldJobSlaIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Policy?: boolean | FieldJobSla$PolicyArgs<ExtArgs>
+    Job?: boolean | FieldJobDefaultArgs<ExtArgs>
+  }
+  export type FieldJobSlaIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Policy?: boolean | FieldJobSla$PolicyArgs<ExtArgs>
+    Job?: boolean | FieldJobDefaultArgs<ExtArgs>
+  }
+
+  export type $FieldJobSlaPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "FieldJobSla"
+    objects: {
+      Policy: Prisma.$FieldSlaPolicyPayload<ExtArgs> | null
+      Job: Prisma.$FieldJobPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      jobId: string
+      policyId: string | null
+      policyName: string
+      timeZone: string
+      workingDays: string[]
+      startTime: string
+      endTime: string
+      holidays: string[]
+      acknowledgeMinutes: number
+      acceptMinutes: number
+      arriveMinutes: number
+      restoreMinutes: number
+      resolveMinutes: number
+      escalationMinutes: number
+      acknowledgeDueAt: Date
+      acceptDueAt: Date
+      arriveDueAt: Date
+      restoreDueAt: Date
+      resolveDueAt: Date
+      /**
+       * Set while a job is on hold; resuming shifts the outstanding deadlines by the pause.
+       */
+      pausedAt: Date | null
+      createdAt: Date
+    }, ExtArgs["result"]["fieldJobSla"]>
+    composites: {}
+  }
+
+  type FieldJobSlaGetPayload<S extends boolean | null | undefined | FieldJobSlaDefaultArgs> = $Result.GetResult<Prisma.$FieldJobSlaPayload, S>
+
+  type FieldJobSlaCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<FieldJobSlaFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: FieldJobSlaCountAggregateInputType | true
+    }
+
+  export interface FieldJobSlaDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['FieldJobSla'], meta: { name: 'FieldJobSla' } }
+    /**
+     * Find zero or one FieldJobSla that matches the filter.
+     * @param {FieldJobSlaFindUniqueArgs} args - Arguments to find a FieldJobSla
+     * @example
+     * // Get one FieldJobSla
+     * const fieldJobSla = await prisma.fieldJobSla.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends FieldJobSlaFindUniqueArgs>(args: SelectSubset<T, FieldJobSlaFindUniqueArgs<ExtArgs>>): Prisma__FieldJobSlaClient<$Result.GetResult<Prisma.$FieldJobSlaPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one FieldJobSla that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {FieldJobSlaFindUniqueOrThrowArgs} args - Arguments to find a FieldJobSla
+     * @example
+     * // Get one FieldJobSla
+     * const fieldJobSla = await prisma.fieldJobSla.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends FieldJobSlaFindUniqueOrThrowArgs>(args: SelectSubset<T, FieldJobSlaFindUniqueOrThrowArgs<ExtArgs>>): Prisma__FieldJobSlaClient<$Result.GetResult<Prisma.$FieldJobSlaPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FieldJobSla that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldJobSlaFindFirstArgs} args - Arguments to find a FieldJobSla
+     * @example
+     * // Get one FieldJobSla
+     * const fieldJobSla = await prisma.fieldJobSla.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends FieldJobSlaFindFirstArgs>(args?: SelectSubset<T, FieldJobSlaFindFirstArgs<ExtArgs>>): Prisma__FieldJobSlaClient<$Result.GetResult<Prisma.$FieldJobSlaPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FieldJobSla that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldJobSlaFindFirstOrThrowArgs} args - Arguments to find a FieldJobSla
+     * @example
+     * // Get one FieldJobSla
+     * const fieldJobSla = await prisma.fieldJobSla.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends FieldJobSlaFindFirstOrThrowArgs>(args?: SelectSubset<T, FieldJobSlaFindFirstOrThrowArgs<ExtArgs>>): Prisma__FieldJobSlaClient<$Result.GetResult<Prisma.$FieldJobSlaPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more FieldJobSlas that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldJobSlaFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all FieldJobSlas
+     * const fieldJobSlas = await prisma.fieldJobSla.findMany()
+     * 
+     * // Get first 10 FieldJobSlas
+     * const fieldJobSlas = await prisma.fieldJobSla.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const fieldJobSlaWithIdOnly = await prisma.fieldJobSla.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends FieldJobSlaFindManyArgs>(args?: SelectSubset<T, FieldJobSlaFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobSlaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a FieldJobSla.
+     * @param {FieldJobSlaCreateArgs} args - Arguments to create a FieldJobSla.
+     * @example
+     * // Create one FieldJobSla
+     * const FieldJobSla = await prisma.fieldJobSla.create({
+     *   data: {
+     *     // ... data to create a FieldJobSla
+     *   }
+     * })
+     * 
+     */
+    create<T extends FieldJobSlaCreateArgs>(args: SelectSubset<T, FieldJobSlaCreateArgs<ExtArgs>>): Prisma__FieldJobSlaClient<$Result.GetResult<Prisma.$FieldJobSlaPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many FieldJobSlas.
+     * @param {FieldJobSlaCreateManyArgs} args - Arguments to create many FieldJobSlas.
+     * @example
+     * // Create many FieldJobSlas
+     * const fieldJobSla = await prisma.fieldJobSla.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends FieldJobSlaCreateManyArgs>(args?: SelectSubset<T, FieldJobSlaCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many FieldJobSlas and returns the data saved in the database.
+     * @param {FieldJobSlaCreateManyAndReturnArgs} args - Arguments to create many FieldJobSlas.
+     * @example
+     * // Create many FieldJobSlas
+     * const fieldJobSla = await prisma.fieldJobSla.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many FieldJobSlas and only return the `id`
+     * const fieldJobSlaWithIdOnly = await prisma.fieldJobSla.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends FieldJobSlaCreateManyAndReturnArgs>(args?: SelectSubset<T, FieldJobSlaCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobSlaPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a FieldJobSla.
+     * @param {FieldJobSlaDeleteArgs} args - Arguments to delete one FieldJobSla.
+     * @example
+     * // Delete one FieldJobSla
+     * const FieldJobSla = await prisma.fieldJobSla.delete({
+     *   where: {
+     *     // ... filter to delete one FieldJobSla
+     *   }
+     * })
+     * 
+     */
+    delete<T extends FieldJobSlaDeleteArgs>(args: SelectSubset<T, FieldJobSlaDeleteArgs<ExtArgs>>): Prisma__FieldJobSlaClient<$Result.GetResult<Prisma.$FieldJobSlaPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one FieldJobSla.
+     * @param {FieldJobSlaUpdateArgs} args - Arguments to update one FieldJobSla.
+     * @example
+     * // Update one FieldJobSla
+     * const fieldJobSla = await prisma.fieldJobSla.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends FieldJobSlaUpdateArgs>(args: SelectSubset<T, FieldJobSlaUpdateArgs<ExtArgs>>): Prisma__FieldJobSlaClient<$Result.GetResult<Prisma.$FieldJobSlaPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more FieldJobSlas.
+     * @param {FieldJobSlaDeleteManyArgs} args - Arguments to filter FieldJobSlas to delete.
+     * @example
+     * // Delete a few FieldJobSlas
+     * const { count } = await prisma.fieldJobSla.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends FieldJobSlaDeleteManyArgs>(args?: SelectSubset<T, FieldJobSlaDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FieldJobSlas.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldJobSlaUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many FieldJobSlas
+     * const fieldJobSla = await prisma.fieldJobSla.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends FieldJobSlaUpdateManyArgs>(args: SelectSubset<T, FieldJobSlaUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FieldJobSlas and returns the data updated in the database.
+     * @param {FieldJobSlaUpdateManyAndReturnArgs} args - Arguments to update many FieldJobSlas.
+     * @example
+     * // Update many FieldJobSlas
+     * const fieldJobSla = await prisma.fieldJobSla.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more FieldJobSlas and only return the `id`
+     * const fieldJobSlaWithIdOnly = await prisma.fieldJobSla.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends FieldJobSlaUpdateManyAndReturnArgs>(args: SelectSubset<T, FieldJobSlaUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobSlaPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one FieldJobSla.
+     * @param {FieldJobSlaUpsertArgs} args - Arguments to update or create a FieldJobSla.
+     * @example
+     * // Update or create a FieldJobSla
+     * const fieldJobSla = await prisma.fieldJobSla.upsert({
+     *   create: {
+     *     // ... data to create a FieldJobSla
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the FieldJobSla we want to update
+     *   }
+     * })
+     */
+    upsert<T extends FieldJobSlaUpsertArgs>(args: SelectSubset<T, FieldJobSlaUpsertArgs<ExtArgs>>): Prisma__FieldJobSlaClient<$Result.GetResult<Prisma.$FieldJobSlaPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of FieldJobSlas.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldJobSlaCountArgs} args - Arguments to filter FieldJobSlas to count.
+     * @example
+     * // Count the number of FieldJobSlas
+     * const count = await prisma.fieldJobSla.count({
+     *   where: {
+     *     // ... the filter for the FieldJobSlas we want to count
+     *   }
+     * })
+    **/
+    count<T extends FieldJobSlaCountArgs>(
+      args?: Subset<T, FieldJobSlaCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], FieldJobSlaCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a FieldJobSla.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldJobSlaAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends FieldJobSlaAggregateArgs>(args: Subset<T, FieldJobSlaAggregateArgs>): Prisma.PrismaPromise<GetFieldJobSlaAggregateType<T>>
+
+    /**
+     * Group by FieldJobSla.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldJobSlaGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends FieldJobSlaGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: FieldJobSlaGroupByArgs['orderBy'] }
+        : { orderBy?: FieldJobSlaGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, FieldJobSlaGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetFieldJobSlaGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the FieldJobSla model
+   */
+  readonly fields: FieldJobSlaFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for FieldJobSla.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__FieldJobSlaClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    Policy<T extends FieldJobSla$PolicyArgs<ExtArgs> = {}>(args?: Subset<T, FieldJobSla$PolicyArgs<ExtArgs>>): Prisma__FieldSlaPolicyClient<$Result.GetResult<Prisma.$FieldSlaPolicyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    Job<T extends FieldJobDefaultArgs<ExtArgs> = {}>(args?: Subset<T, FieldJobDefaultArgs<ExtArgs>>): Prisma__FieldJobClient<$Result.GetResult<Prisma.$FieldJobPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the FieldJobSla model
+   */
+  interface FieldJobSlaFieldRefs {
+    readonly id: FieldRef<"FieldJobSla", 'String'>
+    readonly jobId: FieldRef<"FieldJobSla", 'String'>
+    readonly policyId: FieldRef<"FieldJobSla", 'String'>
+    readonly policyName: FieldRef<"FieldJobSla", 'String'>
+    readonly timeZone: FieldRef<"FieldJobSla", 'String'>
+    readonly workingDays: FieldRef<"FieldJobSla", 'String[]'>
+    readonly startTime: FieldRef<"FieldJobSla", 'String'>
+    readonly endTime: FieldRef<"FieldJobSla", 'String'>
+    readonly holidays: FieldRef<"FieldJobSla", 'String[]'>
+    readonly acknowledgeMinutes: FieldRef<"FieldJobSla", 'Int'>
+    readonly acceptMinutes: FieldRef<"FieldJobSla", 'Int'>
+    readonly arriveMinutes: FieldRef<"FieldJobSla", 'Int'>
+    readonly restoreMinutes: FieldRef<"FieldJobSla", 'Int'>
+    readonly resolveMinutes: FieldRef<"FieldJobSla", 'Int'>
+    readonly escalationMinutes: FieldRef<"FieldJobSla", 'Int'>
+    readonly acknowledgeDueAt: FieldRef<"FieldJobSla", 'DateTime'>
+    readonly acceptDueAt: FieldRef<"FieldJobSla", 'DateTime'>
+    readonly arriveDueAt: FieldRef<"FieldJobSla", 'DateTime'>
+    readonly restoreDueAt: FieldRef<"FieldJobSla", 'DateTime'>
+    readonly resolveDueAt: FieldRef<"FieldJobSla", 'DateTime'>
+    readonly pausedAt: FieldRef<"FieldJobSla", 'DateTime'>
+    readonly createdAt: FieldRef<"FieldJobSla", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * FieldJobSla findUnique
+   */
+  export type FieldJobSlaFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobSla
+     */
+    select?: FieldJobSlaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobSla
+     */
+    omit?: FieldJobSlaOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobSlaInclude<ExtArgs> | null
+    /**
+     * Filter, which FieldJobSla to fetch.
+     */
+    where: FieldJobSlaWhereUniqueInput
+  }
+
+  /**
+   * FieldJobSla findUniqueOrThrow
+   */
+  export type FieldJobSlaFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobSla
+     */
+    select?: FieldJobSlaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobSla
+     */
+    omit?: FieldJobSlaOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobSlaInclude<ExtArgs> | null
+    /**
+     * Filter, which FieldJobSla to fetch.
+     */
+    where: FieldJobSlaWhereUniqueInput
+  }
+
+  /**
+   * FieldJobSla findFirst
+   */
+  export type FieldJobSlaFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobSla
+     */
+    select?: FieldJobSlaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobSla
+     */
+    omit?: FieldJobSlaOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobSlaInclude<ExtArgs> | null
+    /**
+     * Filter, which FieldJobSla to fetch.
+     */
+    where?: FieldJobSlaWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldJobSlas to fetch.
+     */
+    orderBy?: FieldJobSlaOrderByWithRelationInput | FieldJobSlaOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FieldJobSlas.
+     */
+    cursor?: FieldJobSlaWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldJobSlas from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldJobSlas.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FieldJobSlas.
+     */
+    distinct?: FieldJobSlaScalarFieldEnum | FieldJobSlaScalarFieldEnum[]
+  }
+
+  /**
+   * FieldJobSla findFirstOrThrow
+   */
+  export type FieldJobSlaFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobSla
+     */
+    select?: FieldJobSlaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobSla
+     */
+    omit?: FieldJobSlaOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobSlaInclude<ExtArgs> | null
+    /**
+     * Filter, which FieldJobSla to fetch.
+     */
+    where?: FieldJobSlaWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldJobSlas to fetch.
+     */
+    orderBy?: FieldJobSlaOrderByWithRelationInput | FieldJobSlaOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FieldJobSlas.
+     */
+    cursor?: FieldJobSlaWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldJobSlas from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldJobSlas.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FieldJobSlas.
+     */
+    distinct?: FieldJobSlaScalarFieldEnum | FieldJobSlaScalarFieldEnum[]
+  }
+
+  /**
+   * FieldJobSla findMany
+   */
+  export type FieldJobSlaFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobSla
+     */
+    select?: FieldJobSlaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobSla
+     */
+    omit?: FieldJobSlaOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobSlaInclude<ExtArgs> | null
+    /**
+     * Filter, which FieldJobSlas to fetch.
+     */
+    where?: FieldJobSlaWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldJobSlas to fetch.
+     */
+    orderBy?: FieldJobSlaOrderByWithRelationInput | FieldJobSlaOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing FieldJobSlas.
+     */
+    cursor?: FieldJobSlaWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldJobSlas from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldJobSlas.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FieldJobSlas.
+     */
+    distinct?: FieldJobSlaScalarFieldEnum | FieldJobSlaScalarFieldEnum[]
+  }
+
+  /**
+   * FieldJobSla create
+   */
+  export type FieldJobSlaCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobSla
+     */
+    select?: FieldJobSlaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobSla
+     */
+    omit?: FieldJobSlaOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobSlaInclude<ExtArgs> | null
+    /**
+     * The data needed to create a FieldJobSla.
+     */
+    data: XOR<FieldJobSlaCreateInput, FieldJobSlaUncheckedCreateInput>
+  }
+
+  /**
+   * FieldJobSla createMany
+   */
+  export type FieldJobSlaCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many FieldJobSlas.
+     */
+    data: FieldJobSlaCreateManyInput | FieldJobSlaCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * FieldJobSla createManyAndReturn
+   */
+  export type FieldJobSlaCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobSla
+     */
+    select?: FieldJobSlaSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobSla
+     */
+    omit?: FieldJobSlaOmit<ExtArgs> | null
+    /**
+     * The data used to create many FieldJobSlas.
+     */
+    data: FieldJobSlaCreateManyInput | FieldJobSlaCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobSlaIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * FieldJobSla update
+   */
+  export type FieldJobSlaUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobSla
+     */
+    select?: FieldJobSlaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobSla
+     */
+    omit?: FieldJobSlaOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobSlaInclude<ExtArgs> | null
+    /**
+     * The data needed to update a FieldJobSla.
+     */
+    data: XOR<FieldJobSlaUpdateInput, FieldJobSlaUncheckedUpdateInput>
+    /**
+     * Choose, which FieldJobSla to update.
+     */
+    where: FieldJobSlaWhereUniqueInput
+  }
+
+  /**
+   * FieldJobSla updateMany
+   */
+  export type FieldJobSlaUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update FieldJobSlas.
+     */
+    data: XOR<FieldJobSlaUpdateManyMutationInput, FieldJobSlaUncheckedUpdateManyInput>
+    /**
+     * Filter which FieldJobSlas to update
+     */
+    where?: FieldJobSlaWhereInput
+    /**
+     * Limit how many FieldJobSlas to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * FieldJobSla updateManyAndReturn
+   */
+  export type FieldJobSlaUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobSla
+     */
+    select?: FieldJobSlaSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobSla
+     */
+    omit?: FieldJobSlaOmit<ExtArgs> | null
+    /**
+     * The data used to update FieldJobSlas.
+     */
+    data: XOR<FieldJobSlaUpdateManyMutationInput, FieldJobSlaUncheckedUpdateManyInput>
+    /**
+     * Filter which FieldJobSlas to update
+     */
+    where?: FieldJobSlaWhereInput
+    /**
+     * Limit how many FieldJobSlas to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobSlaIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * FieldJobSla upsert
+   */
+  export type FieldJobSlaUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobSla
+     */
+    select?: FieldJobSlaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobSla
+     */
+    omit?: FieldJobSlaOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobSlaInclude<ExtArgs> | null
+    /**
+     * The filter to search for the FieldJobSla to update in case it exists.
+     */
+    where: FieldJobSlaWhereUniqueInput
+    /**
+     * In case the FieldJobSla found by the `where` argument doesn't exist, create a new FieldJobSla with this data.
+     */
+    create: XOR<FieldJobSlaCreateInput, FieldJobSlaUncheckedCreateInput>
+    /**
+     * In case the FieldJobSla was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<FieldJobSlaUpdateInput, FieldJobSlaUncheckedUpdateInput>
+  }
+
+  /**
+   * FieldJobSla delete
+   */
+  export type FieldJobSlaDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobSla
+     */
+    select?: FieldJobSlaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobSla
+     */
+    omit?: FieldJobSlaOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobSlaInclude<ExtArgs> | null
+    /**
+     * Filter which FieldJobSla to delete.
+     */
+    where: FieldJobSlaWhereUniqueInput
+  }
+
+  /**
+   * FieldJobSla deleteMany
+   */
+  export type FieldJobSlaDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FieldJobSlas to delete
+     */
+    where?: FieldJobSlaWhereInput
+    /**
+     * Limit how many FieldJobSlas to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * FieldJobSla.Policy
+   */
+  export type FieldJobSla$PolicyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldSlaPolicy
+     */
+    select?: FieldSlaPolicySelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldSlaPolicy
+     */
+    omit?: FieldSlaPolicyOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldSlaPolicyInclude<ExtArgs> | null
+    where?: FieldSlaPolicyWhereInput
+  }
+
+  /**
+   * FieldJobSla without action
+   */
+  export type FieldJobSlaDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobSla
+     */
+    select?: FieldJobSlaSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobSla
+     */
+    omit?: FieldJobSlaOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobSlaInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -203883,6 +208050,74 @@ export namespace Prisma {
   };
 
   export type FieldCommercialSettingScalarFieldEnum = (typeof FieldCommercialSettingScalarFieldEnum)[keyof typeof FieldCommercialSettingScalarFieldEnum]
+
+
+  export const FieldMatchingSettingScalarFieldEnum: {
+    id: 'id',
+    skillWeightBp: 'skillWeightBp',
+    geographicWeightBp: 'geographicWeightBp',
+    availabilityWeightBp: 'availabilityWeightBp',
+    qualityWeightBp: 'qualityWeightBp',
+    commercialWeightBp: 'commercialWeightBp',
+    updatedById: 'updatedById',
+    updatedAt: 'updatedAt'
+  };
+
+  export type FieldMatchingSettingScalarFieldEnum = (typeof FieldMatchingSettingScalarFieldEnum)[keyof typeof FieldMatchingSettingScalarFieldEnum]
+
+
+  export const FieldSlaPolicyScalarFieldEnum: {
+    id: 'id',
+    name: 'name',
+    serviceLevel: 'serviceLevel',
+    partnerOrganisationId: 'partnerOrganisationId',
+    serviceCategory: 'serviceCategory',
+    country: 'country',
+    timeZone: 'timeZone',
+    workingDays: 'workingDays',
+    startTime: 'startTime',
+    endTime: 'endTime',
+    holidays: 'holidays',
+    acknowledgeMinutes: 'acknowledgeMinutes',
+    acceptMinutes: 'acceptMinutes',
+    arriveMinutes: 'arriveMinutes',
+    restoreMinutes: 'restoreMinutes',
+    resolveMinutes: 'resolveMinutes',
+    escalationMinutes: 'escalationMinutes',
+    active: 'active',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type FieldSlaPolicyScalarFieldEnum = (typeof FieldSlaPolicyScalarFieldEnum)[keyof typeof FieldSlaPolicyScalarFieldEnum]
+
+
+  export const FieldJobSlaScalarFieldEnum: {
+    id: 'id',
+    jobId: 'jobId',
+    policyId: 'policyId',
+    policyName: 'policyName',
+    timeZone: 'timeZone',
+    workingDays: 'workingDays',
+    startTime: 'startTime',
+    endTime: 'endTime',
+    holidays: 'holidays',
+    acknowledgeMinutes: 'acknowledgeMinutes',
+    acceptMinutes: 'acceptMinutes',
+    arriveMinutes: 'arriveMinutes',
+    restoreMinutes: 'restoreMinutes',
+    resolveMinutes: 'resolveMinutes',
+    escalationMinutes: 'escalationMinutes',
+    acknowledgeDueAt: 'acknowledgeDueAt',
+    acceptDueAt: 'acceptDueAt',
+    arriveDueAt: 'arriveDueAt',
+    restoreDueAt: 'restoreDueAt',
+    resolveDueAt: 'resolveDueAt',
+    pausedAt: 'pausedAt',
+    createdAt: 'createdAt'
+  };
+
+  export type FieldJobSlaScalarFieldEnum = (typeof FieldJobSlaScalarFieldEnum)[keyof typeof FieldJobSlaScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -215379,6 +219614,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationListRelationFilter
     WorkOrder?: XOR<PartnerWorkOrderNullableScalarRelationFilter, PartnerWorkOrderWhereInput> | null
     Commercial?: XOR<FieldJobCommercialNullableScalarRelationFilter, FieldJobCommercialWhereInput> | null
+    Sla?: XOR<FieldJobSlaNullableScalarRelationFilter, FieldJobSlaWhereInput> | null
   }
 
   export type FieldJobOrderByWithRelationInput = {
@@ -215417,6 +219653,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationOrderByRelationAggregateInput
     WorkOrder?: PartnerWorkOrderOrderByWithRelationInput
     Commercial?: FieldJobCommercialOrderByWithRelationInput
+    Sla?: FieldJobSlaOrderByWithRelationInput
   }
 
   export type FieldJobWhereUniqueInput = Prisma.AtLeast<{
@@ -215458,6 +219695,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationListRelationFilter
     WorkOrder?: XOR<PartnerWorkOrderNullableScalarRelationFilter, PartnerWorkOrderWhereInput> | null
     Commercial?: XOR<FieldJobCommercialNullableScalarRelationFilter, FieldJobCommercialWhereInput> | null
+    Sla?: XOR<FieldJobSlaNullableScalarRelationFilter, FieldJobSlaWhereInput> | null
   }, "id" | "number">
 
   export type FieldJobOrderByWithAggregationInput = {
@@ -216957,6 +221195,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionListRelationFilter
     Commercial?: FieldJobCommercialListRelationFilter
     Message?: PartnerMessageListRelationFilter
+    SlaPolicy?: FieldSlaPolicyListRelationFilter
   }
 
   export type PartnerOrganisationOrderByWithRelationInput = {
@@ -216982,6 +221221,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionOrderByRelationAggregateInput
     Commercial?: FieldJobCommercialOrderByRelationAggregateInput
     Message?: PartnerMessageOrderByRelationAggregateInput
+    SlaPolicy?: FieldSlaPolicyOrderByRelationAggregateInput
   }
 
   export type PartnerOrganisationWhereUniqueInput = Prisma.AtLeast<{
@@ -217010,6 +221250,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionListRelationFilter
     Commercial?: FieldJobCommercialListRelationFilter
     Message?: PartnerMessageListRelationFilter
+    SlaPolicy?: FieldSlaPolicyListRelationFilter
   }, "id">
 
   export type PartnerOrganisationOrderByWithAggregationInput = {
@@ -218384,6 +222625,355 @@ export namespace Prisma {
     approvalThresholdPence?: IntWithAggregatesFilter<"FieldCommercialSetting"> | number
     updatedById?: StringNullableWithAggregatesFilter<"FieldCommercialSetting"> | string | null
     updatedAt?: DateTimeWithAggregatesFilter<"FieldCommercialSetting"> | Date | string
+  }
+
+  export type FieldMatchingSettingWhereInput = {
+    AND?: FieldMatchingSettingWhereInput | FieldMatchingSettingWhereInput[]
+    OR?: FieldMatchingSettingWhereInput[]
+    NOT?: FieldMatchingSettingWhereInput | FieldMatchingSettingWhereInput[]
+    id?: StringFilter<"FieldMatchingSetting"> | string
+    skillWeightBp?: IntFilter<"FieldMatchingSetting"> | number
+    geographicWeightBp?: IntFilter<"FieldMatchingSetting"> | number
+    availabilityWeightBp?: IntFilter<"FieldMatchingSetting"> | number
+    qualityWeightBp?: IntFilter<"FieldMatchingSetting"> | number
+    commercialWeightBp?: IntFilter<"FieldMatchingSetting"> | number
+    updatedById?: StringNullableFilter<"FieldMatchingSetting"> | string | null
+    updatedAt?: DateTimeFilter<"FieldMatchingSetting"> | Date | string
+  }
+
+  export type FieldMatchingSettingOrderByWithRelationInput = {
+    id?: SortOrder
+    skillWeightBp?: SortOrder
+    geographicWeightBp?: SortOrder
+    availabilityWeightBp?: SortOrder
+    qualityWeightBp?: SortOrder
+    commercialWeightBp?: SortOrder
+    updatedById?: SortOrderInput | SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FieldMatchingSettingWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: FieldMatchingSettingWhereInput | FieldMatchingSettingWhereInput[]
+    OR?: FieldMatchingSettingWhereInput[]
+    NOT?: FieldMatchingSettingWhereInput | FieldMatchingSettingWhereInput[]
+    skillWeightBp?: IntFilter<"FieldMatchingSetting"> | number
+    geographicWeightBp?: IntFilter<"FieldMatchingSetting"> | number
+    availabilityWeightBp?: IntFilter<"FieldMatchingSetting"> | number
+    qualityWeightBp?: IntFilter<"FieldMatchingSetting"> | number
+    commercialWeightBp?: IntFilter<"FieldMatchingSetting"> | number
+    updatedById?: StringNullableFilter<"FieldMatchingSetting"> | string | null
+    updatedAt?: DateTimeFilter<"FieldMatchingSetting"> | Date | string
+  }, "id">
+
+  export type FieldMatchingSettingOrderByWithAggregationInput = {
+    id?: SortOrder
+    skillWeightBp?: SortOrder
+    geographicWeightBp?: SortOrder
+    availabilityWeightBp?: SortOrder
+    qualityWeightBp?: SortOrder
+    commercialWeightBp?: SortOrder
+    updatedById?: SortOrderInput | SortOrder
+    updatedAt?: SortOrder
+    _count?: FieldMatchingSettingCountOrderByAggregateInput
+    _avg?: FieldMatchingSettingAvgOrderByAggregateInput
+    _max?: FieldMatchingSettingMaxOrderByAggregateInput
+    _min?: FieldMatchingSettingMinOrderByAggregateInput
+    _sum?: FieldMatchingSettingSumOrderByAggregateInput
+  }
+
+  export type FieldMatchingSettingScalarWhereWithAggregatesInput = {
+    AND?: FieldMatchingSettingScalarWhereWithAggregatesInput | FieldMatchingSettingScalarWhereWithAggregatesInput[]
+    OR?: FieldMatchingSettingScalarWhereWithAggregatesInput[]
+    NOT?: FieldMatchingSettingScalarWhereWithAggregatesInput | FieldMatchingSettingScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"FieldMatchingSetting"> | string
+    skillWeightBp?: IntWithAggregatesFilter<"FieldMatchingSetting"> | number
+    geographicWeightBp?: IntWithAggregatesFilter<"FieldMatchingSetting"> | number
+    availabilityWeightBp?: IntWithAggregatesFilter<"FieldMatchingSetting"> | number
+    qualityWeightBp?: IntWithAggregatesFilter<"FieldMatchingSetting"> | number
+    commercialWeightBp?: IntWithAggregatesFilter<"FieldMatchingSetting"> | number
+    updatedById?: StringNullableWithAggregatesFilter<"FieldMatchingSetting"> | string | null
+    updatedAt?: DateTimeWithAggregatesFilter<"FieldMatchingSetting"> | Date | string
+  }
+
+  export type FieldSlaPolicyWhereInput = {
+    AND?: FieldSlaPolicyWhereInput | FieldSlaPolicyWhereInput[]
+    OR?: FieldSlaPolicyWhereInput[]
+    NOT?: FieldSlaPolicyWhereInput | FieldSlaPolicyWhereInput[]
+    id?: StringFilter<"FieldSlaPolicy"> | string
+    name?: StringFilter<"FieldSlaPolicy"> | string
+    serviceLevel?: StringNullableFilter<"FieldSlaPolicy"> | string | null
+    partnerOrganisationId?: StringNullableFilter<"FieldSlaPolicy"> | string | null
+    serviceCategory?: StringNullableFilter<"FieldSlaPolicy"> | string | null
+    country?: StringFilter<"FieldSlaPolicy"> | string
+    timeZone?: StringFilter<"FieldSlaPolicy"> | string
+    workingDays?: StringNullableListFilter<"FieldSlaPolicy">
+    startTime?: StringFilter<"FieldSlaPolicy"> | string
+    endTime?: StringFilter<"FieldSlaPolicy"> | string
+    holidays?: StringNullableListFilter<"FieldSlaPolicy">
+    acknowledgeMinutes?: IntFilter<"FieldSlaPolicy"> | number
+    acceptMinutes?: IntFilter<"FieldSlaPolicy"> | number
+    arriveMinutes?: IntFilter<"FieldSlaPolicy"> | number
+    restoreMinutes?: IntFilter<"FieldSlaPolicy"> | number
+    resolveMinutes?: IntFilter<"FieldSlaPolicy"> | number
+    escalationMinutes?: IntFilter<"FieldSlaPolicy"> | number
+    active?: BoolFilter<"FieldSlaPolicy"> | boolean
+    createdAt?: DateTimeFilter<"FieldSlaPolicy"> | Date | string
+    updatedAt?: DateTimeFilter<"FieldSlaPolicy"> | Date | string
+    Organisation?: XOR<PartnerOrganisationNullableScalarRelationFilter, PartnerOrganisationWhereInput> | null
+    Job?: FieldJobSlaListRelationFilter
+  }
+
+  export type FieldSlaPolicyOrderByWithRelationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    serviceLevel?: SortOrderInput | SortOrder
+    partnerOrganisationId?: SortOrderInput | SortOrder
+    serviceCategory?: SortOrderInput | SortOrder
+    country?: SortOrder
+    timeZone?: SortOrder
+    workingDays?: SortOrder
+    startTime?: SortOrder
+    endTime?: SortOrder
+    holidays?: SortOrder
+    acknowledgeMinutes?: SortOrder
+    acceptMinutes?: SortOrder
+    arriveMinutes?: SortOrder
+    restoreMinutes?: SortOrder
+    resolveMinutes?: SortOrder
+    escalationMinutes?: SortOrder
+    active?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    Organisation?: PartnerOrganisationOrderByWithRelationInput
+    Job?: FieldJobSlaOrderByRelationAggregateInput
+  }
+
+  export type FieldSlaPolicyWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: FieldSlaPolicyWhereInput | FieldSlaPolicyWhereInput[]
+    OR?: FieldSlaPolicyWhereInput[]
+    NOT?: FieldSlaPolicyWhereInput | FieldSlaPolicyWhereInput[]
+    name?: StringFilter<"FieldSlaPolicy"> | string
+    serviceLevel?: StringNullableFilter<"FieldSlaPolicy"> | string | null
+    partnerOrganisationId?: StringNullableFilter<"FieldSlaPolicy"> | string | null
+    serviceCategory?: StringNullableFilter<"FieldSlaPolicy"> | string | null
+    country?: StringFilter<"FieldSlaPolicy"> | string
+    timeZone?: StringFilter<"FieldSlaPolicy"> | string
+    workingDays?: StringNullableListFilter<"FieldSlaPolicy">
+    startTime?: StringFilter<"FieldSlaPolicy"> | string
+    endTime?: StringFilter<"FieldSlaPolicy"> | string
+    holidays?: StringNullableListFilter<"FieldSlaPolicy">
+    acknowledgeMinutes?: IntFilter<"FieldSlaPolicy"> | number
+    acceptMinutes?: IntFilter<"FieldSlaPolicy"> | number
+    arriveMinutes?: IntFilter<"FieldSlaPolicy"> | number
+    restoreMinutes?: IntFilter<"FieldSlaPolicy"> | number
+    resolveMinutes?: IntFilter<"FieldSlaPolicy"> | number
+    escalationMinutes?: IntFilter<"FieldSlaPolicy"> | number
+    active?: BoolFilter<"FieldSlaPolicy"> | boolean
+    createdAt?: DateTimeFilter<"FieldSlaPolicy"> | Date | string
+    updatedAt?: DateTimeFilter<"FieldSlaPolicy"> | Date | string
+    Organisation?: XOR<PartnerOrganisationNullableScalarRelationFilter, PartnerOrganisationWhereInput> | null
+    Job?: FieldJobSlaListRelationFilter
+  }, "id">
+
+  export type FieldSlaPolicyOrderByWithAggregationInput = {
+    id?: SortOrder
+    name?: SortOrder
+    serviceLevel?: SortOrderInput | SortOrder
+    partnerOrganisationId?: SortOrderInput | SortOrder
+    serviceCategory?: SortOrderInput | SortOrder
+    country?: SortOrder
+    timeZone?: SortOrder
+    workingDays?: SortOrder
+    startTime?: SortOrder
+    endTime?: SortOrder
+    holidays?: SortOrder
+    acknowledgeMinutes?: SortOrder
+    acceptMinutes?: SortOrder
+    arriveMinutes?: SortOrder
+    restoreMinutes?: SortOrder
+    resolveMinutes?: SortOrder
+    escalationMinutes?: SortOrder
+    active?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: FieldSlaPolicyCountOrderByAggregateInput
+    _avg?: FieldSlaPolicyAvgOrderByAggregateInput
+    _max?: FieldSlaPolicyMaxOrderByAggregateInput
+    _min?: FieldSlaPolicyMinOrderByAggregateInput
+    _sum?: FieldSlaPolicySumOrderByAggregateInput
+  }
+
+  export type FieldSlaPolicyScalarWhereWithAggregatesInput = {
+    AND?: FieldSlaPolicyScalarWhereWithAggregatesInput | FieldSlaPolicyScalarWhereWithAggregatesInput[]
+    OR?: FieldSlaPolicyScalarWhereWithAggregatesInput[]
+    NOT?: FieldSlaPolicyScalarWhereWithAggregatesInput | FieldSlaPolicyScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"FieldSlaPolicy"> | string
+    name?: StringWithAggregatesFilter<"FieldSlaPolicy"> | string
+    serviceLevel?: StringNullableWithAggregatesFilter<"FieldSlaPolicy"> | string | null
+    partnerOrganisationId?: StringNullableWithAggregatesFilter<"FieldSlaPolicy"> | string | null
+    serviceCategory?: StringNullableWithAggregatesFilter<"FieldSlaPolicy"> | string | null
+    country?: StringWithAggregatesFilter<"FieldSlaPolicy"> | string
+    timeZone?: StringWithAggregatesFilter<"FieldSlaPolicy"> | string
+    workingDays?: StringNullableListFilter<"FieldSlaPolicy">
+    startTime?: StringWithAggregatesFilter<"FieldSlaPolicy"> | string
+    endTime?: StringWithAggregatesFilter<"FieldSlaPolicy"> | string
+    holidays?: StringNullableListFilter<"FieldSlaPolicy">
+    acknowledgeMinutes?: IntWithAggregatesFilter<"FieldSlaPolicy"> | number
+    acceptMinutes?: IntWithAggregatesFilter<"FieldSlaPolicy"> | number
+    arriveMinutes?: IntWithAggregatesFilter<"FieldSlaPolicy"> | number
+    restoreMinutes?: IntWithAggregatesFilter<"FieldSlaPolicy"> | number
+    resolveMinutes?: IntWithAggregatesFilter<"FieldSlaPolicy"> | number
+    escalationMinutes?: IntWithAggregatesFilter<"FieldSlaPolicy"> | number
+    active?: BoolWithAggregatesFilter<"FieldSlaPolicy"> | boolean
+    createdAt?: DateTimeWithAggregatesFilter<"FieldSlaPolicy"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"FieldSlaPolicy"> | Date | string
+  }
+
+  export type FieldJobSlaWhereInput = {
+    AND?: FieldJobSlaWhereInput | FieldJobSlaWhereInput[]
+    OR?: FieldJobSlaWhereInput[]
+    NOT?: FieldJobSlaWhereInput | FieldJobSlaWhereInput[]
+    id?: StringFilter<"FieldJobSla"> | string
+    jobId?: StringFilter<"FieldJobSla"> | string
+    policyId?: StringNullableFilter<"FieldJobSla"> | string | null
+    policyName?: StringFilter<"FieldJobSla"> | string
+    timeZone?: StringFilter<"FieldJobSla"> | string
+    workingDays?: StringNullableListFilter<"FieldJobSla">
+    startTime?: StringFilter<"FieldJobSla"> | string
+    endTime?: StringFilter<"FieldJobSla"> | string
+    holidays?: StringNullableListFilter<"FieldJobSla">
+    acknowledgeMinutes?: IntFilter<"FieldJobSla"> | number
+    acceptMinutes?: IntFilter<"FieldJobSla"> | number
+    arriveMinutes?: IntFilter<"FieldJobSla"> | number
+    restoreMinutes?: IntFilter<"FieldJobSla"> | number
+    resolveMinutes?: IntFilter<"FieldJobSla"> | number
+    escalationMinutes?: IntFilter<"FieldJobSla"> | number
+    acknowledgeDueAt?: DateTimeFilter<"FieldJobSla"> | Date | string
+    acceptDueAt?: DateTimeFilter<"FieldJobSla"> | Date | string
+    arriveDueAt?: DateTimeFilter<"FieldJobSla"> | Date | string
+    restoreDueAt?: DateTimeFilter<"FieldJobSla"> | Date | string
+    resolveDueAt?: DateTimeFilter<"FieldJobSla"> | Date | string
+    pausedAt?: DateTimeNullableFilter<"FieldJobSla"> | Date | string | null
+    createdAt?: DateTimeFilter<"FieldJobSla"> | Date | string
+    Policy?: XOR<FieldSlaPolicyNullableScalarRelationFilter, FieldSlaPolicyWhereInput> | null
+    Job?: XOR<FieldJobScalarRelationFilter, FieldJobWhereInput>
+  }
+
+  export type FieldJobSlaOrderByWithRelationInput = {
+    id?: SortOrder
+    jobId?: SortOrder
+    policyId?: SortOrderInput | SortOrder
+    policyName?: SortOrder
+    timeZone?: SortOrder
+    workingDays?: SortOrder
+    startTime?: SortOrder
+    endTime?: SortOrder
+    holidays?: SortOrder
+    acknowledgeMinutes?: SortOrder
+    acceptMinutes?: SortOrder
+    arriveMinutes?: SortOrder
+    restoreMinutes?: SortOrder
+    resolveMinutes?: SortOrder
+    escalationMinutes?: SortOrder
+    acknowledgeDueAt?: SortOrder
+    acceptDueAt?: SortOrder
+    arriveDueAt?: SortOrder
+    restoreDueAt?: SortOrder
+    resolveDueAt?: SortOrder
+    pausedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    Policy?: FieldSlaPolicyOrderByWithRelationInput
+    Job?: FieldJobOrderByWithRelationInput
+  }
+
+  export type FieldJobSlaWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    jobId?: string
+    AND?: FieldJobSlaWhereInput | FieldJobSlaWhereInput[]
+    OR?: FieldJobSlaWhereInput[]
+    NOT?: FieldJobSlaWhereInput | FieldJobSlaWhereInput[]
+    policyId?: StringNullableFilter<"FieldJobSla"> | string | null
+    policyName?: StringFilter<"FieldJobSla"> | string
+    timeZone?: StringFilter<"FieldJobSla"> | string
+    workingDays?: StringNullableListFilter<"FieldJobSla">
+    startTime?: StringFilter<"FieldJobSla"> | string
+    endTime?: StringFilter<"FieldJobSla"> | string
+    holidays?: StringNullableListFilter<"FieldJobSla">
+    acknowledgeMinutes?: IntFilter<"FieldJobSla"> | number
+    acceptMinutes?: IntFilter<"FieldJobSla"> | number
+    arriveMinutes?: IntFilter<"FieldJobSla"> | number
+    restoreMinutes?: IntFilter<"FieldJobSla"> | number
+    resolveMinutes?: IntFilter<"FieldJobSla"> | number
+    escalationMinutes?: IntFilter<"FieldJobSla"> | number
+    acknowledgeDueAt?: DateTimeFilter<"FieldJobSla"> | Date | string
+    acceptDueAt?: DateTimeFilter<"FieldJobSla"> | Date | string
+    arriveDueAt?: DateTimeFilter<"FieldJobSla"> | Date | string
+    restoreDueAt?: DateTimeFilter<"FieldJobSla"> | Date | string
+    resolveDueAt?: DateTimeFilter<"FieldJobSla"> | Date | string
+    pausedAt?: DateTimeNullableFilter<"FieldJobSla"> | Date | string | null
+    createdAt?: DateTimeFilter<"FieldJobSla"> | Date | string
+    Policy?: XOR<FieldSlaPolicyNullableScalarRelationFilter, FieldSlaPolicyWhereInput> | null
+    Job?: XOR<FieldJobScalarRelationFilter, FieldJobWhereInput>
+  }, "id" | "jobId">
+
+  export type FieldJobSlaOrderByWithAggregationInput = {
+    id?: SortOrder
+    jobId?: SortOrder
+    policyId?: SortOrderInput | SortOrder
+    policyName?: SortOrder
+    timeZone?: SortOrder
+    workingDays?: SortOrder
+    startTime?: SortOrder
+    endTime?: SortOrder
+    holidays?: SortOrder
+    acknowledgeMinutes?: SortOrder
+    acceptMinutes?: SortOrder
+    arriveMinutes?: SortOrder
+    restoreMinutes?: SortOrder
+    resolveMinutes?: SortOrder
+    escalationMinutes?: SortOrder
+    acknowledgeDueAt?: SortOrder
+    acceptDueAt?: SortOrder
+    arriveDueAt?: SortOrder
+    restoreDueAt?: SortOrder
+    resolveDueAt?: SortOrder
+    pausedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: FieldJobSlaCountOrderByAggregateInput
+    _avg?: FieldJobSlaAvgOrderByAggregateInput
+    _max?: FieldJobSlaMaxOrderByAggregateInput
+    _min?: FieldJobSlaMinOrderByAggregateInput
+    _sum?: FieldJobSlaSumOrderByAggregateInput
+  }
+
+  export type FieldJobSlaScalarWhereWithAggregatesInput = {
+    AND?: FieldJobSlaScalarWhereWithAggregatesInput | FieldJobSlaScalarWhereWithAggregatesInput[]
+    OR?: FieldJobSlaScalarWhereWithAggregatesInput[]
+    NOT?: FieldJobSlaScalarWhereWithAggregatesInput | FieldJobSlaScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"FieldJobSla"> | string
+    jobId?: StringWithAggregatesFilter<"FieldJobSla"> | string
+    policyId?: StringNullableWithAggregatesFilter<"FieldJobSla"> | string | null
+    policyName?: StringWithAggregatesFilter<"FieldJobSla"> | string
+    timeZone?: StringWithAggregatesFilter<"FieldJobSla"> | string
+    workingDays?: StringNullableListFilter<"FieldJobSla">
+    startTime?: StringWithAggregatesFilter<"FieldJobSla"> | string
+    endTime?: StringWithAggregatesFilter<"FieldJobSla"> | string
+    holidays?: StringNullableListFilter<"FieldJobSla">
+    acknowledgeMinutes?: IntWithAggregatesFilter<"FieldJobSla"> | number
+    acceptMinutes?: IntWithAggregatesFilter<"FieldJobSla"> | number
+    arriveMinutes?: IntWithAggregatesFilter<"FieldJobSla"> | number
+    restoreMinutes?: IntWithAggregatesFilter<"FieldJobSla"> | number
+    resolveMinutes?: IntWithAggregatesFilter<"FieldJobSla"> | number
+    escalationMinutes?: IntWithAggregatesFilter<"FieldJobSla"> | number
+    acknowledgeDueAt?: DateTimeWithAggregatesFilter<"FieldJobSla"> | Date | string
+    acceptDueAt?: DateTimeWithAggregatesFilter<"FieldJobSla"> | Date | string
+    arriveDueAt?: DateTimeWithAggregatesFilter<"FieldJobSla"> | Date | string
+    restoreDueAt?: DateTimeWithAggregatesFilter<"FieldJobSla"> | Date | string
+    resolveDueAt?: DateTimeWithAggregatesFilter<"FieldJobSla"> | Date | string
+    pausedAt?: DateTimeNullableWithAggregatesFilter<"FieldJobSla"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"FieldJobSla"> | Date | string
   }
 
   export type audit_log_entriesCreateInput = {
@@ -231093,6 +235683,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationCreateNestedManyWithoutJobInput
     WorkOrder?: PartnerWorkOrderCreateNestedOneWithoutJobInput
     Commercial?: FieldJobCommercialCreateNestedOneWithoutJobInput
+    Sla?: FieldJobSlaCreateNestedOneWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateInput = {
@@ -231130,6 +235721,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationUncheckedCreateNestedManyWithoutJobInput
     WorkOrder?: PartnerWorkOrderUncheckedCreateNestedOneWithoutJobInput
     Commercial?: FieldJobCommercialUncheckedCreateNestedOneWithoutJobInput
+    Sla?: FieldJobSlaUncheckedCreateNestedOneWithoutJobInput
   }
 
   export type FieldJobUpdateInput = {
@@ -231166,6 +235758,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationUpdateManyWithoutJobNestedInput
     WorkOrder?: PartnerWorkOrderUpdateOneWithoutJobNestedInput
     Commercial?: FieldJobCommercialUpdateOneWithoutJobNestedInput
+    Sla?: FieldJobSlaUpdateOneWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateInput = {
@@ -231203,6 +235796,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationUncheckedUpdateManyWithoutJobNestedInput
     WorkOrder?: PartnerWorkOrderUncheckedUpdateOneWithoutJobNestedInput
     Commercial?: FieldJobCommercialUncheckedUpdateOneWithoutJobNestedInput
+    Sla?: FieldJobSlaUncheckedUpdateOneWithoutJobNestedInput
   }
 
   export type FieldJobCreateManyInput = {
@@ -232881,6 +237475,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionCreateNestedManyWithoutOrganisationInput
     Commercial?: FieldJobCommercialCreateNestedManyWithoutOrganisationInput
     Message?: PartnerMessageCreateNestedManyWithoutOrganisationInput
+    SlaPolicy?: FieldSlaPolicyCreateNestedManyWithoutOrganisationInput
   }
 
   export type PartnerOrganisationUncheckedCreateInput = {
@@ -232906,6 +237501,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionUncheckedCreateNestedManyWithoutOrganisationInput
     Commercial?: FieldJobCommercialUncheckedCreateNestedManyWithoutOrganisationInput
     Message?: PartnerMessageUncheckedCreateNestedManyWithoutOrganisationInput
+    SlaPolicy?: FieldSlaPolicyUncheckedCreateNestedManyWithoutOrganisationInput
   }
 
   export type PartnerOrganisationUpdateInput = {
@@ -232931,6 +237527,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionUpdateManyWithoutOrganisationNestedInput
     Commercial?: FieldJobCommercialUpdateManyWithoutOrganisationNestedInput
     Message?: PartnerMessageUpdateManyWithoutOrganisationNestedInput
+    SlaPolicy?: FieldSlaPolicyUpdateManyWithoutOrganisationNestedInput
   }
 
   export type PartnerOrganisationUncheckedUpdateInput = {
@@ -232956,6 +237553,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionUncheckedUpdateManyWithoutOrganisationNestedInput
     Commercial?: FieldJobCommercialUncheckedUpdateManyWithoutOrganisationNestedInput
     Message?: PartnerMessageUncheckedUpdateManyWithoutOrganisationNestedInput
+    SlaPolicy?: FieldSlaPolicyUncheckedUpdateManyWithoutOrganisationNestedInput
   }
 
   export type PartnerOrganisationCreateManyInput = {
@@ -234487,6 +239085,420 @@ export namespace Prisma {
     approvalThresholdPence?: IntFieldUpdateOperationsInput | number
     updatedById?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldMatchingSettingCreateInput = {
+    id?: string
+    skillWeightBp?: number
+    geographicWeightBp?: number
+    availabilityWeightBp?: number
+    qualityWeightBp?: number
+    commercialWeightBp?: number
+    updatedById?: string | null
+    updatedAt?: Date | string
+  }
+
+  export type FieldMatchingSettingUncheckedCreateInput = {
+    id?: string
+    skillWeightBp?: number
+    geographicWeightBp?: number
+    availabilityWeightBp?: number
+    qualityWeightBp?: number
+    commercialWeightBp?: number
+    updatedById?: string | null
+    updatedAt?: Date | string
+  }
+
+  export type FieldMatchingSettingUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    skillWeightBp?: IntFieldUpdateOperationsInput | number
+    geographicWeightBp?: IntFieldUpdateOperationsInput | number
+    availabilityWeightBp?: IntFieldUpdateOperationsInput | number
+    qualityWeightBp?: IntFieldUpdateOperationsInput | number
+    commercialWeightBp?: IntFieldUpdateOperationsInput | number
+    updatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldMatchingSettingUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    skillWeightBp?: IntFieldUpdateOperationsInput | number
+    geographicWeightBp?: IntFieldUpdateOperationsInput | number
+    availabilityWeightBp?: IntFieldUpdateOperationsInput | number
+    qualityWeightBp?: IntFieldUpdateOperationsInput | number
+    commercialWeightBp?: IntFieldUpdateOperationsInput | number
+    updatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldMatchingSettingCreateManyInput = {
+    id?: string
+    skillWeightBp?: number
+    geographicWeightBp?: number
+    availabilityWeightBp?: number
+    qualityWeightBp?: number
+    commercialWeightBp?: number
+    updatedById?: string | null
+    updatedAt?: Date | string
+  }
+
+  export type FieldMatchingSettingUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    skillWeightBp?: IntFieldUpdateOperationsInput | number
+    geographicWeightBp?: IntFieldUpdateOperationsInput | number
+    availabilityWeightBp?: IntFieldUpdateOperationsInput | number
+    qualityWeightBp?: IntFieldUpdateOperationsInput | number
+    commercialWeightBp?: IntFieldUpdateOperationsInput | number
+    updatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldMatchingSettingUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    skillWeightBp?: IntFieldUpdateOperationsInput | number
+    geographicWeightBp?: IntFieldUpdateOperationsInput | number
+    availabilityWeightBp?: IntFieldUpdateOperationsInput | number
+    qualityWeightBp?: IntFieldUpdateOperationsInput | number
+    commercialWeightBp?: IntFieldUpdateOperationsInput | number
+    updatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldSlaPolicyCreateInput = {
+    id: string
+    name: string
+    serviceLevel?: string | null
+    serviceCategory?: string | null
+    country?: string
+    timeZone?: string
+    workingDays?: FieldSlaPolicyCreateworkingDaysInput | string[]
+    startTime?: string
+    endTime?: string
+    holidays?: FieldSlaPolicyCreateholidaysInput | string[]
+    acknowledgeMinutes?: number
+    acceptMinutes?: number
+    arriveMinutes?: number
+    restoreMinutes?: number
+    resolveMinutes?: number
+    escalationMinutes?: number
+    active?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Organisation?: PartnerOrganisationCreateNestedOneWithoutSlaPolicyInput
+    Job?: FieldJobSlaCreateNestedManyWithoutPolicyInput
+  }
+
+  export type FieldSlaPolicyUncheckedCreateInput = {
+    id: string
+    name: string
+    serviceLevel?: string | null
+    partnerOrganisationId?: string | null
+    serviceCategory?: string | null
+    country?: string
+    timeZone?: string
+    workingDays?: FieldSlaPolicyCreateworkingDaysInput | string[]
+    startTime?: string
+    endTime?: string
+    holidays?: FieldSlaPolicyCreateholidaysInput | string[]
+    acknowledgeMinutes?: number
+    acceptMinutes?: number
+    arriveMinutes?: number
+    restoreMinutes?: number
+    resolveMinutes?: number
+    escalationMinutes?: number
+    active?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Job?: FieldJobSlaUncheckedCreateNestedManyWithoutPolicyInput
+  }
+
+  export type FieldSlaPolicyUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    serviceLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: StringFieldUpdateOperationsInput | string
+    timeZone?: StringFieldUpdateOperationsInput | string
+    workingDays?: FieldSlaPolicyUpdateworkingDaysInput | string[]
+    startTime?: StringFieldUpdateOperationsInput | string
+    endTime?: StringFieldUpdateOperationsInput | string
+    holidays?: FieldSlaPolicyUpdateholidaysInput | string[]
+    acknowledgeMinutes?: IntFieldUpdateOperationsInput | number
+    acceptMinutes?: IntFieldUpdateOperationsInput | number
+    arriveMinutes?: IntFieldUpdateOperationsInput | number
+    restoreMinutes?: IntFieldUpdateOperationsInput | number
+    resolveMinutes?: IntFieldUpdateOperationsInput | number
+    escalationMinutes?: IntFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Organisation?: PartnerOrganisationUpdateOneWithoutSlaPolicyNestedInput
+    Job?: FieldJobSlaUpdateManyWithoutPolicyNestedInput
+  }
+
+  export type FieldSlaPolicyUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    serviceLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerOrganisationId?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: StringFieldUpdateOperationsInput | string
+    timeZone?: StringFieldUpdateOperationsInput | string
+    workingDays?: FieldSlaPolicyUpdateworkingDaysInput | string[]
+    startTime?: StringFieldUpdateOperationsInput | string
+    endTime?: StringFieldUpdateOperationsInput | string
+    holidays?: FieldSlaPolicyUpdateholidaysInput | string[]
+    acknowledgeMinutes?: IntFieldUpdateOperationsInput | number
+    acceptMinutes?: IntFieldUpdateOperationsInput | number
+    arriveMinutes?: IntFieldUpdateOperationsInput | number
+    restoreMinutes?: IntFieldUpdateOperationsInput | number
+    resolveMinutes?: IntFieldUpdateOperationsInput | number
+    escalationMinutes?: IntFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Job?: FieldJobSlaUncheckedUpdateManyWithoutPolicyNestedInput
+  }
+
+  export type FieldSlaPolicyCreateManyInput = {
+    id: string
+    name: string
+    serviceLevel?: string | null
+    partnerOrganisationId?: string | null
+    serviceCategory?: string | null
+    country?: string
+    timeZone?: string
+    workingDays?: FieldSlaPolicyCreateworkingDaysInput | string[]
+    startTime?: string
+    endTime?: string
+    holidays?: FieldSlaPolicyCreateholidaysInput | string[]
+    acknowledgeMinutes?: number
+    acceptMinutes?: number
+    arriveMinutes?: number
+    restoreMinutes?: number
+    resolveMinutes?: number
+    escalationMinutes?: number
+    active?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FieldSlaPolicyUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    serviceLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: StringFieldUpdateOperationsInput | string
+    timeZone?: StringFieldUpdateOperationsInput | string
+    workingDays?: FieldSlaPolicyUpdateworkingDaysInput | string[]
+    startTime?: StringFieldUpdateOperationsInput | string
+    endTime?: StringFieldUpdateOperationsInput | string
+    holidays?: FieldSlaPolicyUpdateholidaysInput | string[]
+    acknowledgeMinutes?: IntFieldUpdateOperationsInput | number
+    acceptMinutes?: IntFieldUpdateOperationsInput | number
+    arriveMinutes?: IntFieldUpdateOperationsInput | number
+    restoreMinutes?: IntFieldUpdateOperationsInput | number
+    resolveMinutes?: IntFieldUpdateOperationsInput | number
+    escalationMinutes?: IntFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldSlaPolicyUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    serviceLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerOrganisationId?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: StringFieldUpdateOperationsInput | string
+    timeZone?: StringFieldUpdateOperationsInput | string
+    workingDays?: FieldSlaPolicyUpdateworkingDaysInput | string[]
+    startTime?: StringFieldUpdateOperationsInput | string
+    endTime?: StringFieldUpdateOperationsInput | string
+    holidays?: FieldSlaPolicyUpdateholidaysInput | string[]
+    acknowledgeMinutes?: IntFieldUpdateOperationsInput | number
+    acceptMinutes?: IntFieldUpdateOperationsInput | number
+    arriveMinutes?: IntFieldUpdateOperationsInput | number
+    restoreMinutes?: IntFieldUpdateOperationsInput | number
+    resolveMinutes?: IntFieldUpdateOperationsInput | number
+    escalationMinutes?: IntFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldJobSlaCreateInput = {
+    id: string
+    policyName: string
+    timeZone: string
+    workingDays?: FieldJobSlaCreateworkingDaysInput | string[]
+    startTime: string
+    endTime: string
+    holidays?: FieldJobSlaCreateholidaysInput | string[]
+    acknowledgeMinutes: number
+    acceptMinutes: number
+    arriveMinutes: number
+    restoreMinutes: number
+    resolveMinutes: number
+    escalationMinutes: number
+    acknowledgeDueAt: Date | string
+    acceptDueAt: Date | string
+    arriveDueAt: Date | string
+    restoreDueAt: Date | string
+    resolveDueAt: Date | string
+    pausedAt?: Date | string | null
+    createdAt?: Date | string
+    Policy?: FieldSlaPolicyCreateNestedOneWithoutJobInput
+    Job: FieldJobCreateNestedOneWithoutSlaInput
+  }
+
+  export type FieldJobSlaUncheckedCreateInput = {
+    id: string
+    jobId: string
+    policyId?: string | null
+    policyName: string
+    timeZone: string
+    workingDays?: FieldJobSlaCreateworkingDaysInput | string[]
+    startTime: string
+    endTime: string
+    holidays?: FieldJobSlaCreateholidaysInput | string[]
+    acknowledgeMinutes: number
+    acceptMinutes: number
+    arriveMinutes: number
+    restoreMinutes: number
+    resolveMinutes: number
+    escalationMinutes: number
+    acknowledgeDueAt: Date | string
+    acceptDueAt: Date | string
+    arriveDueAt: Date | string
+    restoreDueAt: Date | string
+    resolveDueAt: Date | string
+    pausedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type FieldJobSlaUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    policyName?: StringFieldUpdateOperationsInput | string
+    timeZone?: StringFieldUpdateOperationsInput | string
+    workingDays?: FieldJobSlaUpdateworkingDaysInput | string[]
+    startTime?: StringFieldUpdateOperationsInput | string
+    endTime?: StringFieldUpdateOperationsInput | string
+    holidays?: FieldJobSlaUpdateholidaysInput | string[]
+    acknowledgeMinutes?: IntFieldUpdateOperationsInput | number
+    acceptMinutes?: IntFieldUpdateOperationsInput | number
+    arriveMinutes?: IntFieldUpdateOperationsInput | number
+    restoreMinutes?: IntFieldUpdateOperationsInput | number
+    resolveMinutes?: IntFieldUpdateOperationsInput | number
+    escalationMinutes?: IntFieldUpdateOperationsInput | number
+    acknowledgeDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    acceptDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    arriveDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    restoreDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolveDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    pausedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Policy?: FieldSlaPolicyUpdateOneWithoutJobNestedInput
+    Job?: FieldJobUpdateOneRequiredWithoutSlaNestedInput
+  }
+
+  export type FieldJobSlaUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    policyId?: NullableStringFieldUpdateOperationsInput | string | null
+    policyName?: StringFieldUpdateOperationsInput | string
+    timeZone?: StringFieldUpdateOperationsInput | string
+    workingDays?: FieldJobSlaUpdateworkingDaysInput | string[]
+    startTime?: StringFieldUpdateOperationsInput | string
+    endTime?: StringFieldUpdateOperationsInput | string
+    holidays?: FieldJobSlaUpdateholidaysInput | string[]
+    acknowledgeMinutes?: IntFieldUpdateOperationsInput | number
+    acceptMinutes?: IntFieldUpdateOperationsInput | number
+    arriveMinutes?: IntFieldUpdateOperationsInput | number
+    restoreMinutes?: IntFieldUpdateOperationsInput | number
+    resolveMinutes?: IntFieldUpdateOperationsInput | number
+    escalationMinutes?: IntFieldUpdateOperationsInput | number
+    acknowledgeDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    acceptDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    arriveDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    restoreDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolveDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    pausedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldJobSlaCreateManyInput = {
+    id: string
+    jobId: string
+    policyId?: string | null
+    policyName: string
+    timeZone: string
+    workingDays?: FieldJobSlaCreateworkingDaysInput | string[]
+    startTime: string
+    endTime: string
+    holidays?: FieldJobSlaCreateholidaysInput | string[]
+    acknowledgeMinutes: number
+    acceptMinutes: number
+    arriveMinutes: number
+    restoreMinutes: number
+    resolveMinutes: number
+    escalationMinutes: number
+    acknowledgeDueAt: Date | string
+    acceptDueAt: Date | string
+    arriveDueAt: Date | string
+    restoreDueAt: Date | string
+    resolveDueAt: Date | string
+    pausedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type FieldJobSlaUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    policyName?: StringFieldUpdateOperationsInput | string
+    timeZone?: StringFieldUpdateOperationsInput | string
+    workingDays?: FieldJobSlaUpdateworkingDaysInput | string[]
+    startTime?: StringFieldUpdateOperationsInput | string
+    endTime?: StringFieldUpdateOperationsInput | string
+    holidays?: FieldJobSlaUpdateholidaysInput | string[]
+    acknowledgeMinutes?: IntFieldUpdateOperationsInput | number
+    acceptMinutes?: IntFieldUpdateOperationsInput | number
+    arriveMinutes?: IntFieldUpdateOperationsInput | number
+    restoreMinutes?: IntFieldUpdateOperationsInput | number
+    resolveMinutes?: IntFieldUpdateOperationsInput | number
+    escalationMinutes?: IntFieldUpdateOperationsInput | number
+    acknowledgeDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    acceptDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    arriveDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    restoreDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolveDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    pausedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldJobSlaUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    policyId?: NullableStringFieldUpdateOperationsInput | string | null
+    policyName?: StringFieldUpdateOperationsInput | string
+    timeZone?: StringFieldUpdateOperationsInput | string
+    workingDays?: FieldJobSlaUpdateworkingDaysInput | string[]
+    startTime?: StringFieldUpdateOperationsInput | string
+    endTime?: StringFieldUpdateOperationsInput | string
+    holidays?: FieldJobSlaUpdateholidaysInput | string[]
+    acknowledgeMinutes?: IntFieldUpdateOperationsInput | number
+    acceptMinutes?: IntFieldUpdateOperationsInput | number
+    arriveMinutes?: IntFieldUpdateOperationsInput | number
+    restoreMinutes?: IntFieldUpdateOperationsInput | number
+    resolveMinutes?: IntFieldUpdateOperationsInput | number
+    escalationMinutes?: IntFieldUpdateOperationsInput | number
+    acknowledgeDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    acceptDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    arriveDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    restoreDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolveDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    pausedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type UuidNullableFilter<$PrismaModel = never> = {
@@ -241998,6 +247010,11 @@ export namespace Prisma {
     isNot?: FieldJobCommercialWhereInput | null
   }
 
+  export type FieldJobSlaNullableScalarRelationFilter = {
+    is?: FieldJobSlaWhereInput | null
+    isNot?: FieldJobSlaWhereInput | null
+  }
+
   export type FieldJobEventOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -242985,6 +248002,12 @@ export namespace Prisma {
     none?: PartnerMessageWhereInput
   }
 
+  export type FieldSlaPolicyListRelationFilter = {
+    every?: FieldSlaPolicyWhereInput
+    some?: FieldSlaPolicyWhereInput
+    none?: FieldSlaPolicyWhereInput
+  }
+
   export type PartnerApplicationOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -243006,6 +248029,10 @@ export namespace Prisma {
   }
 
   export type PartnerMessageOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type FieldSlaPolicyOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -243882,6 +248909,242 @@ export namespace Prisma {
     targetMarginBp?: SortOrder
     minimumMarginBp?: SortOrder
     approvalThresholdPence?: SortOrder
+  }
+
+  export type FieldMatchingSettingCountOrderByAggregateInput = {
+    id?: SortOrder
+    skillWeightBp?: SortOrder
+    geographicWeightBp?: SortOrder
+    availabilityWeightBp?: SortOrder
+    qualityWeightBp?: SortOrder
+    commercialWeightBp?: SortOrder
+    updatedById?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FieldMatchingSettingAvgOrderByAggregateInput = {
+    skillWeightBp?: SortOrder
+    geographicWeightBp?: SortOrder
+    availabilityWeightBp?: SortOrder
+    qualityWeightBp?: SortOrder
+    commercialWeightBp?: SortOrder
+  }
+
+  export type FieldMatchingSettingMaxOrderByAggregateInput = {
+    id?: SortOrder
+    skillWeightBp?: SortOrder
+    geographicWeightBp?: SortOrder
+    availabilityWeightBp?: SortOrder
+    qualityWeightBp?: SortOrder
+    commercialWeightBp?: SortOrder
+    updatedById?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FieldMatchingSettingMinOrderByAggregateInput = {
+    id?: SortOrder
+    skillWeightBp?: SortOrder
+    geographicWeightBp?: SortOrder
+    availabilityWeightBp?: SortOrder
+    qualityWeightBp?: SortOrder
+    commercialWeightBp?: SortOrder
+    updatedById?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FieldMatchingSettingSumOrderByAggregateInput = {
+    skillWeightBp?: SortOrder
+    geographicWeightBp?: SortOrder
+    availabilityWeightBp?: SortOrder
+    qualityWeightBp?: SortOrder
+    commercialWeightBp?: SortOrder
+  }
+
+  export type FieldJobSlaListRelationFilter = {
+    every?: FieldJobSlaWhereInput
+    some?: FieldJobSlaWhereInput
+    none?: FieldJobSlaWhereInput
+  }
+
+  export type FieldJobSlaOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type FieldSlaPolicyCountOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    serviceLevel?: SortOrder
+    partnerOrganisationId?: SortOrder
+    serviceCategory?: SortOrder
+    country?: SortOrder
+    timeZone?: SortOrder
+    workingDays?: SortOrder
+    startTime?: SortOrder
+    endTime?: SortOrder
+    holidays?: SortOrder
+    acknowledgeMinutes?: SortOrder
+    acceptMinutes?: SortOrder
+    arriveMinutes?: SortOrder
+    restoreMinutes?: SortOrder
+    resolveMinutes?: SortOrder
+    escalationMinutes?: SortOrder
+    active?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FieldSlaPolicyAvgOrderByAggregateInput = {
+    acknowledgeMinutes?: SortOrder
+    acceptMinutes?: SortOrder
+    arriveMinutes?: SortOrder
+    restoreMinutes?: SortOrder
+    resolveMinutes?: SortOrder
+    escalationMinutes?: SortOrder
+  }
+
+  export type FieldSlaPolicyMaxOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    serviceLevel?: SortOrder
+    partnerOrganisationId?: SortOrder
+    serviceCategory?: SortOrder
+    country?: SortOrder
+    timeZone?: SortOrder
+    startTime?: SortOrder
+    endTime?: SortOrder
+    acknowledgeMinutes?: SortOrder
+    acceptMinutes?: SortOrder
+    arriveMinutes?: SortOrder
+    restoreMinutes?: SortOrder
+    resolveMinutes?: SortOrder
+    escalationMinutes?: SortOrder
+    active?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FieldSlaPolicyMinOrderByAggregateInput = {
+    id?: SortOrder
+    name?: SortOrder
+    serviceLevel?: SortOrder
+    partnerOrganisationId?: SortOrder
+    serviceCategory?: SortOrder
+    country?: SortOrder
+    timeZone?: SortOrder
+    startTime?: SortOrder
+    endTime?: SortOrder
+    acknowledgeMinutes?: SortOrder
+    acceptMinutes?: SortOrder
+    arriveMinutes?: SortOrder
+    restoreMinutes?: SortOrder
+    resolveMinutes?: SortOrder
+    escalationMinutes?: SortOrder
+    active?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FieldSlaPolicySumOrderByAggregateInput = {
+    acknowledgeMinutes?: SortOrder
+    acceptMinutes?: SortOrder
+    arriveMinutes?: SortOrder
+    restoreMinutes?: SortOrder
+    resolveMinutes?: SortOrder
+    escalationMinutes?: SortOrder
+  }
+
+  export type FieldSlaPolicyNullableScalarRelationFilter = {
+    is?: FieldSlaPolicyWhereInput | null
+    isNot?: FieldSlaPolicyWhereInput | null
+  }
+
+  export type FieldJobSlaCountOrderByAggregateInput = {
+    id?: SortOrder
+    jobId?: SortOrder
+    policyId?: SortOrder
+    policyName?: SortOrder
+    timeZone?: SortOrder
+    workingDays?: SortOrder
+    startTime?: SortOrder
+    endTime?: SortOrder
+    holidays?: SortOrder
+    acknowledgeMinutes?: SortOrder
+    acceptMinutes?: SortOrder
+    arriveMinutes?: SortOrder
+    restoreMinutes?: SortOrder
+    resolveMinutes?: SortOrder
+    escalationMinutes?: SortOrder
+    acknowledgeDueAt?: SortOrder
+    acceptDueAt?: SortOrder
+    arriveDueAt?: SortOrder
+    restoreDueAt?: SortOrder
+    resolveDueAt?: SortOrder
+    pausedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type FieldJobSlaAvgOrderByAggregateInput = {
+    acknowledgeMinutes?: SortOrder
+    acceptMinutes?: SortOrder
+    arriveMinutes?: SortOrder
+    restoreMinutes?: SortOrder
+    resolveMinutes?: SortOrder
+    escalationMinutes?: SortOrder
+  }
+
+  export type FieldJobSlaMaxOrderByAggregateInput = {
+    id?: SortOrder
+    jobId?: SortOrder
+    policyId?: SortOrder
+    policyName?: SortOrder
+    timeZone?: SortOrder
+    startTime?: SortOrder
+    endTime?: SortOrder
+    acknowledgeMinutes?: SortOrder
+    acceptMinutes?: SortOrder
+    arriveMinutes?: SortOrder
+    restoreMinutes?: SortOrder
+    resolveMinutes?: SortOrder
+    escalationMinutes?: SortOrder
+    acknowledgeDueAt?: SortOrder
+    acceptDueAt?: SortOrder
+    arriveDueAt?: SortOrder
+    restoreDueAt?: SortOrder
+    resolveDueAt?: SortOrder
+    pausedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type FieldJobSlaMinOrderByAggregateInput = {
+    id?: SortOrder
+    jobId?: SortOrder
+    policyId?: SortOrder
+    policyName?: SortOrder
+    timeZone?: SortOrder
+    startTime?: SortOrder
+    endTime?: SortOrder
+    acknowledgeMinutes?: SortOrder
+    acceptMinutes?: SortOrder
+    arriveMinutes?: SortOrder
+    restoreMinutes?: SortOrder
+    resolveMinutes?: SortOrder
+    escalationMinutes?: SortOrder
+    acknowledgeDueAt?: SortOrder
+    acceptDueAt?: SortOrder
+    arriveDueAt?: SortOrder
+    restoreDueAt?: SortOrder
+    resolveDueAt?: SortOrder
+    pausedAt?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type FieldJobSlaSumOrderByAggregateInput = {
+    acknowledgeMinutes?: SortOrder
+    acceptMinutes?: SortOrder
+    arriveMinutes?: SortOrder
+    restoreMinutes?: SortOrder
+    resolveMinutes?: SortOrder
+    escalationMinutes?: SortOrder
   }
 
   export type NullableStringFieldUpdateOperationsInput = {
@@ -250629,6 +255892,12 @@ export namespace Prisma {
     connect?: FieldJobCommercialWhereUniqueInput
   }
 
+  export type FieldJobSlaCreateNestedOneWithoutJobInput = {
+    create?: XOR<FieldJobSlaCreateWithoutJobInput, FieldJobSlaUncheckedCreateWithoutJobInput>
+    connectOrCreate?: FieldJobSlaCreateOrConnectWithoutJobInput
+    connect?: FieldJobSlaWhereUniqueInput
+  }
+
   export type FieldJobSkillUncheckedCreateNestedManyWithoutJobInput = {
     create?: XOR<FieldJobSkillCreateWithoutJobInput, FieldJobSkillUncheckedCreateWithoutJobInput> | FieldJobSkillCreateWithoutJobInput[] | FieldJobSkillUncheckedCreateWithoutJobInput[]
     connectOrCreate?: FieldJobSkillCreateOrConnectWithoutJobInput | FieldJobSkillCreateOrConnectWithoutJobInput[]
@@ -250695,6 +255964,12 @@ export namespace Prisma {
     create?: XOR<FieldJobCommercialCreateWithoutJobInput, FieldJobCommercialUncheckedCreateWithoutJobInput>
     connectOrCreate?: FieldJobCommercialCreateOrConnectWithoutJobInput
     connect?: FieldJobCommercialWhereUniqueInput
+  }
+
+  export type FieldJobSlaUncheckedCreateNestedOneWithoutJobInput = {
+    create?: XOR<FieldJobSlaCreateWithoutJobInput, FieldJobSlaUncheckedCreateWithoutJobInput>
+    connectOrCreate?: FieldJobSlaCreateOrConnectWithoutJobInput
+    connect?: FieldJobSlaWhereUniqueInput
   }
 
   export type EngineerProfileUpdateOneWithoutJobNestedInput = {
@@ -250839,6 +256114,16 @@ export namespace Prisma {
     update?: XOR<XOR<FieldJobCommercialUpdateToOneWithWhereWithoutJobInput, FieldJobCommercialUpdateWithoutJobInput>, FieldJobCommercialUncheckedUpdateWithoutJobInput>
   }
 
+  export type FieldJobSlaUpdateOneWithoutJobNestedInput = {
+    create?: XOR<FieldJobSlaCreateWithoutJobInput, FieldJobSlaUncheckedCreateWithoutJobInput>
+    connectOrCreate?: FieldJobSlaCreateOrConnectWithoutJobInput
+    upsert?: FieldJobSlaUpsertWithoutJobInput
+    disconnect?: FieldJobSlaWhereInput | boolean
+    delete?: FieldJobSlaWhereInput | boolean
+    connect?: FieldJobSlaWhereUniqueInput
+    update?: XOR<XOR<FieldJobSlaUpdateToOneWithWhereWithoutJobInput, FieldJobSlaUpdateWithoutJobInput>, FieldJobSlaUncheckedUpdateWithoutJobInput>
+  }
+
   export type FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput = {
     create?: XOR<FieldJobSkillCreateWithoutJobInput, FieldJobSkillUncheckedCreateWithoutJobInput> | FieldJobSkillCreateWithoutJobInput[] | FieldJobSkillUncheckedCreateWithoutJobInput[]
     connectOrCreate?: FieldJobSkillCreateOrConnectWithoutJobInput | FieldJobSkillCreateOrConnectWithoutJobInput[]
@@ -250969,6 +256254,16 @@ export namespace Prisma {
     delete?: FieldJobCommercialWhereInput | boolean
     connect?: FieldJobCommercialWhereUniqueInput
     update?: XOR<XOR<FieldJobCommercialUpdateToOneWithWhereWithoutJobInput, FieldJobCommercialUpdateWithoutJobInput>, FieldJobCommercialUncheckedUpdateWithoutJobInput>
+  }
+
+  export type FieldJobSlaUncheckedUpdateOneWithoutJobNestedInput = {
+    create?: XOR<FieldJobSlaCreateWithoutJobInput, FieldJobSlaUncheckedCreateWithoutJobInput>
+    connectOrCreate?: FieldJobSlaCreateOrConnectWithoutJobInput
+    upsert?: FieldJobSlaUpsertWithoutJobInput
+    disconnect?: FieldJobSlaWhereInput | boolean
+    delete?: FieldJobSlaWhereInput | boolean
+    connect?: FieldJobSlaWhereUniqueInput
+    update?: XOR<XOR<FieldJobSlaUpdateToOneWithWhereWithoutJobInput, FieldJobSlaUpdateWithoutJobInput>, FieldJobSlaUncheckedUpdateWithoutJobInput>
   }
 
   export type FieldJobCreateNestedOneWithoutSkillInput = {
@@ -251645,6 +256940,13 @@ export namespace Prisma {
     connect?: PartnerMessageWhereUniqueInput | PartnerMessageWhereUniqueInput[]
   }
 
+  export type FieldSlaPolicyCreateNestedManyWithoutOrganisationInput = {
+    create?: XOR<FieldSlaPolicyCreateWithoutOrganisationInput, FieldSlaPolicyUncheckedCreateWithoutOrganisationInput> | FieldSlaPolicyCreateWithoutOrganisationInput[] | FieldSlaPolicyUncheckedCreateWithoutOrganisationInput[]
+    connectOrCreate?: FieldSlaPolicyCreateOrConnectWithoutOrganisationInput | FieldSlaPolicyCreateOrConnectWithoutOrganisationInput[]
+    createMany?: FieldSlaPolicyCreateManyOrganisationInputEnvelope
+    connect?: FieldSlaPolicyWhereUniqueInput | FieldSlaPolicyWhereUniqueInput[]
+  }
+
   export type PartnerApplicationUncheckedCreateNestedManyWithoutOrganisationInput = {
     create?: XOR<PartnerApplicationCreateWithoutOrganisationInput, PartnerApplicationUncheckedCreateWithoutOrganisationInput> | PartnerApplicationCreateWithoutOrganisationInput[] | PartnerApplicationUncheckedCreateWithoutOrganisationInput[]
     connectOrCreate?: PartnerApplicationCreateOrConnectWithoutOrganisationInput | PartnerApplicationCreateOrConnectWithoutOrganisationInput[]
@@ -251692,6 +256994,13 @@ export namespace Prisma {
     connectOrCreate?: PartnerMessageCreateOrConnectWithoutOrganisationInput | PartnerMessageCreateOrConnectWithoutOrganisationInput[]
     createMany?: PartnerMessageCreateManyOrganisationInputEnvelope
     connect?: PartnerMessageWhereUniqueInput | PartnerMessageWhereUniqueInput[]
+  }
+
+  export type FieldSlaPolicyUncheckedCreateNestedManyWithoutOrganisationInput = {
+    create?: XOR<FieldSlaPolicyCreateWithoutOrganisationInput, FieldSlaPolicyUncheckedCreateWithoutOrganisationInput> | FieldSlaPolicyCreateWithoutOrganisationInput[] | FieldSlaPolicyUncheckedCreateWithoutOrganisationInput[]
+    connectOrCreate?: FieldSlaPolicyCreateOrConnectWithoutOrganisationInput | FieldSlaPolicyCreateOrConnectWithoutOrganisationInput[]
+    createMany?: FieldSlaPolicyCreateManyOrganisationInputEnvelope
+    connect?: FieldSlaPolicyWhereUniqueInput | FieldSlaPolicyWhereUniqueInput[]
   }
 
   export type PartnerApplicationUpdateManyWithoutOrganisationNestedInput = {
@@ -251792,6 +257101,20 @@ export namespace Prisma {
     deleteMany?: PartnerMessageScalarWhereInput | PartnerMessageScalarWhereInput[]
   }
 
+  export type FieldSlaPolicyUpdateManyWithoutOrganisationNestedInput = {
+    create?: XOR<FieldSlaPolicyCreateWithoutOrganisationInput, FieldSlaPolicyUncheckedCreateWithoutOrganisationInput> | FieldSlaPolicyCreateWithoutOrganisationInput[] | FieldSlaPolicyUncheckedCreateWithoutOrganisationInput[]
+    connectOrCreate?: FieldSlaPolicyCreateOrConnectWithoutOrganisationInput | FieldSlaPolicyCreateOrConnectWithoutOrganisationInput[]
+    upsert?: FieldSlaPolicyUpsertWithWhereUniqueWithoutOrganisationInput | FieldSlaPolicyUpsertWithWhereUniqueWithoutOrganisationInput[]
+    createMany?: FieldSlaPolicyCreateManyOrganisationInputEnvelope
+    set?: FieldSlaPolicyWhereUniqueInput | FieldSlaPolicyWhereUniqueInput[]
+    disconnect?: FieldSlaPolicyWhereUniqueInput | FieldSlaPolicyWhereUniqueInput[]
+    delete?: FieldSlaPolicyWhereUniqueInput | FieldSlaPolicyWhereUniqueInput[]
+    connect?: FieldSlaPolicyWhereUniqueInput | FieldSlaPolicyWhereUniqueInput[]
+    update?: FieldSlaPolicyUpdateWithWhereUniqueWithoutOrganisationInput | FieldSlaPolicyUpdateWithWhereUniqueWithoutOrganisationInput[]
+    updateMany?: FieldSlaPolicyUpdateManyWithWhereWithoutOrganisationInput | FieldSlaPolicyUpdateManyWithWhereWithoutOrganisationInput[]
+    deleteMany?: FieldSlaPolicyScalarWhereInput | FieldSlaPolicyScalarWhereInput[]
+  }
+
   export type PartnerApplicationUncheckedUpdateManyWithoutOrganisationNestedInput = {
     create?: XOR<PartnerApplicationCreateWithoutOrganisationInput, PartnerApplicationUncheckedCreateWithoutOrganisationInput> | PartnerApplicationCreateWithoutOrganisationInput[] | PartnerApplicationUncheckedCreateWithoutOrganisationInput[]
     connectOrCreate?: PartnerApplicationCreateOrConnectWithoutOrganisationInput | PartnerApplicationCreateOrConnectWithoutOrganisationInput[]
@@ -251888,6 +257211,20 @@ export namespace Prisma {
     update?: PartnerMessageUpdateWithWhereUniqueWithoutOrganisationInput | PartnerMessageUpdateWithWhereUniqueWithoutOrganisationInput[]
     updateMany?: PartnerMessageUpdateManyWithWhereWithoutOrganisationInput | PartnerMessageUpdateManyWithWhereWithoutOrganisationInput[]
     deleteMany?: PartnerMessageScalarWhereInput | PartnerMessageScalarWhereInput[]
+  }
+
+  export type FieldSlaPolicyUncheckedUpdateManyWithoutOrganisationNestedInput = {
+    create?: XOR<FieldSlaPolicyCreateWithoutOrganisationInput, FieldSlaPolicyUncheckedCreateWithoutOrganisationInput> | FieldSlaPolicyCreateWithoutOrganisationInput[] | FieldSlaPolicyUncheckedCreateWithoutOrganisationInput[]
+    connectOrCreate?: FieldSlaPolicyCreateOrConnectWithoutOrganisationInput | FieldSlaPolicyCreateOrConnectWithoutOrganisationInput[]
+    upsert?: FieldSlaPolicyUpsertWithWhereUniqueWithoutOrganisationInput | FieldSlaPolicyUpsertWithWhereUniqueWithoutOrganisationInput[]
+    createMany?: FieldSlaPolicyCreateManyOrganisationInputEnvelope
+    set?: FieldSlaPolicyWhereUniqueInput | FieldSlaPolicyWhereUniqueInput[]
+    disconnect?: FieldSlaPolicyWhereUniqueInput | FieldSlaPolicyWhereUniqueInput[]
+    delete?: FieldSlaPolicyWhereUniqueInput | FieldSlaPolicyWhereUniqueInput[]
+    connect?: FieldSlaPolicyWhereUniqueInput | FieldSlaPolicyWhereUniqueInput[]
+    update?: FieldSlaPolicyUpdateWithWhereUniqueWithoutOrganisationInput | FieldSlaPolicyUpdateWithWhereUniqueWithoutOrganisationInput[]
+    updateMany?: FieldSlaPolicyUpdateManyWithWhereWithoutOrganisationInput | FieldSlaPolicyUpdateManyWithWhereWithoutOrganisationInput[]
+    deleteMany?: FieldSlaPolicyScalarWhereInput | FieldSlaPolicyScalarWhereInput[]
   }
 
   export type PartnerOrganisationCreateNestedOneWithoutMembershipInput = {
@@ -252776,6 +258113,130 @@ export namespace Prisma {
     delete?: RateCardVersionWhereInput | boolean
     connect?: RateCardVersionWhereUniqueInput
     update?: XOR<XOR<RateCardVersionUpdateToOneWithWhereWithoutEngineerCommercialInput, RateCardVersionUpdateWithoutEngineerCommercialInput>, RateCardVersionUncheckedUpdateWithoutEngineerCommercialInput>
+  }
+
+  export type FieldSlaPolicyCreateworkingDaysInput = {
+    set: string[]
+  }
+
+  export type FieldSlaPolicyCreateholidaysInput = {
+    set: string[]
+  }
+
+  export type PartnerOrganisationCreateNestedOneWithoutSlaPolicyInput = {
+    create?: XOR<PartnerOrganisationCreateWithoutSlaPolicyInput, PartnerOrganisationUncheckedCreateWithoutSlaPolicyInput>
+    connectOrCreate?: PartnerOrganisationCreateOrConnectWithoutSlaPolicyInput
+    connect?: PartnerOrganisationWhereUniqueInput
+  }
+
+  export type FieldJobSlaCreateNestedManyWithoutPolicyInput = {
+    create?: XOR<FieldJobSlaCreateWithoutPolicyInput, FieldJobSlaUncheckedCreateWithoutPolicyInput> | FieldJobSlaCreateWithoutPolicyInput[] | FieldJobSlaUncheckedCreateWithoutPolicyInput[]
+    connectOrCreate?: FieldJobSlaCreateOrConnectWithoutPolicyInput | FieldJobSlaCreateOrConnectWithoutPolicyInput[]
+    createMany?: FieldJobSlaCreateManyPolicyInputEnvelope
+    connect?: FieldJobSlaWhereUniqueInput | FieldJobSlaWhereUniqueInput[]
+  }
+
+  export type FieldJobSlaUncheckedCreateNestedManyWithoutPolicyInput = {
+    create?: XOR<FieldJobSlaCreateWithoutPolicyInput, FieldJobSlaUncheckedCreateWithoutPolicyInput> | FieldJobSlaCreateWithoutPolicyInput[] | FieldJobSlaUncheckedCreateWithoutPolicyInput[]
+    connectOrCreate?: FieldJobSlaCreateOrConnectWithoutPolicyInput | FieldJobSlaCreateOrConnectWithoutPolicyInput[]
+    createMany?: FieldJobSlaCreateManyPolicyInputEnvelope
+    connect?: FieldJobSlaWhereUniqueInput | FieldJobSlaWhereUniqueInput[]
+  }
+
+  export type FieldSlaPolicyUpdateworkingDaysInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
+  export type FieldSlaPolicyUpdateholidaysInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
+  export type PartnerOrganisationUpdateOneWithoutSlaPolicyNestedInput = {
+    create?: XOR<PartnerOrganisationCreateWithoutSlaPolicyInput, PartnerOrganisationUncheckedCreateWithoutSlaPolicyInput>
+    connectOrCreate?: PartnerOrganisationCreateOrConnectWithoutSlaPolicyInput
+    upsert?: PartnerOrganisationUpsertWithoutSlaPolicyInput
+    disconnect?: PartnerOrganisationWhereInput | boolean
+    delete?: PartnerOrganisationWhereInput | boolean
+    connect?: PartnerOrganisationWhereUniqueInput
+    update?: XOR<XOR<PartnerOrganisationUpdateToOneWithWhereWithoutSlaPolicyInput, PartnerOrganisationUpdateWithoutSlaPolicyInput>, PartnerOrganisationUncheckedUpdateWithoutSlaPolicyInput>
+  }
+
+  export type FieldJobSlaUpdateManyWithoutPolicyNestedInput = {
+    create?: XOR<FieldJobSlaCreateWithoutPolicyInput, FieldJobSlaUncheckedCreateWithoutPolicyInput> | FieldJobSlaCreateWithoutPolicyInput[] | FieldJobSlaUncheckedCreateWithoutPolicyInput[]
+    connectOrCreate?: FieldJobSlaCreateOrConnectWithoutPolicyInput | FieldJobSlaCreateOrConnectWithoutPolicyInput[]
+    upsert?: FieldJobSlaUpsertWithWhereUniqueWithoutPolicyInput | FieldJobSlaUpsertWithWhereUniqueWithoutPolicyInput[]
+    createMany?: FieldJobSlaCreateManyPolicyInputEnvelope
+    set?: FieldJobSlaWhereUniqueInput | FieldJobSlaWhereUniqueInput[]
+    disconnect?: FieldJobSlaWhereUniqueInput | FieldJobSlaWhereUniqueInput[]
+    delete?: FieldJobSlaWhereUniqueInput | FieldJobSlaWhereUniqueInput[]
+    connect?: FieldJobSlaWhereUniqueInput | FieldJobSlaWhereUniqueInput[]
+    update?: FieldJobSlaUpdateWithWhereUniqueWithoutPolicyInput | FieldJobSlaUpdateWithWhereUniqueWithoutPolicyInput[]
+    updateMany?: FieldJobSlaUpdateManyWithWhereWithoutPolicyInput | FieldJobSlaUpdateManyWithWhereWithoutPolicyInput[]
+    deleteMany?: FieldJobSlaScalarWhereInput | FieldJobSlaScalarWhereInput[]
+  }
+
+  export type FieldJobSlaUncheckedUpdateManyWithoutPolicyNestedInput = {
+    create?: XOR<FieldJobSlaCreateWithoutPolicyInput, FieldJobSlaUncheckedCreateWithoutPolicyInput> | FieldJobSlaCreateWithoutPolicyInput[] | FieldJobSlaUncheckedCreateWithoutPolicyInput[]
+    connectOrCreate?: FieldJobSlaCreateOrConnectWithoutPolicyInput | FieldJobSlaCreateOrConnectWithoutPolicyInput[]
+    upsert?: FieldJobSlaUpsertWithWhereUniqueWithoutPolicyInput | FieldJobSlaUpsertWithWhereUniqueWithoutPolicyInput[]
+    createMany?: FieldJobSlaCreateManyPolicyInputEnvelope
+    set?: FieldJobSlaWhereUniqueInput | FieldJobSlaWhereUniqueInput[]
+    disconnect?: FieldJobSlaWhereUniqueInput | FieldJobSlaWhereUniqueInput[]
+    delete?: FieldJobSlaWhereUniqueInput | FieldJobSlaWhereUniqueInput[]
+    connect?: FieldJobSlaWhereUniqueInput | FieldJobSlaWhereUniqueInput[]
+    update?: FieldJobSlaUpdateWithWhereUniqueWithoutPolicyInput | FieldJobSlaUpdateWithWhereUniqueWithoutPolicyInput[]
+    updateMany?: FieldJobSlaUpdateManyWithWhereWithoutPolicyInput | FieldJobSlaUpdateManyWithWhereWithoutPolicyInput[]
+    deleteMany?: FieldJobSlaScalarWhereInput | FieldJobSlaScalarWhereInput[]
+  }
+
+  export type FieldJobSlaCreateworkingDaysInput = {
+    set: string[]
+  }
+
+  export type FieldJobSlaCreateholidaysInput = {
+    set: string[]
+  }
+
+  export type FieldSlaPolicyCreateNestedOneWithoutJobInput = {
+    create?: XOR<FieldSlaPolicyCreateWithoutJobInput, FieldSlaPolicyUncheckedCreateWithoutJobInput>
+    connectOrCreate?: FieldSlaPolicyCreateOrConnectWithoutJobInput
+    connect?: FieldSlaPolicyWhereUniqueInput
+  }
+
+  export type FieldJobCreateNestedOneWithoutSlaInput = {
+    create?: XOR<FieldJobCreateWithoutSlaInput, FieldJobUncheckedCreateWithoutSlaInput>
+    connectOrCreate?: FieldJobCreateOrConnectWithoutSlaInput
+    connect?: FieldJobWhereUniqueInput
+  }
+
+  export type FieldJobSlaUpdateworkingDaysInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
+  export type FieldJobSlaUpdateholidaysInput = {
+    set?: string[]
+    push?: string | string[]
+  }
+
+  export type FieldSlaPolicyUpdateOneWithoutJobNestedInput = {
+    create?: XOR<FieldSlaPolicyCreateWithoutJobInput, FieldSlaPolicyUncheckedCreateWithoutJobInput>
+    connectOrCreate?: FieldSlaPolicyCreateOrConnectWithoutJobInput
+    upsert?: FieldSlaPolicyUpsertWithoutJobInput
+    disconnect?: FieldSlaPolicyWhereInput | boolean
+    delete?: FieldSlaPolicyWhereInput | boolean
+    connect?: FieldSlaPolicyWhereUniqueInput
+    update?: XOR<XOR<FieldSlaPolicyUpdateToOneWithWhereWithoutJobInput, FieldSlaPolicyUpdateWithoutJobInput>, FieldSlaPolicyUncheckedUpdateWithoutJobInput>
+  }
+
+  export type FieldJobUpdateOneRequiredWithoutSlaNestedInput = {
+    create?: XOR<FieldJobCreateWithoutSlaInput, FieldJobUncheckedCreateWithoutSlaInput>
+    connectOrCreate?: FieldJobCreateOrConnectWithoutSlaInput
+    upsert?: FieldJobUpsertWithoutSlaInput
+    connect?: FieldJobWhereUniqueInput
+    update?: XOR<XOR<FieldJobUpdateToOneWithWhereWithoutSlaInput, FieldJobUpdateWithoutSlaInput>, FieldJobUncheckedUpdateWithoutSlaInput>
   }
 
   export type NestedUuidNullableFilter<$PrismaModel = never> = {
@@ -273363,6 +278824,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationCreateNestedManyWithoutJobInput
     WorkOrder?: PartnerWorkOrderCreateNestedOneWithoutJobInput
     Commercial?: FieldJobCommercialCreateNestedOneWithoutJobInput
+    Sla?: FieldJobSlaCreateNestedOneWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateWithoutEngineerInput = {
@@ -273399,6 +278861,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationUncheckedCreateNestedManyWithoutJobInput
     WorkOrder?: PartnerWorkOrderUncheckedCreateNestedOneWithoutJobInput
     Commercial?: FieldJobCommercialUncheckedCreateNestedOneWithoutJobInput
+    Sla?: FieldJobSlaUncheckedCreateNestedOneWithoutJobInput
   }
 
   export type FieldJobCreateOrConnectWithoutEngineerInput = {
@@ -275617,6 +281080,59 @@ export namespace Prisma {
     create: XOR<FieldJobCommercialCreateWithoutJobInput, FieldJobCommercialUncheckedCreateWithoutJobInput>
   }
 
+  export type FieldJobSlaCreateWithoutJobInput = {
+    id: string
+    policyName: string
+    timeZone: string
+    workingDays?: FieldJobSlaCreateworkingDaysInput | string[]
+    startTime: string
+    endTime: string
+    holidays?: FieldJobSlaCreateholidaysInput | string[]
+    acknowledgeMinutes: number
+    acceptMinutes: number
+    arriveMinutes: number
+    restoreMinutes: number
+    resolveMinutes: number
+    escalationMinutes: number
+    acknowledgeDueAt: Date | string
+    acceptDueAt: Date | string
+    arriveDueAt: Date | string
+    restoreDueAt: Date | string
+    resolveDueAt: Date | string
+    pausedAt?: Date | string | null
+    createdAt?: Date | string
+    Policy?: FieldSlaPolicyCreateNestedOneWithoutJobInput
+  }
+
+  export type FieldJobSlaUncheckedCreateWithoutJobInput = {
+    id: string
+    policyId?: string | null
+    policyName: string
+    timeZone: string
+    workingDays?: FieldJobSlaCreateworkingDaysInput | string[]
+    startTime: string
+    endTime: string
+    holidays?: FieldJobSlaCreateholidaysInput | string[]
+    acknowledgeMinutes: number
+    acceptMinutes: number
+    arriveMinutes: number
+    restoreMinutes: number
+    resolveMinutes: number
+    escalationMinutes: number
+    acknowledgeDueAt: Date | string
+    acceptDueAt: Date | string
+    arriveDueAt: Date | string
+    restoreDueAt: Date | string
+    resolveDueAt: Date | string
+    pausedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type FieldJobSlaCreateOrConnectWithoutJobInput = {
+    where: FieldJobSlaWhereUniqueInput
+    create: XOR<FieldJobSlaCreateWithoutJobInput, FieldJobSlaUncheckedCreateWithoutJobInput>
+  }
+
   export type EngineerProfileUpsertWithoutJobInput = {
     update: XOR<EngineerProfileUpdateWithoutJobInput, EngineerProfileUncheckedUpdateWithoutJobInput>
     create: XOR<EngineerProfileCreateWithoutJobInput, EngineerProfileUncheckedCreateWithoutJobInput>
@@ -275983,6 +281499,65 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type FieldJobSlaUpsertWithoutJobInput = {
+    update: XOR<FieldJobSlaUpdateWithoutJobInput, FieldJobSlaUncheckedUpdateWithoutJobInput>
+    create: XOR<FieldJobSlaCreateWithoutJobInput, FieldJobSlaUncheckedCreateWithoutJobInput>
+    where?: FieldJobSlaWhereInput
+  }
+
+  export type FieldJobSlaUpdateToOneWithWhereWithoutJobInput = {
+    where?: FieldJobSlaWhereInput
+    data: XOR<FieldJobSlaUpdateWithoutJobInput, FieldJobSlaUncheckedUpdateWithoutJobInput>
+  }
+
+  export type FieldJobSlaUpdateWithoutJobInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    policyName?: StringFieldUpdateOperationsInput | string
+    timeZone?: StringFieldUpdateOperationsInput | string
+    workingDays?: FieldJobSlaUpdateworkingDaysInput | string[]
+    startTime?: StringFieldUpdateOperationsInput | string
+    endTime?: StringFieldUpdateOperationsInput | string
+    holidays?: FieldJobSlaUpdateholidaysInput | string[]
+    acknowledgeMinutes?: IntFieldUpdateOperationsInput | number
+    acceptMinutes?: IntFieldUpdateOperationsInput | number
+    arriveMinutes?: IntFieldUpdateOperationsInput | number
+    restoreMinutes?: IntFieldUpdateOperationsInput | number
+    resolveMinutes?: IntFieldUpdateOperationsInput | number
+    escalationMinutes?: IntFieldUpdateOperationsInput | number
+    acknowledgeDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    acceptDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    arriveDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    restoreDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolveDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    pausedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Policy?: FieldSlaPolicyUpdateOneWithoutJobNestedInput
+  }
+
+  export type FieldJobSlaUncheckedUpdateWithoutJobInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    policyId?: NullableStringFieldUpdateOperationsInput | string | null
+    policyName?: StringFieldUpdateOperationsInput | string
+    timeZone?: StringFieldUpdateOperationsInput | string
+    workingDays?: FieldJobSlaUpdateworkingDaysInput | string[]
+    startTime?: StringFieldUpdateOperationsInput | string
+    endTime?: StringFieldUpdateOperationsInput | string
+    holidays?: FieldJobSlaUpdateholidaysInput | string[]
+    acknowledgeMinutes?: IntFieldUpdateOperationsInput | number
+    acceptMinutes?: IntFieldUpdateOperationsInput | number
+    arriveMinutes?: IntFieldUpdateOperationsInput | number
+    restoreMinutes?: IntFieldUpdateOperationsInput | number
+    resolveMinutes?: IntFieldUpdateOperationsInput | number
+    escalationMinutes?: IntFieldUpdateOperationsInput | number
+    acknowledgeDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    acceptDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    arriveDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    restoreDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolveDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    pausedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type FieldJobCreateWithoutSkillInput = {
     id: string
     number?: number
@@ -276017,6 +281592,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationCreateNestedManyWithoutJobInput
     WorkOrder?: PartnerWorkOrderCreateNestedOneWithoutJobInput
     Commercial?: FieldJobCommercialCreateNestedOneWithoutJobInput
+    Sla?: FieldJobSlaCreateNestedOneWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateWithoutSkillInput = {
@@ -276053,6 +281629,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationUncheckedCreateNestedManyWithoutJobInput
     WorkOrder?: PartnerWorkOrderUncheckedCreateNestedOneWithoutJobInput
     Commercial?: FieldJobCommercialUncheckedCreateNestedOneWithoutJobInput
+    Sla?: FieldJobSlaUncheckedCreateNestedOneWithoutJobInput
   }
 
   export type FieldJobCreateOrConnectWithoutSkillInput = {
@@ -276131,6 +281708,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationUpdateManyWithoutJobNestedInput
     WorkOrder?: PartnerWorkOrderUpdateOneWithoutJobNestedInput
     Commercial?: FieldJobCommercialUpdateOneWithoutJobNestedInput
+    Sla?: FieldJobSlaUpdateOneWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateWithoutSkillInput = {
@@ -276167,6 +281745,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationUncheckedUpdateManyWithoutJobNestedInput
     WorkOrder?: PartnerWorkOrderUncheckedUpdateOneWithoutJobNestedInput
     Commercial?: FieldJobCommercialUncheckedUpdateOneWithoutJobNestedInput
+    Sla?: FieldJobSlaUncheckedUpdateOneWithoutJobNestedInput
   }
 
   export type SkillCatalogueItemUpsertWithoutJobInput = {
@@ -276236,6 +281815,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationCreateNestedManyWithoutJobInput
     WorkOrder?: PartnerWorkOrderCreateNestedOneWithoutJobInput
     Commercial?: FieldJobCommercialCreateNestedOneWithoutJobInput
+    Sla?: FieldJobSlaCreateNestedOneWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateWithoutOfferInput = {
@@ -276272,6 +281852,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationUncheckedCreateNestedManyWithoutJobInput
     WorkOrder?: PartnerWorkOrderUncheckedCreateNestedOneWithoutJobInput
     Commercial?: FieldJobCommercialUncheckedCreateNestedOneWithoutJobInput
+    Sla?: FieldJobSlaUncheckedCreateNestedOneWithoutJobInput
   }
 
   export type FieldJobCreateOrConnectWithoutOfferInput = {
@@ -276463,6 +282044,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationUpdateManyWithoutJobNestedInput
     WorkOrder?: PartnerWorkOrderUpdateOneWithoutJobNestedInput
     Commercial?: FieldJobCommercialUpdateOneWithoutJobNestedInput
+    Sla?: FieldJobSlaUpdateOneWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateWithoutOfferInput = {
@@ -276499,6 +282081,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationUncheckedUpdateManyWithoutJobNestedInput
     WorkOrder?: PartnerWorkOrderUncheckedUpdateOneWithoutJobNestedInput
     Commercial?: FieldJobCommercialUncheckedUpdateOneWithoutJobNestedInput
+    Sla?: FieldJobSlaUncheckedUpdateOneWithoutJobNestedInput
   }
 
   export type EngineerProfileUpsertWithoutJobOfferInput = {
@@ -276687,6 +282270,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationCreateNestedManyWithoutJobInput
     WorkOrder?: PartnerWorkOrderCreateNestedOneWithoutJobInput
     Commercial?: FieldJobCommercialCreateNestedOneWithoutJobInput
+    Sla?: FieldJobSlaCreateNestedOneWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateWithoutEventInput = {
@@ -276723,6 +282307,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationUncheckedCreateNestedManyWithoutJobInput
     WorkOrder?: PartnerWorkOrderUncheckedCreateNestedOneWithoutJobInput
     Commercial?: FieldJobCommercialUncheckedCreateNestedOneWithoutJobInput
+    Sla?: FieldJobSlaUncheckedCreateNestedOneWithoutJobInput
   }
 
   export type FieldJobCreateOrConnectWithoutEventInput = {
@@ -276774,6 +282359,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationUpdateManyWithoutJobNestedInput
     WorkOrder?: PartnerWorkOrderUpdateOneWithoutJobNestedInput
     Commercial?: FieldJobCommercialUpdateOneWithoutJobNestedInput
+    Sla?: FieldJobSlaUpdateOneWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateWithoutEventInput = {
@@ -276810,6 +282396,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationUncheckedUpdateManyWithoutJobNestedInput
     WorkOrder?: PartnerWorkOrderUncheckedUpdateOneWithoutJobNestedInput
     Commercial?: FieldJobCommercialUncheckedUpdateOneWithoutJobNestedInput
+    Sla?: FieldJobSlaUncheckedUpdateOneWithoutJobNestedInput
   }
 
   export type FieldJobCreateWithoutReportInput = {
@@ -276846,6 +282433,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationCreateNestedManyWithoutJobInput
     WorkOrder?: PartnerWorkOrderCreateNestedOneWithoutJobInput
     Commercial?: FieldJobCommercialCreateNestedOneWithoutJobInput
+    Sla?: FieldJobSlaCreateNestedOneWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateWithoutReportInput = {
@@ -276882,6 +282470,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationUncheckedCreateNestedManyWithoutJobInput
     WorkOrder?: PartnerWorkOrderUncheckedCreateNestedOneWithoutJobInput
     Commercial?: FieldJobCommercialUncheckedCreateNestedOneWithoutJobInput
+    Sla?: FieldJobSlaUncheckedCreateNestedOneWithoutJobInput
   }
 
   export type FieldJobCreateOrConnectWithoutReportInput = {
@@ -277078,6 +282667,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationUpdateManyWithoutJobNestedInput
     WorkOrder?: PartnerWorkOrderUpdateOneWithoutJobNestedInput
     Commercial?: FieldJobCommercialUpdateOneWithoutJobNestedInput
+    Sla?: FieldJobSlaUpdateOneWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateWithoutReportInput = {
@@ -277114,6 +282704,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationUncheckedUpdateManyWithoutJobNestedInput
     WorkOrder?: PartnerWorkOrderUncheckedUpdateOneWithoutJobNestedInput
     Commercial?: FieldJobCommercialUncheckedUpdateOneWithoutJobNestedInput
+    Sla?: FieldJobSlaUncheckedUpdateOneWithoutJobNestedInput
   }
 
   export type EngineerProfileUpsertWithoutJobReportInput = {
@@ -277271,6 +282862,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationCreateNestedManyWithoutJobInput
     WorkOrder?: PartnerWorkOrderCreateNestedOneWithoutJobInput
     Commercial?: FieldJobCommercialCreateNestedOneWithoutJobInput
+    Sla?: FieldJobSlaCreateNestedOneWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateWithoutPhotoInput = {
@@ -277307,6 +282899,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationUncheckedCreateNestedManyWithoutJobInput
     WorkOrder?: PartnerWorkOrderUncheckedCreateNestedOneWithoutJobInput
     Commercial?: FieldJobCommercialUncheckedCreateNestedOneWithoutJobInput
+    Sla?: FieldJobSlaUncheckedCreateNestedOneWithoutJobInput
   }
 
   export type FieldJobCreateOrConnectWithoutPhotoInput = {
@@ -277504,6 +283097,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationUpdateManyWithoutJobNestedInput
     WorkOrder?: PartnerWorkOrderUpdateOneWithoutJobNestedInput
     Commercial?: FieldJobCommercialUpdateOneWithoutJobNestedInput
+    Sla?: FieldJobSlaUpdateOneWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateWithoutPhotoInput = {
@@ -277540,6 +283134,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationUncheckedUpdateManyWithoutJobNestedInput
     WorkOrder?: PartnerWorkOrderUncheckedUpdateOneWithoutJobNestedInput
     Commercial?: FieldJobCommercialUncheckedUpdateOneWithoutJobNestedInput
+    Sla?: FieldJobSlaUncheckedUpdateOneWithoutJobNestedInput
   }
 
   export type FieldJobReportUpsertWithoutPhotoInput = {
@@ -277734,6 +283329,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationCreateNestedManyWithoutJobInput
     WorkOrder?: PartnerWorkOrderCreateNestedOneWithoutJobInput
     Commercial?: FieldJobCommercialCreateNestedOneWithoutJobInput
+    Sla?: FieldJobSlaCreateNestedOneWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateWithoutEarningInput = {
@@ -277770,6 +283366,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationUncheckedCreateNestedManyWithoutJobInput
     WorkOrder?: PartnerWorkOrderUncheckedCreateNestedOneWithoutJobInput
     Commercial?: FieldJobCommercialUncheckedCreateNestedOneWithoutJobInput
+    Sla?: FieldJobSlaUncheckedCreateNestedOneWithoutJobInput
   }
 
   export type FieldJobCreateOrConnectWithoutEarningInput = {
@@ -278032,6 +283629,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationUpdateManyWithoutJobNestedInput
     WorkOrder?: PartnerWorkOrderUpdateOneWithoutJobNestedInput
     Commercial?: FieldJobCommercialUpdateOneWithoutJobNestedInput
+    Sla?: FieldJobSlaUpdateOneWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateWithoutEarningInput = {
@@ -278068,6 +283666,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationUncheckedUpdateManyWithoutJobNestedInput
     WorkOrder?: PartnerWorkOrderUncheckedUpdateOneWithoutJobNestedInput
     Commercial?: FieldJobCommercialUncheckedUpdateOneWithoutJobNestedInput
+    Sla?: FieldJobSlaUncheckedUpdateOneWithoutJobNestedInput
   }
 
   export type FieldJobOfferUpsertWithoutEarningInput = {
@@ -278333,6 +283932,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationCreateNestedManyWithoutJobInput
     WorkOrder?: PartnerWorkOrderCreateNestedOneWithoutJobInput
     Commercial?: FieldJobCommercialCreateNestedOneWithoutJobInput
+    Sla?: FieldJobSlaCreateNestedOneWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateWithoutExpenseInput = {
@@ -278369,6 +283969,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationUncheckedCreateNestedManyWithoutJobInput
     WorkOrder?: PartnerWorkOrderUncheckedCreateNestedOneWithoutJobInput
     Commercial?: FieldJobCommercialUncheckedCreateNestedOneWithoutJobInput
+    Sla?: FieldJobSlaUncheckedCreateNestedOneWithoutJobInput
   }
 
   export type FieldJobCreateOrConnectWithoutExpenseInput = {
@@ -278560,6 +284161,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationUpdateManyWithoutJobNestedInput
     WorkOrder?: PartnerWorkOrderUpdateOneWithoutJobNestedInput
     Commercial?: FieldJobCommercialUpdateOneWithoutJobNestedInput
+    Sla?: FieldJobSlaUpdateOneWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateWithoutExpenseInput = {
@@ -278596,6 +284198,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationUncheckedUpdateManyWithoutJobNestedInput
     WorkOrder?: PartnerWorkOrderUncheckedUpdateOneWithoutJobNestedInput
     Commercial?: FieldJobCommercialUncheckedUpdateOneWithoutJobNestedInput
+    Sla?: FieldJobSlaUncheckedUpdateOneWithoutJobNestedInput
   }
 
   export type EngineerProfileUpsertWithoutExpenseInput = {
@@ -279333,6 +284936,7 @@ export namespace Prisma {
     Expense?: FieldJobExpenseCreateNestedManyWithoutJobInput
     WorkOrder?: PartnerWorkOrderCreateNestedOneWithoutJobInput
     Commercial?: FieldJobCommercialCreateNestedOneWithoutJobInput
+    Sla?: FieldJobSlaCreateNestedOneWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateWithoutConversationInput = {
@@ -279369,6 +284973,7 @@ export namespace Prisma {
     Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutJobInput
     WorkOrder?: PartnerWorkOrderUncheckedCreateNestedOneWithoutJobInput
     Commercial?: FieldJobCommercialUncheckedCreateNestedOneWithoutJobInput
+    Sla?: FieldJobSlaUncheckedCreateNestedOneWithoutJobInput
   }
 
   export type FieldJobCreateOrConnectWithoutConversationInput = {
@@ -279555,6 +285160,7 @@ export namespace Prisma {
     Expense?: FieldJobExpenseUpdateManyWithoutJobNestedInput
     WorkOrder?: PartnerWorkOrderUpdateOneWithoutJobNestedInput
     Commercial?: FieldJobCommercialUpdateOneWithoutJobNestedInput
+    Sla?: FieldJobSlaUpdateOneWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateWithoutConversationInput = {
@@ -279591,6 +285197,7 @@ export namespace Prisma {
     Expense?: FieldJobExpenseUncheckedUpdateManyWithoutJobNestedInput
     WorkOrder?: PartnerWorkOrderUncheckedUpdateOneWithoutJobNestedInput
     Commercial?: FieldJobCommercialUncheckedUpdateOneWithoutJobNestedInput
+    Sla?: FieldJobSlaUncheckedUpdateOneWithoutJobNestedInput
   }
 
   export type EngineerMessageUpsertWithWhereUniqueWithoutConversationInput = {
@@ -279989,6 +285596,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionCreateNestedManyWithoutOrganisationInput
     Commercial?: FieldJobCommercialCreateNestedManyWithoutOrganisationInput
     Message?: PartnerMessageCreateNestedManyWithoutOrganisationInput
+    SlaPolicy?: FieldSlaPolicyCreateNestedManyWithoutOrganisationInput
   }
 
   export type PartnerOrganisationUncheckedCreateWithoutApplicationInput = {
@@ -280013,6 +285621,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionUncheckedCreateNestedManyWithoutOrganisationInput
     Commercial?: FieldJobCommercialUncheckedCreateNestedManyWithoutOrganisationInput
     Message?: PartnerMessageUncheckedCreateNestedManyWithoutOrganisationInput
+    SlaPolicy?: FieldSlaPolicyUncheckedCreateNestedManyWithoutOrganisationInput
   }
 
   export type PartnerOrganisationCreateOrConnectWithoutApplicationInput = {
@@ -280053,6 +285662,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionUpdateManyWithoutOrganisationNestedInput
     Commercial?: FieldJobCommercialUpdateManyWithoutOrganisationNestedInput
     Message?: PartnerMessageUpdateManyWithoutOrganisationNestedInput
+    SlaPolicy?: FieldSlaPolicyUpdateManyWithoutOrganisationNestedInput
   }
 
   export type PartnerOrganisationUncheckedUpdateWithoutApplicationInput = {
@@ -280077,6 +285687,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionUncheckedUpdateManyWithoutOrganisationNestedInput
     Commercial?: FieldJobCommercialUncheckedUpdateManyWithoutOrganisationNestedInput
     Message?: PartnerMessageUncheckedUpdateManyWithoutOrganisationNestedInput
+    SlaPolicy?: FieldSlaPolicyUncheckedUpdateManyWithoutOrganisationNestedInput
   }
 
   export type PartnerApplicationCreateWithoutOrganisationInput = {
@@ -280437,6 +286048,62 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type FieldSlaPolicyCreateWithoutOrganisationInput = {
+    id: string
+    name: string
+    serviceLevel?: string | null
+    serviceCategory?: string | null
+    country?: string
+    timeZone?: string
+    workingDays?: FieldSlaPolicyCreateworkingDaysInput | string[]
+    startTime?: string
+    endTime?: string
+    holidays?: FieldSlaPolicyCreateholidaysInput | string[]
+    acknowledgeMinutes?: number
+    acceptMinutes?: number
+    arriveMinutes?: number
+    restoreMinutes?: number
+    resolveMinutes?: number
+    escalationMinutes?: number
+    active?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Job?: FieldJobSlaCreateNestedManyWithoutPolicyInput
+  }
+
+  export type FieldSlaPolicyUncheckedCreateWithoutOrganisationInput = {
+    id: string
+    name: string
+    serviceLevel?: string | null
+    serviceCategory?: string | null
+    country?: string
+    timeZone?: string
+    workingDays?: FieldSlaPolicyCreateworkingDaysInput | string[]
+    startTime?: string
+    endTime?: string
+    holidays?: FieldSlaPolicyCreateholidaysInput | string[]
+    acknowledgeMinutes?: number
+    acceptMinutes?: number
+    arriveMinutes?: number
+    restoreMinutes?: number
+    resolveMinutes?: number
+    escalationMinutes?: number
+    active?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Job?: FieldJobSlaUncheckedCreateNestedManyWithoutPolicyInput
+  }
+
+  export type FieldSlaPolicyCreateOrConnectWithoutOrganisationInput = {
+    where: FieldSlaPolicyWhereUniqueInput
+    create: XOR<FieldSlaPolicyCreateWithoutOrganisationInput, FieldSlaPolicyUncheckedCreateWithoutOrganisationInput>
+  }
+
+  export type FieldSlaPolicyCreateManyOrganisationInputEnvelope = {
+    data: FieldSlaPolicyCreateManyOrganisationInput | FieldSlaPolicyCreateManyOrganisationInput[]
+    skipDuplicates?: boolean
+  }
+
   export type PartnerApplicationUpsertWithWhereUniqueWithoutOrganisationInput = {
     where: PartnerApplicationWhereUniqueInput
     update: XOR<PartnerApplicationUpdateWithoutOrganisationInput, PartnerApplicationUncheckedUpdateWithoutOrganisationInput>
@@ -280701,6 +286368,48 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"PartnerMessage"> | Date | string
   }
 
+  export type FieldSlaPolicyUpsertWithWhereUniqueWithoutOrganisationInput = {
+    where: FieldSlaPolicyWhereUniqueInput
+    update: XOR<FieldSlaPolicyUpdateWithoutOrganisationInput, FieldSlaPolicyUncheckedUpdateWithoutOrganisationInput>
+    create: XOR<FieldSlaPolicyCreateWithoutOrganisationInput, FieldSlaPolicyUncheckedCreateWithoutOrganisationInput>
+  }
+
+  export type FieldSlaPolicyUpdateWithWhereUniqueWithoutOrganisationInput = {
+    where: FieldSlaPolicyWhereUniqueInput
+    data: XOR<FieldSlaPolicyUpdateWithoutOrganisationInput, FieldSlaPolicyUncheckedUpdateWithoutOrganisationInput>
+  }
+
+  export type FieldSlaPolicyUpdateManyWithWhereWithoutOrganisationInput = {
+    where: FieldSlaPolicyScalarWhereInput
+    data: XOR<FieldSlaPolicyUpdateManyMutationInput, FieldSlaPolicyUncheckedUpdateManyWithoutOrganisationInput>
+  }
+
+  export type FieldSlaPolicyScalarWhereInput = {
+    AND?: FieldSlaPolicyScalarWhereInput | FieldSlaPolicyScalarWhereInput[]
+    OR?: FieldSlaPolicyScalarWhereInput[]
+    NOT?: FieldSlaPolicyScalarWhereInput | FieldSlaPolicyScalarWhereInput[]
+    id?: StringFilter<"FieldSlaPolicy"> | string
+    name?: StringFilter<"FieldSlaPolicy"> | string
+    serviceLevel?: StringNullableFilter<"FieldSlaPolicy"> | string | null
+    partnerOrganisationId?: StringNullableFilter<"FieldSlaPolicy"> | string | null
+    serviceCategory?: StringNullableFilter<"FieldSlaPolicy"> | string | null
+    country?: StringFilter<"FieldSlaPolicy"> | string
+    timeZone?: StringFilter<"FieldSlaPolicy"> | string
+    workingDays?: StringNullableListFilter<"FieldSlaPolicy">
+    startTime?: StringFilter<"FieldSlaPolicy"> | string
+    endTime?: StringFilter<"FieldSlaPolicy"> | string
+    holidays?: StringNullableListFilter<"FieldSlaPolicy">
+    acknowledgeMinutes?: IntFilter<"FieldSlaPolicy"> | number
+    acceptMinutes?: IntFilter<"FieldSlaPolicy"> | number
+    arriveMinutes?: IntFilter<"FieldSlaPolicy"> | number
+    restoreMinutes?: IntFilter<"FieldSlaPolicy"> | number
+    resolveMinutes?: IntFilter<"FieldSlaPolicy"> | number
+    escalationMinutes?: IntFilter<"FieldSlaPolicy"> | number
+    active?: BoolFilter<"FieldSlaPolicy"> | boolean
+    createdAt?: DateTimeFilter<"FieldSlaPolicy"> | Date | string
+    updatedAt?: DateTimeFilter<"FieldSlaPolicy"> | Date | string
+  }
+
   export type PartnerOrganisationCreateWithoutMembershipInput = {
     id: string
     name: string
@@ -280723,6 +286432,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionCreateNestedManyWithoutOrganisationInput
     Commercial?: FieldJobCommercialCreateNestedManyWithoutOrganisationInput
     Message?: PartnerMessageCreateNestedManyWithoutOrganisationInput
+    SlaPolicy?: FieldSlaPolicyCreateNestedManyWithoutOrganisationInput
   }
 
   export type PartnerOrganisationUncheckedCreateWithoutMembershipInput = {
@@ -280747,6 +286457,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionUncheckedCreateNestedManyWithoutOrganisationInput
     Commercial?: FieldJobCommercialUncheckedCreateNestedManyWithoutOrganisationInput
     Message?: PartnerMessageUncheckedCreateNestedManyWithoutOrganisationInput
+    SlaPolicy?: FieldSlaPolicyUncheckedCreateNestedManyWithoutOrganisationInput
   }
 
   export type PartnerOrganisationCreateOrConnectWithoutMembershipInput = {
@@ -280840,6 +286551,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionUpdateManyWithoutOrganisationNestedInput
     Commercial?: FieldJobCommercialUpdateManyWithoutOrganisationNestedInput
     Message?: PartnerMessageUpdateManyWithoutOrganisationNestedInput
+    SlaPolicy?: FieldSlaPolicyUpdateManyWithoutOrganisationNestedInput
   }
 
   export type PartnerOrganisationUncheckedUpdateWithoutMembershipInput = {
@@ -280864,6 +286576,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionUncheckedUpdateManyWithoutOrganisationNestedInput
     Commercial?: FieldJobCommercialUncheckedUpdateManyWithoutOrganisationNestedInput
     Message?: PartnerMessageUncheckedUpdateManyWithoutOrganisationNestedInput
+    SlaPolicy?: FieldSlaPolicyUncheckedUpdateManyWithoutOrganisationNestedInput
   }
 
   export type UserUpsertWithoutPartnerMembershipInput = {
@@ -280947,6 +286660,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionCreateNestedManyWithoutOrganisationInput
     Commercial?: FieldJobCommercialCreateNestedManyWithoutOrganisationInput
     Message?: PartnerMessageCreateNestedManyWithoutOrganisationInput
+    SlaPolicy?: FieldSlaPolicyCreateNestedManyWithoutOrganisationInput
   }
 
   export type PartnerOrganisationUncheckedCreateWithoutSiteInput = {
@@ -280971,6 +286685,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionUncheckedCreateNestedManyWithoutOrganisationInput
     Commercial?: FieldJobCommercialUncheckedCreateNestedManyWithoutOrganisationInput
     Message?: PartnerMessageUncheckedCreateNestedManyWithoutOrganisationInput
+    SlaPolicy?: FieldSlaPolicyUncheckedCreateNestedManyWithoutOrganisationInput
   }
 
   export type PartnerOrganisationCreateOrConnectWithoutSiteInput = {
@@ -281081,6 +286796,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionUpdateManyWithoutOrganisationNestedInput
     Commercial?: FieldJobCommercialUpdateManyWithoutOrganisationNestedInput
     Message?: PartnerMessageUpdateManyWithoutOrganisationNestedInput
+    SlaPolicy?: FieldSlaPolicyUpdateManyWithoutOrganisationNestedInput
   }
 
   export type PartnerOrganisationUncheckedUpdateWithoutSiteInput = {
@@ -281105,6 +286821,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionUncheckedUpdateManyWithoutOrganisationNestedInput
     Commercial?: FieldJobCommercialUncheckedUpdateManyWithoutOrganisationNestedInput
     Message?: PartnerMessageUncheckedUpdateManyWithoutOrganisationNestedInput
+    SlaPolicy?: FieldSlaPolicyUncheckedUpdateManyWithoutOrganisationNestedInput
   }
 
   export type PartnerWorkOrderUpsertWithWhereUniqueWithoutSiteInput = {
@@ -281145,6 +286862,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionCreateNestedManyWithoutOrganisationInput
     Commercial?: FieldJobCommercialCreateNestedManyWithoutOrganisationInput
     Message?: PartnerMessageCreateNestedManyWithoutOrganisationInput
+    SlaPolicy?: FieldSlaPolicyCreateNestedManyWithoutOrganisationInput
   }
 
   export type PartnerOrganisationUncheckedCreateWithoutWorkOrderInput = {
@@ -281169,6 +286887,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionUncheckedCreateNestedManyWithoutOrganisationInput
     Commercial?: FieldJobCommercialUncheckedCreateNestedManyWithoutOrganisationInput
     Message?: PartnerMessageUncheckedCreateNestedManyWithoutOrganisationInput
+    SlaPolicy?: FieldSlaPolicyUncheckedCreateNestedManyWithoutOrganisationInput
   }
 
   export type PartnerOrganisationCreateOrConnectWithoutWorkOrderInput = {
@@ -281300,6 +287019,7 @@ export namespace Prisma {
     Expense?: FieldJobExpenseCreateNestedManyWithoutJobInput
     Conversation?: EngineerConversationCreateNestedManyWithoutJobInput
     Commercial?: FieldJobCommercialCreateNestedOneWithoutJobInput
+    Sla?: FieldJobSlaCreateNestedOneWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateWithoutWorkOrderInput = {
@@ -281336,6 +287056,7 @@ export namespace Prisma {
     Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutJobInput
     Conversation?: EngineerConversationUncheckedCreateNestedManyWithoutJobInput
     Commercial?: FieldJobCommercialUncheckedCreateNestedOneWithoutJobInput
+    Sla?: FieldJobSlaUncheckedCreateNestedOneWithoutJobInput
   }
 
   export type FieldJobCreateOrConnectWithoutWorkOrderInput = {
@@ -281492,6 +287213,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionUpdateManyWithoutOrganisationNestedInput
     Commercial?: FieldJobCommercialUpdateManyWithoutOrganisationNestedInput
     Message?: PartnerMessageUpdateManyWithoutOrganisationNestedInput
+    SlaPolicy?: FieldSlaPolicyUpdateManyWithoutOrganisationNestedInput
   }
 
   export type PartnerOrganisationUncheckedUpdateWithoutWorkOrderInput = {
@@ -281516,6 +287238,7 @@ export namespace Prisma {
     RateCardVersion?: RateCardVersionUncheckedUpdateManyWithoutOrganisationNestedInput
     Commercial?: FieldJobCommercialUncheckedUpdateManyWithoutOrganisationNestedInput
     Message?: PartnerMessageUncheckedUpdateManyWithoutOrganisationNestedInput
+    SlaPolicy?: FieldSlaPolicyUncheckedUpdateManyWithoutOrganisationNestedInput
   }
 
   export type PartnerSiteUpsertWithoutWorkOrderInput = {
@@ -281664,6 +287387,7 @@ export namespace Prisma {
     Expense?: FieldJobExpenseUpdateManyWithoutJobNestedInput
     Conversation?: EngineerConversationUpdateManyWithoutJobNestedInput
     Commercial?: FieldJobCommercialUpdateOneWithoutJobNestedInput
+    Sla?: FieldJobSlaUpdateOneWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateWithoutWorkOrderInput = {
@@ -281700,6 +287424,7 @@ export namespace Prisma {
     Expense?: FieldJobExpenseUncheckedUpdateManyWithoutJobNestedInput
     Conversation?: EngineerConversationUncheckedUpdateManyWithoutJobNestedInput
     Commercial?: FieldJobCommercialUncheckedUpdateOneWithoutJobNestedInput
+    Sla?: FieldJobSlaUncheckedUpdateOneWithoutJobNestedInput
   }
 
   export type WorkOrderQuotationUpsertWithWhereUniqueWithoutWorkOrderInput = {
@@ -282235,6 +287960,7 @@ export namespace Prisma {
     WorkOrder?: PartnerWorkOrderCreateNestedManyWithoutOrganisationInput
     RateCardVersion?: RateCardVersionCreateNestedManyWithoutOrganisationInput
     Commercial?: FieldJobCommercialCreateNestedManyWithoutOrganisationInput
+    SlaPolicy?: FieldSlaPolicyCreateNestedManyWithoutOrganisationInput
   }
 
   export type PartnerOrganisationUncheckedCreateWithoutMessageInput = {
@@ -282259,6 +287985,7 @@ export namespace Prisma {
     WorkOrder?: PartnerWorkOrderUncheckedCreateNestedManyWithoutOrganisationInput
     RateCardVersion?: RateCardVersionUncheckedCreateNestedManyWithoutOrganisationInput
     Commercial?: FieldJobCommercialUncheckedCreateNestedManyWithoutOrganisationInput
+    SlaPolicy?: FieldSlaPolicyUncheckedCreateNestedManyWithoutOrganisationInput
   }
 
   export type PartnerOrganisationCreateOrConnectWithoutMessageInput = {
@@ -282364,6 +288091,7 @@ export namespace Prisma {
     WorkOrder?: PartnerWorkOrderUpdateManyWithoutOrganisationNestedInput
     RateCardVersion?: RateCardVersionUpdateManyWithoutOrganisationNestedInput
     Commercial?: FieldJobCommercialUpdateManyWithoutOrganisationNestedInput
+    SlaPolicy?: FieldSlaPolicyUpdateManyWithoutOrganisationNestedInput
   }
 
   export type PartnerOrganisationUncheckedUpdateWithoutMessageInput = {
@@ -282388,6 +288116,7 @@ export namespace Prisma {
     WorkOrder?: PartnerWorkOrderUncheckedUpdateManyWithoutOrganisationNestedInput
     RateCardVersion?: RateCardVersionUncheckedUpdateManyWithoutOrganisationNestedInput
     Commercial?: FieldJobCommercialUncheckedUpdateManyWithoutOrganisationNestedInput
+    SlaPolicy?: FieldSlaPolicyUncheckedUpdateManyWithoutOrganisationNestedInput
   }
 
   export type PartnerWorkOrderUpsertWithoutMessageInput = {
@@ -283035,6 +288764,7 @@ export namespace Prisma {
     WorkOrder?: PartnerWorkOrderCreateNestedManyWithoutOrganisationInput
     Commercial?: FieldJobCommercialCreateNestedManyWithoutOrganisationInput
     Message?: PartnerMessageCreateNestedManyWithoutOrganisationInput
+    SlaPolicy?: FieldSlaPolicyCreateNestedManyWithoutOrganisationInput
   }
 
   export type PartnerOrganisationUncheckedCreateWithoutRateCardVersionInput = {
@@ -283059,6 +288789,7 @@ export namespace Prisma {
     WorkOrder?: PartnerWorkOrderUncheckedCreateNestedManyWithoutOrganisationInput
     Commercial?: FieldJobCommercialUncheckedCreateNestedManyWithoutOrganisationInput
     Message?: PartnerMessageUncheckedCreateNestedManyWithoutOrganisationInput
+    SlaPolicy?: FieldSlaPolicyUncheckedCreateNestedManyWithoutOrganisationInput
   }
 
   export type PartnerOrganisationCreateOrConnectWithoutRateCardVersionInput = {
@@ -283299,6 +289030,7 @@ export namespace Prisma {
     WorkOrder?: PartnerWorkOrderUpdateManyWithoutOrganisationNestedInput
     Commercial?: FieldJobCommercialUpdateManyWithoutOrganisationNestedInput
     Message?: PartnerMessageUpdateManyWithoutOrganisationNestedInput
+    SlaPolicy?: FieldSlaPolicyUpdateManyWithoutOrganisationNestedInput
   }
 
   export type PartnerOrganisationUncheckedUpdateWithoutRateCardVersionInput = {
@@ -283323,6 +289055,7 @@ export namespace Prisma {
     WorkOrder?: PartnerWorkOrderUncheckedUpdateManyWithoutOrganisationNestedInput
     Commercial?: FieldJobCommercialUncheckedUpdateManyWithoutOrganisationNestedInput
     Message?: PartnerMessageUncheckedUpdateManyWithoutOrganisationNestedInput
+    SlaPolicy?: FieldSlaPolicyUncheckedUpdateManyWithoutOrganisationNestedInput
   }
 
   export type ServiceCatalogueItemUpsertWithoutRateCardVersionInput = {
@@ -283615,6 +289348,7 @@ export namespace Prisma {
     Expense?: FieldJobExpenseCreateNestedManyWithoutJobInput
     Conversation?: EngineerConversationCreateNestedManyWithoutJobInput
     WorkOrder?: PartnerWorkOrderCreateNestedOneWithoutJobInput
+    Sla?: FieldJobSlaCreateNestedOneWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateWithoutCommercialInput = {
@@ -283651,6 +289385,7 @@ export namespace Prisma {
     Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutJobInput
     Conversation?: EngineerConversationUncheckedCreateNestedManyWithoutJobInput
     WorkOrder?: PartnerWorkOrderUncheckedCreateNestedOneWithoutJobInput
+    Sla?: FieldJobSlaUncheckedCreateNestedOneWithoutJobInput
   }
 
   export type FieldJobCreateOrConnectWithoutCommercialInput = {
@@ -283680,6 +289415,7 @@ export namespace Prisma {
     WorkOrder?: PartnerWorkOrderCreateNestedManyWithoutOrganisationInput
     RateCardVersion?: RateCardVersionCreateNestedManyWithoutOrganisationInput
     Message?: PartnerMessageCreateNestedManyWithoutOrganisationInput
+    SlaPolicy?: FieldSlaPolicyCreateNestedManyWithoutOrganisationInput
   }
 
   export type PartnerOrganisationUncheckedCreateWithoutCommercialInput = {
@@ -283704,6 +289440,7 @@ export namespace Prisma {
     WorkOrder?: PartnerWorkOrderUncheckedCreateNestedManyWithoutOrganisationInput
     RateCardVersion?: RateCardVersionUncheckedCreateNestedManyWithoutOrganisationInput
     Message?: PartnerMessageUncheckedCreateNestedManyWithoutOrganisationInput
+    SlaPolicy?: FieldSlaPolicyUncheckedCreateNestedManyWithoutOrganisationInput
   }
 
   export type PartnerOrganisationCreateOrConnectWithoutCommercialInput = {
@@ -283940,6 +289677,7 @@ export namespace Prisma {
     Expense?: FieldJobExpenseUpdateManyWithoutJobNestedInput
     Conversation?: EngineerConversationUpdateManyWithoutJobNestedInput
     WorkOrder?: PartnerWorkOrderUpdateOneWithoutJobNestedInput
+    Sla?: FieldJobSlaUpdateOneWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateWithoutCommercialInput = {
@@ -283976,6 +289714,7 @@ export namespace Prisma {
     Expense?: FieldJobExpenseUncheckedUpdateManyWithoutJobNestedInput
     Conversation?: EngineerConversationUncheckedUpdateManyWithoutJobNestedInput
     WorkOrder?: PartnerWorkOrderUncheckedUpdateOneWithoutJobNestedInput
+    Sla?: FieldJobSlaUncheckedUpdateOneWithoutJobNestedInput
   }
 
   export type PartnerOrganisationUpsertWithoutCommercialInput = {
@@ -284011,6 +289750,7 @@ export namespace Prisma {
     WorkOrder?: PartnerWorkOrderUpdateManyWithoutOrganisationNestedInput
     RateCardVersion?: RateCardVersionUpdateManyWithoutOrganisationNestedInput
     Message?: PartnerMessageUpdateManyWithoutOrganisationNestedInput
+    SlaPolicy?: FieldSlaPolicyUpdateManyWithoutOrganisationNestedInput
   }
 
   export type PartnerOrganisationUncheckedUpdateWithoutCommercialInput = {
@@ -284035,6 +289775,7 @@ export namespace Prisma {
     WorkOrder?: PartnerWorkOrderUncheckedUpdateManyWithoutOrganisationNestedInput
     RateCardVersion?: RateCardVersionUncheckedUpdateManyWithoutOrganisationNestedInput
     Message?: PartnerMessageUncheckedUpdateManyWithoutOrganisationNestedInput
+    SlaPolicy?: FieldSlaPolicyUncheckedUpdateManyWithoutOrganisationNestedInput
   }
 
   export type ServiceCatalogueItemUpsertWithoutCommercialInput = {
@@ -284238,6 +289979,495 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Entry?: RateCardEntryUncheckedUpdateManyWithoutVersionNestedInput
     CustomerCommercial?: FieldJobCommercialUncheckedUpdateManyWithoutCustomerRateVersionNestedInput
+  }
+
+  export type PartnerOrganisationCreateWithoutSlaPolicyInput = {
+    id: string
+    name: string
+    registrationNumber?: string | null
+    registeredAddress: string
+    country?: string
+    website?: string | null
+    status?: string
+    whiteLabelBrandName?: string | null
+    whiteLabelReportTemplate?: string | null
+    whiteLabelContactRules?: string | null
+    whiteLabelOnSiteId?: string | null
+    whiteLabelEscalation?: string | null
+    whiteLabelConfidentiality?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Application?: PartnerApplicationCreateNestedManyWithoutOrganisationInput
+    Membership?: PartnerMembershipCreateNestedManyWithoutOrganisationInput
+    Site?: PartnerSiteCreateNestedManyWithoutOrganisationInput
+    WorkOrder?: PartnerWorkOrderCreateNestedManyWithoutOrganisationInput
+    RateCardVersion?: RateCardVersionCreateNestedManyWithoutOrganisationInput
+    Commercial?: FieldJobCommercialCreateNestedManyWithoutOrganisationInput
+    Message?: PartnerMessageCreateNestedManyWithoutOrganisationInput
+  }
+
+  export type PartnerOrganisationUncheckedCreateWithoutSlaPolicyInput = {
+    id: string
+    name: string
+    registrationNumber?: string | null
+    registeredAddress: string
+    country?: string
+    website?: string | null
+    status?: string
+    whiteLabelBrandName?: string | null
+    whiteLabelReportTemplate?: string | null
+    whiteLabelContactRules?: string | null
+    whiteLabelOnSiteId?: string | null
+    whiteLabelEscalation?: string | null
+    whiteLabelConfidentiality?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Application?: PartnerApplicationUncheckedCreateNestedManyWithoutOrganisationInput
+    Membership?: PartnerMembershipUncheckedCreateNestedManyWithoutOrganisationInput
+    Site?: PartnerSiteUncheckedCreateNestedManyWithoutOrganisationInput
+    WorkOrder?: PartnerWorkOrderUncheckedCreateNestedManyWithoutOrganisationInput
+    RateCardVersion?: RateCardVersionUncheckedCreateNestedManyWithoutOrganisationInput
+    Commercial?: FieldJobCommercialUncheckedCreateNestedManyWithoutOrganisationInput
+    Message?: PartnerMessageUncheckedCreateNestedManyWithoutOrganisationInput
+  }
+
+  export type PartnerOrganisationCreateOrConnectWithoutSlaPolicyInput = {
+    where: PartnerOrganisationWhereUniqueInput
+    create: XOR<PartnerOrganisationCreateWithoutSlaPolicyInput, PartnerOrganisationUncheckedCreateWithoutSlaPolicyInput>
+  }
+
+  export type FieldJobSlaCreateWithoutPolicyInput = {
+    id: string
+    policyName: string
+    timeZone: string
+    workingDays?: FieldJobSlaCreateworkingDaysInput | string[]
+    startTime: string
+    endTime: string
+    holidays?: FieldJobSlaCreateholidaysInput | string[]
+    acknowledgeMinutes: number
+    acceptMinutes: number
+    arriveMinutes: number
+    restoreMinutes: number
+    resolveMinutes: number
+    escalationMinutes: number
+    acknowledgeDueAt: Date | string
+    acceptDueAt: Date | string
+    arriveDueAt: Date | string
+    restoreDueAt: Date | string
+    resolveDueAt: Date | string
+    pausedAt?: Date | string | null
+    createdAt?: Date | string
+    Job: FieldJobCreateNestedOneWithoutSlaInput
+  }
+
+  export type FieldJobSlaUncheckedCreateWithoutPolicyInput = {
+    id: string
+    jobId: string
+    policyName: string
+    timeZone: string
+    workingDays?: FieldJobSlaCreateworkingDaysInput | string[]
+    startTime: string
+    endTime: string
+    holidays?: FieldJobSlaCreateholidaysInput | string[]
+    acknowledgeMinutes: number
+    acceptMinutes: number
+    arriveMinutes: number
+    restoreMinutes: number
+    resolveMinutes: number
+    escalationMinutes: number
+    acknowledgeDueAt: Date | string
+    acceptDueAt: Date | string
+    arriveDueAt: Date | string
+    restoreDueAt: Date | string
+    resolveDueAt: Date | string
+    pausedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type FieldJobSlaCreateOrConnectWithoutPolicyInput = {
+    where: FieldJobSlaWhereUniqueInput
+    create: XOR<FieldJobSlaCreateWithoutPolicyInput, FieldJobSlaUncheckedCreateWithoutPolicyInput>
+  }
+
+  export type FieldJobSlaCreateManyPolicyInputEnvelope = {
+    data: FieldJobSlaCreateManyPolicyInput | FieldJobSlaCreateManyPolicyInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type PartnerOrganisationUpsertWithoutSlaPolicyInput = {
+    update: XOR<PartnerOrganisationUpdateWithoutSlaPolicyInput, PartnerOrganisationUncheckedUpdateWithoutSlaPolicyInput>
+    create: XOR<PartnerOrganisationCreateWithoutSlaPolicyInput, PartnerOrganisationUncheckedCreateWithoutSlaPolicyInput>
+    where?: PartnerOrganisationWhereInput
+  }
+
+  export type PartnerOrganisationUpdateToOneWithWhereWithoutSlaPolicyInput = {
+    where?: PartnerOrganisationWhereInput
+    data: XOR<PartnerOrganisationUpdateWithoutSlaPolicyInput, PartnerOrganisationUncheckedUpdateWithoutSlaPolicyInput>
+  }
+
+  export type PartnerOrganisationUpdateWithoutSlaPolicyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    registrationNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    registeredAddress?: StringFieldUpdateOperationsInput | string
+    country?: StringFieldUpdateOperationsInput | string
+    website?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    whiteLabelBrandName?: NullableStringFieldUpdateOperationsInput | string | null
+    whiteLabelReportTemplate?: NullableStringFieldUpdateOperationsInput | string | null
+    whiteLabelContactRules?: NullableStringFieldUpdateOperationsInput | string | null
+    whiteLabelOnSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    whiteLabelEscalation?: NullableStringFieldUpdateOperationsInput | string | null
+    whiteLabelConfidentiality?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Application?: PartnerApplicationUpdateManyWithoutOrganisationNestedInput
+    Membership?: PartnerMembershipUpdateManyWithoutOrganisationNestedInput
+    Site?: PartnerSiteUpdateManyWithoutOrganisationNestedInput
+    WorkOrder?: PartnerWorkOrderUpdateManyWithoutOrganisationNestedInput
+    RateCardVersion?: RateCardVersionUpdateManyWithoutOrganisationNestedInput
+    Commercial?: FieldJobCommercialUpdateManyWithoutOrganisationNestedInput
+    Message?: PartnerMessageUpdateManyWithoutOrganisationNestedInput
+  }
+
+  export type PartnerOrganisationUncheckedUpdateWithoutSlaPolicyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    registrationNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    registeredAddress?: StringFieldUpdateOperationsInput | string
+    country?: StringFieldUpdateOperationsInput | string
+    website?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    whiteLabelBrandName?: NullableStringFieldUpdateOperationsInput | string | null
+    whiteLabelReportTemplate?: NullableStringFieldUpdateOperationsInput | string | null
+    whiteLabelContactRules?: NullableStringFieldUpdateOperationsInput | string | null
+    whiteLabelOnSiteId?: NullableStringFieldUpdateOperationsInput | string | null
+    whiteLabelEscalation?: NullableStringFieldUpdateOperationsInput | string | null
+    whiteLabelConfidentiality?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Application?: PartnerApplicationUncheckedUpdateManyWithoutOrganisationNestedInput
+    Membership?: PartnerMembershipUncheckedUpdateManyWithoutOrganisationNestedInput
+    Site?: PartnerSiteUncheckedUpdateManyWithoutOrganisationNestedInput
+    WorkOrder?: PartnerWorkOrderUncheckedUpdateManyWithoutOrganisationNestedInput
+    RateCardVersion?: RateCardVersionUncheckedUpdateManyWithoutOrganisationNestedInput
+    Commercial?: FieldJobCommercialUncheckedUpdateManyWithoutOrganisationNestedInput
+    Message?: PartnerMessageUncheckedUpdateManyWithoutOrganisationNestedInput
+  }
+
+  export type FieldJobSlaUpsertWithWhereUniqueWithoutPolicyInput = {
+    where: FieldJobSlaWhereUniqueInput
+    update: XOR<FieldJobSlaUpdateWithoutPolicyInput, FieldJobSlaUncheckedUpdateWithoutPolicyInput>
+    create: XOR<FieldJobSlaCreateWithoutPolicyInput, FieldJobSlaUncheckedCreateWithoutPolicyInput>
+  }
+
+  export type FieldJobSlaUpdateWithWhereUniqueWithoutPolicyInput = {
+    where: FieldJobSlaWhereUniqueInput
+    data: XOR<FieldJobSlaUpdateWithoutPolicyInput, FieldJobSlaUncheckedUpdateWithoutPolicyInput>
+  }
+
+  export type FieldJobSlaUpdateManyWithWhereWithoutPolicyInput = {
+    where: FieldJobSlaScalarWhereInput
+    data: XOR<FieldJobSlaUpdateManyMutationInput, FieldJobSlaUncheckedUpdateManyWithoutPolicyInput>
+  }
+
+  export type FieldJobSlaScalarWhereInput = {
+    AND?: FieldJobSlaScalarWhereInput | FieldJobSlaScalarWhereInput[]
+    OR?: FieldJobSlaScalarWhereInput[]
+    NOT?: FieldJobSlaScalarWhereInput | FieldJobSlaScalarWhereInput[]
+    id?: StringFilter<"FieldJobSla"> | string
+    jobId?: StringFilter<"FieldJobSla"> | string
+    policyId?: StringNullableFilter<"FieldJobSla"> | string | null
+    policyName?: StringFilter<"FieldJobSla"> | string
+    timeZone?: StringFilter<"FieldJobSla"> | string
+    workingDays?: StringNullableListFilter<"FieldJobSla">
+    startTime?: StringFilter<"FieldJobSla"> | string
+    endTime?: StringFilter<"FieldJobSla"> | string
+    holidays?: StringNullableListFilter<"FieldJobSla">
+    acknowledgeMinutes?: IntFilter<"FieldJobSla"> | number
+    acceptMinutes?: IntFilter<"FieldJobSla"> | number
+    arriveMinutes?: IntFilter<"FieldJobSla"> | number
+    restoreMinutes?: IntFilter<"FieldJobSla"> | number
+    resolveMinutes?: IntFilter<"FieldJobSla"> | number
+    escalationMinutes?: IntFilter<"FieldJobSla"> | number
+    acknowledgeDueAt?: DateTimeFilter<"FieldJobSla"> | Date | string
+    acceptDueAt?: DateTimeFilter<"FieldJobSla"> | Date | string
+    arriveDueAt?: DateTimeFilter<"FieldJobSla"> | Date | string
+    restoreDueAt?: DateTimeFilter<"FieldJobSla"> | Date | string
+    resolveDueAt?: DateTimeFilter<"FieldJobSla"> | Date | string
+    pausedAt?: DateTimeNullableFilter<"FieldJobSla"> | Date | string | null
+    createdAt?: DateTimeFilter<"FieldJobSla"> | Date | string
+  }
+
+  export type FieldSlaPolicyCreateWithoutJobInput = {
+    id: string
+    name: string
+    serviceLevel?: string | null
+    serviceCategory?: string | null
+    country?: string
+    timeZone?: string
+    workingDays?: FieldSlaPolicyCreateworkingDaysInput | string[]
+    startTime?: string
+    endTime?: string
+    holidays?: FieldSlaPolicyCreateholidaysInput | string[]
+    acknowledgeMinutes?: number
+    acceptMinutes?: number
+    arriveMinutes?: number
+    restoreMinutes?: number
+    resolveMinutes?: number
+    escalationMinutes?: number
+    active?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Organisation?: PartnerOrganisationCreateNestedOneWithoutSlaPolicyInput
+  }
+
+  export type FieldSlaPolicyUncheckedCreateWithoutJobInput = {
+    id: string
+    name: string
+    serviceLevel?: string | null
+    partnerOrganisationId?: string | null
+    serviceCategory?: string | null
+    country?: string
+    timeZone?: string
+    workingDays?: FieldSlaPolicyCreateworkingDaysInput | string[]
+    startTime?: string
+    endTime?: string
+    holidays?: FieldSlaPolicyCreateholidaysInput | string[]
+    acknowledgeMinutes?: number
+    acceptMinutes?: number
+    arriveMinutes?: number
+    restoreMinutes?: number
+    resolveMinutes?: number
+    escalationMinutes?: number
+    active?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FieldSlaPolicyCreateOrConnectWithoutJobInput = {
+    where: FieldSlaPolicyWhereUniqueInput
+    create: XOR<FieldSlaPolicyCreateWithoutJobInput, FieldSlaPolicyUncheckedCreateWithoutJobInput>
+  }
+
+  export type FieldJobCreateWithoutSlaInput = {
+    id: string
+    number?: number
+    status?: string
+    title: string
+    description: string
+    requirements?: string | null
+    terms: string
+    town: string
+    postcodeDistrict: string
+    startsAt: Date | string
+    durationMinutes: number
+    payPence: number
+    travelPence?: number
+    customerName: string
+    siteAddress: string
+    contactName?: string | null
+    contactPhone?: string | null
+    instructions?: string | null
+    internalNote?: string | null
+    engineerName?: string | null
+    createdById: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Engineer?: EngineerProfileCreateNestedOneWithoutJobInput
+    Skill?: FieldJobSkillCreateNestedManyWithoutJobInput
+    Offer?: FieldJobOfferCreateNestedManyWithoutJobInput
+    Event?: FieldJobEventCreateNestedManyWithoutJobInput
+    Report?: FieldJobReportCreateNestedManyWithoutJobInput
+    Earning?: FieldJobEarningCreateNestedManyWithoutJobInput
+    Photo?: FieldJobPhotoCreateNestedManyWithoutJobInput
+    Expense?: FieldJobExpenseCreateNestedManyWithoutJobInput
+    Conversation?: EngineerConversationCreateNestedManyWithoutJobInput
+    WorkOrder?: PartnerWorkOrderCreateNestedOneWithoutJobInput
+    Commercial?: FieldJobCommercialCreateNestedOneWithoutJobInput
+  }
+
+  export type FieldJobUncheckedCreateWithoutSlaInput = {
+    id: string
+    number?: number
+    status?: string
+    title: string
+    description: string
+    requirements?: string | null
+    terms: string
+    town: string
+    postcodeDistrict: string
+    startsAt: Date | string
+    durationMinutes: number
+    payPence: number
+    travelPence?: number
+    customerName: string
+    siteAddress: string
+    contactName?: string | null
+    contactPhone?: string | null
+    instructions?: string | null
+    internalNote?: string | null
+    engineerId?: string | null
+    engineerName?: string | null
+    createdById: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Skill?: FieldJobSkillUncheckedCreateNestedManyWithoutJobInput
+    Offer?: FieldJobOfferUncheckedCreateNestedManyWithoutJobInput
+    Event?: FieldJobEventUncheckedCreateNestedManyWithoutJobInput
+    Report?: FieldJobReportUncheckedCreateNestedManyWithoutJobInput
+    Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutJobInput
+    Photo?: FieldJobPhotoUncheckedCreateNestedManyWithoutJobInput
+    Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutJobInput
+    Conversation?: EngineerConversationUncheckedCreateNestedManyWithoutJobInput
+    WorkOrder?: PartnerWorkOrderUncheckedCreateNestedOneWithoutJobInput
+    Commercial?: FieldJobCommercialUncheckedCreateNestedOneWithoutJobInput
+  }
+
+  export type FieldJobCreateOrConnectWithoutSlaInput = {
+    where: FieldJobWhereUniqueInput
+    create: XOR<FieldJobCreateWithoutSlaInput, FieldJobUncheckedCreateWithoutSlaInput>
+  }
+
+  export type FieldSlaPolicyUpsertWithoutJobInput = {
+    update: XOR<FieldSlaPolicyUpdateWithoutJobInput, FieldSlaPolicyUncheckedUpdateWithoutJobInput>
+    create: XOR<FieldSlaPolicyCreateWithoutJobInput, FieldSlaPolicyUncheckedCreateWithoutJobInput>
+    where?: FieldSlaPolicyWhereInput
+  }
+
+  export type FieldSlaPolicyUpdateToOneWithWhereWithoutJobInput = {
+    where?: FieldSlaPolicyWhereInput
+    data: XOR<FieldSlaPolicyUpdateWithoutJobInput, FieldSlaPolicyUncheckedUpdateWithoutJobInput>
+  }
+
+  export type FieldSlaPolicyUpdateWithoutJobInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    serviceLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: StringFieldUpdateOperationsInput | string
+    timeZone?: StringFieldUpdateOperationsInput | string
+    workingDays?: FieldSlaPolicyUpdateworkingDaysInput | string[]
+    startTime?: StringFieldUpdateOperationsInput | string
+    endTime?: StringFieldUpdateOperationsInput | string
+    holidays?: FieldSlaPolicyUpdateholidaysInput | string[]
+    acknowledgeMinutes?: IntFieldUpdateOperationsInput | number
+    acceptMinutes?: IntFieldUpdateOperationsInput | number
+    arriveMinutes?: IntFieldUpdateOperationsInput | number
+    restoreMinutes?: IntFieldUpdateOperationsInput | number
+    resolveMinutes?: IntFieldUpdateOperationsInput | number
+    escalationMinutes?: IntFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Organisation?: PartnerOrganisationUpdateOneWithoutSlaPolicyNestedInput
+  }
+
+  export type FieldSlaPolicyUncheckedUpdateWithoutJobInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    serviceLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    partnerOrganisationId?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: StringFieldUpdateOperationsInput | string
+    timeZone?: StringFieldUpdateOperationsInput | string
+    workingDays?: FieldSlaPolicyUpdateworkingDaysInput | string[]
+    startTime?: StringFieldUpdateOperationsInput | string
+    endTime?: StringFieldUpdateOperationsInput | string
+    holidays?: FieldSlaPolicyUpdateholidaysInput | string[]
+    acknowledgeMinutes?: IntFieldUpdateOperationsInput | number
+    acceptMinutes?: IntFieldUpdateOperationsInput | number
+    arriveMinutes?: IntFieldUpdateOperationsInput | number
+    restoreMinutes?: IntFieldUpdateOperationsInput | number
+    resolveMinutes?: IntFieldUpdateOperationsInput | number
+    escalationMinutes?: IntFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldJobUpsertWithoutSlaInput = {
+    update: XOR<FieldJobUpdateWithoutSlaInput, FieldJobUncheckedUpdateWithoutSlaInput>
+    create: XOR<FieldJobCreateWithoutSlaInput, FieldJobUncheckedCreateWithoutSlaInput>
+    where?: FieldJobWhereInput
+  }
+
+  export type FieldJobUpdateToOneWithWhereWithoutSlaInput = {
+    where?: FieldJobWhereInput
+    data: XOR<FieldJobUpdateWithoutSlaInput, FieldJobUncheckedUpdateWithoutSlaInput>
+  }
+
+  export type FieldJobUpdateWithoutSlaInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    requirements?: NullableStringFieldUpdateOperationsInput | string | null
+    terms?: StringFieldUpdateOperationsInput | string
+    town?: StringFieldUpdateOperationsInput | string
+    postcodeDistrict?: StringFieldUpdateOperationsInput | string
+    startsAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    durationMinutes?: IntFieldUpdateOperationsInput | number
+    payPence?: IntFieldUpdateOperationsInput | number
+    travelPence?: IntFieldUpdateOperationsInput | number
+    customerName?: StringFieldUpdateOperationsInput | string
+    siteAddress?: StringFieldUpdateOperationsInput | string
+    contactName?: NullableStringFieldUpdateOperationsInput | string | null
+    contactPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    instructions?: NullableStringFieldUpdateOperationsInput | string | null
+    internalNote?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerName?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Engineer?: EngineerProfileUpdateOneWithoutJobNestedInput
+    Skill?: FieldJobSkillUpdateManyWithoutJobNestedInput
+    Offer?: FieldJobOfferUpdateManyWithoutJobNestedInput
+    Event?: FieldJobEventUpdateManyWithoutJobNestedInput
+    Report?: FieldJobReportUpdateManyWithoutJobNestedInput
+    Earning?: FieldJobEarningUpdateManyWithoutJobNestedInput
+    Photo?: FieldJobPhotoUpdateManyWithoutJobNestedInput
+    Expense?: FieldJobExpenseUpdateManyWithoutJobNestedInput
+    Conversation?: EngineerConversationUpdateManyWithoutJobNestedInput
+    WorkOrder?: PartnerWorkOrderUpdateOneWithoutJobNestedInput
+    Commercial?: FieldJobCommercialUpdateOneWithoutJobNestedInput
+  }
+
+  export type FieldJobUncheckedUpdateWithoutSlaInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    number?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    requirements?: NullableStringFieldUpdateOperationsInput | string | null
+    terms?: StringFieldUpdateOperationsInput | string
+    town?: StringFieldUpdateOperationsInput | string
+    postcodeDistrict?: StringFieldUpdateOperationsInput | string
+    startsAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    durationMinutes?: IntFieldUpdateOperationsInput | number
+    payPence?: IntFieldUpdateOperationsInput | number
+    travelPence?: IntFieldUpdateOperationsInput | number
+    customerName?: StringFieldUpdateOperationsInput | string
+    siteAddress?: StringFieldUpdateOperationsInput | string
+    contactName?: NullableStringFieldUpdateOperationsInput | string | null
+    contactPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    instructions?: NullableStringFieldUpdateOperationsInput | string | null
+    internalNote?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerId?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerName?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Skill?: FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput
+    Offer?: FieldJobOfferUncheckedUpdateManyWithoutJobNestedInput
+    Event?: FieldJobEventUncheckedUpdateManyWithoutJobNestedInput
+    Report?: FieldJobReportUncheckedUpdateManyWithoutJobNestedInput
+    Earning?: FieldJobEarningUncheckedUpdateManyWithoutJobNestedInput
+    Photo?: FieldJobPhotoUncheckedUpdateManyWithoutJobNestedInput
+    Expense?: FieldJobExpenseUncheckedUpdateManyWithoutJobNestedInput
+    Conversation?: EngineerConversationUncheckedUpdateManyWithoutJobNestedInput
+    WorkOrder?: PartnerWorkOrderUncheckedUpdateOneWithoutJobNestedInput
+    Commercial?: FieldJobCommercialUncheckedUpdateOneWithoutJobNestedInput
   }
 
   export type saml_relay_statesCreateManyFlow_stateInput = {
@@ -289867,6 +296097,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationUpdateManyWithoutJobNestedInput
     WorkOrder?: PartnerWorkOrderUpdateOneWithoutJobNestedInput
     Commercial?: FieldJobCommercialUpdateOneWithoutJobNestedInput
+    Sla?: FieldJobSlaUpdateOneWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateWithoutEngineerInput = {
@@ -289903,6 +296134,7 @@ export namespace Prisma {
     Conversation?: EngineerConversationUncheckedUpdateManyWithoutJobNestedInput
     WorkOrder?: PartnerWorkOrderUncheckedUpdateOneWithoutJobNestedInput
     Commercial?: FieldJobCommercialUncheckedUpdateOneWithoutJobNestedInput
+    Sla?: FieldJobSlaUncheckedUpdateOneWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateManyWithoutEngineerInput = {
@@ -291101,6 +297333,28 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type FieldSlaPolicyCreateManyOrganisationInput = {
+    id: string
+    name: string
+    serviceLevel?: string | null
+    serviceCategory?: string | null
+    country?: string
+    timeZone?: string
+    workingDays?: FieldSlaPolicyCreateworkingDaysInput | string[]
+    startTime?: string
+    endTime?: string
+    holidays?: FieldSlaPolicyCreateholidaysInput | string[]
+    acknowledgeMinutes?: number
+    acceptMinutes?: number
+    arriveMinutes?: number
+    restoreMinutes?: number
+    resolveMinutes?: number
+    escalationMinutes?: number
+    active?: boolean
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
   export type PartnerApplicationUpdateWithoutOrganisationInput = {
     id?: StringFieldUpdateOperationsInput | string
     organisationName?: StringFieldUpdateOperationsInput | string
@@ -291523,6 +297777,74 @@ export namespace Prisma {
     body?: StringFieldUpdateOperationsInput | string
     readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldSlaPolicyUpdateWithoutOrganisationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    serviceLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: StringFieldUpdateOperationsInput | string
+    timeZone?: StringFieldUpdateOperationsInput | string
+    workingDays?: FieldSlaPolicyUpdateworkingDaysInput | string[]
+    startTime?: StringFieldUpdateOperationsInput | string
+    endTime?: StringFieldUpdateOperationsInput | string
+    holidays?: FieldSlaPolicyUpdateholidaysInput | string[]
+    acknowledgeMinutes?: IntFieldUpdateOperationsInput | number
+    acceptMinutes?: IntFieldUpdateOperationsInput | number
+    arriveMinutes?: IntFieldUpdateOperationsInput | number
+    restoreMinutes?: IntFieldUpdateOperationsInput | number
+    resolveMinutes?: IntFieldUpdateOperationsInput | number
+    escalationMinutes?: IntFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Job?: FieldJobSlaUpdateManyWithoutPolicyNestedInput
+  }
+
+  export type FieldSlaPolicyUncheckedUpdateWithoutOrganisationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    serviceLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: StringFieldUpdateOperationsInput | string
+    timeZone?: StringFieldUpdateOperationsInput | string
+    workingDays?: FieldSlaPolicyUpdateworkingDaysInput | string[]
+    startTime?: StringFieldUpdateOperationsInput | string
+    endTime?: StringFieldUpdateOperationsInput | string
+    holidays?: FieldSlaPolicyUpdateholidaysInput | string[]
+    acknowledgeMinutes?: IntFieldUpdateOperationsInput | number
+    acceptMinutes?: IntFieldUpdateOperationsInput | number
+    arriveMinutes?: IntFieldUpdateOperationsInput | number
+    restoreMinutes?: IntFieldUpdateOperationsInput | number
+    resolveMinutes?: IntFieldUpdateOperationsInput | number
+    escalationMinutes?: IntFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Job?: FieldJobSlaUncheckedUpdateManyWithoutPolicyNestedInput
+  }
+
+  export type FieldSlaPolicyUncheckedUpdateManyWithoutOrganisationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    serviceLevel?: NullableStringFieldUpdateOperationsInput | string | null
+    serviceCategory?: NullableStringFieldUpdateOperationsInput | string | null
+    country?: StringFieldUpdateOperationsInput | string
+    timeZone?: StringFieldUpdateOperationsInput | string
+    workingDays?: FieldSlaPolicyUpdateworkingDaysInput | string[]
+    startTime?: StringFieldUpdateOperationsInput | string
+    endTime?: StringFieldUpdateOperationsInput | string
+    holidays?: FieldSlaPolicyUpdateholidaysInput | string[]
+    acknowledgeMinutes?: IntFieldUpdateOperationsInput | number
+    acceptMinutes?: IntFieldUpdateOperationsInput | number
+    arriveMinutes?: IntFieldUpdateOperationsInput | number
+    restoreMinutes?: IntFieldUpdateOperationsInput | number
+    resolveMinutes?: IntFieldUpdateOperationsInput | number
+    escalationMinutes?: IntFieldUpdateOperationsInput | number
+    active?: BoolFieldUpdateOperationsInput | boolean
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type PartnerWorkOrderCreateManySiteInput = {
@@ -292439,6 +298761,102 @@ export namespace Prisma {
     createdById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldJobSlaCreateManyPolicyInput = {
+    id: string
+    jobId: string
+    policyName: string
+    timeZone: string
+    workingDays?: FieldJobSlaCreateworkingDaysInput | string[]
+    startTime: string
+    endTime: string
+    holidays?: FieldJobSlaCreateholidaysInput | string[]
+    acknowledgeMinutes: number
+    acceptMinutes: number
+    arriveMinutes: number
+    restoreMinutes: number
+    resolveMinutes: number
+    escalationMinutes: number
+    acknowledgeDueAt: Date | string
+    acceptDueAt: Date | string
+    arriveDueAt: Date | string
+    restoreDueAt: Date | string
+    resolveDueAt: Date | string
+    pausedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type FieldJobSlaUpdateWithoutPolicyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    policyName?: StringFieldUpdateOperationsInput | string
+    timeZone?: StringFieldUpdateOperationsInput | string
+    workingDays?: FieldJobSlaUpdateworkingDaysInput | string[]
+    startTime?: StringFieldUpdateOperationsInput | string
+    endTime?: StringFieldUpdateOperationsInput | string
+    holidays?: FieldJobSlaUpdateholidaysInput | string[]
+    acknowledgeMinutes?: IntFieldUpdateOperationsInput | number
+    acceptMinutes?: IntFieldUpdateOperationsInput | number
+    arriveMinutes?: IntFieldUpdateOperationsInput | number
+    restoreMinutes?: IntFieldUpdateOperationsInput | number
+    resolveMinutes?: IntFieldUpdateOperationsInput | number
+    escalationMinutes?: IntFieldUpdateOperationsInput | number
+    acknowledgeDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    acceptDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    arriveDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    restoreDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolveDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    pausedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Job?: FieldJobUpdateOneRequiredWithoutSlaNestedInput
+  }
+
+  export type FieldJobSlaUncheckedUpdateWithoutPolicyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    policyName?: StringFieldUpdateOperationsInput | string
+    timeZone?: StringFieldUpdateOperationsInput | string
+    workingDays?: FieldJobSlaUpdateworkingDaysInput | string[]
+    startTime?: StringFieldUpdateOperationsInput | string
+    endTime?: StringFieldUpdateOperationsInput | string
+    holidays?: FieldJobSlaUpdateholidaysInput | string[]
+    acknowledgeMinutes?: IntFieldUpdateOperationsInput | number
+    acceptMinutes?: IntFieldUpdateOperationsInput | number
+    arriveMinutes?: IntFieldUpdateOperationsInput | number
+    restoreMinutes?: IntFieldUpdateOperationsInput | number
+    resolveMinutes?: IntFieldUpdateOperationsInput | number
+    escalationMinutes?: IntFieldUpdateOperationsInput | number
+    acknowledgeDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    acceptDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    arriveDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    restoreDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolveDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    pausedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldJobSlaUncheckedUpdateManyWithoutPolicyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    policyName?: StringFieldUpdateOperationsInput | string
+    timeZone?: StringFieldUpdateOperationsInput | string
+    workingDays?: FieldJobSlaUpdateworkingDaysInput | string[]
+    startTime?: StringFieldUpdateOperationsInput | string
+    endTime?: StringFieldUpdateOperationsInput | string
+    holidays?: FieldJobSlaUpdateholidaysInput | string[]
+    acknowledgeMinutes?: IntFieldUpdateOperationsInput | number
+    acceptMinutes?: IntFieldUpdateOperationsInput | number
+    arriveMinutes?: IntFieldUpdateOperationsInput | number
+    restoreMinutes?: IntFieldUpdateOperationsInput | number
+    resolveMinutes?: IntFieldUpdateOperationsInput | number
+    escalationMinutes?: IntFieldUpdateOperationsInput | number
+    acknowledgeDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    acceptDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    arriveDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    restoreDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    resolveDueAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    pausedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
 

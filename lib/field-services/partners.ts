@@ -10,6 +10,7 @@ import { createJobWithHook, holder, record, type JobInput } from "./jobs";
 import { londonToUtc } from "./jobs-core";
 import { saveJobCommercialTx } from "./commercial";
 import { quotationItemProblems, quotationTotals } from "./commercial-core";
+import { applySlaPolicyTx, matchSlaPolicyFor } from "./sla";
 import { queueEmail } from "./outbox";
 import {
   canApprovePartnerQuotation, canCreatePartnerWorkOrder, canManagePartnerMembers, canManagePartnerSites,
@@ -589,20 +590,28 @@ export async function createJobFromWorkOrder(staff: Staff, workOrderId: string, 
     await tx.$queryRaw`SELECT 1 FROM "public"."PartnerWorkOrder" WHERE "id" = ${workOrderId} FOR UPDATE`;
     const order = await tx.partnerWorkOrder.findUnique({
       where: { id: workOrderId },
-      select: { id: true, organisationId: true, status: true, jobId: true, serviceId: true },
+      select: {
+        id: true, organisationId: true, status: true, jobId: true, serviceId: true, serviceLevel: true,
+        Organisation: { select: { country: true } }, Service: { select: { category: true } },
+      },
     });
     if (!order) return NO_ORDER;
     if (order.jobId) return no("That work order already has a field job.");
     const verdict = checkWorkOrderMove(order.status, "awaiting_dispatch", "staff");
     if (!verdict.ok) return no("Approve the work order before arranging a job for it.");
     const quote = await tx.workOrderQuotation.findFirst({ where: { workOrderId, status: "accepted" }, orderBy: { version: "desc" }, select: { netPence: true, vatRateBp: true } });
-    const created = await tx.fieldJob.findUniqueOrThrow({ where: { id: job.id }, select: { id: true, status: true, payPence: true, travelPence: true, postcodeDistrict: true, durationMinutes: true, startsAt: true } });
+    const created = await tx.fieldJob.findUniqueOrThrow({ where: { id: job.id }, select: { id: true, status: true, payPence: true, travelPence: true, postcodeDistrict: true, durationMinutes: true, startsAt: true, createdAt: true } });
     const commercial = await saveJobCommercialTx(tx, staff, created, {
       partnerOrganisationId: order.organisationId, serviceId: order.serviceId, contractRef: null,
       customerChargePence: quote?.netPence ?? null, otherDirectCostPence: 0, vatRateBp: quote?.vatRateBp ?? 2000,
       exceptionReason: quote ? "The partner accepted this quotation price." : "", overrideApproved: Boolean(quote),
     });
     if (!commercial.ok) return commercial;
+    const policy = await matchSlaPolicyFor(tx, {
+      country: order.Organisation.country, partnerOrganisationId: order.organisationId,
+      serviceCategory: order.Service?.category ?? null, serviceLevel: order.serviceLevel,
+    });
+    if (policy) await applySlaPolicyTx(tx, staff.id, created, policy);
     await tx.partnerWorkOrder.update({ where: { id: workOrderId }, data: { status: "awaiting_dispatch", jobId: job.id } });
     await tx.partnerWorkOrderEvent.create({ data: { id: crypto.randomUUID(), workOrderId, kind: "job_created", fromStatus: order.status, toStatus: "awaiting_dispatch", actorId: staff.id, actorKind: "staff" } });
     await audit(tx, staff.id, "job_created", workOrderId, { organisationId: order.organisationId });

@@ -37,7 +37,8 @@
     "test:procurement-db": "node --conditions=react-server --import tsx scripts/test-procurement-db.mts",
     "test:field-services": "tsx scripts/test-field-services.mts",
     "test:field-services-partners": "tsx scripts/test-field-services-partners.mts",
-    "test:field-services-db": "node --conditions=react-server --import tsx scripts/test-field-services-db.mts && node --conditions=react-server --import tsx scripts/test-field-jobs-db.mts && node --conditions=react-server --import tsx scripts/test-field-partners-db.mts",
+    "test:field-services-dispatch": "tsx scripts/test-field-services-dispatch.mts",
+    "test:field-services-db": "node --conditions=react-server --import tsx scripts/test-field-services-db.mts && node --conditions=react-server --import tsx scripts/test-field-jobs-db.mts && node --conditions=react-server --import tsx scripts/test-field-partners-db.mts && node --conditions=react-server --import tsx scripts/test-field-dispatch-db.mts",
     "scan:deps": "tsx scripts/dependency-holds.mts",
     "audit:gate": "tsx scripts/audit-gate.mts",
     "test:audit-gate": "tsx scripts/test-audit-gate.mts"

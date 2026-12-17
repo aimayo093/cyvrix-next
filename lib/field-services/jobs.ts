@@ -17,7 +17,6 @@ import {
   partPaymentProblem,
   REPORT_STATUSES,
   reportProblems,
-  scheduleNotes,
   TAKEN_STATUSES,
   tellsEngineer,
   tellsStaff,
@@ -30,6 +29,8 @@ import {
 import { checkCommercialOnJobEdit, commercialOfferProblem } from "./commercial";
 import { canDiscuss } from "./messages-core";
 import { queueEmail } from "./outbox";
+import { refreshSlaForJobTx, resumeSlaTx, pauseSlaTx } from "./sla";
+import { rankedCandidatesFor } from "./matching";
 import { workOrderStatusForJob } from "./partners-core";
 import { fieldServicesEnabled } from "./switch";
 
@@ -250,8 +251,9 @@ export const updateJob = (staff: Staff, jobId: string, input: JobInput) =>
       { payPence: data.payPence, travelPence: data.travelPence, startsAt: data.startsAt, durationMinutes: data.durationMinutes, postcodeDistrict: data.postcodeDistrict });
     if (!commercial.ok) return no(commercial.reason);
     await tx.fieldJobSkill.deleteMany({ where: { jobId } });
-    await tx.fieldJob.update({ where: { id: jobId }, data: { ...data, Skill: { create: skillIds.map((skillId) => ({ skillId })) } } });
+    const updated = await tx.fieldJob.update({ where: { id: jobId }, data: { ...data, Skill: { create: skillIds.map((skillId) => ({ skillId })) } } });
     if (commercial.update) await tx.fieldJobCommercial.update({ where: { jobId }, data: commercial.update });
+    await refreshSlaForJobTx(tx, { id: updated.id, createdAt: updated.createdAt, startsAt: updated.startsAt, status: updated.status });
     await record(tx, job, { kind: "edited", toStatus: "draft", by: "staff", actorId: staff.id });
     return OK;
   });
@@ -346,6 +348,7 @@ export const releaseJob = (staff: Staff, jobId: string, reason: string, owedPenc
     if (short) return no(short);
     const engineer = await letGo(tx, staff.id, job, owedPence, holderId, now);
     if (typeof engineer === "string") return no(engineer);
+    if (job.status === "on_hold") await resumeSlaTx(tx, jobId, now);
     await tx.fieldJob.update({ where: { id: jobId }, data: { status: "draft", engineerId: null, engineerName: null } });
     await record(tx, job, { kind: "released", toStatus: "draft", by: "staff", actorId: staff.id, engineer, note: reason }, { owedPence: owedPence ?? 0 });
     return OK;
@@ -514,6 +517,9 @@ export const moveJob = (userId: string, jobId: string, to: string, reason: strin
     if (job.status === to) return OK;
     const verdict = checkStep(job.status, to, reason);
     if (!verdict.ok) return verdict;
+    const now = new Date();
+    if (to === "on_hold") await pauseSlaTx(tx, jobId, now);
+    else if (job.status === "on_hold") await resumeSlaTx(tx, jobId, now);
     await tx.fieldJob.update({ where: { id: jobId }, data: { status: to } });
     await record(tx, job, { kind: "progress", toStatus: to as JobStatus, by: "engineer", actorId: userId, engineer: me, note: reason }, { from: job.status });
     return OK;
@@ -547,29 +553,13 @@ export const submitReport = (userId: string, jobId: string, input: ReportInput) 
 
 // ── Choosing an engineer ───────────────────────────────────────────────────
 
-/** Approved engineers for a job: who can take it, what stops the others, and what to weigh. A person decides. */
-export async function candidatesFor(job: NeedsSkills & { postcodeDistrict: string }) {
-  const rows = await prisma.engineerProfile.findMany({
-    where: { status: "approved" },
-    orderBy: { User: { name: "asc" } },
-    take: 500,
-    select: { ...candidateSelect, town: true, postcodeDistrict: true, travelRadiusMiles: true, expectedHourlyPence: true, expectedDailyPence: true },
+/** Approved engineers for a job: eligibility first, then the explainable matching score. A person decides. */
+export async function candidatesFor(job: NeedsSkills & { postcodeDistrict: string; payPence: number; travelPence: number }) {
+  const { candidates } = await rankedCandidatesFor({
+    skills: job.Skill.map((s) => s.Skill), startsAt: job.startsAt, durationMinutes: job.durationMinutes,
+    payPence: job.payPence, travelPence: job.travelPence, postcodeDistrict: job.postcodeDistrict,
   });
-  const area = (district: string | null) => /^[A-Z]+/.exec(district ?? "")?.[0] ?? null;
-  return rows
-    .map((e) => ({
-      id: e.id,
-      name: nameOf(e),
-      town: e.town,
-      postcodeDistrict: e.postcodeDistrict,
-      travelRadiusMiles: e.travelRadiusMiles,
-      expectedHourlyPence: e.expectedHourlyPence,
-      expectedDailyPence: e.expectedDailyPence,
-      sameArea: area(e.postcodeDistrict) === area(job.postcodeDistrict),
-      problems: eligibilityProblems(needs(job), asCandidate(e), "offering"),
-      notes: scheduleNotes(job, readAvailability(e.availability)),
-    }))
-    .sort((a, b) => Number(a.problems.length > 0) - Number(b.problems.length > 0) || Number(b.sameArea) - Number(a.sameArea) || a.notes.length - b.notes.length);
+  return candidates;
 }
 
 /** Marks offers that ran out, so the admin's lists are right. Accepting checks the time itself and does not rely on this. */

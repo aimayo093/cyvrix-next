@@ -5,19 +5,21 @@ December 2026 for the partner portal and commercial engine. The founder's
 specification (Cyvrix Field Services, 46 sections) is the source; section
 numbers below are the specification's.
 
-**Status: Phases 1, 3 and 4, and a first version of jobs and the engineer app,
-are built and switched off.** Phase 1 covers recruitment, registration, the
-application, staff review, the welcome email and an installable app. Jobs
+**Status: Phases 1, 3, 4 and 5, and a first version of jobs and the engineer
+app, are built and switched off.** Phase 1 covers recruitment, registration,
+the application, staff review, the welcome email and an installable app. Jobs
 (section 3a) covers creating a job, offering it, accepting it, doing it,
 reporting on it, claiming expenses, engineers' invoices and recording what is
 owed. Phase 3 adds the partner portal and work orders; Phase 4 adds the
 configurable service catalogue, separate customer and engineer rate cards,
-quotations, commercial snapshots and margin controls (section 3b). Only
-`/engineer-network`, which explains how joining works, is public until
-`FIELD_SERVICES_ENABLED=true` is set. Registration stays closed until the
-privacy policy covers engineers (and partner registration until it covers
-partner organisations and their people). The rest of Phases 2 and 5 to 9 is a
-plan, not a feature. Section 5 gives the state of each phase.
+quotations, commercial snapshots and margin controls (section 3b); Phase 5 adds
+the explainable matching engine, dispatch board views and SLA policies,
+snapshots and countdowns (section 3c). Only `/engineer-network`, which explains
+how joining works, is public until `FIELD_SERVICES_ENABLED=true` is set.
+Registration stays closed until the privacy policy covers engineers (and
+partner registration until it covers partner organisations and their people).
+The rest of Phases 2 and 6 to 9 is a plan, not a feature. Section 5 gives the
+state of each phase.
 
 ## 1. What already exists, and what is reused
 
@@ -205,7 +207,10 @@ job and its pay. Partners and rate cards can fill the same record later.
   carries its commercial and customer-facing lifecycle; when an administrator
   creates a field job, the job's operational status is mirrored back onto the
   work order. This keeps one source of truth for operational transitions while
-  preserving partner-facing status and history.
+  preserving partner-facing status and history. If a partner asks for rework
+  after completion, the linked field job is reopened to `rework_required` so
+  the engineer can send a new report; any payment already recorded stays as it
+  is and a second approval does not create a duplicate payment obligation.
 - **White-label is configuration, not impersonation.** Brand name, report
   template, contact rules, on-site identification, escalation and
   confidentiality are recorded on the partner organisation and shown to the
@@ -243,6 +248,50 @@ job and its pay. Partners and rate cards can fill the same record later.
   needs the published privacy policy to include the partner section in
   `privacy-notice-draft.md`, just as engineer registration needs the engineer
   section.
+
+## 3c. Decisions made for matching, dispatch and SLA
+
+- **Eligibility is absolute; scoring only ranks engineers who are already
+  eligible.** Approved account, active user, accepting work, every required
+  skill verified by a person, and no overlapping held job are checked before a
+  score exists. Nothing, however high the score, bypasses those filters.
+- **Matching is deterministic and explainable.** Default weights are technical
+  skill 30%, geographic suitability 25%, availability 20%, relevant service
+  quality 15% and commercial suitability 10%, adjustable by administrators in
+  Admin → Field services → Dispatch and forced to total 100% (also by database
+  check). Each recommendation shows every factor's score, weighted contribution
+  and a plain-English reason. Ties break by name then id.
+- **Geographic suitability uses recorded postcode area and travel radius, not
+  distance.** No mapping or routing provider is configured, so straight-line
+  and journey distances are not calculated and the UI says so. A geographic map
+  is therefore not shown; coverage is shown as real approved-engineer counts
+  and verified skills by postcode area.
+- **Fairness by construction.** No protected characteristics or irrelevant
+  personal data are inputs. Limited assignment history scores neutrally rather
+  than as a penalty, and declined offers are never counted. Quality uses only
+  completed assignments and reports returned for rework.
+- **Dispatch views are real data only.** List, Kanban, calendar, timeline,
+  engineer workload, coverage and partner-queue views show existing jobs and
+  partner work orders; there are no simulated engineers or invented SLAs.
+  Automatic allocation, multi-engineer assignments, customer-specific board
+  filters and maps remain unbuilt.
+- **SLA policies are configurable and snapshotted.** Policies set working days,
+  working hours, holidays and targets for acknowledgement, engineer acceptance,
+  arrival, restoration and resolution after the scheduled start. Deadlines use
+  business minutes in Europe/London; no other time zone is supported in this
+  build, and the UI says Europe/London only. The most specific active policy
+  matching a partner work order's country, partner, service category and
+  service level is applied automatically when the field job is created; staff
+  can apply one manually while a job is a draft. The snapshot is fixed after
+  the draft and policy edits do not change existing jobs.
+- **Holds pause the clock.** Moving a job on hold records the pause; resuming
+  shifts outstanding deadlines by the paused time. Breach and warning states
+  are calculated from real job events, with due-soon warnings configured in
+  minutes. No external alert message is sent for an SLA warning yet; it is
+  visible on the job and dispatch views.
+- **Dispatch is not to be switched on before the transaction pooler.**
+  `DATABASE_URL` still uses the session pooler with 15 connections (section 7);
+  configure the transaction pooler before running live dispatch/SLA traffic.
 
 ## 4. Email
 
@@ -285,19 +334,19 @@ what the browser reports. A link click is never counted.
 | 2 | Engineer app | Part built with Phase 1: identity, install page, home, application, availability, jobs, messages, earnings, notifications. Not built: calendar exceptions and leave, choosing which notifications to get |
 | 3 | Partner portal | Built, switched off with field services: registration and approval, organisation team roles, sites, work orders, quotations and approval, bulk CSV request import, completion acceptance/rework, work-order and general messages, white-label settings, admin partner pages. Not built: separate finance documents/invoices UI; message attachments |
 | 4 | Service catalogue, rate cards, quotations, margins | Built: service catalogue, customer and engineer rate cards with versioning and effective dates, deterministic resolution, margin controls, job commercial snapshots, accepted quotations, admin pages. Not built: using an accepted quotation to generate a customer invoice (Phase 7); multicurrency accounting/exchange-rate records beyond storing a currency code |
-| 5 | Matching, dispatch, offers, SLA | Part built: eligibility rules, offers by hand, safe acceptance, clash checks. Not built: scoring, maps and distance, automatic offers, several engineers on a job, SLA timers |
+| 5 | Matching, dispatch, offers, SLA | Built: eligibility rules, explainable weighted matching, dispatch views (list, Kanban, calendar, timeline, workload, coverage, partner queue), configurable SLA policies, per-job SLA snapshots, pause/resume on hold, warnings and lateness. Not built: maps/routing distances, automatic offers/allocation, several engineers on one job, external SLA alert messages, customer-specific board permissions beyond existing partner scoping |
 | 6 | On-site work, evidence, reports | Part built: progress, holds with reasons, written reports, photos. Not built: customer signatures, PDF reports, forms per service |
 | 7 | Quality, earnings, expenses, invoicing | Part built: report review and rework, amounts owed, expense claims, engineers' invoices, payments recorded by the founder. Not built: self-billing, payment terms and due dates, disputes as their own record, customer invoices, accounting. Needs an accounting decision |
 | 8 | Nexus and AI agents | Not started. No Nexus contract exists here. Engineer data must not reach the DeepSeek agents (`DECISIONS.md` §20, D4) |
 | 9 | Hardening and launch | Not started |
 
 Build order from here: still settle the reviewed agreements and the privacy
-policy sections, then Phase 5 matching, dispatch views and SLA timers (after
-`DATABASE_URL` uses the transaction pooler, see section 7), then Phase 6
-customer forms/PDF reports and Phase 7 customer invoicing and accounting. Phase
-3 and 4 are ready for partner and rate-card setup now, but field services and
-partner registration remain switched off until the launch steps in the runbook
-are completed.
+policy sections, configure the transaction pooler (section 7) before live
+dispatch/SLA use, then Phase 6 customer signatures, PDF reports and
+service-specific forms, and Phase 7 customer invoicing and accounting (Xero or
+manual until credentials exist). Phases 3 to 5 are ready for setup and testing
+now, but field services and partner registration remain switched off until the
+launch steps in the runbook are completed.
 
 ## 6. To settle before switching on
 

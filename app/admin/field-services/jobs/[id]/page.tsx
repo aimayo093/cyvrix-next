@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { AdminStatusNotice } from "@/components/admin/AdminStatusNotice";
 import { JobCommercialPanel } from "@/components/admin/field-services/JobCommercialPanel";
 import { JobForm } from "@/components/admin/field-services/JobForm";
+import { JobSlaPanel } from "@/components/admin/field-services/JobSlaPanel";
 import { card, field, label, pill, primaryButton, secondaryButton, when } from "@/components/admin/procurement/ui";
 import { PrivateRouteFallback } from "@/components/shared/PrivateRouteFallback";
 import type { Prisma } from "@/generated/prisma";
@@ -132,6 +133,7 @@ async function Content({ params, searchParams }: Props) {
         <aside className="space-y-6">
           {held && <Site job={job} />}
           <JobCommercialPanel jobId={job.id} status={status} role={user.role} />
+          <JobSlaPanel jobId={job.id} status={status} role={user.role} />
           {job.Earning.length > 0 && (
             <section className={`${card} space-y-2 text-sm`}>
               <h2 className={h2}>Owed to the engineer</h2>
@@ -191,8 +193,17 @@ async function OfferForm({ job }: { job: Job }) {
                       </span>
                       {c.sameArea && <span className={`${pill} ml-2 bg-emerald-50 text-emerald-700`}>Same postcode area</span>}
                       {c.notes.map((n) => <span key={n} className="block text-amber-800">{n}</span>)}
+                      <span className="mt-1 block text-xs text-slate-600">Match score {c.score}/100</span>
                     </span>
                   </label>
+                  {c.eligible && (
+                    <details className="mt-1 ml-7 text-xs text-slate-600">
+                      <summary className="cursor-pointer font-bold text-[#0f5aab]">Why this score</summary>
+                      <ul className="mt-1 space-y-0.5">
+                        {c.breakdown.map((b) => <li key={b.key}><strong>{b.label} ({b.weightBp / 100}%):</strong> {b.score}/100 · {b.explanation}</li>)}
+                      </ul>
+                    </details>
+                  )}
                 </li>
               ))}
             </ul>

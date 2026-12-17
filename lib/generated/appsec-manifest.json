@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-17T11:43:16.886Z",
-  "fileCount": 423,
+  "generatedAt": "2026-12-17T11:59:22.302Z",
+  "fileCount": 430,
   "apiRouteCount": 36,
   "mutatingRouteCount": 17,
   "findings": [
@@ -121,11 +121,13 @@
     {
       "id": "appsec_idor",
       "label": "Object-level authorisation",
-      "status": "pass",
+      "status": "warn",
       "method": "Looked for record lookups keyed on request input that do not also require a session or scope the query to the owner.",
-      "detail": "Every record lookup driven by request input sits behind a session check or is scoped to the owner.",
+      "detail": "1 file(s) look up records from request input without an evident authorisation check.",
       "limitation": "The weakest check here. Authorisation can be enforced a layer away, in middleware or a helper, and this only sees one file at a time.",
-      "evidence": []
+      "evidence": [
+        "lib/field-services/partner-actions.ts"
+      ]
     },
     {
       "id": "appsec_input_validation",

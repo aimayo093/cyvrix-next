@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { AdminStatusNotice } from "@/components/admin/AdminStatusNotice";
 import { Earnings, jobFigures, Jobs } from "@/components/admin/field-services/JobTabs";
 import { Messages } from "@/components/admin/field-services/MessagesTab";
+import { DispatchTab } from "@/components/admin/field-services/DispatchTab";
 import { PartnersTab } from "@/components/admin/field-services/PartnersTab";
 import { RatesTab } from "@/components/admin/field-services/RatesTab";
 import { ServicesTab } from "@/components/admin/field-services/ServicesTab";
@@ -33,6 +34,7 @@ type Props = { searchParams: Promise<Search> };
 const TABS = [
   { key: "overview", label: "Overview" },
   { key: "jobs", label: "Jobs" },
+  { key: "dispatch", label: "Dispatch" },
   { key: "earnings", label: "Earnings" },
   { key: "engineers", label: "Engineers" },
   { key: "messages", label: "Messages" },
@@ -88,6 +90,7 @@ async function Content({ searchParams }: Props) {
       </nav>
       {tab === "overview" && <Overview />}
       {tab === "jobs" && <Jobs view={sp.view} />}
+      {tab === "dispatch" && <DispatchTab view={sp.view} />}
       {tab === "earnings" && <Earnings view={sp.view} show={sp.show} founder={user.role === "SUPER_ADMIN"} />}
       {tab === "engineers" && <Engineers view={sp.view} q={sp.q} />}
       {tab === "messages" && <Messages view={sp.view} q={sp.q} />}
@@ -142,7 +145,7 @@ const APPROVAL = [
   "The founder has recorded how they would be engaged",
 ];
 
-const NOT_BUILT = ["Distances, maps and automatic matching", "SLA timers and dispatch views", "Customer invoices, accounting and Nexus integration"];
+const NOT_BUILT = ["Distances, maps and automatic routing", "Customer notices, invoices and accounting", "Nexus integration and AI agents", "Multi-engineer jobs, customer signatures and PDF reports"];
 
 async function Overview() {
   const [counts, policy, skills, waitingEmails, jobs, messages, partnerReviews, partnerOrders, servicesCount] = await Promise.all([

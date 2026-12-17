@@ -5,9 +5,10 @@
 1. Apply migrations `20261216120000_field_services_recruitment`,
    `20261216180000_field_services_jobs`, `20261217120000_field_services_photos`,
    `20261217150000_field_services_expenses`, `20261217160000_field_services_push`,
-   `20261217180000_field_services_messages`, `20261217200000_field_services_invoices` and
-   `20261218090000_field_services_partners_commercial` and
-   `20261218100000_field_services_partner_rework`
+   `20261217180000_field_services_messages`, `20261217200000_field_services_invoices`,
+   `20261218090000_field_services_partners_commercial`,
+   `20261218100000_field_services_partner_rework` and
+   `20261218120000_field_services_dispatch_sla`
    (dry run first, then apply, with the founder's approval, as for every production
    migration). Apply each **before** deploying the code that uses it, and do not
    promote a branch in Vercel: Admin → Field services and the daily job read the
@@ -21,8 +22,11 @@
    add or retire entries. In Rates & margins, set the target and minimum
    contribution margins and create/activate the customer and engineer rate cards
    (draft → submit for review → approve → activate). Configure partner
-   organisations and their white-label arrangements in Partners. Do not publish
-   rates or coverage claims on the public site.
+   organisations and their white-label arrangements in Partners. In Dispatch,
+   review the matching weights (default 30/25/20/15/10, total 100%) and add any
+   active SLA policies you actually intend to keep; check the transaction pooler
+   is configured before live dispatch/SLA traffic. Do not publish rates,
+   coverage or SLA claims on the public site.
 5. For phone notifications (optional), make a key pair on your own computer with
    `npx web-push generate-vapid-keys` in this repository. In Vercel, set
    `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` for Production, the private one as
@@ -47,8 +51,9 @@
    application in Admin → Field services → Partners, set the password from the
    emailed link, add a site, create a work order, prepare and send a quotation,
    accept it as the partner, create the field job from the work order, and check
-   the commercial snapshot and margin on the job page. Do not leave test rate
-   cards active for real work.
+   the commercial snapshot, margin and SLA snapshot on the job page. Check the
+   matching recommendations explain their scores. Do not leave test rate cards
+   or test SLA policies active for real work.
 
 Admin → Field services → Overview checks the privacy policy, the email, storage and
 virus scanner settings, the notification keys, the invoice address and the switch. It cannot check the migration, the advice in
