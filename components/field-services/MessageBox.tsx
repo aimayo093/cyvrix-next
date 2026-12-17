@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { noReplyNeededAction, readAsEngineer, readAsStaff, sendAsEngineer, sendAsStaff, type SendInput } from "@/lib/field-services/message-actions";
-import { MAX_MESSAGE } from "@/lib/field-services/messages-core";
+import { MAX_MESSAGE, messageLength } from "@/lib/field-services/messages-core";
 
 /** The parts of a conversation that need the browser, for the engineer's app and the admin. The look is passed in. */
 
@@ -29,6 +29,7 @@ export function MessageBox({ side, about, label, hint, canBeUrgent = false, look
   // The same message keeps its id until it is sent or altered, so trying again after a lost connection cannot send it twice.
   const attempt = React.useRef<{ id: string; of: string } | null>(null);
   const box = React.useRef<HTMLTextAreaElement>(null);
+  const left = MAX_MESSAGE - messageLength(body);
 
   function send(e: React.FormEvent) {
     e.preventDefault();
@@ -71,19 +72,20 @@ export function MessageBox({ side, about, label, hint, canBeUrgent = false, look
           ref={box}
           id="message"
           rows={3}
-          maxLength={MAX_MESSAGE}
           value={body}
           // Not disabled while sending: that would drop the keyboard on a phone.
           readOnly={pending}
           onChange={(e) => {
             setBody(e.target.value);
+            setError(null);
             setSent(false);
           }}
           className={look.input}
           aria-describedby={[hint && "message-hint", error && "message-error"].filter(Boolean).join(" ") || undefined}
           aria-invalid={error ? true : undefined}
         />
-        {body.length > MAX_MESSAGE - 200 && <p className={look.hint}>{MAX_MESSAGE - body.length} characters left</p>}
+        {/* No limit on the box itself: that would cut off the end of something pasted without saying so. */}
+        {left < 200 && <p className={look.hint}>{left >= 0 ? `${left} characters left` : `${-left} characters too long`}</p>}
       </div>
       {canBeUrgent && (
         <label className={look.check}>

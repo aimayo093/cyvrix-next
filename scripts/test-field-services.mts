@@ -363,7 +363,7 @@ console.log("\n  Messages");
   check("a job can be discussed while offered and from accepting it on", [ask("open"), ask("accepted", past), ask("released", past), ask("open", past), ask("declined"), ask("closed"), ask("withdrawn"), canDiscuss([], now)], [true, true, true, false, false, false, false, false]);
   check("a typed reference finds its job", ["CYV-FS-10001", " cyv-fs-10042 ", "10001", "10000", "1", "parking"].map(jobNumberOf), [1, 42, 1, null, null, null]);
   check("urgent is for someone with the job in hand", [canBeUrgent({ engineerId: "a", status: "on_site" }, "a"), canBeUrgent({ engineerId: "b", status: "on_site" }, "a"), canBeUrgent({ engineerId: "a", status: "completed" }, "a"), canBeUrgent(null, "a")], [true, false, false, false]);
-  check("a message must say something, and fit", [messageProblem(" \n ") === null, messageProblem("Hi"), messageProblem("x".repeat(2000)), messageProblem("x".repeat(2001)) === null], [false, null, null, false]);
+  check("a message must say something, and fit", [messageProblem(" \n ") === null, messageProblem("Hi"), messageProblem("x".repeat(2000)), messageProblem("x".repeat(2001)) === null, messageProblem("👍".repeat(2000))], [false, null, null, false, null]);
   const ago = (minutes: number, urgent = false) => [{ createdAt: new Date(now.getTime() - minutes * 60_000), urgent }];
   check("one email while unread, then another after 12 hours", [worthTelling([], false, now), worthTelling(ago(5), false, now), worthTelling(ago(12 * 60 + 1), false, now)], [true, false, true]);
   check("an urgent one is told even so, but not again within ten minutes", [worthTelling(ago(5), true, now), worthTelling(ago(5, true), true, now), worthTelling(ago(11, true), true, now)], [true, false, true]);

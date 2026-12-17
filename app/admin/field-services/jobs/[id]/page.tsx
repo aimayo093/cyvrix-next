@@ -28,7 +28,7 @@ import {
   photoStageLabel,
   type Outcome,
 } from "@/lib/field-services/jobs-core";
-import { staffThreadPath } from "@/lib/field-services/messages-core";
+import { canDiscuss, staffThreadPath } from "@/lib/field-services/messages-core";
 import { decideExpenseAction, endJobAction, offerJobAction, removeJobPhotoAction, reviewReportAction, updateSiteAction, withdrawOffersAction } from "@/lib/field-services/staff-job-actions";
 import { fieldServicesEnabled } from "@/lib/field-services/switch";
 import { prisma } from "@/lib/prisma";
@@ -239,7 +239,8 @@ function Offers({ job, now, canWithdraw }: { job: Job; now: Date; canWithdraw: b
                 <span className={`${pill} ${open ? "bg-amber-50 text-amber-800" : o.status === "accepted" ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-700"}`}>{OFFER_LABEL[!open && o.status === "open" ? "expired" : o.status] ?? o.status}</span>
               </p>
               <p className="text-xs text-slate-500">Offered {when(o.createdAt)} at {money(o.payPence + o.travelPence)}{open ? `, until ${when(o.expiresAt)}` : o.respondedAt ? `, ended ${when(o.respondedAt)}` : ""}</p>
-              <Link href={staffThreadPath(o.Profile.id, job.id)} className={`text-xs ${link}`}>Messages<span className="sr-only"> with {o.Profile.User.name ?? o.Profile.User.email} about this job</span></Link>
+              {/* An ended conversation is still in the Messages tab. */}
+              {canDiscuss([o], now) && <Link href={staffThreadPath(o.Profile.id, job.id)} className={`text-xs ${link}`}>Messages<span className="sr-only"> with {o.Profile.User.name ?? o.Profile.User.email} about this job</span></Link>}
               {o.declineReason && <p className="mt-1 whitespace-pre-line text-slate-700">{o.declineReason}</p>}
             </li>
           );

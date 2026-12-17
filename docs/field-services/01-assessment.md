@@ -139,8 +139,8 @@ job and its pay. Partners and rate cards can fill the same record later.
 - **Messages are between an engineer and CYVRIX only** (17 December 2026). A job
   can be discussed while its offer is open, and from accepting it onwards, even
   after the engineer is off it, because pay or an expense may need settling. The
-  general conversation is open at every stage of an application, including when
-  suspended or refused. Engineers see our side only as "CYVRIX"; administrators
+  general conversation is open to anyone with a confirmed email address and an
+  open account, including when suspended or refused. Engineers see our side only as "CYVRIX"; administrators
   see which of them wrote.
 - **A message cannot give the customer away early.** Until the engineer has the
   job, one that names the customer, the contact, their number or the first line
@@ -171,8 +171,8 @@ job and its pay. Partners and rate cards can fill the same record later.
 | Job offer | An offer is made | The offer has ended before it is sent |
 | Job updates to the engineer | Taken off, site changed, report sent back or approved, cancelled, expense approved or refused, payment recorded | The job has moved on |
 | Job updates to staff | Accepted, declined, given up, on hold, report sent, expense claimed | The person no longer manages jobs |
-| New message, to the engineer | An administrator writes, and nothing from us is already waiting unread | It has been read in the app |
-| New message, to staff | An engineer writes, and nothing from them is already waiting unread; always if urgent | It has been read |
+| New message, to the engineer | An administrator writes, and nothing from us is already waiting unread | It has been read in the app, or the offer it is about has ended |
+| New message, to staff | An engineer writes, and nothing from them is already waiting unread. An urgent one is sent even so, but at most every 10 minutes while unread | It has been read |
 | "You already have an account" | Someone registers with a used address | At most one a day |
 
 Each is a row written with the event that owes it, so a mail outage loses

@@ -681,8 +681,25 @@ console.log("\n  Messages");
   await messages.writeToUs(eve.userId, job, say("Locked out", true));
   const admins = await prisma.user.count({ where: { active: true, role: { in: ["ADMIN", "SUPER_ADMIN"] } } });
   const urgentMail = await post();
-  check("an urgent one tells every administrator", [urgentMail.length === admins, urgentMail.every((m) => m.subject.startsWith("Urgent: ")), (await messages.staffConversations("waiting", ""))[0].jobId === job], [true, true, true]);
+  check("an urgent one tells every administrator", [urgentMail.length === admins, urgentMail.every((m) => m.subject.startsWith("Urgent: ")), (await messages.staffConversations("waiting", "")).some((c) => c.jobId === job && c.urgent)], [true, true, true]);
   check("we can find it by name, words and reference", await Promise.all(["eve", "locked OUT", jobReference((await prisma.fieldJob.findUniqueOrThrow({ where: { id: job } })).number), "zzzz"].map(async (q) => (await messages.staffConversations("all", q)).some((c) => c.jobId === job))), [true, true, true, false]);
+
+  const at = new Date(Date.now() - 1000);
+  const { id: thread } = await convo(eve, job);
+  const old = Array.from({ length: 250 }, (_, i) => ({ id: crypto.randomUUID(), conversationId: thread, fromStaff: true, authorId: admin.id, body: `Old ${i}`, createdAt: i < 120 ? new Date(at.getTime() - 100 * 24 * HOUR) : new Date(at.getTime() - 99 * 24 * HOUR) }));
+  await prisma.engineerMessage.createMany({ data: old });
+  const pages: string[][] = [];
+  for (let before: string | undefined, more = true; more && pages.length < 9; before = pages.at(-1)![0]) {
+    const page = (await messages.threadForEngineer(eve, job, before))!;
+    pages.push(page.messages.map((m) => m.id));
+    more = page.more;
+  }
+  const total = await prisma.engineerMessage.count({ where: { conversationId: thread } });
+  check("every message can be reached, once, even those sent together", [pages.flat().length, new Set(pages.flat()).size, pages.length], [total, total, Math.ceil(total / 100)]);
+  check("another conversation's message does not move the page", (await messages.threadForEngineer(eve, job, crypto.randomUUID()))!.earlier, false);
+  const [a, b] = old.slice(0, 120).map((m) => m.id).sort();
+  await messages.engineerHasRead(eve.userId, a);
+  check("of two sent together, only the one shown is read", (await prisma.engineerMessage.findUniqueOrThrow({ where: { id: b } })).readAt, null);
 
   // Both first messages at once must share one conversation.
   const both = await Promise.all([messages.writeToUs(fay.userId, null, say("Hello")), messages.writeToEngineer(founder, fay.id, null, say("Hello to you"))]);
@@ -692,6 +709,12 @@ console.log("\n  Messages");
   await messages.staffHaveRead(founder, (await messages.threadForStaff(fay.id, null))!.messages.at(-1)!.id);
   await messages.writeToUs(fay.userId, null, say("About my insurance"));
   check("in general, whoever wrote last is told", (await post()).map((m) => m.to), [`${founder.id}@example.com`]);
+
+  const ended = await make({ startsAt: new Date(Date.now() + 6500 * HOUR) });
+  await jobs.offerJob(admin, ended, [eve.id], 24);
+  await messages.writeToEngineer(admin, eve.id, ended, say("Can you bring a ladder?"));
+  await jobs.withdrawOffers(admin, ended);
+  check("no email about a conversation that has closed since", (await post()).filter((m) => m.subject.includes("new message")).length, 0);
 
   await prisma.engineerProfile.update({ where: { id: eve.id }, data: { status: "suspended" } });
   const out = { ...eve, status: "suspended" };

@@ -15,7 +15,7 @@ import { canReviewEngineers } from "@/lib/roles";
 
 export const metadata = { title: "Conversation with an engineer" };
 
-type Props = { params: Promise<{ profileId: string }>; searchParams: Promise<{ job?: string; all?: string }> };
+type Props = { params: Promise<{ profileId: string }>; searchParams: Promise<{ job?: string; before?: string }> };
 
 export default function StaffConversationPage(props: Props) {
   return (
@@ -35,9 +35,9 @@ async function Content({ params, searchParams }: Props) {
   const user = await requireAdmin();
   if (!canReviewEngineers(user.role)) forbidden();
   const { profileId } = await params;
-  const { job: jobId = null, all } = await searchParams;
+  const { job: jobId = null, before } = await searchParams;
   if (!isId(profileId) || (jobId !== null && (typeof jobId !== "string" || !isId(jobId)))) notFound();
-  const thread = await threadForStaff(profileId, jobId, all === "1");
+  const thread = await threadForStaff(profileId, jobId, typeof before === "string" && isId(before) ? before : undefined);
   if (!thread) notFound();
   const { profile, job, conversation, messages, others } = thread;
   const name = profile.User.name ?? profile.User.email;
@@ -47,7 +47,7 @@ async function Content({ params, searchParams }: Props) {
 
   return (
     <div className="space-y-6">
-      <ThreadWatch key={`watch:${here}`} side="staff" lastSeenId={newest?.id} />
+      <ThreadWatch key={`watch:${here}:${thread.earlier ? before : ""}`} side="staff" lastSeenId={newest?.id} />
       <Link href="/admin/field-services?tab=messages" className={`text-sm ${link}`}>← Messages</Link>
       <header>
         <div className="flex flex-wrap items-center gap-3">
@@ -67,7 +67,7 @@ async function Content({ params, searchParams }: Props) {
 
       <div className="grid items-start gap-6 xl:grid-cols-[1fr_20rem]">
         <section className={`${card} space-y-4`} aria-label="Conversation">
-          {thread.more && <Link href={`${here}${jobId ? "&" : "?"}all=1`} className={`text-sm ${link}`}>Show earlier messages</Link>}
+          {thread.more && <Link href={`${here}${jobId ? "&" : "?"}before=${messages[0].id}`} className={`text-sm ${link}`}>Show earlier messages</Link>}
           {messages.length === 0 ? (
             <p className="text-sm text-slate-600">No messages yet.</p>
           ) : (
@@ -84,14 +84,16 @@ async function Content({ params, searchParams }: Props) {
               ))}
             </ol>
           )}
-          {conversation?.waitingSince && newest && (
+          {!thread.earlier && conversation?.waitingSince && newest && (
             <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4">
               <p className="text-sm text-slate-600">Waiting for a reply since {when(conversation.waitingSince)}.</p>
-              <NoReplyNeeded conversationId={conversation.id} lastSeenId={newest.id} className={secondaryButton} errorClass={ERROR} />
+              <NoReplyNeeded key={conversation.id} conversationId={conversation.id} lastSeenId={newest.id} className={secondaryButton} errorClass={ERROR} />
             </div>
           )}
           <div className="border-t border-slate-100 pt-4">
-            {thread.closed ? (
+            {thread.earlier ? (
+              <Link href={here} className={`text-sm ${link}`}>Back to the newest messages</Link>
+            ) : thread.closed ? (
               <p className="text-sm leading-relaxed text-slate-600">
                 {thread.closed}
                 {job && profile.User.active && <> <Link href={staffThreadPath(profileId, null)} className={link}>General conversation</Link></>}

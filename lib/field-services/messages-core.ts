@@ -9,9 +9,12 @@ export const MAX_MESSAGE = 2000;
 /** The address of the conversation that is about no job. */
 export const GENERAL = "general";
 
+/** Counted as the database does, so an emoji is one character. */
+export const messageLength = (body: string) => [...body].length;
+
 export function messageProblem(body: string): string | null {
   if (!body.trim()) return "Write a message first.";
-  return body.length > MAX_MESSAGE ? `Keep it under ${MAX_MESSAGE} characters. Send the rest as a second message.` : null;
+  return messageLength(body) > MAX_MESSAGE ? `Keep it under ${MAX_MESSAGE} characters. Send the rest as a second message.` : null;
 }
 
 type Offer = { status: string; expiresAt: Date };

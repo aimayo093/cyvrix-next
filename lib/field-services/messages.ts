@@ -155,7 +155,7 @@ export async function noReplyNeeded(staff: Staff, conversationId: string, lastSe
 async function markRead(where: Prisma.EngineerConversationWhereInput, fromStaff: boolean, lastSeenId: string) {
   const seen = await prisma.engineerMessage.findFirst({ where: { id: lastSeenId, Conversation: where }, select: { conversationId: true, createdAt: true } });
   if (!seen) return 0;
-  const { count } = await prisma.engineerMessage.updateMany({ where: { conversationId: seen.conversationId, fromStaff, readAt: null, createdAt: { lte: seen.createdAt } }, data: { readAt: new Date() } });
+  const { count } = await prisma.engineerMessage.updateMany({ where: { conversationId: seen.conversationId, fromStaff, readAt: null, OR: [{ createdAt: { lt: seen.createdAt } }, { createdAt: seen.createdAt, id: { lte: lastSeenId } }] }, data: { readAt: new Date() } });
   return count;
 }
 
@@ -168,9 +168,8 @@ type Viewer = { id: string; status: string };
 /** Like the rest of a job, its messages are closed to someone who is not approved. */
 const readable = (me: Viewer): Prisma.EngineerConversationWhereInput => ({ profileId: me.id, ...(me.status === "approved" ? {} : { jobId: null }) });
 
-/** How many messages a page shows before "earlier messages" is pressed, and after. */
+/** How many messages a page shows at a time. */
 export const THREAD_PAGE = 100;
-const THREAD_ALL = 2000;
 const LAST = { orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 1, select: { body: true, fromStaff: true } } satisfies Prisma.EngineerConversation$MessageArgs;
 const JOB = { select: { id: true, number: true, title: true } } as const;
 
@@ -189,28 +188,34 @@ export const myConversations = (me: Viewer) =>
     select: { id: true, jobId: true, lastMessageAt: true, Job: JOB, Message: LAST, _count: { select: { Message: { where: { fromStaff: true, readAt: null } } } } },
   });
 
-async function messages(conversationId: string | undefined, all: boolean) {
-  if (!conversationId) return { list: [], more: false };
-  const take = all ? THREAD_ALL : THREAD_PAGE;
-  const rows = await prisma.engineerMessage.findMany({ where: { conversationId }, orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: take + 1 });
-  return { list: rows.slice(0, take).reverse(), more: rows.length > take };
+/** The newest page, or the one before a message. A message that is not in this conversation gives the newest. */
+async function messages(conversationId: string | undefined, beforeId?: string) {
+  if (!conversationId) return { list: [], more: false, earlier: false };
+  const before = beforeId ? await prisma.engineerMessage.findFirst({ where: { id: beforeId, conversationId }, select: { id: true, createdAt: true } }) : null;
+  const rows = await prisma.engineerMessage.findMany({
+    where: { conversationId, ...(before ? { OR: [{ createdAt: { lt: before.createdAt } }, { createdAt: before.createdAt, id: { lt: before.id } }] } : {}) },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: THREAD_PAGE + 1,
+  });
+  return { list: rows.slice(0, THREAD_PAGE).reverse(), more: rows.length > THREAD_PAGE, earlier: before !== null };
 }
 
 /** One conversation as the engineer may see it, or null. Which of us wrote is left out. */
-export async function threadForEngineer(me: Viewer, jobId: string | null, all = false, now = new Date()) {
+export async function threadForEngineer(me: Viewer, jobId: string | null, before?: string, now = new Date()) {
   if (jobId && me.status !== "approved") return null;
   const [job, c] = await Promise.all([
     jobId ? prisma.fieldJob.findUnique({ where: { id: jobId }, select: { ...JOB.select, status: true, engineerId: true, Offer: { where: { profileId: me.id }, select: { status: true, expiresAt: true } } } }) : null,
     prisma.engineerConversation.findFirst({ where: { profileId: me.id, jobId }, select: { id: true } }),
   ]);
   if (jobId && !job?.Offer.length) return null;
-  const { list, more } = await messages(c?.id, all);
+  const { list, more, earlier } = await messages(c?.id, before);
   return {
     job: job && { id: job.id, number: job.number, title: job.title },
     open: job ? canDiscuss(job.Offer, now) : me.status !== "email_pending",
     urgent: canBeUrgent(job, me.id),
     messages: list.map((m) => ({ id: m.id, fromStaff: m.fromStaff, body: m.body, urgent: m.urgent, createdAt: m.createdAt, readAt: m.readAt })),
     more,
+    earlier,
   };
 }
 
@@ -244,7 +249,7 @@ export function staffConversations(view: "waiting" | "all", q: string) {
 export const waitingConversations = () => prisma.engineerConversation.count({ where: { waitingSince: { not: null } } });
 
 /** One conversation for administrators, with who of us wrote what. Null when there is no such engineer, or they were never offered the job. */
-export async function threadForStaff(profileId: string, jobId: string | null, all = false, now = new Date()) {
+export async function threadForStaff(profileId: string, jobId: string | null, before?: string, now = new Date()) {
   const [profile, job, c, others] = await Promise.all([
     prisma.engineerProfile.findUnique({ where: { id: profileId }, select: { id: true, status: true, User: { select: { name: true, email: true, active: true } } } }),
     jobId ? prisma.fieldJob.findUnique({ where: { id: jobId }, select: { ...JOB.select, status: true, engineerId: true, Offer: { where: { profileId }, select: { status: true, expiresAt: true } } } }) : null,
@@ -252,7 +257,7 @@ export async function threadForStaff(profileId: string, jobId: string | null, al
     prisma.engineerConversation.findMany({ where: { profileId, ...(jobId ? { OR: [{ jobId: null }, { jobId: { not: jobId } }] } : { jobId: { not: null } }) }, orderBy: { lastMessageAt: "desc" }, take: 20, select: { id: true, jobId: true, waitingSince: true, Job: JOB } }),
   ]);
   if (!profile || (jobId && !job?.Offer.length)) return null;
-  const { list, more } = await messages(c?.id, all);
+  const { list, more, earlier } = await messages(c?.id, before);
   const authors = await prisma.user.findMany({ where: { id: { in: [...new Set(list.filter((m) => m.fromStaff).map((m) => m.authorId))] } }, select: { id: true, name: true, email: true } });
   const names = new Map(authors.map((u) => [u.id, u.name ?? u.email]));
   const closed = !profile.User.active || profile.status === "email_pending"
@@ -260,5 +265,5 @@ export async function threadForStaff(profileId: string, jobId: string | null, al
     : job && (profile.status !== "approved" || !canDiscuss(job.Offer, now))
       ? "They cannot read new messages about this job, because they are not approved, or are not on it and have no open offer. Write in their general conversation instead."
       : null;
-  return { profile, job, conversation: c, others, closed, messages: list.map((m) => ({ ...m, author: m.fromStaff ? (names.get(m.authorId) ?? "CYVRIX") : null })), more };
+  return { profile, job, conversation: c, others, closed, messages: list.map((m) => ({ ...m, author: m.fromStaff ? (names.get(m.authorId) ?? "CYVRIX") : null })), more, earlier };
 }

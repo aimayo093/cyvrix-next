@@ -10,7 +10,7 @@ import { requireEngineer } from "@/lib/field-services/session";
 
 export const metadata = { title: "Conversation" };
 
-type Props = { params: Promise<{ about: string }>; searchParams: Promise<{ all?: string }> };
+type Props = { params: Promise<{ about: string }>; searchParams: Promise<{ before?: string }> };
 
 export default function ConversationPage(props: Props) {
   return (
@@ -19,6 +19,8 @@ export default function ConversationPage(props: Props) {
     </React.Suspense>
   );
 }
+
+const isId = (v: string) => /^[0-9a-f-]{36}$/i.test(v);
 
 const LOOK = {
   input: inputClass,
@@ -33,21 +35,22 @@ async function Content({ params, searchParams }: Props) {
   const { profile } = await requireEngineer();
   const { about } = await params;
   const jobId = about === GENERAL ? null : about;
-  if (jobId && !/^[0-9a-f-]{36}$/i.test(jobId)) notFound();
-  const thread = await threadForEngineer(profile, jobId, (await searchParams).all === "1");
+  if (jobId && !isId(jobId)) notFound();
+  const { before } = await searchParams;
+  const thread = await threadForEngineer(profile, jobId, typeof before === "string" && isId(before) ? before : undefined);
   if (!thread) notFound();
   const { job, messages } = thread;
   const newest = messages.at(-1);
   const lastOfMine = messages.findLast((m) => !m.fromStaff);
   return (
     <div className="space-y-4">
-      <ThreadWatch key={`watch:${about}`} side="engineer" lastSeenId={newest?.id} />
+      <ThreadWatch key={`watch:${about}:${thread.earlier ? before : ""}`} side="engineer" lastSeenId={newest?.id} />
       <Link href="/engineer-app/messages" className={`${textLinkClass} inline-flex min-h-11 items-center text-base`}>Back to messages</Link>
       <header>
         <h1 className="break-words text-2xl font-bold text-balance">{job ? job.title : "Message CYVRIX"}</h1>
         {job && <p className="mt-1 text-base text-slate-300">{jobReference(job.number)} · <Link href={`/engineer-app/jobs/${job.id}`} className={textLinkClass}>Open the job</Link></p>}
       </header>
-      {thread.more && <Link href={`${threadPath(jobId)}?all=1`} className={`${textLinkClass} inline-flex min-h-11 items-center text-base`}>Show earlier messages</Link>}
+      {thread.more && <Link href={`${threadPath(jobId)}?before=${messages[0].id}`} className={`${textLinkClass} inline-flex min-h-11 items-center text-base`}>Show earlier messages</Link>}
       {messages.length === 0 ? (
         <p className={`${cardClass} text-base leading-relaxed text-slate-300`}>No messages yet. {job ? "Ask us anything about this job." : "Ask us anything about your application or working with us."}</p>
       ) : (
@@ -64,7 +67,9 @@ async function Content({ params, searchParams }: Props) {
           ))}
         </ol>
       )}
-      {thread.open ? (
+      {thread.earlier ? (
+        <Link href={threadPath(jobId)} className={`${textLinkClass} inline-flex min-h-11 items-center text-base`}>Back to the newest messages</Link>
+      ) : thread.open ? (
         <section className={cardClass}>
           <MessageBox
             key={about}

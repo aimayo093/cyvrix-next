@@ -99,7 +99,7 @@ async function Content({ params }: Props) {
               <button type="submit" className={secondaryClass}>Decline</button>
             </form>
           </details>
-          <p className="border-t border-white/10 pt-3 text-base leading-relaxed text-slate-300">A question first? <Link href={threadPath(job.id)} className={textLinkClass}>Message us about this job</Link>.</p>
+          <p className="border-t border-white/10 pt-3 text-base leading-relaxed text-slate-300">A question first? <Link href={threadPath(job.id)} className={textLinkClass}>Message us about this job</Link>.{unread > 0 && <> <Tag tone="wait">{unread} new</Tag></>}</p>
         </section>
       )}
 

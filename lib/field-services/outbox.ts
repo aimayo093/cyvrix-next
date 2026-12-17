@@ -9,7 +9,7 @@ import { SITE_URL } from "@/lib/structured-data";
 import { isReminder, MAX_ATTEMPTS, REMINDERS, reminderSkipReason, retryDelayMs, type EngineerStatus } from "./core";
 import { accountExistsEmail, installReminderEmail, jobOfferEmail, jobStaffEmail, jobUpdateEmail, messageEmail, messageStaffEmail, statusEmail, welcomeEmail, type EmailContent } from "./emails";
 import { durationText, eventText, HELD_STATUSES, jobReference, jobWhen, offerIsOpen } from "./jobs-core";
-import { staffThreadPath, threadPath } from "./messages-core";
+import { canDiscuss, staffThreadPath, threadPath } from "./messages-core";
 import { hasPushDevice, pushTo, type PushPost } from "./push";
 import { messagePush, offerPush, PUSH_STALE_MS, pushKeys, pushKindFor, pushOf, statusPush, updatePush, type PushMessage } from "./push-core";
 import { fieldServicesEnabled, installRemindersEnabled } from "./switch";
@@ -134,7 +134,7 @@ async function composeMessage(row: Claimed, user: { email: string; name: string 
   if (!user.active) return { skip: "The account is closed." };
   const message = await prisma.engineerMessage.findUnique({
     where: { id: (row.payload as { messageId?: string } | null)?.messageId ?? "" },
-    include: { Conversation: { include: { Job: { select: { number: true } }, Profile: { select: { User: { select: { name: true } } } } } } },
+    include: { Conversation: { include: { Job: { select: { number: true, Offer: { select: { profileId: true, status: true, expiresAt: true } } } }, Profile: { select: { User: { select: { name: true } } } } } } },
   });
   if (!message) return { skip: "The message could not be found." };
   if (message.readAt) return { skip: "It has already been read in the app." };
@@ -146,6 +146,7 @@ async function composeMessage(row: Claimed, user: { email: string; name: string 
   }
   if (profileId !== profile?.id) return { skip: "The message could not be found." };
   if (jobId && profile.status !== "approved") return { skip: "The engineer cannot open their jobs at the moment." };
+  if (Job && !canDiscuss(Job.Offer.filter((o) => o.profileId === profileId), new Date())) return { skip: "The offer has ended, so the conversation is closed." };
   const path = threadPath(jobId);
   return { to: user.email, send: messageEmail({ name: user.name, site: SITE_URL, path, reference }), push: messagePush(path) };
 }
