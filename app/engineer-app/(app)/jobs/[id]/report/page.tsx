@@ -5,7 +5,7 @@ import { ReportForm } from "@/components/engineer/ReportForm";
 import { AppLoading, textLinkClass } from "@/components/engineer/ui";
 import { jobForEngineer } from "@/lib/field-services/job-views";
 import { jobReference, REPORT_STATUSES } from "@/lib/field-services/jobs-core";
-import { formFieldsForJob } from "@/lib/field-services/report-forms";
+import { formFieldsForJob, minimumPhotosForJob } from "@/lib/field-services/report-forms";
 import { reportAnswerEntries } from "@/lib/field-services/report-forms-core";
 import { requireEngineer } from "@/lib/field-services/session";
 
@@ -31,7 +31,7 @@ async function Content({ params }: Props) {
   if (shown.view !== "mine" || profile.status !== "approved" || !REPORT_STATUSES.includes(shown.job.status)) redirect(path);
   // Changing a report that came back starts from what was sent, not from nothing.
   const last = shown.job.status === "rework_required" ? shown.reports[0] : undefined;
-  const fields = await formFieldsForJob(id);
+  const [fields, minimumPhotos] = await Promise.all([formFieldsForJob(id), minimumPhotosForJob(id)]);
   const previous = reportAnswerEntries(last?.answers);
   const initial: Record<string, string> = {
     outcome: last?.outcome ?? "", workDone: last?.workDone ?? "", findings: last?.findings ?? "", equipment: last?.equipment ?? "", materials: last?.materials ?? "",
@@ -59,6 +59,7 @@ async function Content({ params }: Props) {
         jobId={id}
         photos={shown.photos.filter((p) => p.reportId === null)}
         fields={fields.map((f) => ({ id: f.id, key: f.key, label: f.label, kind: f.kind, required: f.required, options: f.options, helpText: f.helpText, sortOrder: f.sortOrder, serviceId: f.serviceId, serviceCategory: f.serviceCategory }))}
+        minimumPhotos={minimumPhotos}
         initial={initial}
       />
     </div>

@@ -38,6 +38,8 @@ export type ServiceItemInput = {
   pricingNotes: string | null;
   reportingRequirements: string | null;
   evidenceRequirements: string | null;
+  /// Minimum photos required with a report; omitted or 0 means no minimum.
+  minimumPhotos?: number;
   regionalAvailability: string | null;
   skillIds: string[];
 };
@@ -49,6 +51,7 @@ export function serviceItemProblems(i: ServiceItemInput): string | null {
   if (i.category.trim().length < 2 || i.category.trim().length > 80) return "Give the service a category.";
   if (i.minExperienceYears !== null && (!Number.isInteger(i.minExperienceYears) || i.minExperienceYears < 0 || i.minExperienceYears > 60)) return "Minimum experience must be between 0 and 60 years.";
   if (i.standardDurationMinutes !== null && (!Number.isInteger(i.standardDurationMinutes) || i.standardDurationMinutes < 15 || i.standardDurationMinutes > 1440)) return "Standard duration must be between 15 minutes and 24 hours.";
+  if (i.minimumPhotos !== undefined && (!Number.isInteger(i.minimumPhotos) || i.minimumPhotos < 0 || i.minimumPhotos > 20)) return "Minimum photos must be a whole number between 0 and 20.";
   for (const [label, value] of [["description", i.description], ["required certifications", i.requiredCertifications], ["required tools", i.requiredTools], ["insurance requirements", i.insuranceRequirements], ["security requirements", i.securityRequirements], ["SLA requirements", i.slaRequirements], ["pricing notes", i.pricingNotes], ["reporting requirements", i.reportingRequirements], ["evidence requirements", i.evidenceRequirements], ["regional availability", i.regionalAvailability]] as const) {
     if (value !== null && value.length > 4000) return `The ${label} is too long.`;
   }
@@ -68,7 +71,7 @@ export async function saveServiceItem(staff: Staff, input: ServiceItemInput, id?
     securityRequirements: input.securityRequirements, standardDurationMinutes: input.standardDurationMinutes,
     slaRequirements: input.slaRequirements, pricingNotes: input.pricingNotes,
     reportingRequirements: input.reportingRequirements, evidenceRequirements: input.evidenceRequirements,
-    regionalAvailability: input.regionalAvailability,
+    minimumPhotos: input.minimumPhotos ?? 0, regionalAvailability: input.regionalAvailability,
   };
   return prisma.$transaction(async (tx): Promise<{ ok: true; id: string } | { ok: false; reason: string }> => {
     const known = await tx.skillCatalogueItem.count({ where: { id: { in: skillIds }, active: true } });

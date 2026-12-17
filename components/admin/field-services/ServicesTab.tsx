@@ -11,7 +11,7 @@ type ServiceDefaults = {
   requiredCertifications?: string | null; requiredTools?: string | null; insuranceRequirements?: string | null;
   securityRequirements?: string | null; standardDurationMinutes?: number | null; slaRequirements?: string | null;
   pricingNotes?: string | null; reportingRequirements?: string | null; evidenceRequirements?: string | null;
-  regionalAvailability?: string | null; skillIds?: string[];
+  minimumPhotos?: number | null; regionalAvailability?: string | null; skillIds?: string[];
 };
 
 const textArea = `${field} min-h-20`;
@@ -26,7 +26,8 @@ function Fields({ service = {}, skills }: { service?: ServiceDefaults; skills: S
         <div className="space-y-1"><label className={label} htmlFor={`cat-${service.id ?? "new"}`}>Category</label><select id={`cat-${service.id ?? "new"}`} name="category" required defaultValue={service.category ?? ""} className={field}><option value="" disabled>Choose a category</option>{["End-user computing", "Data centre engineering", "Network engineering", "Infrastructure services", "Enterprise projects", "Specialist services"].map((c) => <option key={c} value={c}>{c}</option>)}</select></div>
         <div className="space-y-1"><label className={label} htmlFor={`dur-${service.id ?? "new"}`}>Standard duration (minutes)</label><input id={`dur-${service.id ?? "new"}`} name="standardDurationMinutes" type="number" min={15} max={1440} step={15} defaultValue={service.standardDurationMinutes ?? ""} className={field} /></div>
         <div className="space-y-1"><label className={label} htmlFor={`exp-${service.id ?? "new"}`}>Minimum experience (years)</label><input id={`exp-${service.id ?? "new"}`} name="minExperienceYears" type="number" min={0} max={60} defaultValue={service.minExperienceYears ?? ""} className={field} /></div>
-        <div className="space-y-1 lg:col-span-2"><label className={label} htmlFor={`reg-${service.id ?? "new"}`}>Regional availability</label><input id={`reg-${service.id ?? "new"}`} name="regionalAvailability" maxLength={4000} defaultValue={service.regionalAvailability ?? ""} className={field} placeholder="Leave blank for wherever approved engineers cover" /></div>
+        <div className="space-y-1"><label className={label} htmlFor={`photos-${service.id ?? "new"}`}>Minimum report photos</label><input id={`photos-${service.id ?? "new"}`} name="minimumPhotos" type="number" min={0} max={20} defaultValue={service.minimumPhotos ?? 0} className={field} /></div>
+        <div className="space-y-1"><label className={label} htmlFor={`reg-${service.id ?? "new"}`}>Regional availability</label><input id={`reg-${service.id ?? "new"}`} name="regionalAvailability" maxLength={4000} defaultValue={service.regionalAvailability ?? ""} className={field} placeholder="Leave blank for wherever approved engineers cover" /></div>
         <div className="space-y-1 lg:col-span-3"><label className={label} htmlFor={`desc-${service.id ?? "new"}`}>Description</label><textarea id={`desc-${service.id ?? "new"}`} name="description" maxLength={4000} rows={2} defaultValue={service.description ?? ""} className={textArea} /></div>
         <div className="space-y-1"><label className={label} htmlFor={`cert-${service.id ?? "new"}`}>Required certifications</label><textarea id={`cert-${service.id ?? "new"}`} name="requiredCertifications" maxLength={4000} rows={2} defaultValue={service.requiredCertifications ?? ""} className={textArea} /></div>
         <div className="space-y-1"><label className={label} htmlFor={`tools-${service.id ?? "new"}`}>Required tools</label><textarea id={`tools-${service.id ?? "new"}`} name="requiredTools" maxLength={4000} rows={2} defaultValue={service.requiredTools ?? ""} className={textArea} /></div>

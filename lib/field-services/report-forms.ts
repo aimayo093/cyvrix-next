@@ -81,6 +81,19 @@ export async function reportContextForJob(jobId: string, tx?: Tx): Promise<{ ser
   };
 }
 
+/** Minimum photos the job's service requires with each report, or 0. */
+export async function minimumPhotosForJob(jobId: string, tx?: Tx): Promise<number> {
+  const db = tx ?? prisma;
+  const job = await db.fieldJob.findUnique({
+    where: { id: jobId },
+    select: {
+      Commercial: { select: { Service: { select: { minimumPhotos: true } } } },
+      WorkOrder: { select: { Service: { select: { minimumPhotos: true } } } },
+    },
+  });
+  return job?.Commercial?.Service?.minimumPhotos ?? job?.WorkOrder?.Service?.minimumPhotos ?? 0;
+}
+
 /** The active form fields for the service (or its category) attached to a job. */
 export async function formFieldsForJob(jobId: string, tx?: Tx) {
   const db = tx ?? prisma;
