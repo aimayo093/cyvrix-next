@@ -2708,6 +2708,7 @@ model FieldJob {
   WorkOrder        PartnerWorkOrder?
   Commercial       FieldJobCommercial?
   Sla              FieldJobSla?
+  CustomerInvoice  CustomerInvoice[]
 
   @@index([status, startsAt])
   @@index([engineerId, status])
@@ -3093,6 +3094,8 @@ model PartnerOrganisation {
   whiteLabelOnSiteId        String?
   whiteLabelEscalation      String?
   whiteLabelConfidentiality String?
+  /// Agreed customer payment terms in days, used as the default on new invoices.
+  paymentTermsDays          Int                  @default(30)
   createdAt                 DateTime             @default(now())
   updatedAt                 DateTime             @default(now()) @updatedAt
   Application               PartnerApplication[]
@@ -3103,6 +3106,7 @@ model PartnerOrganisation {
   Commercial                FieldJobCommercial[]
   Message                   PartnerMessage[]
   SlaPolicy                 FieldSlaPolicy[]
+  CustomerInvoice           CustomerInvoice[]
 
   @@index([status])
   @@schema("public")
@@ -3186,6 +3190,7 @@ model PartnerWorkOrder {
   Quotation              WorkOrderQuotation[]
   Event                  PartnerWorkOrderEvent[]
   Message                PartnerMessage[]
+  CustomerInvoice        CustomerInvoice[]
 
   @@index([organisationId, createdAt])
   @@index([status, createdAt])
@@ -3212,27 +3217,28 @@ model PartnerWorkOrderEvent {
 }
 
 model WorkOrderQuotation {
-  id            String                   @id
-  workOrderId   String
-  version       Int
+  id              String                   @id
+  workOrderId     String
+  version         Int
   /// draft, sent, accepted, declined, expired, withdrawn
-  status        String                   @default("draft")
-  currency      String                   @default("GBP")
-  netPence      Int
-  vatRateBp     Int                      @default(2000)
-  vatPence      Int
-  totalPence    Int
-  notes         String?
-  validUntil    DateTime?                @db.Date
-  createdById   String
-  sentAt        DateTime?
-  respondedById String?
-  respondedAt   DateTime?
-  responseNote  String?
-  createdAt     DateTime                 @default(now())
-  updatedAt     DateTime                 @default(now()) @updatedAt
-  WorkOrder     PartnerWorkOrder         @relation(fields: [workOrderId], references: [id], onDelete: Restrict)
-  Item          WorkOrderQuotationItem[]
+  status          String                   @default("draft")
+  currency        String                   @default("GBP")
+  netPence        Int
+  vatRateBp       Int                      @default(2000)
+  vatPence        Int
+  totalPence      Int
+  notes           String?
+  validUntil      DateTime?                @db.Date
+  createdById     String
+  sentAt          DateTime?
+  respondedById   String?
+  respondedAt     DateTime?
+  responseNote    String?
+  createdAt       DateTime                 @default(now())
+  updatedAt       DateTime                 @default(now()) @updatedAt
+  WorkOrder       PartnerWorkOrder         @relation(fields: [workOrderId], references: [id], onDelete: Restrict)
+  Item            WorkOrderQuotationItem[]
+  CustomerInvoice CustomerInvoice[]
 
   @@unique([workOrderId, version])
   @@index([workOrderId, createdAt])
@@ -3530,5 +3536,131 @@ model FieldJobSla {
   Job                FieldJob        @relation(fields: [jobId], references: [id], onDelete: Restrict)
 
   @@index([jobId])
+  @@schema("public")
+}
+
+// ── Phase 7: customer invoices, payments, disputes and accounting export ────
+
+/// A customer invoice raised by CYVRIX from an accepted quotation or completed
+/// job's commercial snapshot. Drafts may be edited; once issued the amounts,
+/// parties and source links are frozen by database trigger. A void removes it
+/// from active billing without deleting the record.
+model CustomerInvoice {
+  id                     String                   @id
+  number                 Int                      @unique @default(autoincrement())
+  organisationId         String?
+  workOrderId            String?
+  jobId                  String?
+  quotationId            String?
+  /// draft, issued or void.
+  status                 String                   @default("draft")
+  currency               String                   @default("GBP")
+  billToName             String
+  billToAddress          String
+  billToEmail            String?
+  purchaseOrderReference String?
+  notes                  String?
+  paymentTermsDays       Int                      @default(30)
+  netPence               Int
+  vatRateBp              Int                      @default(2000)
+  vatPence               Int
+  totalPence             Int
+  /// Snapshot of the issuer and payment instructions shown on the issued invoice.
+  issuerDetails          String?
+  paymentDetails         String?
+  issuedOn               DateTime?                @db.Date
+  dueOn                  DateTime?                @db.Date
+  voidedAt               DateTime?
+  voidReason             String?
+  voidedById             String?
+  createdById            String
+  createdAt              DateTime                 @default(now())
+  updatedAt              DateTime                 @default(now()) @updatedAt
+  Organisation           PartnerOrganisation?     @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  WorkOrder              PartnerWorkOrder?        @relation(fields: [workOrderId], references: [id], onDelete: Restrict)
+  Job                    FieldJob?                @relation(fields: [jobId], references: [id], onDelete: Restrict)
+  Quotation              WorkOrderQuotation?      @relation(fields: [quotationId], references: [id], onDelete: SetNull)
+  Line                   CustomerInvoiceLine[]
+  Payment                CustomerInvoicePayment[]
+  Dispute                CustomerInvoiceDispute[]
+  Event                  CustomerInvoiceEvent[]
+
+  @@index([organisationId, status])
+  @@index([status, dueOn])
+  @@index([workOrderId])
+  @@index([jobId])
+  @@index([createdAt])
+  @@schema("public")
+}
+
+/// Frozen line on a customer invoice. Written with the invoice; never edited.
+model CustomerInvoiceLine {
+  id          String          @id
+  invoiceId   String
+  description String
+  quantity    Int             @default(1)
+  unitPence   Int
+  totalPence  Int
+  sortOrder   Int             @default(0)
+  Invoice     CustomerInvoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+
+  @@index([invoiceId])
+  @@schema("public")
+}
+
+/// Money received against an issued customer invoice. A reversal frees the
+/// balance without deleting the audit trail.
+model CustomerInvoicePayment {
+  id            String          @id
+  invoiceId     String
+  amountPence   Int
+  paidOn        DateTime        @db.Date
+  reference     String
+  recordedById  String
+  createdAt     DateTime        @default(now())
+  reversedAt    DateTime?
+  reversedById  String?
+  reverseReason String?
+  Invoice       CustomerInvoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+
+  @@index([invoiceId, paidOn])
+  @@index([invoiceId])
+  @@schema("public")
+}
+
+/// A partner or staff dispute raised against one invoice. At most one dispute
+/// per invoice may be open at a time (partial unique index in the migration).
+model CustomerInvoiceDispute {
+  id             String          @id
+  invoiceId      String
+  /// open, resolved or withdrawn.
+  status         String          @default("open")
+  reason         String
+  /// partner or staff.
+  openedByKind   String
+  openedById     String
+  openedByName   String
+  openedAt       DateTime        @default(now())
+  resolvedAt     DateTime?
+  resolvedById   String?
+  resolutionNote String?
+  Invoice        CustomerInvoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+
+  @@index([invoiceId, status])
+  @@schema("public")
+}
+
+/// Append-only history for a customer invoice.
+model CustomerInvoiceEvent {
+  id        String          @id
+  invoiceId String
+  kind      String
+  note      String?
+  actorId   String?
+  actorKind String
+  createdAt DateTime        @default(now())
+  Invoice   CustomerInvoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+
+  @@index([invoiceId, createdAt])
   @@schema("public")
 }

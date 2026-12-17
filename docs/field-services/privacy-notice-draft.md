@@ -88,9 +88,11 @@ registration number, registered address, country and website; the names, email
 addresses and telephone numbers of its contacts; the names, email addresses and
 portal roles of its team members; its site addresses, site contacts and access
 instructions; the work orders, quotations, messages and status history you send
-us; and any white-label arrangements we record with you. We also keep your
-account and sign-in records, and our notes and decisions on the application and
-any work orders.
+us; the customer invoices we issue to you, your payment terms and due dates,
+payments and references we record, disputes and their resolution, and the
+accounting export records; and any white-label arrangements we record with you.
+We also keep your account and sign-in records, and our notes and decisions on
+the application and any work orders.
 
 Why, and our lawful basis: to take steps at your request before entering a
 contract, to perform our contract with the partner organisation, and our
@@ -103,9 +105,10 @@ provider or sell them to anyone.
 
 How long we keep it: we keep partner records while the organisation is approved
 and afterwards only as long as needed for legal, tax, accounting and dispute
-purposes. You can ask us to correct or delete information using the contact
-details in this policy; we may need to keep records we are legally required to
-retain.
+purposes. Invoice, payment, dispute and accounting records may need to be kept
+for statutory retention periods even after the partner account is closed. You
+can ask us to correct or delete information using the contact details in this
+policy; we may need to keep records we are legally required to retain.
 
 ---
 

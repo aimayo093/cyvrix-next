@@ -7,7 +7,9 @@ import { card, field, label, pill, primaryButton, secondaryButton, when } from "
 import { PrivateRouteFallback } from "@/components/shared/PrivateRouteFallback";
 import { requireAdmin } from "@/lib/auth";
 import { money } from "@/lib/field-services/jobs-core";
+import { customerInvoiceReference } from "@/lib/field-services/billing-core";
 import { workOrderReference, workOrderStatusLabel } from "@/lib/field-services/partners-core";
+import { createCustomerInvoiceAction } from "@/lib/field-services/billing-actions";
 import { createQuotationAction, replyPartnerMessageAction, sendQuotationAction, staffWorkOrderAction } from "@/lib/field-services/staff-partner-actions";
 import { prisma } from "@/lib/prisma";
 import { canReviewEngineers } from "@/lib/roles";
@@ -43,6 +45,7 @@ async function Content({ params, searchParams }: Props) {
       Service: { select: { id: true, name: true, category: true } },
       Job: { select: { id: true, number: true, status: true, engineerName: true, startsAt: true } },
       Quotation: { orderBy: { version: "desc" }, include: { Item: true } },
+      CustomerInvoice: { orderBy: { createdAt: "desc" }, select: { id: true, number: true, status: true } },
       Event: { orderBy: { createdAt: "desc" }, take: 50 },
       Message: { orderBy: { createdAt: "asc" }, take: 100 },
     },
@@ -185,6 +188,24 @@ async function Content({ params, searchParams }: Props) {
             )}
             {order.Job && (
               <p><Link href={`/admin/field-services/jobs/${order.Job.id}`} className={link}>Open field job CYV-FS-{10_000 + order.Job.number}</Link> <span className="text-slate-600">· {order.Job.engineerName ?? "not yet assigned"}</span></p>
+            )}
+            {order.CustomerInvoice.length > 0 && (
+              <div className="border-t border-slate-100 pt-3">
+                <p className="font-bold text-[#041635]">Customer invoices</p>
+                <ul className="mt-1 space-y-1">
+                  {order.CustomerInvoice.map((invoice) => (
+                    <li key={invoice.id}>
+                      <Link href={`/admin/field-services/customer-invoices/${invoice.id}`} className={link}>{customerInvoiceReference(invoice.number)}</Link> <span className="text-slate-500">· {invoice.status}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            {order.CustomerInvoice.every((invoice) => invoice.status === "void") && (order.Quotation.some((q) => q.status === "accepted") || (order.Job?.status === "completed")) && status !== "cancelled" && (
+              <form action={createCustomerInvoiceAction}>
+                <input type="hidden" name="workOrderId" value={order.id} />
+                <button type="submit" className={secondaryButton}>Create draft invoice</button>
+              </form>
             )}
             {status === "approved" && order.Service && <p className="text-xs text-slate-500">Creating the job snapshots the customer charge from the active rate card (or the accepted quotation) and resolves the engineer pay from the compensation card where one matches.</p>}
             {canCancel && (

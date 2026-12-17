@@ -2146,6 +2146,7 @@ exports.Prisma.PartnerOrganisationScalarFieldEnum = {
   whiteLabelOnSiteId: 'whiteLabelOnSiteId',
   whiteLabelEscalation: 'whiteLabelEscalation',
   whiteLabelConfidentiality: 'whiteLabelConfidentiality',
+  paymentTermsDays: 'paymentTermsDays',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -2429,6 +2430,84 @@ exports.Prisma.FieldJobSlaScalarFieldEnum = {
   restoreDueAt: 'restoreDueAt',
   resolveDueAt: 'resolveDueAt',
   pausedAt: 'pausedAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.CustomerInvoiceScalarFieldEnum = {
+  id: 'id',
+  number: 'number',
+  organisationId: 'organisationId',
+  workOrderId: 'workOrderId',
+  jobId: 'jobId',
+  quotationId: 'quotationId',
+  status: 'status',
+  currency: 'currency',
+  billToName: 'billToName',
+  billToAddress: 'billToAddress',
+  billToEmail: 'billToEmail',
+  purchaseOrderReference: 'purchaseOrderReference',
+  notes: 'notes',
+  paymentTermsDays: 'paymentTermsDays',
+  netPence: 'netPence',
+  vatRateBp: 'vatRateBp',
+  vatPence: 'vatPence',
+  totalPence: 'totalPence',
+  issuerDetails: 'issuerDetails',
+  paymentDetails: 'paymentDetails',
+  issuedOn: 'issuedOn',
+  dueOn: 'dueOn',
+  voidedAt: 'voidedAt',
+  voidReason: 'voidReason',
+  voidedById: 'voidedById',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.CustomerInvoiceLineScalarFieldEnum = {
+  id: 'id',
+  invoiceId: 'invoiceId',
+  description: 'description',
+  quantity: 'quantity',
+  unitPence: 'unitPence',
+  totalPence: 'totalPence',
+  sortOrder: 'sortOrder'
+};
+
+exports.Prisma.CustomerInvoicePaymentScalarFieldEnum = {
+  id: 'id',
+  invoiceId: 'invoiceId',
+  amountPence: 'amountPence',
+  paidOn: 'paidOn',
+  reference: 'reference',
+  recordedById: 'recordedById',
+  createdAt: 'createdAt',
+  reversedAt: 'reversedAt',
+  reversedById: 'reversedById',
+  reverseReason: 'reverseReason'
+};
+
+exports.Prisma.CustomerInvoiceDisputeScalarFieldEnum = {
+  id: 'id',
+  invoiceId: 'invoiceId',
+  status: 'status',
+  reason: 'reason',
+  openedByKind: 'openedByKind',
+  openedById: 'openedById',
+  openedByName: 'openedByName',
+  openedAt: 'openedAt',
+  resolvedAt: 'resolvedAt',
+  resolvedById: 'resolvedById',
+  resolutionNote: 'resolutionNote'
+};
+
+exports.Prisma.CustomerInvoiceEventScalarFieldEnum = {
+  id: 'id',
+  invoiceId: 'invoiceId',
+  kind: 'kind',
+  note: 'note',
+  actorId: 'actorId',
+  actorKind: 'actorKind',
   createdAt: 'createdAt'
 };
 
@@ -2740,7 +2819,12 @@ exports.Prisma.ModelName = {
   FieldMatchingSetting: 'FieldMatchingSetting',
   FieldSlaPolicy: 'FieldSlaPolicy',
   ReportFormField: 'ReportFormField',
-  FieldJobSla: 'FieldJobSla'
+  FieldJobSla: 'FieldJobSla',
+  CustomerInvoice: 'CustomerInvoice',
+  CustomerInvoiceLine: 'CustomerInvoiceLine',
+  CustomerInvoicePayment: 'CustomerInvoicePayment',
+  CustomerInvoiceDispute: 'CustomerInvoiceDispute',
+  CustomerInvoiceEvent: 'CustomerInvoiceEvent'
 };
 
 /**

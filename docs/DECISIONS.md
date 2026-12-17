@@ -1185,6 +1185,21 @@ specification. Full reasoning, coverage and what is missing:
   browser; no server-side PDF dependency was added. Partners can fetch approved
   report photos only through an organisation-scoped route. Full reasoning:
   `docs/field-services/01-assessment.md`, section 3d.
+- **Customer invoices are snapshots of the accepted commercial record and freeze
+  on issue** (18 December 2026, Phase 7). Staff draft a customer invoice from a
+  partner work order's accepted quotation or completed job commercial snapshot,
+  or from a completed direct job. Partner payment terms default to 30 days but
+  are configurable per organisation; due dates are issue date plus terms. Once
+  issued, bill-to details, lines, totals, VAT, source links, dates and the
+  issuer/payment-details snapshots are frozen by database trigger. Voiding keeps
+  the record and requires recorded payments to be reversed first; one active
+  invoice per source is enforced by partial unique indexes. Only the founder
+  records or reverses payments; partner administrators and finance users see
+  scoped invoices and can raise or withdraw their own disputes, which pause
+  payment recording until staff resolve them. Accounting is manual for now: a
+  private CSV register plus an aged-debt view. Xero integration and self-billing
+  remain deferred pending credentials and the accountant's decision. Full
+  reasoning: `docs/field-services/01-assessment.md`, section 3e.
 
 **Would change it:** an app on its own subdomain (needs its own sign-in or a
 shared cookie); offline job reports (needs a separate privacy assessment);

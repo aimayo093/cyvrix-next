@@ -156,6 +156,8 @@ export type PartnerOrgSettingsInput = {
   whiteLabelOnSiteId: string | null;
   whiteLabelEscalation: string | null;
   whiteLabelConfidentiality: string | null;
+  /// Default customer invoice payment terms in days (0 to 120).
+  paymentTermsDays: number;
 };
 
 export async function updatePartnerOrganisation(staff: Staff, id: string, input: PartnerOrgSettingsInput): Promise<Verdict> {
@@ -167,6 +169,7 @@ export async function updatePartnerOrganisation(staff: Staff, id: string, input:
   for (const v of [input.whiteLabelBrandName, input.whiteLabelReportTemplate, input.whiteLabelContactRules, input.whiteLabelOnSiteId, input.whiteLabelEscalation, input.whiteLabelConfidentiality]) {
     if (v !== null && v.length > 4000) return no("One of the white-label answers is too long.");
   }
+  if (!Number.isInteger(input.paymentTermsDays) || input.paymentTermsDays < 0 || input.paymentTermsDays > 120) return no("Payment terms must be a whole number of days between 0 and 120.");
   return prisma.$transaction(async (tx) => {
     const changed = await tx.partnerOrganisation.updateMany({
       where: { id },
@@ -180,6 +183,7 @@ export async function updatePartnerOrganisation(staff: Staff, id: string, input:
         whiteLabelOnSiteId: input.whiteLabelOnSiteId?.trim() || null,
         whiteLabelEscalation: input.whiteLabelEscalation?.trim() || null,
         whiteLabelConfidentiality: input.whiteLabelConfidentiality?.trim() || null,
+        paymentTermsDays: input.paymentTermsDays,
       },
     });
     if (changed.count === 0) return NO_ORG;

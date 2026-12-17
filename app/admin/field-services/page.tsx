@@ -3,6 +3,7 @@ import Link from "next/link";
 import { forbidden } from "next/navigation";
 import { connection } from "next/server";
 import { AdminStatusNotice } from "@/components/admin/AdminStatusNotice";
+import { BillingTab } from "@/components/admin/field-services/BillingTab";
 import { Earnings, jobFigures, Jobs } from "@/components/admin/field-services/JobTabs";
 import { Messages } from "@/components/admin/field-services/MessagesTab";
 import { DispatchTab } from "@/components/admin/field-services/DispatchTab";
@@ -13,6 +14,7 @@ import { card, field, label, pill, primaryButton, secondaryButton, when } from "
 import { PrivateRouteFallback } from "@/components/shared/PrivateRouteFallback";
 import { requireAdmin } from "@/lib/auth";
 import { ENGINEER_STATUSES, installState, STATUS_LABEL, type EngineerStatus } from "@/lib/field-services/core";
+import { customerInvoiceIssuer } from "@/lib/field-services/billing-core";
 import { invoiceAddress } from "@/lib/field-services/invoices-core";
 import { money } from "@/lib/field-services/jobs-core";
 import { waitingConversations } from "@/lib/field-services/messages";
@@ -36,6 +38,7 @@ const TABS = [
   { key: "jobs", label: "Jobs" },
   { key: "dispatch", label: "Dispatch" },
   { key: "earnings", label: "Earnings" },
+  { key: "billing", label: "Customer billing" },
   { key: "engineers", label: "Engineers" },
   { key: "messages", label: "Messages" },
   { key: "partners", label: "Partners" },
@@ -92,6 +95,7 @@ async function Content({ searchParams }: Props) {
       {tab === "jobs" && <Jobs view={sp.view} />}
       {tab === "dispatch" && <DispatchTab view={sp.view} />}
       {tab === "earnings" && <Earnings view={sp.view} show={sp.show} founder={user.role === "SUPER_ADMIN"} />}
+      {tab === "billing" && <BillingTab staff={{ id: user.id, role: user.role }} show={sp.show} />}
       {tab === "engineers" && <Engineers view={sp.view} q={sp.q} />}
       {tab === "messages" && <Messages view={sp.view} q={sp.q} />}
       {tab === "partners" && <PartnersTab />}
@@ -145,7 +149,7 @@ const APPROVAL = [
   "The founder has recorded how they would be engaged",
 ];
 
-const NOT_BUILT = ["Distances, maps and automatic routing", "Customer notices, invoices and accounting", "Nexus integration and AI agents", "Multi-engineer jobs and customer-facing signing portal"];
+const NOT_BUILT = ["Distances, maps and automatic routing", "Xero integration and self-billing", "Nexus integration and AI agents", "Multi-engineer jobs and customer-facing signing portal"];
 
 async function Overview() {
   const [counts, policy, skills, waitingEmails, jobs, messages, partnerReviews, partnerOrders, servicesCount] = await Promise.all([
@@ -192,6 +196,7 @@ async function Overview() {
     { ok: malwareScannerConfigured(), title: "Virus scanner settings added", detail: <>This checks the settings, not that the scanner answers. Without one, files only get basic checks of their type and structure. Set <code>MALWARE_SCAN_URL</code> and <code>MALWARE_SCAN_API_KEY</code>.</> },
     { ok: pushKeys() !== null, title: "Phone notifications set up", detail: <>Optional: emails go out either way. Set <code>VAPID_PUBLIC_KEY</code> and <code>VAPID_PRIVATE_KEY</code>, as in <code>docs/field-services/02-runbook.md</code>.</> },
     { ok: invoiceAddress() !== null, title: "Address for engineers' invoices", detail: <>Optional: without it engineers cannot send invoices, and you can still record what you pay them. Set <code>FIELD_SERVICES_INVOICE_ADDRESS</code> to the address they should put on an invoice to CYVRIX. They will see it.</> },
+    { ok: customerInvoiceIssuer() !== null, title: "Customer invoice issuer details", detail: <>Needed before issuing customer invoices. Set <code>FIELD_SERVICES_CUSTOMER_INVOICE_ISSUER</code> to the issuer name and address lines; optionally set <code>FIELD_SERVICES_CUSTOMER_PAYMENT_DETAILS</code>. They are frozen into each invoice when issued.</> },
     { ok: fieldServicesEnabled(), title: "Switched on", detail: <>Last step. Set <code>FIELD_SERVICES_ENABLED</code> to <code>true</code> in Vercel and redeploy.</> },
   ];
   return (
