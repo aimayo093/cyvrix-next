@@ -2,7 +2,8 @@ import * as React from "react";
 import Link from "next/link";
 import { card, pill, secondaryButton } from "@/components/admin/procurement/ui";
 import { plainDay } from "@/components/field-services/InvoiceDocument";
-import { createCustomerInvoiceAction } from "@/lib/field-services/billing-actions";
+import { createCustomerInvoiceAction, disconnectFreeAgentAction } from "@/lib/field-services/billing-actions";
+import { freeAgentStatus } from "@/lib/field-services/freeagent";
 import {
   customerInvoiceRowsForStaff, filterInvoiceSummaries, invoiceableSources, type CustomerInvoiceFilter,
   type CustomerInvoiceSummary,
@@ -37,7 +38,7 @@ const day = (d: Date | null) => (d ? plainDay(d) : "Not issued");
 export async function BillingTab({ staff, show }: { staff: Staff; show?: string }) {
   const asOf = londonParts(new Date()).date;
   const filter: CustomerInvoiceFilter = FILTERS.some((f) => f.key === show) ? (show as CustomerInvoiceFilter) : "all";
-  const [rows, sources] = await Promise.all([customerInvoiceRowsForStaff(staff, asOf), invoiceableSources(staff)]);
+  const [rows, sources, freeAgent] = await Promise.all([customerInvoiceRowsForStaff(staff, asOf), invoiceableSources(staff), freeAgentStatus()]);
   const shown = filterInvoiceSummaries(rows, filter);
   const issued = rows.filter((r) => r.status === "issued");
   const outstanding = issued.reduce((sum, r) => sum + r.balancePence, 0);
@@ -62,6 +63,40 @@ export async function BillingTab({ staff, show }: { staff: Staff; show?: string 
           Set <code>FIELD_SERVICES_CUSTOMER_INVOICE_ISSUER</code> before issuing customer invoices. It is printed as the statutory issuer name and address on the invoice. Optionally set <code>FIELD_SERVICES_CUSTOMER_PAYMENT_DETAILS</code> for the payment instructions.
         </p>
       )}
+
+      <section className={`${card} space-y-3`} aria-labelledby="freeagent">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 id="freeagent" className="font-outfit text-lg font-black text-[#041635]">FreeAgent accounting</h2>
+            <p className="mt-1 max-w-3xl text-sm leading-relaxed text-slate-600">Send issued customer invoices to FreeAgent as Drafts. CYVRIX does not email the customer; review and send the draft in FreeAgent.</p>
+          </div>
+          <span className={`${pill} ${freeAgent.connected ? "bg-emerald-50 text-emerald-700" : "bg-slate-100 text-slate-600"}`}>{freeAgent.connected ? "Connected" : "Not connected"}</span>
+        </div>
+        {!freeAgent.configured ? (
+          <p className="text-sm leading-relaxed text-slate-600">
+            Set <code>FREEAGENT_CLIENT_ID</code>, <code>FREEAGENT_CLIENT_SECRET</code> and <code>FREEAGENT_REDIRECT_URI</code> in the environment to connect FreeAgent.
+            {freeAgent.missing.length > 0 && <> Missing: <code>{freeAgent.missing.join(", ")}</code>.</>}
+          </p>
+        ) : freeAgent.connected ? (
+          <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+            <p className="text-slate-700">
+              Connected as <strong>{freeAgent.connectedName || freeAgent.connectedEmail || "FreeAgent account"}</strong>
+              {freeAgent.connectedEmail && freeAgent.connectedName ? ` (${freeAgent.connectedEmail})` : ""}{freeAgent.sandbox ? " · sandbox" : ""}.
+            </p>
+            <form action={disconnectFreeAgentAction}><button type="submit" className={secondaryButton}>Disconnect FreeAgent</button></form>
+          </div>
+        ) : freeAgent.needsReconnect ? (
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <p className="text-rose-700">The stored FreeAgent connection cannot be read. Connect again to replace it.</p>
+            <a href="/api/admin/field-services/accounting/freeagent/start" className={secondaryButton}>Reconnect FreeAgent</a>
+          </div>
+        ) : (
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <a href="/api/admin/field-services/accounting/freeagent/start" className={secondaryButton}>Connect FreeAgent</a>
+            <p className="text-slate-600">You will be taken to FreeAgent to authorise access{freeAgent.sandbox ? " (sandbox)" : ""}.</p>
+          </div>
+        )}
+      </section>
 
       <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <div className={card}><dt className="text-sm text-slate-600">Outstanding</dt><dd className="mt-2 font-outfit text-3xl font-black tabular-nums text-[#041635]">{money(outstanding)}</dd></div>

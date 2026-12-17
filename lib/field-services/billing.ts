@@ -355,7 +355,7 @@ export async function customerInvoiceForStaff(staff: Staff, id: string) {
   if (!canReviewEngineers(staff.role) || !isId(id)) return null;
   return prisma.customerInvoice.findUnique({
     where: { id },
-    include: { ...partnerInvoiceInclude, Quotation: { select: { id: true, version: true, status: true } }, Event: { orderBy: { createdAt: "desc" } } },
+    include: { ...partnerInvoiceInclude, Quotation: { select: { id: true, version: true, status: true } }, Event: { orderBy: { createdAt: "desc" } }, FreeAgentLink: true },
   });
 }
 

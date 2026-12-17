@@ -21,7 +21,7 @@ async function send(previous: ReportState, fd: FormData): Promise<ReportState> {
 }
 
 /** A refused report comes back with every word still in it. */
-export function ReportForm({ jobId, initial, photos, fields = [] }: { jobId: string; initial: ReportState["values"]; photos: ShownPhoto[]; fields?: ReportFieldView[] }) {
+export function ReportForm({ jobId, initial, photos, fields = [], minimumPhotos = 0 }: { jobId: string; initial: ReportState["values"]; photos: ShownPhoto[]; fields?: ReportFieldView[]; minimumPhotos?: number }) {
   const [state, submit, pending] = React.useActionState(send, { error: null, values: initial });
   const v = state.values;
   // A report sent now would leave behind the photos still on their way.
@@ -47,6 +47,11 @@ export function ReportForm({ jobId, initial, photos, fields = [] }: { jobId: str
   return (
     <div className="space-y-4">
       <JobPhotos jobId={jobId} photos={photos} onBusy={setSendingPhotos} locked={pending} />
+      {minimumPhotos > 0 && (
+        <p className="rounded-xl border border-amber-400/25 bg-amber-400/10 p-4 text-base leading-relaxed text-amber-100">
+          This service needs at least {minimumPhotos} photo{minimumPhotos === 1 ? "" : "s"} with the report. You have {photos.length} attached{photos.length >= minimumPhotos ? "." : `; ${minimumPhotos - photos.length} more needed before sending.`}
+        </p>
+      )}
       <form action={submit} className={`${cardClass} space-y-5`}>
         <input type="hidden" name="jobId" value={jobId} />
         {state.error && <p ref={error} role="alert" tabIndex={-1} className="rounded-xl border border-rose-400/25 bg-rose-400/10 p-4 text-base font-semibold leading-relaxed text-rose-200">{state.error}</p>}

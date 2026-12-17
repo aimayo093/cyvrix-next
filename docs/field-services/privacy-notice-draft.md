@@ -101,8 +101,10 @@ legitimate interest in reviewing partners and keeping proper business records.
 
 Who sees it: CYVRIX administrators and the people who arrange or deliver the
 work. An approved engineer only sees the site and work details needed for a job
-they are offered or hold. We do not pass partner contact details to any AI
-provider or sell them to anyone.
+they are offered or hold. Invoice, contact and billing details may be shared
+with our accounting provider, FreeAgent, when we connect it to issue and track
+customer invoices. We do not pass partner contact details to any AI provider or
+sell them to anyone.
 
 How long we keep it: we keep partner records while the organisation is approved
 and afterwards only as long as needed for legal, tax, accounting and dispute

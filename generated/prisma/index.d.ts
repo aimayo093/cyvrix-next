@@ -885,6 +885,16 @@ export type CustomerInvoiceDispute = $Result.DefaultSelection<Prisma.$CustomerIn
  * Append-only history for a customer invoice.
  */
 export type CustomerInvoiceEvent = $Result.DefaultSelection<Prisma.$CustomerInvoiceEventPayload>
+/**
+ * Model FreeAgentConnection
+ * Server-only FreeAgent OAuth connection. Tokens are sealed with secret-box.
+ */
+export type FreeAgentConnection = $Result.DefaultSelection<Prisma.$FreeAgentConnectionPayload>
+/**
+ * Model FreeAgentInvoiceLink
+ * A customer invoice sent to FreeAgent. One external invoice per local invoice.
+ */
+export type FreeAgentInvoiceLink = $Result.DefaultSelection<Prisma.$FreeAgentInvoiceLinkPayload>
 
 /**
  * Enums
@@ -2883,6 +2893,26 @@ export class PrismaClient<
     * ```
     */
   get customerInvoiceEvent(): Prisma.CustomerInvoiceEventDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.freeAgentConnection`: Exposes CRUD operations for the **FreeAgentConnection** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more FreeAgentConnections
+    * const freeAgentConnections = await prisma.freeAgentConnection.findMany()
+    * ```
+    */
+  get freeAgentConnection(): Prisma.FreeAgentConnectionDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.freeAgentInvoiceLink`: Exposes CRUD operations for the **FreeAgentInvoiceLink** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more FreeAgentInvoiceLinks
+    * const freeAgentInvoiceLinks = await prisma.freeAgentInvoiceLink.findMany()
+    * ```
+    */
+  get freeAgentInvoiceLink(): Prisma.FreeAgentInvoiceLinkDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -3493,7 +3523,9 @@ export namespace Prisma {
     CustomerInvoiceLine: 'CustomerInvoiceLine',
     CustomerInvoicePayment: 'CustomerInvoicePayment',
     CustomerInvoiceDispute: 'CustomerInvoiceDispute',
-    CustomerInvoiceEvent: 'CustomerInvoiceEvent'
+    CustomerInvoiceEvent: 'CustomerInvoiceEvent',
+    FreeAgentConnection: 'FreeAgentConnection',
+    FreeAgentInvoiceLink: 'FreeAgentInvoiceLink'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -3509,7 +3541,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "audit_log_entries" | "custom_oauth_providers" | "flow_state" | "identities" | "instances" | "mfa_amr_claims" | "mfa_challenges" | "mfa_factors" | "oauth_authorizations" | "oauth_client_states" | "oauth_clients" | "oauth_consents" | "one_time_tokens" | "refresh_tokens" | "saml_providers" | "saml_relay_states" | "schema_migrations" | "sessions" | "sso_domains" | "sso_providers" | "users" | "webauthn_challenges" | "webauthn_credentials" | "auditLog" | "blogPost" | "careerJob" | "caseStudy" | "clientCompany" | "clientDocument" | "cmsPage" | "contact" | "contentBlock" | "fAQ" | "industry" | "jobApplication" | "knowledgeBaseArticle" | "landingPage" | "lead" | "leadNote" | "legalPage" | "mediaAsset" | "navigationItem" | "newsletterSubscriber" | "notification" | "proposal" | "proposalItem" | "quoteRequest" | "service" | "servicePackage" | "siteSetting" | "testimonial" | "ticket" | "ticketAttachment" | "ticketMessage" | "user" | "userSession" | "rateLimitBucket" | "verificationToken" | "websiteSection" | "audit_logs" | "blog_categories" | "blog_posts" | "career_applications" | "career_jobs" | "case_studies" | "client_companies" | "client_company_users" | "client_documents" | "leads" | "media_assets" | "navigation_items" | "notifications" | "pages" | "profiles" | "quote_requests" | "service_faqs" | "services" | "site_settings" | "support_tickets" | "ticket_messages" | "brandAsset" | "menu" | "menuItem" | "footerSection" | "footerLink" | "pageSection" | "partnerLogo" | "trustedBusinessLogo" | "complianceCard" | "socialLink" | "surveySetting" | "surveyRequest" | "surveyResponse" | "workOrder" | "agentDraft" | "passwordResetToken" | "emailMessage" | "organisation" | "opportunitySource" | "ingestionRun" | "procurementNotice" | "opportunity" | "opportunityEvidence" | "companyDocument" | "companyDocumentVersion" | "companyFact" | "package" | "packageItem" | "approvalRequest" | "approvalDecision" | "executionRecord" | "receipt" | "costEntry" | "supplierPortal" | "supplierAccount" | "partnershipProgramme" | "bidAssessment" | "tenderDocument" | "tenderRequirement" | "skillCatalogueItem" | "engineerProfile" | "engineerSkill" | "engineerDocument" | "engineerCertification" | "engineerStatusHistory" | "fieldJob" | "fieldJobSkill" | "fieldJobOffer" | "fieldJobEvent" | "fieldJobReport" | "fieldJobPhoto" | "fieldJobEarning" | "fieldJobExpense" | "engineerInvoice" | "engineerInvoiceLine" | "engineerConversation" | "engineerMessage" | "outboxEmail" | "engineerPushDevice" | "partnerApplication" | "partnerOrganisation" | "partnerMembership" | "partnerSite" | "partnerWorkOrder" | "partnerWorkOrderEvent" | "workOrderQuotation" | "workOrderQuotationItem" | "partnerMessage" | "serviceCatalogueItem" | "serviceCatalogueSkill" | "rateCard" | "rateCardVersion" | "rateCardEntry" | "fieldJobCommercial" | "fieldCommercialSetting" | "fieldMatchingSetting" | "fieldSlaPolicy" | "reportFormField" | "fieldJobSla" | "customerInvoice" | "customerInvoiceLine" | "customerInvoicePayment" | "customerInvoiceDispute" | "customerInvoiceEvent"
+      modelProps: "audit_log_entries" | "custom_oauth_providers" | "flow_state" | "identities" | "instances" | "mfa_amr_claims" | "mfa_challenges" | "mfa_factors" | "oauth_authorizations" | "oauth_client_states" | "oauth_clients" | "oauth_consents" | "one_time_tokens" | "refresh_tokens" | "saml_providers" | "saml_relay_states" | "schema_migrations" | "sessions" | "sso_domains" | "sso_providers" | "users" | "webauthn_challenges" | "webauthn_credentials" | "auditLog" | "blogPost" | "careerJob" | "caseStudy" | "clientCompany" | "clientDocument" | "cmsPage" | "contact" | "contentBlock" | "fAQ" | "industry" | "jobApplication" | "knowledgeBaseArticle" | "landingPage" | "lead" | "leadNote" | "legalPage" | "mediaAsset" | "navigationItem" | "newsletterSubscriber" | "notification" | "proposal" | "proposalItem" | "quoteRequest" | "service" | "servicePackage" | "siteSetting" | "testimonial" | "ticket" | "ticketAttachment" | "ticketMessage" | "user" | "userSession" | "rateLimitBucket" | "verificationToken" | "websiteSection" | "audit_logs" | "blog_categories" | "blog_posts" | "career_applications" | "career_jobs" | "case_studies" | "client_companies" | "client_company_users" | "client_documents" | "leads" | "media_assets" | "navigation_items" | "notifications" | "pages" | "profiles" | "quote_requests" | "service_faqs" | "services" | "site_settings" | "support_tickets" | "ticket_messages" | "brandAsset" | "menu" | "menuItem" | "footerSection" | "footerLink" | "pageSection" | "partnerLogo" | "trustedBusinessLogo" | "complianceCard" | "socialLink" | "surveySetting" | "surveyRequest" | "surveyResponse" | "workOrder" | "agentDraft" | "passwordResetToken" | "emailMessage" | "organisation" | "opportunitySource" | "ingestionRun" | "procurementNotice" | "opportunity" | "opportunityEvidence" | "companyDocument" | "companyDocumentVersion" | "companyFact" | "package" | "packageItem" | "approvalRequest" | "approvalDecision" | "executionRecord" | "receipt" | "costEntry" | "supplierPortal" | "supplierAccount" | "partnershipProgramme" | "bidAssessment" | "tenderDocument" | "tenderRequirement" | "skillCatalogueItem" | "engineerProfile" | "engineerSkill" | "engineerDocument" | "engineerCertification" | "engineerStatusHistory" | "fieldJob" | "fieldJobSkill" | "fieldJobOffer" | "fieldJobEvent" | "fieldJobReport" | "fieldJobPhoto" | "fieldJobEarning" | "fieldJobExpense" | "engineerInvoice" | "engineerInvoiceLine" | "engineerConversation" | "engineerMessage" | "outboxEmail" | "engineerPushDevice" | "partnerApplication" | "partnerOrganisation" | "partnerMembership" | "partnerSite" | "partnerWorkOrder" | "partnerWorkOrderEvent" | "workOrderQuotation" | "workOrderQuotationItem" | "partnerMessage" | "serviceCatalogueItem" | "serviceCatalogueSkill" | "rateCard" | "rateCardVersion" | "rateCardEntry" | "fieldJobCommercial" | "fieldCommercialSetting" | "fieldMatchingSetting" | "fieldSlaPolicy" | "reportFormField" | "fieldJobSla" | "customerInvoice" | "customerInvoiceLine" | "customerInvoicePayment" | "customerInvoiceDispute" | "customerInvoiceEvent" | "freeAgentConnection" | "freeAgentInvoiceLink"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -15649,6 +15681,154 @@ export namespace Prisma {
           }
         }
       }
+      FreeAgentConnection: {
+        payload: Prisma.$FreeAgentConnectionPayload<ExtArgs>
+        fields: Prisma.FreeAgentConnectionFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.FreeAgentConnectionFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FreeAgentConnectionPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.FreeAgentConnectionFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FreeAgentConnectionPayload>
+          }
+          findFirst: {
+            args: Prisma.FreeAgentConnectionFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FreeAgentConnectionPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.FreeAgentConnectionFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FreeAgentConnectionPayload>
+          }
+          findMany: {
+            args: Prisma.FreeAgentConnectionFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FreeAgentConnectionPayload>[]
+          }
+          create: {
+            args: Prisma.FreeAgentConnectionCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FreeAgentConnectionPayload>
+          }
+          createMany: {
+            args: Prisma.FreeAgentConnectionCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.FreeAgentConnectionCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FreeAgentConnectionPayload>[]
+          }
+          delete: {
+            args: Prisma.FreeAgentConnectionDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FreeAgentConnectionPayload>
+          }
+          update: {
+            args: Prisma.FreeAgentConnectionUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FreeAgentConnectionPayload>
+          }
+          deleteMany: {
+            args: Prisma.FreeAgentConnectionDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.FreeAgentConnectionUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.FreeAgentConnectionUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FreeAgentConnectionPayload>[]
+          }
+          upsert: {
+            args: Prisma.FreeAgentConnectionUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FreeAgentConnectionPayload>
+          }
+          aggregate: {
+            args: Prisma.FreeAgentConnectionAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateFreeAgentConnection>
+          }
+          groupBy: {
+            args: Prisma.FreeAgentConnectionGroupByArgs<ExtArgs>
+            result: $Utils.Optional<FreeAgentConnectionGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.FreeAgentConnectionCountArgs<ExtArgs>
+            result: $Utils.Optional<FreeAgentConnectionCountAggregateOutputType> | number
+          }
+        }
+      }
+      FreeAgentInvoiceLink: {
+        payload: Prisma.$FreeAgentInvoiceLinkPayload<ExtArgs>
+        fields: Prisma.FreeAgentInvoiceLinkFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.FreeAgentInvoiceLinkFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FreeAgentInvoiceLinkPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.FreeAgentInvoiceLinkFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FreeAgentInvoiceLinkPayload>
+          }
+          findFirst: {
+            args: Prisma.FreeAgentInvoiceLinkFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FreeAgentInvoiceLinkPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.FreeAgentInvoiceLinkFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FreeAgentInvoiceLinkPayload>
+          }
+          findMany: {
+            args: Prisma.FreeAgentInvoiceLinkFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FreeAgentInvoiceLinkPayload>[]
+          }
+          create: {
+            args: Prisma.FreeAgentInvoiceLinkCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FreeAgentInvoiceLinkPayload>
+          }
+          createMany: {
+            args: Prisma.FreeAgentInvoiceLinkCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.FreeAgentInvoiceLinkCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FreeAgentInvoiceLinkPayload>[]
+          }
+          delete: {
+            args: Prisma.FreeAgentInvoiceLinkDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FreeAgentInvoiceLinkPayload>
+          }
+          update: {
+            args: Prisma.FreeAgentInvoiceLinkUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FreeAgentInvoiceLinkPayload>
+          }
+          deleteMany: {
+            args: Prisma.FreeAgentInvoiceLinkDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.FreeAgentInvoiceLinkUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.FreeAgentInvoiceLinkUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FreeAgentInvoiceLinkPayload>[]
+          }
+          upsert: {
+            args: Prisma.FreeAgentInvoiceLinkUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FreeAgentInvoiceLinkPayload>
+          }
+          aggregate: {
+            args: Prisma.FreeAgentInvoiceLinkAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateFreeAgentInvoiceLink>
+          }
+          groupBy: {
+            args: Prisma.FreeAgentInvoiceLinkGroupByArgs<ExtArgs>
+            result: $Utils.Optional<FreeAgentInvoiceLinkGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.FreeAgentInvoiceLinkCountArgs<ExtArgs>
+            result: $Utils.Optional<FreeAgentInvoiceLinkCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -15936,6 +16116,8 @@ export namespace Prisma {
     customerInvoicePayment?: CustomerInvoicePaymentOmit
     customerInvoiceDispute?: CustomerInvoiceDisputeOmit
     customerInvoiceEvent?: CustomerInvoiceEventOmit
+    freeAgentConnection?: FreeAgentConnectionOmit
+    freeAgentInvoiceLink?: FreeAgentInvoiceLinkOmit
   }
 
   /* Types for Logging */
@@ -193889,11 +194071,13 @@ export namespace Prisma {
   export type ServiceCatalogueItemAvgAggregateOutputType = {
     minExperienceYears: number | null
     standardDurationMinutes: number | null
+    minimumPhotos: number | null
   }
 
   export type ServiceCatalogueItemSumAggregateOutputType = {
     minExperienceYears: number | null
     standardDurationMinutes: number | null
+    minimumPhotos: number | null
   }
 
   export type ServiceCatalogueItemMinAggregateOutputType = {
@@ -193912,6 +194096,7 @@ export namespace Prisma {
     pricingNotes: string | null
     reportingRequirements: string | null
     evidenceRequirements: string | null
+    minimumPhotos: number | null
     regionalAvailability: string | null
     active: boolean | null
     createdAt: Date | null
@@ -193934,6 +194119,7 @@ export namespace Prisma {
     pricingNotes: string | null
     reportingRequirements: string | null
     evidenceRequirements: string | null
+    minimumPhotos: number | null
     regionalAvailability: string | null
     active: boolean | null
     createdAt: Date | null
@@ -193956,6 +194142,7 @@ export namespace Prisma {
     pricingNotes: number
     reportingRequirements: number
     evidenceRequirements: number
+    minimumPhotos: number
     regionalAvailability: number
     active: number
     createdAt: number
@@ -193967,11 +194154,13 @@ export namespace Prisma {
   export type ServiceCatalogueItemAvgAggregateInputType = {
     minExperienceYears?: true
     standardDurationMinutes?: true
+    minimumPhotos?: true
   }
 
   export type ServiceCatalogueItemSumAggregateInputType = {
     minExperienceYears?: true
     standardDurationMinutes?: true
+    minimumPhotos?: true
   }
 
   export type ServiceCatalogueItemMinAggregateInputType = {
@@ -193990,6 +194179,7 @@ export namespace Prisma {
     pricingNotes?: true
     reportingRequirements?: true
     evidenceRequirements?: true
+    minimumPhotos?: true
     regionalAvailability?: true
     active?: true
     createdAt?: true
@@ -194012,6 +194202,7 @@ export namespace Prisma {
     pricingNotes?: true
     reportingRequirements?: true
     evidenceRequirements?: true
+    minimumPhotos?: true
     regionalAvailability?: true
     active?: true
     createdAt?: true
@@ -194034,6 +194225,7 @@ export namespace Prisma {
     pricingNotes?: true
     reportingRequirements?: true
     evidenceRequirements?: true
+    minimumPhotos?: true
     regionalAvailability?: true
     active?: true
     createdAt?: true
@@ -194143,6 +194335,7 @@ export namespace Prisma {
     pricingNotes: string | null
     reportingRequirements: string | null
     evidenceRequirements: string | null
+    minimumPhotos: number
     regionalAvailability: string | null
     active: boolean
     createdAt: Date
@@ -194184,6 +194377,7 @@ export namespace Prisma {
     pricingNotes?: boolean
     reportingRequirements?: boolean
     evidenceRequirements?: boolean
+    minimumPhotos?: boolean
     regionalAvailability?: boolean
     active?: boolean
     createdAt?: boolean
@@ -194212,6 +194406,7 @@ export namespace Prisma {
     pricingNotes?: boolean
     reportingRequirements?: boolean
     evidenceRequirements?: boolean
+    minimumPhotos?: boolean
     regionalAvailability?: boolean
     active?: boolean
     createdAt?: boolean
@@ -194234,6 +194429,7 @@ export namespace Prisma {
     pricingNotes?: boolean
     reportingRequirements?: boolean
     evidenceRequirements?: boolean
+    minimumPhotos?: boolean
     regionalAvailability?: boolean
     active?: boolean
     createdAt?: boolean
@@ -194256,13 +194452,14 @@ export namespace Prisma {
     pricingNotes?: boolean
     reportingRequirements?: boolean
     evidenceRequirements?: boolean
+    minimumPhotos?: boolean
     regionalAvailability?: boolean
     active?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type ServiceCatalogueItemOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "key" | "name" | "category" | "description" | "minExperienceYears" | "requiredCertifications" | "requiredTools" | "insuranceRequirements" | "securityRequirements" | "standardDurationMinutes" | "slaRequirements" | "pricingNotes" | "reportingRequirements" | "evidenceRequirements" | "regionalAvailability" | "active" | "createdAt" | "updatedAt", ExtArgs["result"]["serviceCatalogueItem"]>
+  export type ServiceCatalogueItemOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "key" | "name" | "category" | "description" | "minExperienceYears" | "requiredCertifications" | "requiredTools" | "insuranceRequirements" | "securityRequirements" | "standardDurationMinutes" | "slaRequirements" | "pricingNotes" | "reportingRequirements" | "evidenceRequirements" | "minimumPhotos" | "regionalAvailability" | "active" | "createdAt" | "updatedAt", ExtArgs["result"]["serviceCatalogueItem"]>
   export type ServiceCatalogueItemInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     Skill?: boolean | ServiceCatalogueItem$SkillArgs<ExtArgs>
     RateCardVersion?: boolean | ServiceCatalogueItem$RateCardVersionArgs<ExtArgs>
@@ -194299,6 +194496,10 @@ export namespace Prisma {
       pricingNotes: string | null
       reportingRequirements: string | null
       evidenceRequirements: string | null
+      /**
+       * Minimum photos required with a report for this service (0 means no minimum).
+       */
+      minimumPhotos: number
       regionalAvailability: string | null
       active: boolean
       createdAt: Date
@@ -194746,6 +194947,7 @@ export namespace Prisma {
     readonly pricingNotes: FieldRef<"ServiceCatalogueItem", 'String'>
     readonly reportingRequirements: FieldRef<"ServiceCatalogueItem", 'String'>
     readonly evidenceRequirements: FieldRef<"ServiceCatalogueItem", 'String'>
+    readonly minimumPhotos: FieldRef<"ServiceCatalogueItem", 'Int'>
     readonly regionalAvailability: FieldRef<"ServiceCatalogueItem", 'String'>
     readonly active: FieldRef<"ServiceCatalogueItem", 'Boolean'>
     readonly createdAt: FieldRef<"ServiceCatalogueItem", 'DateTime'>
@@ -207852,6 +208054,7 @@ export namespace Prisma {
     Payment?: boolean | CustomerInvoice$PaymentArgs<ExtArgs>
     Dispute?: boolean | CustomerInvoice$DisputeArgs<ExtArgs>
     Event?: boolean | CustomerInvoice$EventArgs<ExtArgs>
+    FreeAgentLink?: boolean | CustomerInvoice$FreeAgentLinkArgs<ExtArgs>
     _count?: boolean | CustomerInvoiceCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["customerInvoice"]>
 
@@ -207966,6 +208169,7 @@ export namespace Prisma {
     Payment?: boolean | CustomerInvoice$PaymentArgs<ExtArgs>
     Dispute?: boolean | CustomerInvoice$DisputeArgs<ExtArgs>
     Event?: boolean | CustomerInvoice$EventArgs<ExtArgs>
+    FreeAgentLink?: boolean | CustomerInvoice$FreeAgentLinkArgs<ExtArgs>
     _count?: boolean | CustomerInvoiceCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type CustomerInvoiceIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -207992,6 +208196,7 @@ export namespace Prisma {
       Payment: Prisma.$CustomerInvoicePaymentPayload<ExtArgs>[]
       Dispute: Prisma.$CustomerInvoiceDisputePayload<ExtArgs>[]
       Event: Prisma.$CustomerInvoiceEventPayload<ExtArgs>[]
+      FreeAgentLink: Prisma.$FreeAgentInvoiceLinkPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -208430,6 +208635,7 @@ export namespace Prisma {
     Payment<T extends CustomerInvoice$PaymentArgs<ExtArgs> = {}>(args?: Subset<T, CustomerInvoice$PaymentArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CustomerInvoicePaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     Dispute<T extends CustomerInvoice$DisputeArgs<ExtArgs> = {}>(args?: Subset<T, CustomerInvoice$DisputeArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CustomerInvoiceDisputePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     Event<T extends CustomerInvoice$EventArgs<ExtArgs> = {}>(args?: Subset<T, CustomerInvoice$EventArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CustomerInvoiceEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    FreeAgentLink<T extends CustomerInvoice$FreeAgentLinkArgs<ExtArgs> = {}>(args?: Subset<T, CustomerInvoice$FreeAgentLinkArgs<ExtArgs>>): Prisma__FreeAgentInvoiceLinkClient<$Result.GetResult<Prisma.$FreeAgentInvoiceLinkPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -209057,6 +209263,25 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: CustomerInvoiceEventScalarFieldEnum | CustomerInvoiceEventScalarFieldEnum[]
+  }
+
+  /**
+   * CustomerInvoice.FreeAgentLink
+   */
+  export type CustomerInvoice$FreeAgentLinkArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FreeAgentInvoiceLink
+     */
+    select?: FreeAgentInvoiceLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FreeAgentInvoiceLink
+     */
+    omit?: FreeAgentInvoiceLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FreeAgentInvoiceLinkInclude<ExtArgs> | null
+    where?: FreeAgentInvoiceLinkWhereInput
   }
 
   /**
@@ -213612,6 +213837,2160 @@ export namespace Prisma {
 
 
   /**
+   * Model FreeAgentConnection
+   */
+
+  export type AggregateFreeAgentConnection = {
+    _count: FreeAgentConnectionCountAggregateOutputType | null
+    _min: FreeAgentConnectionMinAggregateOutputType | null
+    _max: FreeAgentConnectionMaxAggregateOutputType | null
+  }
+
+  export type FreeAgentConnectionMinAggregateOutputType = {
+    id: string | null
+    apiBase: string | null
+    accessTokenSealed: string | null
+    refreshTokenSealed: string | null
+    expiresAt: Date | null
+    refreshTokenExpiresAt: Date | null
+    connectedById: string | null
+    connectedEmail: string | null
+    connectedName: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type FreeAgentConnectionMaxAggregateOutputType = {
+    id: string | null
+    apiBase: string | null
+    accessTokenSealed: string | null
+    refreshTokenSealed: string | null
+    expiresAt: Date | null
+    refreshTokenExpiresAt: Date | null
+    connectedById: string | null
+    connectedEmail: string | null
+    connectedName: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type FreeAgentConnectionCountAggregateOutputType = {
+    id: number
+    apiBase: number
+    accessTokenSealed: number
+    refreshTokenSealed: number
+    expiresAt: number
+    refreshTokenExpiresAt: number
+    connectedById: number
+    connectedEmail: number
+    connectedName: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type FreeAgentConnectionMinAggregateInputType = {
+    id?: true
+    apiBase?: true
+    accessTokenSealed?: true
+    refreshTokenSealed?: true
+    expiresAt?: true
+    refreshTokenExpiresAt?: true
+    connectedById?: true
+    connectedEmail?: true
+    connectedName?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type FreeAgentConnectionMaxAggregateInputType = {
+    id?: true
+    apiBase?: true
+    accessTokenSealed?: true
+    refreshTokenSealed?: true
+    expiresAt?: true
+    refreshTokenExpiresAt?: true
+    connectedById?: true
+    connectedEmail?: true
+    connectedName?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type FreeAgentConnectionCountAggregateInputType = {
+    id?: true
+    apiBase?: true
+    accessTokenSealed?: true
+    refreshTokenSealed?: true
+    expiresAt?: true
+    refreshTokenExpiresAt?: true
+    connectedById?: true
+    connectedEmail?: true
+    connectedName?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type FreeAgentConnectionAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FreeAgentConnection to aggregate.
+     */
+    where?: FreeAgentConnectionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FreeAgentConnections to fetch.
+     */
+    orderBy?: FreeAgentConnectionOrderByWithRelationInput | FreeAgentConnectionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: FreeAgentConnectionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FreeAgentConnections from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FreeAgentConnections.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned FreeAgentConnections
+    **/
+    _count?: true | FreeAgentConnectionCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: FreeAgentConnectionMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: FreeAgentConnectionMaxAggregateInputType
+  }
+
+  export type GetFreeAgentConnectionAggregateType<T extends FreeAgentConnectionAggregateArgs> = {
+        [P in keyof T & keyof AggregateFreeAgentConnection]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateFreeAgentConnection[P]>
+      : GetScalarType<T[P], AggregateFreeAgentConnection[P]>
+  }
+
+
+
+
+  export type FreeAgentConnectionGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FreeAgentConnectionWhereInput
+    orderBy?: FreeAgentConnectionOrderByWithAggregationInput | FreeAgentConnectionOrderByWithAggregationInput[]
+    by: FreeAgentConnectionScalarFieldEnum[] | FreeAgentConnectionScalarFieldEnum
+    having?: FreeAgentConnectionScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: FreeAgentConnectionCountAggregateInputType | true
+    _min?: FreeAgentConnectionMinAggregateInputType
+    _max?: FreeAgentConnectionMaxAggregateInputType
+  }
+
+  export type FreeAgentConnectionGroupByOutputType = {
+    id: string
+    apiBase: string
+    accessTokenSealed: string
+    refreshTokenSealed: string
+    expiresAt: Date
+    refreshTokenExpiresAt: Date | null
+    connectedById: string
+    connectedEmail: string | null
+    connectedName: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: FreeAgentConnectionCountAggregateOutputType | null
+    _min: FreeAgentConnectionMinAggregateOutputType | null
+    _max: FreeAgentConnectionMaxAggregateOutputType | null
+  }
+
+  type GetFreeAgentConnectionGroupByPayload<T extends FreeAgentConnectionGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<FreeAgentConnectionGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof FreeAgentConnectionGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], FreeAgentConnectionGroupByOutputType[P]>
+            : GetScalarType<T[P], FreeAgentConnectionGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type FreeAgentConnectionSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    apiBase?: boolean
+    accessTokenSealed?: boolean
+    refreshTokenSealed?: boolean
+    expiresAt?: boolean
+    refreshTokenExpiresAt?: boolean
+    connectedById?: boolean
+    connectedEmail?: boolean
+    connectedName?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["freeAgentConnection"]>
+
+  export type FreeAgentConnectionSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    apiBase?: boolean
+    accessTokenSealed?: boolean
+    refreshTokenSealed?: boolean
+    expiresAt?: boolean
+    refreshTokenExpiresAt?: boolean
+    connectedById?: boolean
+    connectedEmail?: boolean
+    connectedName?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["freeAgentConnection"]>
+
+  export type FreeAgentConnectionSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    apiBase?: boolean
+    accessTokenSealed?: boolean
+    refreshTokenSealed?: boolean
+    expiresAt?: boolean
+    refreshTokenExpiresAt?: boolean
+    connectedById?: boolean
+    connectedEmail?: boolean
+    connectedName?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["freeAgentConnection"]>
+
+  export type FreeAgentConnectionSelectScalar = {
+    id?: boolean
+    apiBase?: boolean
+    accessTokenSealed?: boolean
+    refreshTokenSealed?: boolean
+    expiresAt?: boolean
+    refreshTokenExpiresAt?: boolean
+    connectedById?: boolean
+    connectedEmail?: boolean
+    connectedName?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type FreeAgentConnectionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "apiBase" | "accessTokenSealed" | "refreshTokenSealed" | "expiresAt" | "refreshTokenExpiresAt" | "connectedById" | "connectedEmail" | "connectedName" | "createdAt" | "updatedAt", ExtArgs["result"]["freeAgentConnection"]>
+
+  export type $FreeAgentConnectionPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "FreeAgentConnection"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      apiBase: string
+      accessTokenSealed: string
+      refreshTokenSealed: string
+      expiresAt: Date
+      refreshTokenExpiresAt: Date | null
+      connectedById: string
+      connectedEmail: string | null
+      connectedName: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["freeAgentConnection"]>
+    composites: {}
+  }
+
+  type FreeAgentConnectionGetPayload<S extends boolean | null | undefined | FreeAgentConnectionDefaultArgs> = $Result.GetResult<Prisma.$FreeAgentConnectionPayload, S>
+
+  type FreeAgentConnectionCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<FreeAgentConnectionFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: FreeAgentConnectionCountAggregateInputType | true
+    }
+
+  export interface FreeAgentConnectionDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['FreeAgentConnection'], meta: { name: 'FreeAgentConnection' } }
+    /**
+     * Find zero or one FreeAgentConnection that matches the filter.
+     * @param {FreeAgentConnectionFindUniqueArgs} args - Arguments to find a FreeAgentConnection
+     * @example
+     * // Get one FreeAgentConnection
+     * const freeAgentConnection = await prisma.freeAgentConnection.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends FreeAgentConnectionFindUniqueArgs>(args: SelectSubset<T, FreeAgentConnectionFindUniqueArgs<ExtArgs>>): Prisma__FreeAgentConnectionClient<$Result.GetResult<Prisma.$FreeAgentConnectionPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one FreeAgentConnection that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {FreeAgentConnectionFindUniqueOrThrowArgs} args - Arguments to find a FreeAgentConnection
+     * @example
+     * // Get one FreeAgentConnection
+     * const freeAgentConnection = await prisma.freeAgentConnection.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends FreeAgentConnectionFindUniqueOrThrowArgs>(args: SelectSubset<T, FreeAgentConnectionFindUniqueOrThrowArgs<ExtArgs>>): Prisma__FreeAgentConnectionClient<$Result.GetResult<Prisma.$FreeAgentConnectionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FreeAgentConnection that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FreeAgentConnectionFindFirstArgs} args - Arguments to find a FreeAgentConnection
+     * @example
+     * // Get one FreeAgentConnection
+     * const freeAgentConnection = await prisma.freeAgentConnection.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends FreeAgentConnectionFindFirstArgs>(args?: SelectSubset<T, FreeAgentConnectionFindFirstArgs<ExtArgs>>): Prisma__FreeAgentConnectionClient<$Result.GetResult<Prisma.$FreeAgentConnectionPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FreeAgentConnection that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FreeAgentConnectionFindFirstOrThrowArgs} args - Arguments to find a FreeAgentConnection
+     * @example
+     * // Get one FreeAgentConnection
+     * const freeAgentConnection = await prisma.freeAgentConnection.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends FreeAgentConnectionFindFirstOrThrowArgs>(args?: SelectSubset<T, FreeAgentConnectionFindFirstOrThrowArgs<ExtArgs>>): Prisma__FreeAgentConnectionClient<$Result.GetResult<Prisma.$FreeAgentConnectionPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more FreeAgentConnections that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FreeAgentConnectionFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all FreeAgentConnections
+     * const freeAgentConnections = await prisma.freeAgentConnection.findMany()
+     * 
+     * // Get first 10 FreeAgentConnections
+     * const freeAgentConnections = await prisma.freeAgentConnection.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const freeAgentConnectionWithIdOnly = await prisma.freeAgentConnection.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends FreeAgentConnectionFindManyArgs>(args?: SelectSubset<T, FreeAgentConnectionFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FreeAgentConnectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a FreeAgentConnection.
+     * @param {FreeAgentConnectionCreateArgs} args - Arguments to create a FreeAgentConnection.
+     * @example
+     * // Create one FreeAgentConnection
+     * const FreeAgentConnection = await prisma.freeAgentConnection.create({
+     *   data: {
+     *     // ... data to create a FreeAgentConnection
+     *   }
+     * })
+     * 
+     */
+    create<T extends FreeAgentConnectionCreateArgs>(args: SelectSubset<T, FreeAgentConnectionCreateArgs<ExtArgs>>): Prisma__FreeAgentConnectionClient<$Result.GetResult<Prisma.$FreeAgentConnectionPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many FreeAgentConnections.
+     * @param {FreeAgentConnectionCreateManyArgs} args - Arguments to create many FreeAgentConnections.
+     * @example
+     * // Create many FreeAgentConnections
+     * const freeAgentConnection = await prisma.freeAgentConnection.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends FreeAgentConnectionCreateManyArgs>(args?: SelectSubset<T, FreeAgentConnectionCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many FreeAgentConnections and returns the data saved in the database.
+     * @param {FreeAgentConnectionCreateManyAndReturnArgs} args - Arguments to create many FreeAgentConnections.
+     * @example
+     * // Create many FreeAgentConnections
+     * const freeAgentConnection = await prisma.freeAgentConnection.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many FreeAgentConnections and only return the `id`
+     * const freeAgentConnectionWithIdOnly = await prisma.freeAgentConnection.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends FreeAgentConnectionCreateManyAndReturnArgs>(args?: SelectSubset<T, FreeAgentConnectionCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FreeAgentConnectionPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a FreeAgentConnection.
+     * @param {FreeAgentConnectionDeleteArgs} args - Arguments to delete one FreeAgentConnection.
+     * @example
+     * // Delete one FreeAgentConnection
+     * const FreeAgentConnection = await prisma.freeAgentConnection.delete({
+     *   where: {
+     *     // ... filter to delete one FreeAgentConnection
+     *   }
+     * })
+     * 
+     */
+    delete<T extends FreeAgentConnectionDeleteArgs>(args: SelectSubset<T, FreeAgentConnectionDeleteArgs<ExtArgs>>): Prisma__FreeAgentConnectionClient<$Result.GetResult<Prisma.$FreeAgentConnectionPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one FreeAgentConnection.
+     * @param {FreeAgentConnectionUpdateArgs} args - Arguments to update one FreeAgentConnection.
+     * @example
+     * // Update one FreeAgentConnection
+     * const freeAgentConnection = await prisma.freeAgentConnection.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends FreeAgentConnectionUpdateArgs>(args: SelectSubset<T, FreeAgentConnectionUpdateArgs<ExtArgs>>): Prisma__FreeAgentConnectionClient<$Result.GetResult<Prisma.$FreeAgentConnectionPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more FreeAgentConnections.
+     * @param {FreeAgentConnectionDeleteManyArgs} args - Arguments to filter FreeAgentConnections to delete.
+     * @example
+     * // Delete a few FreeAgentConnections
+     * const { count } = await prisma.freeAgentConnection.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends FreeAgentConnectionDeleteManyArgs>(args?: SelectSubset<T, FreeAgentConnectionDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FreeAgentConnections.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FreeAgentConnectionUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many FreeAgentConnections
+     * const freeAgentConnection = await prisma.freeAgentConnection.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends FreeAgentConnectionUpdateManyArgs>(args: SelectSubset<T, FreeAgentConnectionUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FreeAgentConnections and returns the data updated in the database.
+     * @param {FreeAgentConnectionUpdateManyAndReturnArgs} args - Arguments to update many FreeAgentConnections.
+     * @example
+     * // Update many FreeAgentConnections
+     * const freeAgentConnection = await prisma.freeAgentConnection.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more FreeAgentConnections and only return the `id`
+     * const freeAgentConnectionWithIdOnly = await prisma.freeAgentConnection.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends FreeAgentConnectionUpdateManyAndReturnArgs>(args: SelectSubset<T, FreeAgentConnectionUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FreeAgentConnectionPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one FreeAgentConnection.
+     * @param {FreeAgentConnectionUpsertArgs} args - Arguments to update or create a FreeAgentConnection.
+     * @example
+     * // Update or create a FreeAgentConnection
+     * const freeAgentConnection = await prisma.freeAgentConnection.upsert({
+     *   create: {
+     *     // ... data to create a FreeAgentConnection
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the FreeAgentConnection we want to update
+     *   }
+     * })
+     */
+    upsert<T extends FreeAgentConnectionUpsertArgs>(args: SelectSubset<T, FreeAgentConnectionUpsertArgs<ExtArgs>>): Prisma__FreeAgentConnectionClient<$Result.GetResult<Prisma.$FreeAgentConnectionPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of FreeAgentConnections.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FreeAgentConnectionCountArgs} args - Arguments to filter FreeAgentConnections to count.
+     * @example
+     * // Count the number of FreeAgentConnections
+     * const count = await prisma.freeAgentConnection.count({
+     *   where: {
+     *     // ... the filter for the FreeAgentConnections we want to count
+     *   }
+     * })
+    **/
+    count<T extends FreeAgentConnectionCountArgs>(
+      args?: Subset<T, FreeAgentConnectionCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], FreeAgentConnectionCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a FreeAgentConnection.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FreeAgentConnectionAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends FreeAgentConnectionAggregateArgs>(args: Subset<T, FreeAgentConnectionAggregateArgs>): Prisma.PrismaPromise<GetFreeAgentConnectionAggregateType<T>>
+
+    /**
+     * Group by FreeAgentConnection.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FreeAgentConnectionGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends FreeAgentConnectionGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: FreeAgentConnectionGroupByArgs['orderBy'] }
+        : { orderBy?: FreeAgentConnectionGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, FreeAgentConnectionGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetFreeAgentConnectionGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the FreeAgentConnection model
+   */
+  readonly fields: FreeAgentConnectionFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for FreeAgentConnection.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__FreeAgentConnectionClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the FreeAgentConnection model
+   */
+  interface FreeAgentConnectionFieldRefs {
+    readonly id: FieldRef<"FreeAgentConnection", 'String'>
+    readonly apiBase: FieldRef<"FreeAgentConnection", 'String'>
+    readonly accessTokenSealed: FieldRef<"FreeAgentConnection", 'String'>
+    readonly refreshTokenSealed: FieldRef<"FreeAgentConnection", 'String'>
+    readonly expiresAt: FieldRef<"FreeAgentConnection", 'DateTime'>
+    readonly refreshTokenExpiresAt: FieldRef<"FreeAgentConnection", 'DateTime'>
+    readonly connectedById: FieldRef<"FreeAgentConnection", 'String'>
+    readonly connectedEmail: FieldRef<"FreeAgentConnection", 'String'>
+    readonly connectedName: FieldRef<"FreeAgentConnection", 'String'>
+    readonly createdAt: FieldRef<"FreeAgentConnection", 'DateTime'>
+    readonly updatedAt: FieldRef<"FreeAgentConnection", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * FreeAgentConnection findUnique
+   */
+  export type FreeAgentConnectionFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FreeAgentConnection
+     */
+    select?: FreeAgentConnectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FreeAgentConnection
+     */
+    omit?: FreeAgentConnectionOmit<ExtArgs> | null
+    /**
+     * Filter, which FreeAgentConnection to fetch.
+     */
+    where: FreeAgentConnectionWhereUniqueInput
+  }
+
+  /**
+   * FreeAgentConnection findUniqueOrThrow
+   */
+  export type FreeAgentConnectionFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FreeAgentConnection
+     */
+    select?: FreeAgentConnectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FreeAgentConnection
+     */
+    omit?: FreeAgentConnectionOmit<ExtArgs> | null
+    /**
+     * Filter, which FreeAgentConnection to fetch.
+     */
+    where: FreeAgentConnectionWhereUniqueInput
+  }
+
+  /**
+   * FreeAgentConnection findFirst
+   */
+  export type FreeAgentConnectionFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FreeAgentConnection
+     */
+    select?: FreeAgentConnectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FreeAgentConnection
+     */
+    omit?: FreeAgentConnectionOmit<ExtArgs> | null
+    /**
+     * Filter, which FreeAgentConnection to fetch.
+     */
+    where?: FreeAgentConnectionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FreeAgentConnections to fetch.
+     */
+    orderBy?: FreeAgentConnectionOrderByWithRelationInput | FreeAgentConnectionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FreeAgentConnections.
+     */
+    cursor?: FreeAgentConnectionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FreeAgentConnections from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FreeAgentConnections.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FreeAgentConnections.
+     */
+    distinct?: FreeAgentConnectionScalarFieldEnum | FreeAgentConnectionScalarFieldEnum[]
+  }
+
+  /**
+   * FreeAgentConnection findFirstOrThrow
+   */
+  export type FreeAgentConnectionFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FreeAgentConnection
+     */
+    select?: FreeAgentConnectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FreeAgentConnection
+     */
+    omit?: FreeAgentConnectionOmit<ExtArgs> | null
+    /**
+     * Filter, which FreeAgentConnection to fetch.
+     */
+    where?: FreeAgentConnectionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FreeAgentConnections to fetch.
+     */
+    orderBy?: FreeAgentConnectionOrderByWithRelationInput | FreeAgentConnectionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FreeAgentConnections.
+     */
+    cursor?: FreeAgentConnectionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FreeAgentConnections from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FreeAgentConnections.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FreeAgentConnections.
+     */
+    distinct?: FreeAgentConnectionScalarFieldEnum | FreeAgentConnectionScalarFieldEnum[]
+  }
+
+  /**
+   * FreeAgentConnection findMany
+   */
+  export type FreeAgentConnectionFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FreeAgentConnection
+     */
+    select?: FreeAgentConnectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FreeAgentConnection
+     */
+    omit?: FreeAgentConnectionOmit<ExtArgs> | null
+    /**
+     * Filter, which FreeAgentConnections to fetch.
+     */
+    where?: FreeAgentConnectionWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FreeAgentConnections to fetch.
+     */
+    orderBy?: FreeAgentConnectionOrderByWithRelationInput | FreeAgentConnectionOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing FreeAgentConnections.
+     */
+    cursor?: FreeAgentConnectionWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FreeAgentConnections from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FreeAgentConnections.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FreeAgentConnections.
+     */
+    distinct?: FreeAgentConnectionScalarFieldEnum | FreeAgentConnectionScalarFieldEnum[]
+  }
+
+  /**
+   * FreeAgentConnection create
+   */
+  export type FreeAgentConnectionCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FreeAgentConnection
+     */
+    select?: FreeAgentConnectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FreeAgentConnection
+     */
+    omit?: FreeAgentConnectionOmit<ExtArgs> | null
+    /**
+     * The data needed to create a FreeAgentConnection.
+     */
+    data: XOR<FreeAgentConnectionCreateInput, FreeAgentConnectionUncheckedCreateInput>
+  }
+
+  /**
+   * FreeAgentConnection createMany
+   */
+  export type FreeAgentConnectionCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many FreeAgentConnections.
+     */
+    data: FreeAgentConnectionCreateManyInput | FreeAgentConnectionCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * FreeAgentConnection createManyAndReturn
+   */
+  export type FreeAgentConnectionCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FreeAgentConnection
+     */
+    select?: FreeAgentConnectionSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the FreeAgentConnection
+     */
+    omit?: FreeAgentConnectionOmit<ExtArgs> | null
+    /**
+     * The data used to create many FreeAgentConnections.
+     */
+    data: FreeAgentConnectionCreateManyInput | FreeAgentConnectionCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * FreeAgentConnection update
+   */
+  export type FreeAgentConnectionUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FreeAgentConnection
+     */
+    select?: FreeAgentConnectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FreeAgentConnection
+     */
+    omit?: FreeAgentConnectionOmit<ExtArgs> | null
+    /**
+     * The data needed to update a FreeAgentConnection.
+     */
+    data: XOR<FreeAgentConnectionUpdateInput, FreeAgentConnectionUncheckedUpdateInput>
+    /**
+     * Choose, which FreeAgentConnection to update.
+     */
+    where: FreeAgentConnectionWhereUniqueInput
+  }
+
+  /**
+   * FreeAgentConnection updateMany
+   */
+  export type FreeAgentConnectionUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update FreeAgentConnections.
+     */
+    data: XOR<FreeAgentConnectionUpdateManyMutationInput, FreeAgentConnectionUncheckedUpdateManyInput>
+    /**
+     * Filter which FreeAgentConnections to update
+     */
+    where?: FreeAgentConnectionWhereInput
+    /**
+     * Limit how many FreeAgentConnections to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * FreeAgentConnection updateManyAndReturn
+   */
+  export type FreeAgentConnectionUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FreeAgentConnection
+     */
+    select?: FreeAgentConnectionSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the FreeAgentConnection
+     */
+    omit?: FreeAgentConnectionOmit<ExtArgs> | null
+    /**
+     * The data used to update FreeAgentConnections.
+     */
+    data: XOR<FreeAgentConnectionUpdateManyMutationInput, FreeAgentConnectionUncheckedUpdateManyInput>
+    /**
+     * Filter which FreeAgentConnections to update
+     */
+    where?: FreeAgentConnectionWhereInput
+    /**
+     * Limit how many FreeAgentConnections to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * FreeAgentConnection upsert
+   */
+  export type FreeAgentConnectionUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FreeAgentConnection
+     */
+    select?: FreeAgentConnectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FreeAgentConnection
+     */
+    omit?: FreeAgentConnectionOmit<ExtArgs> | null
+    /**
+     * The filter to search for the FreeAgentConnection to update in case it exists.
+     */
+    where: FreeAgentConnectionWhereUniqueInput
+    /**
+     * In case the FreeAgentConnection found by the `where` argument doesn't exist, create a new FreeAgentConnection with this data.
+     */
+    create: XOR<FreeAgentConnectionCreateInput, FreeAgentConnectionUncheckedCreateInput>
+    /**
+     * In case the FreeAgentConnection was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<FreeAgentConnectionUpdateInput, FreeAgentConnectionUncheckedUpdateInput>
+  }
+
+  /**
+   * FreeAgentConnection delete
+   */
+  export type FreeAgentConnectionDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FreeAgentConnection
+     */
+    select?: FreeAgentConnectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FreeAgentConnection
+     */
+    omit?: FreeAgentConnectionOmit<ExtArgs> | null
+    /**
+     * Filter which FreeAgentConnection to delete.
+     */
+    where: FreeAgentConnectionWhereUniqueInput
+  }
+
+  /**
+   * FreeAgentConnection deleteMany
+   */
+  export type FreeAgentConnectionDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FreeAgentConnections to delete
+     */
+    where?: FreeAgentConnectionWhereInput
+    /**
+     * Limit how many FreeAgentConnections to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * FreeAgentConnection without action
+   */
+  export type FreeAgentConnectionDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FreeAgentConnection
+     */
+    select?: FreeAgentConnectionSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FreeAgentConnection
+     */
+    omit?: FreeAgentConnectionOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model FreeAgentInvoiceLink
+   */
+
+  export type AggregateFreeAgentInvoiceLink = {
+    _count: FreeAgentInvoiceLinkCountAggregateOutputType | null
+    _min: FreeAgentInvoiceLinkMinAggregateOutputType | null
+    _max: FreeAgentInvoiceLinkMaxAggregateOutputType | null
+  }
+
+  export type FreeAgentInvoiceLinkMinAggregateOutputType = {
+    invoiceId: string | null
+    url: string | null
+    reference: string | null
+    status: string | null
+    syncedById: string | null
+    syncedAt: Date | null
+  }
+
+  export type FreeAgentInvoiceLinkMaxAggregateOutputType = {
+    invoiceId: string | null
+    url: string | null
+    reference: string | null
+    status: string | null
+    syncedById: string | null
+    syncedAt: Date | null
+  }
+
+  export type FreeAgentInvoiceLinkCountAggregateOutputType = {
+    invoiceId: number
+    url: number
+    reference: number
+    status: number
+    syncedById: number
+    syncedAt: number
+    _all: number
+  }
+
+
+  export type FreeAgentInvoiceLinkMinAggregateInputType = {
+    invoiceId?: true
+    url?: true
+    reference?: true
+    status?: true
+    syncedById?: true
+    syncedAt?: true
+  }
+
+  export type FreeAgentInvoiceLinkMaxAggregateInputType = {
+    invoiceId?: true
+    url?: true
+    reference?: true
+    status?: true
+    syncedById?: true
+    syncedAt?: true
+  }
+
+  export type FreeAgentInvoiceLinkCountAggregateInputType = {
+    invoiceId?: true
+    url?: true
+    reference?: true
+    status?: true
+    syncedById?: true
+    syncedAt?: true
+    _all?: true
+  }
+
+  export type FreeAgentInvoiceLinkAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FreeAgentInvoiceLink to aggregate.
+     */
+    where?: FreeAgentInvoiceLinkWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FreeAgentInvoiceLinks to fetch.
+     */
+    orderBy?: FreeAgentInvoiceLinkOrderByWithRelationInput | FreeAgentInvoiceLinkOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: FreeAgentInvoiceLinkWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FreeAgentInvoiceLinks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FreeAgentInvoiceLinks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned FreeAgentInvoiceLinks
+    **/
+    _count?: true | FreeAgentInvoiceLinkCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: FreeAgentInvoiceLinkMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: FreeAgentInvoiceLinkMaxAggregateInputType
+  }
+
+  export type GetFreeAgentInvoiceLinkAggregateType<T extends FreeAgentInvoiceLinkAggregateArgs> = {
+        [P in keyof T & keyof AggregateFreeAgentInvoiceLink]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateFreeAgentInvoiceLink[P]>
+      : GetScalarType<T[P], AggregateFreeAgentInvoiceLink[P]>
+  }
+
+
+
+
+  export type FreeAgentInvoiceLinkGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FreeAgentInvoiceLinkWhereInput
+    orderBy?: FreeAgentInvoiceLinkOrderByWithAggregationInput | FreeAgentInvoiceLinkOrderByWithAggregationInput[]
+    by: FreeAgentInvoiceLinkScalarFieldEnum[] | FreeAgentInvoiceLinkScalarFieldEnum
+    having?: FreeAgentInvoiceLinkScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: FreeAgentInvoiceLinkCountAggregateInputType | true
+    _min?: FreeAgentInvoiceLinkMinAggregateInputType
+    _max?: FreeAgentInvoiceLinkMaxAggregateInputType
+  }
+
+  export type FreeAgentInvoiceLinkGroupByOutputType = {
+    invoiceId: string
+    url: string
+    reference: string
+    status: string | null
+    syncedById: string
+    syncedAt: Date
+    _count: FreeAgentInvoiceLinkCountAggregateOutputType | null
+    _min: FreeAgentInvoiceLinkMinAggregateOutputType | null
+    _max: FreeAgentInvoiceLinkMaxAggregateOutputType | null
+  }
+
+  type GetFreeAgentInvoiceLinkGroupByPayload<T extends FreeAgentInvoiceLinkGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<FreeAgentInvoiceLinkGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof FreeAgentInvoiceLinkGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], FreeAgentInvoiceLinkGroupByOutputType[P]>
+            : GetScalarType<T[P], FreeAgentInvoiceLinkGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type FreeAgentInvoiceLinkSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    invoiceId?: boolean
+    url?: boolean
+    reference?: boolean
+    status?: boolean
+    syncedById?: boolean
+    syncedAt?: boolean
+    Invoice?: boolean | CustomerInvoiceDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["freeAgentInvoiceLink"]>
+
+  export type FreeAgentInvoiceLinkSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    invoiceId?: boolean
+    url?: boolean
+    reference?: boolean
+    status?: boolean
+    syncedById?: boolean
+    syncedAt?: boolean
+    Invoice?: boolean | CustomerInvoiceDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["freeAgentInvoiceLink"]>
+
+  export type FreeAgentInvoiceLinkSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    invoiceId?: boolean
+    url?: boolean
+    reference?: boolean
+    status?: boolean
+    syncedById?: boolean
+    syncedAt?: boolean
+    Invoice?: boolean | CustomerInvoiceDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["freeAgentInvoiceLink"]>
+
+  export type FreeAgentInvoiceLinkSelectScalar = {
+    invoiceId?: boolean
+    url?: boolean
+    reference?: boolean
+    status?: boolean
+    syncedById?: boolean
+    syncedAt?: boolean
+  }
+
+  export type FreeAgentInvoiceLinkOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"invoiceId" | "url" | "reference" | "status" | "syncedById" | "syncedAt", ExtArgs["result"]["freeAgentInvoiceLink"]>
+  export type FreeAgentInvoiceLinkInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Invoice?: boolean | CustomerInvoiceDefaultArgs<ExtArgs>
+  }
+  export type FreeAgentInvoiceLinkIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Invoice?: boolean | CustomerInvoiceDefaultArgs<ExtArgs>
+  }
+  export type FreeAgentInvoiceLinkIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Invoice?: boolean | CustomerInvoiceDefaultArgs<ExtArgs>
+  }
+
+  export type $FreeAgentInvoiceLinkPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "FreeAgentInvoiceLink"
+    objects: {
+      Invoice: Prisma.$CustomerInvoicePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      invoiceId: string
+      url: string
+      reference: string
+      status: string | null
+      syncedById: string
+      syncedAt: Date
+    }, ExtArgs["result"]["freeAgentInvoiceLink"]>
+    composites: {}
+  }
+
+  type FreeAgentInvoiceLinkGetPayload<S extends boolean | null | undefined | FreeAgentInvoiceLinkDefaultArgs> = $Result.GetResult<Prisma.$FreeAgentInvoiceLinkPayload, S>
+
+  type FreeAgentInvoiceLinkCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<FreeAgentInvoiceLinkFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: FreeAgentInvoiceLinkCountAggregateInputType | true
+    }
+
+  export interface FreeAgentInvoiceLinkDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['FreeAgentInvoiceLink'], meta: { name: 'FreeAgentInvoiceLink' } }
+    /**
+     * Find zero or one FreeAgentInvoiceLink that matches the filter.
+     * @param {FreeAgentInvoiceLinkFindUniqueArgs} args - Arguments to find a FreeAgentInvoiceLink
+     * @example
+     * // Get one FreeAgentInvoiceLink
+     * const freeAgentInvoiceLink = await prisma.freeAgentInvoiceLink.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends FreeAgentInvoiceLinkFindUniqueArgs>(args: SelectSubset<T, FreeAgentInvoiceLinkFindUniqueArgs<ExtArgs>>): Prisma__FreeAgentInvoiceLinkClient<$Result.GetResult<Prisma.$FreeAgentInvoiceLinkPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one FreeAgentInvoiceLink that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {FreeAgentInvoiceLinkFindUniqueOrThrowArgs} args - Arguments to find a FreeAgentInvoiceLink
+     * @example
+     * // Get one FreeAgentInvoiceLink
+     * const freeAgentInvoiceLink = await prisma.freeAgentInvoiceLink.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends FreeAgentInvoiceLinkFindUniqueOrThrowArgs>(args: SelectSubset<T, FreeAgentInvoiceLinkFindUniqueOrThrowArgs<ExtArgs>>): Prisma__FreeAgentInvoiceLinkClient<$Result.GetResult<Prisma.$FreeAgentInvoiceLinkPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FreeAgentInvoiceLink that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FreeAgentInvoiceLinkFindFirstArgs} args - Arguments to find a FreeAgentInvoiceLink
+     * @example
+     * // Get one FreeAgentInvoiceLink
+     * const freeAgentInvoiceLink = await prisma.freeAgentInvoiceLink.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends FreeAgentInvoiceLinkFindFirstArgs>(args?: SelectSubset<T, FreeAgentInvoiceLinkFindFirstArgs<ExtArgs>>): Prisma__FreeAgentInvoiceLinkClient<$Result.GetResult<Prisma.$FreeAgentInvoiceLinkPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FreeAgentInvoiceLink that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FreeAgentInvoiceLinkFindFirstOrThrowArgs} args - Arguments to find a FreeAgentInvoiceLink
+     * @example
+     * // Get one FreeAgentInvoiceLink
+     * const freeAgentInvoiceLink = await prisma.freeAgentInvoiceLink.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends FreeAgentInvoiceLinkFindFirstOrThrowArgs>(args?: SelectSubset<T, FreeAgentInvoiceLinkFindFirstOrThrowArgs<ExtArgs>>): Prisma__FreeAgentInvoiceLinkClient<$Result.GetResult<Prisma.$FreeAgentInvoiceLinkPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more FreeAgentInvoiceLinks that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FreeAgentInvoiceLinkFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all FreeAgentInvoiceLinks
+     * const freeAgentInvoiceLinks = await prisma.freeAgentInvoiceLink.findMany()
+     * 
+     * // Get first 10 FreeAgentInvoiceLinks
+     * const freeAgentInvoiceLinks = await prisma.freeAgentInvoiceLink.findMany({ take: 10 })
+     * 
+     * // Only select the `invoiceId`
+     * const freeAgentInvoiceLinkWithInvoiceIdOnly = await prisma.freeAgentInvoiceLink.findMany({ select: { invoiceId: true } })
+     * 
+     */
+    findMany<T extends FreeAgentInvoiceLinkFindManyArgs>(args?: SelectSubset<T, FreeAgentInvoiceLinkFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FreeAgentInvoiceLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a FreeAgentInvoiceLink.
+     * @param {FreeAgentInvoiceLinkCreateArgs} args - Arguments to create a FreeAgentInvoiceLink.
+     * @example
+     * // Create one FreeAgentInvoiceLink
+     * const FreeAgentInvoiceLink = await prisma.freeAgentInvoiceLink.create({
+     *   data: {
+     *     // ... data to create a FreeAgentInvoiceLink
+     *   }
+     * })
+     * 
+     */
+    create<T extends FreeAgentInvoiceLinkCreateArgs>(args: SelectSubset<T, FreeAgentInvoiceLinkCreateArgs<ExtArgs>>): Prisma__FreeAgentInvoiceLinkClient<$Result.GetResult<Prisma.$FreeAgentInvoiceLinkPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many FreeAgentInvoiceLinks.
+     * @param {FreeAgentInvoiceLinkCreateManyArgs} args - Arguments to create many FreeAgentInvoiceLinks.
+     * @example
+     * // Create many FreeAgentInvoiceLinks
+     * const freeAgentInvoiceLink = await prisma.freeAgentInvoiceLink.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends FreeAgentInvoiceLinkCreateManyArgs>(args?: SelectSubset<T, FreeAgentInvoiceLinkCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many FreeAgentInvoiceLinks and returns the data saved in the database.
+     * @param {FreeAgentInvoiceLinkCreateManyAndReturnArgs} args - Arguments to create many FreeAgentInvoiceLinks.
+     * @example
+     * // Create many FreeAgentInvoiceLinks
+     * const freeAgentInvoiceLink = await prisma.freeAgentInvoiceLink.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many FreeAgentInvoiceLinks and only return the `invoiceId`
+     * const freeAgentInvoiceLinkWithInvoiceIdOnly = await prisma.freeAgentInvoiceLink.createManyAndReturn({
+     *   select: { invoiceId: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends FreeAgentInvoiceLinkCreateManyAndReturnArgs>(args?: SelectSubset<T, FreeAgentInvoiceLinkCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FreeAgentInvoiceLinkPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a FreeAgentInvoiceLink.
+     * @param {FreeAgentInvoiceLinkDeleteArgs} args - Arguments to delete one FreeAgentInvoiceLink.
+     * @example
+     * // Delete one FreeAgentInvoiceLink
+     * const FreeAgentInvoiceLink = await prisma.freeAgentInvoiceLink.delete({
+     *   where: {
+     *     // ... filter to delete one FreeAgentInvoiceLink
+     *   }
+     * })
+     * 
+     */
+    delete<T extends FreeAgentInvoiceLinkDeleteArgs>(args: SelectSubset<T, FreeAgentInvoiceLinkDeleteArgs<ExtArgs>>): Prisma__FreeAgentInvoiceLinkClient<$Result.GetResult<Prisma.$FreeAgentInvoiceLinkPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one FreeAgentInvoiceLink.
+     * @param {FreeAgentInvoiceLinkUpdateArgs} args - Arguments to update one FreeAgentInvoiceLink.
+     * @example
+     * // Update one FreeAgentInvoiceLink
+     * const freeAgentInvoiceLink = await prisma.freeAgentInvoiceLink.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends FreeAgentInvoiceLinkUpdateArgs>(args: SelectSubset<T, FreeAgentInvoiceLinkUpdateArgs<ExtArgs>>): Prisma__FreeAgentInvoiceLinkClient<$Result.GetResult<Prisma.$FreeAgentInvoiceLinkPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more FreeAgentInvoiceLinks.
+     * @param {FreeAgentInvoiceLinkDeleteManyArgs} args - Arguments to filter FreeAgentInvoiceLinks to delete.
+     * @example
+     * // Delete a few FreeAgentInvoiceLinks
+     * const { count } = await prisma.freeAgentInvoiceLink.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends FreeAgentInvoiceLinkDeleteManyArgs>(args?: SelectSubset<T, FreeAgentInvoiceLinkDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FreeAgentInvoiceLinks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FreeAgentInvoiceLinkUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many FreeAgentInvoiceLinks
+     * const freeAgentInvoiceLink = await prisma.freeAgentInvoiceLink.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends FreeAgentInvoiceLinkUpdateManyArgs>(args: SelectSubset<T, FreeAgentInvoiceLinkUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FreeAgentInvoiceLinks and returns the data updated in the database.
+     * @param {FreeAgentInvoiceLinkUpdateManyAndReturnArgs} args - Arguments to update many FreeAgentInvoiceLinks.
+     * @example
+     * // Update many FreeAgentInvoiceLinks
+     * const freeAgentInvoiceLink = await prisma.freeAgentInvoiceLink.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more FreeAgentInvoiceLinks and only return the `invoiceId`
+     * const freeAgentInvoiceLinkWithInvoiceIdOnly = await prisma.freeAgentInvoiceLink.updateManyAndReturn({
+     *   select: { invoiceId: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends FreeAgentInvoiceLinkUpdateManyAndReturnArgs>(args: SelectSubset<T, FreeAgentInvoiceLinkUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FreeAgentInvoiceLinkPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one FreeAgentInvoiceLink.
+     * @param {FreeAgentInvoiceLinkUpsertArgs} args - Arguments to update or create a FreeAgentInvoiceLink.
+     * @example
+     * // Update or create a FreeAgentInvoiceLink
+     * const freeAgentInvoiceLink = await prisma.freeAgentInvoiceLink.upsert({
+     *   create: {
+     *     // ... data to create a FreeAgentInvoiceLink
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the FreeAgentInvoiceLink we want to update
+     *   }
+     * })
+     */
+    upsert<T extends FreeAgentInvoiceLinkUpsertArgs>(args: SelectSubset<T, FreeAgentInvoiceLinkUpsertArgs<ExtArgs>>): Prisma__FreeAgentInvoiceLinkClient<$Result.GetResult<Prisma.$FreeAgentInvoiceLinkPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of FreeAgentInvoiceLinks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FreeAgentInvoiceLinkCountArgs} args - Arguments to filter FreeAgentInvoiceLinks to count.
+     * @example
+     * // Count the number of FreeAgentInvoiceLinks
+     * const count = await prisma.freeAgentInvoiceLink.count({
+     *   where: {
+     *     // ... the filter for the FreeAgentInvoiceLinks we want to count
+     *   }
+     * })
+    **/
+    count<T extends FreeAgentInvoiceLinkCountArgs>(
+      args?: Subset<T, FreeAgentInvoiceLinkCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], FreeAgentInvoiceLinkCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a FreeAgentInvoiceLink.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FreeAgentInvoiceLinkAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends FreeAgentInvoiceLinkAggregateArgs>(args: Subset<T, FreeAgentInvoiceLinkAggregateArgs>): Prisma.PrismaPromise<GetFreeAgentInvoiceLinkAggregateType<T>>
+
+    /**
+     * Group by FreeAgentInvoiceLink.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FreeAgentInvoiceLinkGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends FreeAgentInvoiceLinkGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: FreeAgentInvoiceLinkGroupByArgs['orderBy'] }
+        : { orderBy?: FreeAgentInvoiceLinkGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, FreeAgentInvoiceLinkGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetFreeAgentInvoiceLinkGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the FreeAgentInvoiceLink model
+   */
+  readonly fields: FreeAgentInvoiceLinkFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for FreeAgentInvoiceLink.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__FreeAgentInvoiceLinkClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    Invoice<T extends CustomerInvoiceDefaultArgs<ExtArgs> = {}>(args?: Subset<T, CustomerInvoiceDefaultArgs<ExtArgs>>): Prisma__CustomerInvoiceClient<$Result.GetResult<Prisma.$CustomerInvoicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the FreeAgentInvoiceLink model
+   */
+  interface FreeAgentInvoiceLinkFieldRefs {
+    readonly invoiceId: FieldRef<"FreeAgentInvoiceLink", 'String'>
+    readonly url: FieldRef<"FreeAgentInvoiceLink", 'String'>
+    readonly reference: FieldRef<"FreeAgentInvoiceLink", 'String'>
+    readonly status: FieldRef<"FreeAgentInvoiceLink", 'String'>
+    readonly syncedById: FieldRef<"FreeAgentInvoiceLink", 'String'>
+    readonly syncedAt: FieldRef<"FreeAgentInvoiceLink", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * FreeAgentInvoiceLink findUnique
+   */
+  export type FreeAgentInvoiceLinkFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FreeAgentInvoiceLink
+     */
+    select?: FreeAgentInvoiceLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FreeAgentInvoiceLink
+     */
+    omit?: FreeAgentInvoiceLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FreeAgentInvoiceLinkInclude<ExtArgs> | null
+    /**
+     * Filter, which FreeAgentInvoiceLink to fetch.
+     */
+    where: FreeAgentInvoiceLinkWhereUniqueInput
+  }
+
+  /**
+   * FreeAgentInvoiceLink findUniqueOrThrow
+   */
+  export type FreeAgentInvoiceLinkFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FreeAgentInvoiceLink
+     */
+    select?: FreeAgentInvoiceLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FreeAgentInvoiceLink
+     */
+    omit?: FreeAgentInvoiceLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FreeAgentInvoiceLinkInclude<ExtArgs> | null
+    /**
+     * Filter, which FreeAgentInvoiceLink to fetch.
+     */
+    where: FreeAgentInvoiceLinkWhereUniqueInput
+  }
+
+  /**
+   * FreeAgentInvoiceLink findFirst
+   */
+  export type FreeAgentInvoiceLinkFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FreeAgentInvoiceLink
+     */
+    select?: FreeAgentInvoiceLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FreeAgentInvoiceLink
+     */
+    omit?: FreeAgentInvoiceLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FreeAgentInvoiceLinkInclude<ExtArgs> | null
+    /**
+     * Filter, which FreeAgentInvoiceLink to fetch.
+     */
+    where?: FreeAgentInvoiceLinkWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FreeAgentInvoiceLinks to fetch.
+     */
+    orderBy?: FreeAgentInvoiceLinkOrderByWithRelationInput | FreeAgentInvoiceLinkOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FreeAgentInvoiceLinks.
+     */
+    cursor?: FreeAgentInvoiceLinkWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FreeAgentInvoiceLinks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FreeAgentInvoiceLinks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FreeAgentInvoiceLinks.
+     */
+    distinct?: FreeAgentInvoiceLinkScalarFieldEnum | FreeAgentInvoiceLinkScalarFieldEnum[]
+  }
+
+  /**
+   * FreeAgentInvoiceLink findFirstOrThrow
+   */
+  export type FreeAgentInvoiceLinkFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FreeAgentInvoiceLink
+     */
+    select?: FreeAgentInvoiceLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FreeAgentInvoiceLink
+     */
+    omit?: FreeAgentInvoiceLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FreeAgentInvoiceLinkInclude<ExtArgs> | null
+    /**
+     * Filter, which FreeAgentInvoiceLink to fetch.
+     */
+    where?: FreeAgentInvoiceLinkWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FreeAgentInvoiceLinks to fetch.
+     */
+    orderBy?: FreeAgentInvoiceLinkOrderByWithRelationInput | FreeAgentInvoiceLinkOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FreeAgentInvoiceLinks.
+     */
+    cursor?: FreeAgentInvoiceLinkWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FreeAgentInvoiceLinks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FreeAgentInvoiceLinks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FreeAgentInvoiceLinks.
+     */
+    distinct?: FreeAgentInvoiceLinkScalarFieldEnum | FreeAgentInvoiceLinkScalarFieldEnum[]
+  }
+
+  /**
+   * FreeAgentInvoiceLink findMany
+   */
+  export type FreeAgentInvoiceLinkFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FreeAgentInvoiceLink
+     */
+    select?: FreeAgentInvoiceLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FreeAgentInvoiceLink
+     */
+    omit?: FreeAgentInvoiceLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FreeAgentInvoiceLinkInclude<ExtArgs> | null
+    /**
+     * Filter, which FreeAgentInvoiceLinks to fetch.
+     */
+    where?: FreeAgentInvoiceLinkWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FreeAgentInvoiceLinks to fetch.
+     */
+    orderBy?: FreeAgentInvoiceLinkOrderByWithRelationInput | FreeAgentInvoiceLinkOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing FreeAgentInvoiceLinks.
+     */
+    cursor?: FreeAgentInvoiceLinkWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FreeAgentInvoiceLinks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FreeAgentInvoiceLinks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FreeAgentInvoiceLinks.
+     */
+    distinct?: FreeAgentInvoiceLinkScalarFieldEnum | FreeAgentInvoiceLinkScalarFieldEnum[]
+  }
+
+  /**
+   * FreeAgentInvoiceLink create
+   */
+  export type FreeAgentInvoiceLinkCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FreeAgentInvoiceLink
+     */
+    select?: FreeAgentInvoiceLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FreeAgentInvoiceLink
+     */
+    omit?: FreeAgentInvoiceLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FreeAgentInvoiceLinkInclude<ExtArgs> | null
+    /**
+     * The data needed to create a FreeAgentInvoiceLink.
+     */
+    data: XOR<FreeAgentInvoiceLinkCreateInput, FreeAgentInvoiceLinkUncheckedCreateInput>
+  }
+
+  /**
+   * FreeAgentInvoiceLink createMany
+   */
+  export type FreeAgentInvoiceLinkCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many FreeAgentInvoiceLinks.
+     */
+    data: FreeAgentInvoiceLinkCreateManyInput | FreeAgentInvoiceLinkCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * FreeAgentInvoiceLink createManyAndReturn
+   */
+  export type FreeAgentInvoiceLinkCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FreeAgentInvoiceLink
+     */
+    select?: FreeAgentInvoiceLinkSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the FreeAgentInvoiceLink
+     */
+    omit?: FreeAgentInvoiceLinkOmit<ExtArgs> | null
+    /**
+     * The data used to create many FreeAgentInvoiceLinks.
+     */
+    data: FreeAgentInvoiceLinkCreateManyInput | FreeAgentInvoiceLinkCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FreeAgentInvoiceLinkIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * FreeAgentInvoiceLink update
+   */
+  export type FreeAgentInvoiceLinkUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FreeAgentInvoiceLink
+     */
+    select?: FreeAgentInvoiceLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FreeAgentInvoiceLink
+     */
+    omit?: FreeAgentInvoiceLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FreeAgentInvoiceLinkInclude<ExtArgs> | null
+    /**
+     * The data needed to update a FreeAgentInvoiceLink.
+     */
+    data: XOR<FreeAgentInvoiceLinkUpdateInput, FreeAgentInvoiceLinkUncheckedUpdateInput>
+    /**
+     * Choose, which FreeAgentInvoiceLink to update.
+     */
+    where: FreeAgentInvoiceLinkWhereUniqueInput
+  }
+
+  /**
+   * FreeAgentInvoiceLink updateMany
+   */
+  export type FreeAgentInvoiceLinkUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update FreeAgentInvoiceLinks.
+     */
+    data: XOR<FreeAgentInvoiceLinkUpdateManyMutationInput, FreeAgentInvoiceLinkUncheckedUpdateManyInput>
+    /**
+     * Filter which FreeAgentInvoiceLinks to update
+     */
+    where?: FreeAgentInvoiceLinkWhereInput
+    /**
+     * Limit how many FreeAgentInvoiceLinks to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * FreeAgentInvoiceLink updateManyAndReturn
+   */
+  export type FreeAgentInvoiceLinkUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FreeAgentInvoiceLink
+     */
+    select?: FreeAgentInvoiceLinkSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the FreeAgentInvoiceLink
+     */
+    omit?: FreeAgentInvoiceLinkOmit<ExtArgs> | null
+    /**
+     * The data used to update FreeAgentInvoiceLinks.
+     */
+    data: XOR<FreeAgentInvoiceLinkUpdateManyMutationInput, FreeAgentInvoiceLinkUncheckedUpdateManyInput>
+    /**
+     * Filter which FreeAgentInvoiceLinks to update
+     */
+    where?: FreeAgentInvoiceLinkWhereInput
+    /**
+     * Limit how many FreeAgentInvoiceLinks to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FreeAgentInvoiceLinkIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * FreeAgentInvoiceLink upsert
+   */
+  export type FreeAgentInvoiceLinkUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FreeAgentInvoiceLink
+     */
+    select?: FreeAgentInvoiceLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FreeAgentInvoiceLink
+     */
+    omit?: FreeAgentInvoiceLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FreeAgentInvoiceLinkInclude<ExtArgs> | null
+    /**
+     * The filter to search for the FreeAgentInvoiceLink to update in case it exists.
+     */
+    where: FreeAgentInvoiceLinkWhereUniqueInput
+    /**
+     * In case the FreeAgentInvoiceLink found by the `where` argument doesn't exist, create a new FreeAgentInvoiceLink with this data.
+     */
+    create: XOR<FreeAgentInvoiceLinkCreateInput, FreeAgentInvoiceLinkUncheckedCreateInput>
+    /**
+     * In case the FreeAgentInvoiceLink was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<FreeAgentInvoiceLinkUpdateInput, FreeAgentInvoiceLinkUncheckedUpdateInput>
+  }
+
+  /**
+   * FreeAgentInvoiceLink delete
+   */
+  export type FreeAgentInvoiceLinkDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FreeAgentInvoiceLink
+     */
+    select?: FreeAgentInvoiceLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FreeAgentInvoiceLink
+     */
+    omit?: FreeAgentInvoiceLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FreeAgentInvoiceLinkInclude<ExtArgs> | null
+    /**
+     * Filter which FreeAgentInvoiceLink to delete.
+     */
+    where: FreeAgentInvoiceLinkWhereUniqueInput
+  }
+
+  /**
+   * FreeAgentInvoiceLink deleteMany
+   */
+  export type FreeAgentInvoiceLinkDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FreeAgentInvoiceLinks to delete
+     */
+    where?: FreeAgentInvoiceLinkWhereInput
+    /**
+     * Limit how many FreeAgentInvoiceLinks to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * FreeAgentInvoiceLink without action
+   */
+  export type FreeAgentInvoiceLinkDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FreeAgentInvoiceLink
+     */
+    select?: FreeAgentInvoiceLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FreeAgentInvoiceLink
+     */
+    omit?: FreeAgentInvoiceLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FreeAgentInvoiceLinkInclude<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -216224,6 +218603,7 @@ export namespace Prisma {
     pricingNotes: 'pricingNotes',
     reportingRequirements: 'reportingRequirements',
     evidenceRequirements: 'evidenceRequirements',
+    minimumPhotos: 'minimumPhotos',
     regionalAvailability: 'regionalAvailability',
     active: 'active',
     createdAt: 'createdAt',
@@ -216507,6 +218887,35 @@ export namespace Prisma {
   };
 
   export type CustomerInvoiceEventScalarFieldEnum = (typeof CustomerInvoiceEventScalarFieldEnum)[keyof typeof CustomerInvoiceEventScalarFieldEnum]
+
+
+  export const FreeAgentConnectionScalarFieldEnum: {
+    id: 'id',
+    apiBase: 'apiBase',
+    accessTokenSealed: 'accessTokenSealed',
+    refreshTokenSealed: 'refreshTokenSealed',
+    expiresAt: 'expiresAt',
+    refreshTokenExpiresAt: 'refreshTokenExpiresAt',
+    connectedById: 'connectedById',
+    connectedEmail: 'connectedEmail',
+    connectedName: 'connectedName',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type FreeAgentConnectionScalarFieldEnum = (typeof FreeAgentConnectionScalarFieldEnum)[keyof typeof FreeAgentConnectionScalarFieldEnum]
+
+
+  export const FreeAgentInvoiceLinkScalarFieldEnum: {
+    invoiceId: 'invoiceId',
+    url: 'url',
+    reference: 'reference',
+    status: 'status',
+    syncedById: 'syncedById',
+    syncedAt: 'syncedAt'
+  };
+
+  export type FreeAgentInvoiceLinkScalarFieldEnum = (typeof FreeAgentInvoiceLinkScalarFieldEnum)[keyof typeof FreeAgentInvoiceLinkScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -230415,6 +232824,7 @@ export namespace Prisma {
     pricingNotes?: StringNullableFilter<"ServiceCatalogueItem"> | string | null
     reportingRequirements?: StringNullableFilter<"ServiceCatalogueItem"> | string | null
     evidenceRequirements?: StringNullableFilter<"ServiceCatalogueItem"> | string | null
+    minimumPhotos?: IntFilter<"ServiceCatalogueItem"> | number
     regionalAvailability?: StringNullableFilter<"ServiceCatalogueItem"> | string | null
     active?: BoolFilter<"ServiceCatalogueItem"> | boolean
     createdAt?: DateTimeFilter<"ServiceCatalogueItem"> | Date | string
@@ -230442,6 +232852,7 @@ export namespace Prisma {
     pricingNotes?: SortOrderInput | SortOrder
     reportingRequirements?: SortOrderInput | SortOrder
     evidenceRequirements?: SortOrderInput | SortOrder
+    minimumPhotos?: SortOrder
     regionalAvailability?: SortOrderInput | SortOrder
     active?: SortOrder
     createdAt?: SortOrder
@@ -230472,6 +232883,7 @@ export namespace Prisma {
     pricingNotes?: StringNullableFilter<"ServiceCatalogueItem"> | string | null
     reportingRequirements?: StringNullableFilter<"ServiceCatalogueItem"> | string | null
     evidenceRequirements?: StringNullableFilter<"ServiceCatalogueItem"> | string | null
+    minimumPhotos?: IntFilter<"ServiceCatalogueItem"> | number
     regionalAvailability?: StringNullableFilter<"ServiceCatalogueItem"> | string | null
     active?: BoolFilter<"ServiceCatalogueItem"> | boolean
     createdAt?: DateTimeFilter<"ServiceCatalogueItem"> | Date | string
@@ -230499,6 +232911,7 @@ export namespace Prisma {
     pricingNotes?: SortOrderInput | SortOrder
     reportingRequirements?: SortOrderInput | SortOrder
     evidenceRequirements?: SortOrderInput | SortOrder
+    minimumPhotos?: SortOrder
     regionalAvailability?: SortOrderInput | SortOrder
     active?: SortOrder
     createdAt?: SortOrder
@@ -230529,6 +232942,7 @@ export namespace Prisma {
     pricingNotes?: StringNullableWithAggregatesFilter<"ServiceCatalogueItem"> | string | null
     reportingRequirements?: StringNullableWithAggregatesFilter<"ServiceCatalogueItem"> | string | null
     evidenceRequirements?: StringNullableWithAggregatesFilter<"ServiceCatalogueItem"> | string | null
+    minimumPhotos?: IntWithAggregatesFilter<"ServiceCatalogueItem"> | number
     regionalAvailability?: StringNullableWithAggregatesFilter<"ServiceCatalogueItem"> | string | null
     active?: BoolWithAggregatesFilter<"ServiceCatalogueItem"> | boolean
     createdAt?: DateTimeWithAggregatesFilter<"ServiceCatalogueItem"> | Date | string
@@ -231539,6 +233953,7 @@ export namespace Prisma {
     Payment?: CustomerInvoicePaymentListRelationFilter
     Dispute?: CustomerInvoiceDisputeListRelationFilter
     Event?: CustomerInvoiceEventListRelationFilter
+    FreeAgentLink?: XOR<FreeAgentInvoiceLinkNullableScalarRelationFilter, FreeAgentInvoiceLinkWhereInput> | null
   }
 
   export type CustomerInvoiceOrderByWithRelationInput = {
@@ -231578,6 +233993,7 @@ export namespace Prisma {
     Payment?: CustomerInvoicePaymentOrderByRelationAggregateInput
     Dispute?: CustomerInvoiceDisputeOrderByRelationAggregateInput
     Event?: CustomerInvoiceEventOrderByRelationAggregateInput
+    FreeAgentLink?: FreeAgentInvoiceLinkOrderByWithRelationInput
   }
 
   export type CustomerInvoiceWhereUniqueInput = Prisma.AtLeast<{
@@ -231620,6 +234036,7 @@ export namespace Prisma {
     Payment?: CustomerInvoicePaymentListRelationFilter
     Dispute?: CustomerInvoiceDisputeListRelationFilter
     Event?: CustomerInvoiceEventListRelationFilter
+    FreeAgentLink?: XOR<FreeAgentInvoiceLinkNullableScalarRelationFilter, FreeAgentInvoiceLinkWhereInput> | null
   }, "id" | "number">
 
   export type CustomerInvoiceOrderByWithAggregationInput = {
@@ -231989,6 +234406,148 @@ export namespace Prisma {
     actorId?: StringNullableWithAggregatesFilter<"CustomerInvoiceEvent"> | string | null
     actorKind?: StringWithAggregatesFilter<"CustomerInvoiceEvent"> | string
     createdAt?: DateTimeWithAggregatesFilter<"CustomerInvoiceEvent"> | Date | string
+  }
+
+  export type FreeAgentConnectionWhereInput = {
+    AND?: FreeAgentConnectionWhereInput | FreeAgentConnectionWhereInput[]
+    OR?: FreeAgentConnectionWhereInput[]
+    NOT?: FreeAgentConnectionWhereInput | FreeAgentConnectionWhereInput[]
+    id?: StringFilter<"FreeAgentConnection"> | string
+    apiBase?: StringFilter<"FreeAgentConnection"> | string
+    accessTokenSealed?: StringFilter<"FreeAgentConnection"> | string
+    refreshTokenSealed?: StringFilter<"FreeAgentConnection"> | string
+    expiresAt?: DateTimeFilter<"FreeAgentConnection"> | Date | string
+    refreshTokenExpiresAt?: DateTimeNullableFilter<"FreeAgentConnection"> | Date | string | null
+    connectedById?: StringFilter<"FreeAgentConnection"> | string
+    connectedEmail?: StringNullableFilter<"FreeAgentConnection"> | string | null
+    connectedName?: StringNullableFilter<"FreeAgentConnection"> | string | null
+    createdAt?: DateTimeFilter<"FreeAgentConnection"> | Date | string
+    updatedAt?: DateTimeFilter<"FreeAgentConnection"> | Date | string
+  }
+
+  export type FreeAgentConnectionOrderByWithRelationInput = {
+    id?: SortOrder
+    apiBase?: SortOrder
+    accessTokenSealed?: SortOrder
+    refreshTokenSealed?: SortOrder
+    expiresAt?: SortOrder
+    refreshTokenExpiresAt?: SortOrderInput | SortOrder
+    connectedById?: SortOrder
+    connectedEmail?: SortOrderInput | SortOrder
+    connectedName?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FreeAgentConnectionWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: FreeAgentConnectionWhereInput | FreeAgentConnectionWhereInput[]
+    OR?: FreeAgentConnectionWhereInput[]
+    NOT?: FreeAgentConnectionWhereInput | FreeAgentConnectionWhereInput[]
+    apiBase?: StringFilter<"FreeAgentConnection"> | string
+    accessTokenSealed?: StringFilter<"FreeAgentConnection"> | string
+    refreshTokenSealed?: StringFilter<"FreeAgentConnection"> | string
+    expiresAt?: DateTimeFilter<"FreeAgentConnection"> | Date | string
+    refreshTokenExpiresAt?: DateTimeNullableFilter<"FreeAgentConnection"> | Date | string | null
+    connectedById?: StringFilter<"FreeAgentConnection"> | string
+    connectedEmail?: StringNullableFilter<"FreeAgentConnection"> | string | null
+    connectedName?: StringNullableFilter<"FreeAgentConnection"> | string | null
+    createdAt?: DateTimeFilter<"FreeAgentConnection"> | Date | string
+    updatedAt?: DateTimeFilter<"FreeAgentConnection"> | Date | string
+  }, "id">
+
+  export type FreeAgentConnectionOrderByWithAggregationInput = {
+    id?: SortOrder
+    apiBase?: SortOrder
+    accessTokenSealed?: SortOrder
+    refreshTokenSealed?: SortOrder
+    expiresAt?: SortOrder
+    refreshTokenExpiresAt?: SortOrderInput | SortOrder
+    connectedById?: SortOrder
+    connectedEmail?: SortOrderInput | SortOrder
+    connectedName?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: FreeAgentConnectionCountOrderByAggregateInput
+    _max?: FreeAgentConnectionMaxOrderByAggregateInput
+    _min?: FreeAgentConnectionMinOrderByAggregateInput
+  }
+
+  export type FreeAgentConnectionScalarWhereWithAggregatesInput = {
+    AND?: FreeAgentConnectionScalarWhereWithAggregatesInput | FreeAgentConnectionScalarWhereWithAggregatesInput[]
+    OR?: FreeAgentConnectionScalarWhereWithAggregatesInput[]
+    NOT?: FreeAgentConnectionScalarWhereWithAggregatesInput | FreeAgentConnectionScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"FreeAgentConnection"> | string
+    apiBase?: StringWithAggregatesFilter<"FreeAgentConnection"> | string
+    accessTokenSealed?: StringWithAggregatesFilter<"FreeAgentConnection"> | string
+    refreshTokenSealed?: StringWithAggregatesFilter<"FreeAgentConnection"> | string
+    expiresAt?: DateTimeWithAggregatesFilter<"FreeAgentConnection"> | Date | string
+    refreshTokenExpiresAt?: DateTimeNullableWithAggregatesFilter<"FreeAgentConnection"> | Date | string | null
+    connectedById?: StringWithAggregatesFilter<"FreeAgentConnection"> | string
+    connectedEmail?: StringNullableWithAggregatesFilter<"FreeAgentConnection"> | string | null
+    connectedName?: StringNullableWithAggregatesFilter<"FreeAgentConnection"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"FreeAgentConnection"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"FreeAgentConnection"> | Date | string
+  }
+
+  export type FreeAgentInvoiceLinkWhereInput = {
+    AND?: FreeAgentInvoiceLinkWhereInput | FreeAgentInvoiceLinkWhereInput[]
+    OR?: FreeAgentInvoiceLinkWhereInput[]
+    NOT?: FreeAgentInvoiceLinkWhereInput | FreeAgentInvoiceLinkWhereInput[]
+    invoiceId?: StringFilter<"FreeAgentInvoiceLink"> | string
+    url?: StringFilter<"FreeAgentInvoiceLink"> | string
+    reference?: StringFilter<"FreeAgentInvoiceLink"> | string
+    status?: StringNullableFilter<"FreeAgentInvoiceLink"> | string | null
+    syncedById?: StringFilter<"FreeAgentInvoiceLink"> | string
+    syncedAt?: DateTimeFilter<"FreeAgentInvoiceLink"> | Date | string
+    Invoice?: XOR<CustomerInvoiceScalarRelationFilter, CustomerInvoiceWhereInput>
+  }
+
+  export type FreeAgentInvoiceLinkOrderByWithRelationInput = {
+    invoiceId?: SortOrder
+    url?: SortOrder
+    reference?: SortOrder
+    status?: SortOrderInput | SortOrder
+    syncedById?: SortOrder
+    syncedAt?: SortOrder
+    Invoice?: CustomerInvoiceOrderByWithRelationInput
+  }
+
+  export type FreeAgentInvoiceLinkWhereUniqueInput = Prisma.AtLeast<{
+    invoiceId?: string
+    AND?: FreeAgentInvoiceLinkWhereInput | FreeAgentInvoiceLinkWhereInput[]
+    OR?: FreeAgentInvoiceLinkWhereInput[]
+    NOT?: FreeAgentInvoiceLinkWhereInput | FreeAgentInvoiceLinkWhereInput[]
+    url?: StringFilter<"FreeAgentInvoiceLink"> | string
+    reference?: StringFilter<"FreeAgentInvoiceLink"> | string
+    status?: StringNullableFilter<"FreeAgentInvoiceLink"> | string | null
+    syncedById?: StringFilter<"FreeAgentInvoiceLink"> | string
+    syncedAt?: DateTimeFilter<"FreeAgentInvoiceLink"> | Date | string
+    Invoice?: XOR<CustomerInvoiceScalarRelationFilter, CustomerInvoiceWhereInput>
+  }, "invoiceId">
+
+  export type FreeAgentInvoiceLinkOrderByWithAggregationInput = {
+    invoiceId?: SortOrder
+    url?: SortOrder
+    reference?: SortOrder
+    status?: SortOrderInput | SortOrder
+    syncedById?: SortOrder
+    syncedAt?: SortOrder
+    _count?: FreeAgentInvoiceLinkCountOrderByAggregateInput
+    _max?: FreeAgentInvoiceLinkMaxOrderByAggregateInput
+    _min?: FreeAgentInvoiceLinkMinOrderByAggregateInput
+  }
+
+  export type FreeAgentInvoiceLinkScalarWhereWithAggregatesInput = {
+    AND?: FreeAgentInvoiceLinkScalarWhereWithAggregatesInput | FreeAgentInvoiceLinkScalarWhereWithAggregatesInput[]
+    OR?: FreeAgentInvoiceLinkScalarWhereWithAggregatesInput[]
+    NOT?: FreeAgentInvoiceLinkScalarWhereWithAggregatesInput | FreeAgentInvoiceLinkScalarWhereWithAggregatesInput[]
+    invoiceId?: StringWithAggregatesFilter<"FreeAgentInvoiceLink"> | string
+    url?: StringWithAggregatesFilter<"FreeAgentInvoiceLink"> | string
+    reference?: StringWithAggregatesFilter<"FreeAgentInvoiceLink"> | string
+    status?: StringNullableWithAggregatesFilter<"FreeAgentInvoiceLink"> | string | null
+    syncedById?: StringWithAggregatesFilter<"FreeAgentInvoiceLink"> | string
+    syncedAt?: DateTimeWithAggregatesFilter<"FreeAgentInvoiceLink"> | Date | string
   }
 
   export type audit_log_entriesCreateInput = {
@@ -247440,6 +249999,7 @@ export namespace Prisma {
     pricingNotes?: string | null
     reportingRequirements?: string | null
     evidenceRequirements?: string | null
+    minimumPhotos?: number
     regionalAvailability?: string | null
     active?: boolean
     createdAt?: Date | string
@@ -247467,6 +250027,7 @@ export namespace Prisma {
     pricingNotes?: string | null
     reportingRequirements?: string | null
     evidenceRequirements?: string | null
+    minimumPhotos?: number
     regionalAvailability?: string | null
     active?: boolean
     createdAt?: Date | string
@@ -247494,6 +250055,7 @@ export namespace Prisma {
     pricingNotes?: NullableStringFieldUpdateOperationsInput | string | null
     reportingRequirements?: NullableStringFieldUpdateOperationsInput | string | null
     evidenceRequirements?: NullableStringFieldUpdateOperationsInput | string | null
+    minimumPhotos?: IntFieldUpdateOperationsInput | number
     regionalAvailability?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -247521,6 +250083,7 @@ export namespace Prisma {
     pricingNotes?: NullableStringFieldUpdateOperationsInput | string | null
     reportingRequirements?: NullableStringFieldUpdateOperationsInput | string | null
     evidenceRequirements?: NullableStringFieldUpdateOperationsInput | string | null
+    minimumPhotos?: IntFieldUpdateOperationsInput | number
     regionalAvailability?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -247548,6 +250111,7 @@ export namespace Prisma {
     pricingNotes?: string | null
     reportingRequirements?: string | null
     evidenceRequirements?: string | null
+    minimumPhotos?: number
     regionalAvailability?: string | null
     active?: boolean
     createdAt?: Date | string
@@ -247570,6 +250134,7 @@ export namespace Prisma {
     pricingNotes?: NullableStringFieldUpdateOperationsInput | string | null
     reportingRequirements?: NullableStringFieldUpdateOperationsInput | string | null
     evidenceRequirements?: NullableStringFieldUpdateOperationsInput | string | null
+    minimumPhotos?: IntFieldUpdateOperationsInput | number
     regionalAvailability?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -247592,6 +250157,7 @@ export namespace Prisma {
     pricingNotes?: NullableStringFieldUpdateOperationsInput | string | null
     reportingRequirements?: NullableStringFieldUpdateOperationsInput | string | null
     evidenceRequirements?: NullableStringFieldUpdateOperationsInput | string | null
+    minimumPhotos?: IntFieldUpdateOperationsInput | number
     regionalAvailability?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -248708,6 +251274,7 @@ export namespace Prisma {
     Payment?: CustomerInvoicePaymentCreateNestedManyWithoutInvoiceInput
     Dispute?: CustomerInvoiceDisputeCreateNestedManyWithoutInvoiceInput
     Event?: CustomerInvoiceEventCreateNestedManyWithoutInvoiceInput
+    FreeAgentLink?: FreeAgentInvoiceLinkCreateNestedOneWithoutInvoiceInput
   }
 
   export type CustomerInvoiceUncheckedCreateInput = {
@@ -248743,6 +251310,7 @@ export namespace Prisma {
     Payment?: CustomerInvoicePaymentUncheckedCreateNestedManyWithoutInvoiceInput
     Dispute?: CustomerInvoiceDisputeUncheckedCreateNestedManyWithoutInvoiceInput
     Event?: CustomerInvoiceEventUncheckedCreateNestedManyWithoutInvoiceInput
+    FreeAgentLink?: FreeAgentInvoiceLinkUncheckedCreateNestedOneWithoutInvoiceInput
   }
 
   export type CustomerInvoiceUpdateInput = {
@@ -248777,6 +251345,7 @@ export namespace Prisma {
     Payment?: CustomerInvoicePaymentUpdateManyWithoutInvoiceNestedInput
     Dispute?: CustomerInvoiceDisputeUpdateManyWithoutInvoiceNestedInput
     Event?: CustomerInvoiceEventUpdateManyWithoutInvoiceNestedInput
+    FreeAgentLink?: FreeAgentInvoiceLinkUpdateOneWithoutInvoiceNestedInput
   }
 
   export type CustomerInvoiceUncheckedUpdateInput = {
@@ -248812,6 +251381,7 @@ export namespace Prisma {
     Payment?: CustomerInvoicePaymentUncheckedUpdateManyWithoutInvoiceNestedInput
     Dispute?: CustomerInvoiceDisputeUncheckedUpdateManyWithoutInvoiceNestedInput
     Event?: CustomerInvoiceEventUncheckedUpdateManyWithoutInvoiceNestedInput
+    FreeAgentLink?: FreeAgentInvoiceLinkUncheckedUpdateOneWithoutInvoiceNestedInput
   }
 
   export type CustomerInvoiceCreateManyInput = {
@@ -249225,6 +251795,166 @@ export namespace Prisma {
     actorId?: NullableStringFieldUpdateOperationsInput | string | null
     actorKind?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FreeAgentConnectionCreateInput = {
+    id?: string
+    apiBase: string
+    accessTokenSealed: string
+    refreshTokenSealed: string
+    expiresAt: Date | string
+    refreshTokenExpiresAt?: Date | string | null
+    connectedById: string
+    connectedEmail?: string | null
+    connectedName?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FreeAgentConnectionUncheckedCreateInput = {
+    id?: string
+    apiBase: string
+    accessTokenSealed: string
+    refreshTokenSealed: string
+    expiresAt: Date | string
+    refreshTokenExpiresAt?: Date | string | null
+    connectedById: string
+    connectedEmail?: string | null
+    connectedName?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FreeAgentConnectionUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    apiBase?: StringFieldUpdateOperationsInput | string
+    accessTokenSealed?: StringFieldUpdateOperationsInput | string
+    refreshTokenSealed?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    refreshTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    connectedById?: StringFieldUpdateOperationsInput | string
+    connectedEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    connectedName?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FreeAgentConnectionUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    apiBase?: StringFieldUpdateOperationsInput | string
+    accessTokenSealed?: StringFieldUpdateOperationsInput | string
+    refreshTokenSealed?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    refreshTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    connectedById?: StringFieldUpdateOperationsInput | string
+    connectedEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    connectedName?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FreeAgentConnectionCreateManyInput = {
+    id?: string
+    apiBase: string
+    accessTokenSealed: string
+    refreshTokenSealed: string
+    expiresAt: Date | string
+    refreshTokenExpiresAt?: Date | string | null
+    connectedById: string
+    connectedEmail?: string | null
+    connectedName?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FreeAgentConnectionUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    apiBase?: StringFieldUpdateOperationsInput | string
+    accessTokenSealed?: StringFieldUpdateOperationsInput | string
+    refreshTokenSealed?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    refreshTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    connectedById?: StringFieldUpdateOperationsInput | string
+    connectedEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    connectedName?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FreeAgentConnectionUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    apiBase?: StringFieldUpdateOperationsInput | string
+    accessTokenSealed?: StringFieldUpdateOperationsInput | string
+    refreshTokenSealed?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    refreshTokenExpiresAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    connectedById?: StringFieldUpdateOperationsInput | string
+    connectedEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    connectedName?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FreeAgentInvoiceLinkCreateInput = {
+    url: string
+    reference: string
+    status?: string | null
+    syncedById: string
+    syncedAt?: Date | string
+    Invoice: CustomerInvoiceCreateNestedOneWithoutFreeAgentLinkInput
+  }
+
+  export type FreeAgentInvoiceLinkUncheckedCreateInput = {
+    invoiceId: string
+    url: string
+    reference: string
+    status?: string | null
+    syncedById: string
+    syncedAt?: Date | string
+  }
+
+  export type FreeAgentInvoiceLinkUpdateInput = {
+    url?: StringFieldUpdateOperationsInput | string
+    reference?: StringFieldUpdateOperationsInput | string
+    status?: NullableStringFieldUpdateOperationsInput | string | null
+    syncedById?: StringFieldUpdateOperationsInput | string
+    syncedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Invoice?: CustomerInvoiceUpdateOneRequiredWithoutFreeAgentLinkNestedInput
+  }
+
+  export type FreeAgentInvoiceLinkUncheckedUpdateInput = {
+    invoiceId?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    reference?: StringFieldUpdateOperationsInput | string
+    status?: NullableStringFieldUpdateOperationsInput | string | null
+    syncedById?: StringFieldUpdateOperationsInput | string
+    syncedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FreeAgentInvoiceLinkCreateManyInput = {
+    invoiceId: string
+    url: string
+    reference: string
+    status?: string | null
+    syncedById: string
+    syncedAt?: Date | string
+  }
+
+  export type FreeAgentInvoiceLinkUpdateManyMutationInput = {
+    url?: StringFieldUpdateOperationsInput | string
+    reference?: StringFieldUpdateOperationsInput | string
+    status?: NullableStringFieldUpdateOperationsInput | string | null
+    syncedById?: StringFieldUpdateOperationsInput | string
+    syncedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FreeAgentInvoiceLinkUncheckedUpdateManyInput = {
+    invoiceId?: StringFieldUpdateOperationsInput | string
+    url?: StringFieldUpdateOperationsInput | string
+    reference?: StringFieldUpdateOperationsInput | string
+    status?: NullableStringFieldUpdateOperationsInput | string | null
+    syncedById?: StringFieldUpdateOperationsInput | string
+    syncedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type UuidNullableFilter<$PrismaModel = never> = {
@@ -258292,6 +261022,7 @@ export namespace Prisma {
     pricingNotes?: SortOrder
     reportingRequirements?: SortOrder
     evidenceRequirements?: SortOrder
+    minimumPhotos?: SortOrder
     regionalAvailability?: SortOrder
     active?: SortOrder
     createdAt?: SortOrder
@@ -258301,6 +261032,7 @@ export namespace Prisma {
   export type ServiceCatalogueItemAvgOrderByAggregateInput = {
     minExperienceYears?: SortOrder
     standardDurationMinutes?: SortOrder
+    minimumPhotos?: SortOrder
   }
 
   export type ServiceCatalogueItemMaxOrderByAggregateInput = {
@@ -258319,6 +261051,7 @@ export namespace Prisma {
     pricingNotes?: SortOrder
     reportingRequirements?: SortOrder
     evidenceRequirements?: SortOrder
+    minimumPhotos?: SortOrder
     regionalAvailability?: SortOrder
     active?: SortOrder
     createdAt?: SortOrder
@@ -258341,6 +261074,7 @@ export namespace Prisma {
     pricingNotes?: SortOrder
     reportingRequirements?: SortOrder
     evidenceRequirements?: SortOrder
+    minimumPhotos?: SortOrder
     regionalAvailability?: SortOrder
     active?: SortOrder
     createdAt?: SortOrder
@@ -258350,6 +261084,7 @@ export namespace Prisma {
   export type ServiceCatalogueItemSumOrderByAggregateInput = {
     minExperienceYears?: SortOrder
     standardDurationMinutes?: SortOrder
+    minimumPhotos?: SortOrder
   }
 
   export type ServiceCatalogueItemScalarRelationFilter = {
@@ -258992,6 +261727,11 @@ export namespace Prisma {
     none?: CustomerInvoiceEventWhereInput
   }
 
+  export type FreeAgentInvoiceLinkNullableScalarRelationFilter = {
+    is?: FreeAgentInvoiceLinkWhereInput | null
+    isNot?: FreeAgentInvoiceLinkWhereInput | null
+  }
+
   export type CustomerInvoiceLineOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -259285,6 +262025,75 @@ export namespace Prisma {
     actorId?: SortOrder
     actorKind?: SortOrder
     createdAt?: SortOrder
+  }
+
+  export type FreeAgentConnectionCountOrderByAggregateInput = {
+    id?: SortOrder
+    apiBase?: SortOrder
+    accessTokenSealed?: SortOrder
+    refreshTokenSealed?: SortOrder
+    expiresAt?: SortOrder
+    refreshTokenExpiresAt?: SortOrder
+    connectedById?: SortOrder
+    connectedEmail?: SortOrder
+    connectedName?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FreeAgentConnectionMaxOrderByAggregateInput = {
+    id?: SortOrder
+    apiBase?: SortOrder
+    accessTokenSealed?: SortOrder
+    refreshTokenSealed?: SortOrder
+    expiresAt?: SortOrder
+    refreshTokenExpiresAt?: SortOrder
+    connectedById?: SortOrder
+    connectedEmail?: SortOrder
+    connectedName?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FreeAgentConnectionMinOrderByAggregateInput = {
+    id?: SortOrder
+    apiBase?: SortOrder
+    accessTokenSealed?: SortOrder
+    refreshTokenSealed?: SortOrder
+    expiresAt?: SortOrder
+    refreshTokenExpiresAt?: SortOrder
+    connectedById?: SortOrder
+    connectedEmail?: SortOrder
+    connectedName?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FreeAgentInvoiceLinkCountOrderByAggregateInput = {
+    invoiceId?: SortOrder
+    url?: SortOrder
+    reference?: SortOrder
+    status?: SortOrder
+    syncedById?: SortOrder
+    syncedAt?: SortOrder
+  }
+
+  export type FreeAgentInvoiceLinkMaxOrderByAggregateInput = {
+    invoiceId?: SortOrder
+    url?: SortOrder
+    reference?: SortOrder
+    status?: SortOrder
+    syncedById?: SortOrder
+    syncedAt?: SortOrder
+  }
+
+  export type FreeAgentInvoiceLinkMinOrderByAggregateInput = {
+    invoiceId?: SortOrder
+    url?: SortOrder
+    reference?: SortOrder
+    status?: SortOrder
+    syncedById?: SortOrder
+    syncedAt?: SortOrder
   }
 
   export type NullableStringFieldUpdateOperationsInput = {
@@ -268666,6 +271475,12 @@ export namespace Prisma {
     connect?: CustomerInvoiceEventWhereUniqueInput | CustomerInvoiceEventWhereUniqueInput[]
   }
 
+  export type FreeAgentInvoiceLinkCreateNestedOneWithoutInvoiceInput = {
+    create?: XOR<FreeAgentInvoiceLinkCreateWithoutInvoiceInput, FreeAgentInvoiceLinkUncheckedCreateWithoutInvoiceInput>
+    connectOrCreate?: FreeAgentInvoiceLinkCreateOrConnectWithoutInvoiceInput
+    connect?: FreeAgentInvoiceLinkWhereUniqueInput
+  }
+
   export type CustomerInvoiceLineUncheckedCreateNestedManyWithoutInvoiceInput = {
     create?: XOR<CustomerInvoiceLineCreateWithoutInvoiceInput, CustomerInvoiceLineUncheckedCreateWithoutInvoiceInput> | CustomerInvoiceLineCreateWithoutInvoiceInput[] | CustomerInvoiceLineUncheckedCreateWithoutInvoiceInput[]
     connectOrCreate?: CustomerInvoiceLineCreateOrConnectWithoutInvoiceInput | CustomerInvoiceLineCreateOrConnectWithoutInvoiceInput[]
@@ -268692,6 +271507,12 @@ export namespace Prisma {
     connectOrCreate?: CustomerInvoiceEventCreateOrConnectWithoutInvoiceInput | CustomerInvoiceEventCreateOrConnectWithoutInvoiceInput[]
     createMany?: CustomerInvoiceEventCreateManyInvoiceInputEnvelope
     connect?: CustomerInvoiceEventWhereUniqueInput | CustomerInvoiceEventWhereUniqueInput[]
+  }
+
+  export type FreeAgentInvoiceLinkUncheckedCreateNestedOneWithoutInvoiceInput = {
+    create?: XOR<FreeAgentInvoiceLinkCreateWithoutInvoiceInput, FreeAgentInvoiceLinkUncheckedCreateWithoutInvoiceInput>
+    connectOrCreate?: FreeAgentInvoiceLinkCreateOrConnectWithoutInvoiceInput
+    connect?: FreeAgentInvoiceLinkWhereUniqueInput
   }
 
   export type PartnerOrganisationUpdateOneWithoutCustomerInvoiceNestedInput = {
@@ -268790,6 +271611,16 @@ export namespace Prisma {
     deleteMany?: CustomerInvoiceEventScalarWhereInput | CustomerInvoiceEventScalarWhereInput[]
   }
 
+  export type FreeAgentInvoiceLinkUpdateOneWithoutInvoiceNestedInput = {
+    create?: XOR<FreeAgentInvoiceLinkCreateWithoutInvoiceInput, FreeAgentInvoiceLinkUncheckedCreateWithoutInvoiceInput>
+    connectOrCreate?: FreeAgentInvoiceLinkCreateOrConnectWithoutInvoiceInput
+    upsert?: FreeAgentInvoiceLinkUpsertWithoutInvoiceInput
+    disconnect?: FreeAgentInvoiceLinkWhereInput | boolean
+    delete?: FreeAgentInvoiceLinkWhereInput | boolean
+    connect?: FreeAgentInvoiceLinkWhereUniqueInput
+    update?: XOR<XOR<FreeAgentInvoiceLinkUpdateToOneWithWhereWithoutInvoiceInput, FreeAgentInvoiceLinkUpdateWithoutInvoiceInput>, FreeAgentInvoiceLinkUncheckedUpdateWithoutInvoiceInput>
+  }
+
   export type CustomerInvoiceLineUncheckedUpdateManyWithoutInvoiceNestedInput = {
     create?: XOR<CustomerInvoiceLineCreateWithoutInvoiceInput, CustomerInvoiceLineUncheckedCreateWithoutInvoiceInput> | CustomerInvoiceLineCreateWithoutInvoiceInput[] | CustomerInvoiceLineUncheckedCreateWithoutInvoiceInput[]
     connectOrCreate?: CustomerInvoiceLineCreateOrConnectWithoutInvoiceInput | CustomerInvoiceLineCreateOrConnectWithoutInvoiceInput[]
@@ -268846,6 +271677,16 @@ export namespace Prisma {
     deleteMany?: CustomerInvoiceEventScalarWhereInput | CustomerInvoiceEventScalarWhereInput[]
   }
 
+  export type FreeAgentInvoiceLinkUncheckedUpdateOneWithoutInvoiceNestedInput = {
+    create?: XOR<FreeAgentInvoiceLinkCreateWithoutInvoiceInput, FreeAgentInvoiceLinkUncheckedCreateWithoutInvoiceInput>
+    connectOrCreate?: FreeAgentInvoiceLinkCreateOrConnectWithoutInvoiceInput
+    upsert?: FreeAgentInvoiceLinkUpsertWithoutInvoiceInput
+    disconnect?: FreeAgentInvoiceLinkWhereInput | boolean
+    delete?: FreeAgentInvoiceLinkWhereInput | boolean
+    connect?: FreeAgentInvoiceLinkWhereUniqueInput
+    update?: XOR<XOR<FreeAgentInvoiceLinkUpdateToOneWithWhereWithoutInvoiceInput, FreeAgentInvoiceLinkUpdateWithoutInvoiceInput>, FreeAgentInvoiceLinkUncheckedUpdateWithoutInvoiceInput>
+  }
+
   export type CustomerInvoiceCreateNestedOneWithoutLineInput = {
     create?: XOR<CustomerInvoiceCreateWithoutLineInput, CustomerInvoiceUncheckedCreateWithoutLineInput>
     connectOrCreate?: CustomerInvoiceCreateOrConnectWithoutLineInput
@@ -268900,6 +271741,20 @@ export namespace Prisma {
     upsert?: CustomerInvoiceUpsertWithoutEventInput
     connect?: CustomerInvoiceWhereUniqueInput
     update?: XOR<XOR<CustomerInvoiceUpdateToOneWithWhereWithoutEventInput, CustomerInvoiceUpdateWithoutEventInput>, CustomerInvoiceUncheckedUpdateWithoutEventInput>
+  }
+
+  export type CustomerInvoiceCreateNestedOneWithoutFreeAgentLinkInput = {
+    create?: XOR<CustomerInvoiceCreateWithoutFreeAgentLinkInput, CustomerInvoiceUncheckedCreateWithoutFreeAgentLinkInput>
+    connectOrCreate?: CustomerInvoiceCreateOrConnectWithoutFreeAgentLinkInput
+    connect?: CustomerInvoiceWhereUniqueInput
+  }
+
+  export type CustomerInvoiceUpdateOneRequiredWithoutFreeAgentLinkNestedInput = {
+    create?: XOR<CustomerInvoiceCreateWithoutFreeAgentLinkInput, CustomerInvoiceUncheckedCreateWithoutFreeAgentLinkInput>
+    connectOrCreate?: CustomerInvoiceCreateOrConnectWithoutFreeAgentLinkInput
+    upsert?: CustomerInvoiceUpsertWithoutFreeAgentLinkInput
+    connect?: CustomerInvoiceWhereUniqueInput
+    update?: XOR<XOR<CustomerInvoiceUpdateToOneWithWhereWithoutFreeAgentLinkInput, CustomerInvoiceUpdateWithoutFreeAgentLinkInput>, CustomerInvoiceUncheckedUpdateWithoutFreeAgentLinkInput>
   }
 
   export type NestedUuidNullableFilter<$PrismaModel = never> = {
@@ -291864,6 +294719,7 @@ export namespace Prisma {
     Payment?: CustomerInvoicePaymentCreateNestedManyWithoutInvoiceInput
     Dispute?: CustomerInvoiceDisputeCreateNestedManyWithoutInvoiceInput
     Event?: CustomerInvoiceEventCreateNestedManyWithoutInvoiceInput
+    FreeAgentLink?: FreeAgentInvoiceLinkCreateNestedOneWithoutInvoiceInput
   }
 
   export type CustomerInvoiceUncheckedCreateWithoutJobInput = {
@@ -291898,6 +294754,7 @@ export namespace Prisma {
     Payment?: CustomerInvoicePaymentUncheckedCreateNestedManyWithoutInvoiceInput
     Dispute?: CustomerInvoiceDisputeUncheckedCreateNestedManyWithoutInvoiceInput
     Event?: CustomerInvoiceEventUncheckedCreateNestedManyWithoutInvoiceInput
+    FreeAgentLink?: FreeAgentInvoiceLinkUncheckedCreateNestedOneWithoutInvoiceInput
   }
 
   export type CustomerInvoiceCreateOrConnectWithoutJobInput = {
@@ -297045,6 +299902,7 @@ export namespace Prisma {
     Payment?: CustomerInvoicePaymentCreateNestedManyWithoutInvoiceInput
     Dispute?: CustomerInvoiceDisputeCreateNestedManyWithoutInvoiceInput
     Event?: CustomerInvoiceEventCreateNestedManyWithoutInvoiceInput
+    FreeAgentLink?: FreeAgentInvoiceLinkCreateNestedOneWithoutInvoiceInput
   }
 
   export type CustomerInvoiceUncheckedCreateWithoutOrganisationInput = {
@@ -297079,6 +299937,7 @@ export namespace Prisma {
     Payment?: CustomerInvoicePaymentUncheckedCreateNestedManyWithoutInvoiceInput
     Dispute?: CustomerInvoiceDisputeUncheckedCreateNestedManyWithoutInvoiceInput
     Event?: CustomerInvoiceEventUncheckedCreateNestedManyWithoutInvoiceInput
+    FreeAgentLink?: FreeAgentInvoiceLinkUncheckedCreateNestedOneWithoutInvoiceInput
   }
 
   export type CustomerInvoiceCreateOrConnectWithoutOrganisationInput = {
@@ -297971,6 +300830,7 @@ export namespace Prisma {
     pricingNotes?: string | null
     reportingRequirements?: string | null
     evidenceRequirements?: string | null
+    minimumPhotos?: number
     regionalAvailability?: string | null
     active?: boolean
     createdAt?: Date | string
@@ -297997,6 +300857,7 @@ export namespace Prisma {
     pricingNotes?: string | null
     reportingRequirements?: string | null
     evidenceRequirements?: string | null
+    minimumPhotos?: number
     regionalAvailability?: string | null
     active?: boolean
     createdAt?: Date | string
@@ -298243,6 +301104,7 @@ export namespace Prisma {
     Payment?: CustomerInvoicePaymentCreateNestedManyWithoutInvoiceInput
     Dispute?: CustomerInvoiceDisputeCreateNestedManyWithoutInvoiceInput
     Event?: CustomerInvoiceEventCreateNestedManyWithoutInvoiceInput
+    FreeAgentLink?: FreeAgentInvoiceLinkCreateNestedOneWithoutInvoiceInput
   }
 
   export type CustomerInvoiceUncheckedCreateWithoutWorkOrderInput = {
@@ -298277,6 +301139,7 @@ export namespace Prisma {
     Payment?: CustomerInvoicePaymentUncheckedCreateNestedManyWithoutInvoiceInput
     Dispute?: CustomerInvoiceDisputeUncheckedCreateNestedManyWithoutInvoiceInput
     Event?: CustomerInvoiceEventUncheckedCreateNestedManyWithoutInvoiceInput
+    FreeAgentLink?: FreeAgentInvoiceLinkUncheckedCreateNestedOneWithoutInvoiceInput
   }
 
   export type CustomerInvoiceCreateOrConnectWithoutWorkOrderInput = {
@@ -298422,6 +301285,7 @@ export namespace Prisma {
     pricingNotes?: NullableStringFieldUpdateOperationsInput | string | null
     reportingRequirements?: NullableStringFieldUpdateOperationsInput | string | null
     evidenceRequirements?: NullableStringFieldUpdateOperationsInput | string | null
+    minimumPhotos?: IntFieldUpdateOperationsInput | number
     regionalAvailability?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -298448,6 +301312,7 @@ export namespace Prisma {
     pricingNotes?: NullableStringFieldUpdateOperationsInput | string | null
     reportingRequirements?: NullableStringFieldUpdateOperationsInput | string | null
     evidenceRequirements?: NullableStringFieldUpdateOperationsInput | string | null
+    minimumPhotos?: IntFieldUpdateOperationsInput | number
     regionalAvailability?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -298911,6 +301776,7 @@ export namespace Prisma {
     Payment?: CustomerInvoicePaymentCreateNestedManyWithoutInvoiceInput
     Dispute?: CustomerInvoiceDisputeCreateNestedManyWithoutInvoiceInput
     Event?: CustomerInvoiceEventCreateNestedManyWithoutInvoiceInput
+    FreeAgentLink?: FreeAgentInvoiceLinkCreateNestedOneWithoutInvoiceInput
   }
 
   export type CustomerInvoiceUncheckedCreateWithoutQuotationInput = {
@@ -298945,6 +301811,7 @@ export namespace Prisma {
     Payment?: CustomerInvoicePaymentUncheckedCreateNestedManyWithoutInvoiceInput
     Dispute?: CustomerInvoiceDisputeUncheckedCreateNestedManyWithoutInvoiceInput
     Event?: CustomerInvoiceEventUncheckedCreateNestedManyWithoutInvoiceInput
+    FreeAgentLink?: FreeAgentInvoiceLinkUncheckedCreateNestedOneWithoutInvoiceInput
   }
 
   export type CustomerInvoiceCreateOrConnectWithoutQuotationInput = {
@@ -299801,6 +302668,7 @@ export namespace Prisma {
     pricingNotes?: string | null
     reportingRequirements?: string | null
     evidenceRequirements?: string | null
+    minimumPhotos?: number
     regionalAvailability?: string | null
     active?: boolean
     createdAt?: Date | string
@@ -299827,6 +302695,7 @@ export namespace Prisma {
     pricingNotes?: string | null
     reportingRequirements?: string | null
     evidenceRequirements?: string | null
+    minimumPhotos?: number
     regionalAvailability?: string | null
     active?: boolean
     createdAt?: Date | string
@@ -299896,6 +302765,7 @@ export namespace Prisma {
     pricingNotes?: NullableStringFieldUpdateOperationsInput | string | null
     reportingRequirements?: NullableStringFieldUpdateOperationsInput | string | null
     evidenceRequirements?: NullableStringFieldUpdateOperationsInput | string | null
+    minimumPhotos?: IntFieldUpdateOperationsInput | number
     regionalAvailability?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -299922,6 +302792,7 @@ export namespace Prisma {
     pricingNotes?: NullableStringFieldUpdateOperationsInput | string | null
     reportingRequirements?: NullableStringFieldUpdateOperationsInput | string | null
     evidenceRequirements?: NullableStringFieldUpdateOperationsInput | string | null
+    minimumPhotos?: IntFieldUpdateOperationsInput | number
     regionalAvailability?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -300149,6 +303020,7 @@ export namespace Prisma {
     pricingNotes?: string | null
     reportingRequirements?: string | null
     evidenceRequirements?: string | null
+    minimumPhotos?: number
     regionalAvailability?: string | null
     active?: boolean
     createdAt?: Date | string
@@ -300175,6 +303047,7 @@ export namespace Prisma {
     pricingNotes?: string | null
     reportingRequirements?: string | null
     evidenceRequirements?: string | null
+    minimumPhotos?: number
     regionalAvailability?: string | null
     active?: boolean
     createdAt?: Date | string
@@ -300427,6 +303300,7 @@ export namespace Prisma {
     pricingNotes?: NullableStringFieldUpdateOperationsInput | string | null
     reportingRequirements?: NullableStringFieldUpdateOperationsInput | string | null
     evidenceRequirements?: NullableStringFieldUpdateOperationsInput | string | null
+    minimumPhotos?: IntFieldUpdateOperationsInput | number
     regionalAvailability?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -300453,6 +303327,7 @@ export namespace Prisma {
     pricingNotes?: NullableStringFieldUpdateOperationsInput | string | null
     reportingRequirements?: NullableStringFieldUpdateOperationsInput | string | null
     evidenceRequirements?: NullableStringFieldUpdateOperationsInput | string | null
+    minimumPhotos?: IntFieldUpdateOperationsInput | number
     regionalAvailability?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -300814,6 +303689,7 @@ export namespace Prisma {
     pricingNotes?: string | null
     reportingRequirements?: string | null
     evidenceRequirements?: string | null
+    minimumPhotos?: number
     regionalAvailability?: string | null
     active?: boolean
     createdAt?: Date | string
@@ -300840,6 +303716,7 @@ export namespace Prisma {
     pricingNotes?: string | null
     reportingRequirements?: string | null
     evidenceRequirements?: string | null
+    minimumPhotos?: number
     regionalAvailability?: string | null
     active?: boolean
     createdAt?: Date | string
@@ -301163,6 +304040,7 @@ export namespace Prisma {
     pricingNotes?: NullableStringFieldUpdateOperationsInput | string | null
     reportingRequirements?: NullableStringFieldUpdateOperationsInput | string | null
     evidenceRequirements?: NullableStringFieldUpdateOperationsInput | string | null
+    minimumPhotos?: IntFieldUpdateOperationsInput | number
     regionalAvailability?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -301189,6 +304067,7 @@ export namespace Prisma {
     pricingNotes?: NullableStringFieldUpdateOperationsInput | string | null
     reportingRequirements?: NullableStringFieldUpdateOperationsInput | string | null
     evidenceRequirements?: NullableStringFieldUpdateOperationsInput | string | null
+    minimumPhotos?: IntFieldUpdateOperationsInput | number
     regionalAvailability?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -301583,6 +304462,7 @@ export namespace Prisma {
     pricingNotes?: string | null
     reportingRequirements?: string | null
     evidenceRequirements?: string | null
+    minimumPhotos?: number
     regionalAvailability?: string | null
     active?: boolean
     createdAt?: Date | string
@@ -301609,6 +304489,7 @@ export namespace Prisma {
     pricingNotes?: string | null
     reportingRequirements?: string | null
     evidenceRequirements?: string | null
+    minimumPhotos?: number
     regionalAvailability?: string | null
     active?: boolean
     createdAt?: Date | string
@@ -301651,6 +304532,7 @@ export namespace Prisma {
     pricingNotes?: NullableStringFieldUpdateOperationsInput | string | null
     reportingRequirements?: NullableStringFieldUpdateOperationsInput | string | null
     evidenceRequirements?: NullableStringFieldUpdateOperationsInput | string | null
+    minimumPhotos?: IntFieldUpdateOperationsInput | number
     regionalAvailability?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -301677,6 +304559,7 @@ export namespace Prisma {
     pricingNotes?: NullableStringFieldUpdateOperationsInput | string | null
     reportingRequirements?: NullableStringFieldUpdateOperationsInput | string | null
     evidenceRequirements?: NullableStringFieldUpdateOperationsInput | string | null
+    minimumPhotos?: IntFieldUpdateOperationsInput | number
     regionalAvailability?: NullableStringFieldUpdateOperationsInput | string | null
     active?: BoolFieldUpdateOperationsInput | boolean
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
@@ -302344,6 +305227,27 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type FreeAgentInvoiceLinkCreateWithoutInvoiceInput = {
+    url: string
+    reference: string
+    status?: string | null
+    syncedById: string
+    syncedAt?: Date | string
+  }
+
+  export type FreeAgentInvoiceLinkUncheckedCreateWithoutInvoiceInput = {
+    url: string
+    reference: string
+    status?: string | null
+    syncedById: string
+    syncedAt?: Date | string
+  }
+
+  export type FreeAgentInvoiceLinkCreateOrConnectWithoutInvoiceInput = {
+    where: FreeAgentInvoiceLinkWhereUniqueInput
+    create: XOR<FreeAgentInvoiceLinkCreateWithoutInvoiceInput, FreeAgentInvoiceLinkUncheckedCreateWithoutInvoiceInput>
+  }
+
   export type PartnerOrganisationUpsertWithoutCustomerInvoiceInput = {
     update: XOR<PartnerOrganisationUpdateWithoutCustomerInvoiceInput, PartnerOrganisationUncheckedUpdateWithoutCustomerInvoiceInput>
     create: XOR<PartnerOrganisationCreateWithoutCustomerInvoiceInput, PartnerOrganisationUncheckedCreateWithoutCustomerInvoiceInput>
@@ -302745,6 +305649,33 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"CustomerInvoiceEvent"> | Date | string
   }
 
+  export type FreeAgentInvoiceLinkUpsertWithoutInvoiceInput = {
+    update: XOR<FreeAgentInvoiceLinkUpdateWithoutInvoiceInput, FreeAgentInvoiceLinkUncheckedUpdateWithoutInvoiceInput>
+    create: XOR<FreeAgentInvoiceLinkCreateWithoutInvoiceInput, FreeAgentInvoiceLinkUncheckedCreateWithoutInvoiceInput>
+    where?: FreeAgentInvoiceLinkWhereInput
+  }
+
+  export type FreeAgentInvoiceLinkUpdateToOneWithWhereWithoutInvoiceInput = {
+    where?: FreeAgentInvoiceLinkWhereInput
+    data: XOR<FreeAgentInvoiceLinkUpdateWithoutInvoiceInput, FreeAgentInvoiceLinkUncheckedUpdateWithoutInvoiceInput>
+  }
+
+  export type FreeAgentInvoiceLinkUpdateWithoutInvoiceInput = {
+    url?: StringFieldUpdateOperationsInput | string
+    reference?: StringFieldUpdateOperationsInput | string
+    status?: NullableStringFieldUpdateOperationsInput | string | null
+    syncedById?: StringFieldUpdateOperationsInput | string
+    syncedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FreeAgentInvoiceLinkUncheckedUpdateWithoutInvoiceInput = {
+    url?: StringFieldUpdateOperationsInput | string
+    reference?: StringFieldUpdateOperationsInput | string
+    status?: NullableStringFieldUpdateOperationsInput | string | null
+    syncedById?: StringFieldUpdateOperationsInput | string
+    syncedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type CustomerInvoiceCreateWithoutLineInput = {
     id: string
     number?: number
@@ -302777,6 +305708,7 @@ export namespace Prisma {
     Payment?: CustomerInvoicePaymentCreateNestedManyWithoutInvoiceInput
     Dispute?: CustomerInvoiceDisputeCreateNestedManyWithoutInvoiceInput
     Event?: CustomerInvoiceEventCreateNestedManyWithoutInvoiceInput
+    FreeAgentLink?: FreeAgentInvoiceLinkCreateNestedOneWithoutInvoiceInput
   }
 
   export type CustomerInvoiceUncheckedCreateWithoutLineInput = {
@@ -302811,6 +305743,7 @@ export namespace Prisma {
     Payment?: CustomerInvoicePaymentUncheckedCreateNestedManyWithoutInvoiceInput
     Dispute?: CustomerInvoiceDisputeUncheckedCreateNestedManyWithoutInvoiceInput
     Event?: CustomerInvoiceEventUncheckedCreateNestedManyWithoutInvoiceInput
+    FreeAgentLink?: FreeAgentInvoiceLinkUncheckedCreateNestedOneWithoutInvoiceInput
   }
 
   export type CustomerInvoiceCreateOrConnectWithoutLineInput = {
@@ -302860,6 +305793,7 @@ export namespace Prisma {
     Payment?: CustomerInvoicePaymentUpdateManyWithoutInvoiceNestedInput
     Dispute?: CustomerInvoiceDisputeUpdateManyWithoutInvoiceNestedInput
     Event?: CustomerInvoiceEventUpdateManyWithoutInvoiceNestedInput
+    FreeAgentLink?: FreeAgentInvoiceLinkUpdateOneWithoutInvoiceNestedInput
   }
 
   export type CustomerInvoiceUncheckedUpdateWithoutLineInput = {
@@ -302894,6 +305828,7 @@ export namespace Prisma {
     Payment?: CustomerInvoicePaymentUncheckedUpdateManyWithoutInvoiceNestedInput
     Dispute?: CustomerInvoiceDisputeUncheckedUpdateManyWithoutInvoiceNestedInput
     Event?: CustomerInvoiceEventUncheckedUpdateManyWithoutInvoiceNestedInput
+    FreeAgentLink?: FreeAgentInvoiceLinkUncheckedUpdateOneWithoutInvoiceNestedInput
   }
 
   export type CustomerInvoiceCreateWithoutPaymentInput = {
@@ -302928,6 +305863,7 @@ export namespace Prisma {
     Line?: CustomerInvoiceLineCreateNestedManyWithoutInvoiceInput
     Dispute?: CustomerInvoiceDisputeCreateNestedManyWithoutInvoiceInput
     Event?: CustomerInvoiceEventCreateNestedManyWithoutInvoiceInput
+    FreeAgentLink?: FreeAgentInvoiceLinkCreateNestedOneWithoutInvoiceInput
   }
 
   export type CustomerInvoiceUncheckedCreateWithoutPaymentInput = {
@@ -302962,6 +305898,7 @@ export namespace Prisma {
     Line?: CustomerInvoiceLineUncheckedCreateNestedManyWithoutInvoiceInput
     Dispute?: CustomerInvoiceDisputeUncheckedCreateNestedManyWithoutInvoiceInput
     Event?: CustomerInvoiceEventUncheckedCreateNestedManyWithoutInvoiceInput
+    FreeAgentLink?: FreeAgentInvoiceLinkUncheckedCreateNestedOneWithoutInvoiceInput
   }
 
   export type CustomerInvoiceCreateOrConnectWithoutPaymentInput = {
@@ -303011,6 +305948,7 @@ export namespace Prisma {
     Line?: CustomerInvoiceLineUpdateManyWithoutInvoiceNestedInput
     Dispute?: CustomerInvoiceDisputeUpdateManyWithoutInvoiceNestedInput
     Event?: CustomerInvoiceEventUpdateManyWithoutInvoiceNestedInput
+    FreeAgentLink?: FreeAgentInvoiceLinkUpdateOneWithoutInvoiceNestedInput
   }
 
   export type CustomerInvoiceUncheckedUpdateWithoutPaymentInput = {
@@ -303045,6 +305983,7 @@ export namespace Prisma {
     Line?: CustomerInvoiceLineUncheckedUpdateManyWithoutInvoiceNestedInput
     Dispute?: CustomerInvoiceDisputeUncheckedUpdateManyWithoutInvoiceNestedInput
     Event?: CustomerInvoiceEventUncheckedUpdateManyWithoutInvoiceNestedInput
+    FreeAgentLink?: FreeAgentInvoiceLinkUncheckedUpdateOneWithoutInvoiceNestedInput
   }
 
   export type CustomerInvoiceCreateWithoutDisputeInput = {
@@ -303079,6 +306018,7 @@ export namespace Prisma {
     Line?: CustomerInvoiceLineCreateNestedManyWithoutInvoiceInput
     Payment?: CustomerInvoicePaymentCreateNestedManyWithoutInvoiceInput
     Event?: CustomerInvoiceEventCreateNestedManyWithoutInvoiceInput
+    FreeAgentLink?: FreeAgentInvoiceLinkCreateNestedOneWithoutInvoiceInput
   }
 
   export type CustomerInvoiceUncheckedCreateWithoutDisputeInput = {
@@ -303113,6 +306053,7 @@ export namespace Prisma {
     Line?: CustomerInvoiceLineUncheckedCreateNestedManyWithoutInvoiceInput
     Payment?: CustomerInvoicePaymentUncheckedCreateNestedManyWithoutInvoiceInput
     Event?: CustomerInvoiceEventUncheckedCreateNestedManyWithoutInvoiceInput
+    FreeAgentLink?: FreeAgentInvoiceLinkUncheckedCreateNestedOneWithoutInvoiceInput
   }
 
   export type CustomerInvoiceCreateOrConnectWithoutDisputeInput = {
@@ -303162,6 +306103,7 @@ export namespace Prisma {
     Line?: CustomerInvoiceLineUpdateManyWithoutInvoiceNestedInput
     Payment?: CustomerInvoicePaymentUpdateManyWithoutInvoiceNestedInput
     Event?: CustomerInvoiceEventUpdateManyWithoutInvoiceNestedInput
+    FreeAgentLink?: FreeAgentInvoiceLinkUpdateOneWithoutInvoiceNestedInput
   }
 
   export type CustomerInvoiceUncheckedUpdateWithoutDisputeInput = {
@@ -303196,6 +306138,7 @@ export namespace Prisma {
     Line?: CustomerInvoiceLineUncheckedUpdateManyWithoutInvoiceNestedInput
     Payment?: CustomerInvoicePaymentUncheckedUpdateManyWithoutInvoiceNestedInput
     Event?: CustomerInvoiceEventUncheckedUpdateManyWithoutInvoiceNestedInput
+    FreeAgentLink?: FreeAgentInvoiceLinkUncheckedUpdateOneWithoutInvoiceNestedInput
   }
 
   export type CustomerInvoiceCreateWithoutEventInput = {
@@ -303230,6 +306173,7 @@ export namespace Prisma {
     Line?: CustomerInvoiceLineCreateNestedManyWithoutInvoiceInput
     Payment?: CustomerInvoicePaymentCreateNestedManyWithoutInvoiceInput
     Dispute?: CustomerInvoiceDisputeCreateNestedManyWithoutInvoiceInput
+    FreeAgentLink?: FreeAgentInvoiceLinkCreateNestedOneWithoutInvoiceInput
   }
 
   export type CustomerInvoiceUncheckedCreateWithoutEventInput = {
@@ -303264,6 +306208,7 @@ export namespace Prisma {
     Line?: CustomerInvoiceLineUncheckedCreateNestedManyWithoutInvoiceInput
     Payment?: CustomerInvoicePaymentUncheckedCreateNestedManyWithoutInvoiceInput
     Dispute?: CustomerInvoiceDisputeUncheckedCreateNestedManyWithoutInvoiceInput
+    FreeAgentLink?: FreeAgentInvoiceLinkUncheckedCreateNestedOneWithoutInvoiceInput
   }
 
   export type CustomerInvoiceCreateOrConnectWithoutEventInput = {
@@ -303313,6 +306258,7 @@ export namespace Prisma {
     Line?: CustomerInvoiceLineUpdateManyWithoutInvoiceNestedInput
     Payment?: CustomerInvoicePaymentUpdateManyWithoutInvoiceNestedInput
     Dispute?: CustomerInvoiceDisputeUpdateManyWithoutInvoiceNestedInput
+    FreeAgentLink?: FreeAgentInvoiceLinkUpdateOneWithoutInvoiceNestedInput
   }
 
   export type CustomerInvoiceUncheckedUpdateWithoutEventInput = {
@@ -303347,6 +306293,162 @@ export namespace Prisma {
     Line?: CustomerInvoiceLineUncheckedUpdateManyWithoutInvoiceNestedInput
     Payment?: CustomerInvoicePaymentUncheckedUpdateManyWithoutInvoiceNestedInput
     Dispute?: CustomerInvoiceDisputeUncheckedUpdateManyWithoutInvoiceNestedInput
+    FreeAgentLink?: FreeAgentInvoiceLinkUncheckedUpdateOneWithoutInvoiceNestedInput
+  }
+
+  export type CustomerInvoiceCreateWithoutFreeAgentLinkInput = {
+    id: string
+    number?: number
+    status?: string
+    currency?: string
+    billToName: string
+    billToAddress: string
+    billToEmail?: string | null
+    purchaseOrderReference?: string | null
+    notes?: string | null
+    paymentTermsDays?: number
+    netPence: number
+    vatRateBp?: number
+    vatPence: number
+    totalPence: number
+    issuerDetails?: string | null
+    paymentDetails?: string | null
+    issuedOn?: Date | string | null
+    dueOn?: Date | string | null
+    voidedAt?: Date | string | null
+    voidReason?: string | null
+    voidedById?: string | null
+    createdById: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Organisation?: PartnerOrganisationCreateNestedOneWithoutCustomerInvoiceInput
+    WorkOrder?: PartnerWorkOrderCreateNestedOneWithoutCustomerInvoiceInput
+    Job?: FieldJobCreateNestedOneWithoutCustomerInvoiceInput
+    Quotation?: WorkOrderQuotationCreateNestedOneWithoutCustomerInvoiceInput
+    Line?: CustomerInvoiceLineCreateNestedManyWithoutInvoiceInput
+    Payment?: CustomerInvoicePaymentCreateNestedManyWithoutInvoiceInput
+    Dispute?: CustomerInvoiceDisputeCreateNestedManyWithoutInvoiceInput
+    Event?: CustomerInvoiceEventCreateNestedManyWithoutInvoiceInput
+  }
+
+  export type CustomerInvoiceUncheckedCreateWithoutFreeAgentLinkInput = {
+    id: string
+    number?: number
+    organisationId?: string | null
+    workOrderId?: string | null
+    jobId?: string | null
+    quotationId?: string | null
+    status?: string
+    currency?: string
+    billToName: string
+    billToAddress: string
+    billToEmail?: string | null
+    purchaseOrderReference?: string | null
+    notes?: string | null
+    paymentTermsDays?: number
+    netPence: number
+    vatRateBp?: number
+    vatPence: number
+    totalPence: number
+    issuerDetails?: string | null
+    paymentDetails?: string | null
+    issuedOn?: Date | string | null
+    dueOn?: Date | string | null
+    voidedAt?: Date | string | null
+    voidReason?: string | null
+    voidedById?: string | null
+    createdById: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Line?: CustomerInvoiceLineUncheckedCreateNestedManyWithoutInvoiceInput
+    Payment?: CustomerInvoicePaymentUncheckedCreateNestedManyWithoutInvoiceInput
+    Dispute?: CustomerInvoiceDisputeUncheckedCreateNestedManyWithoutInvoiceInput
+    Event?: CustomerInvoiceEventUncheckedCreateNestedManyWithoutInvoiceInput
+  }
+
+  export type CustomerInvoiceCreateOrConnectWithoutFreeAgentLinkInput = {
+    where: CustomerInvoiceWhereUniqueInput
+    create: XOR<CustomerInvoiceCreateWithoutFreeAgentLinkInput, CustomerInvoiceUncheckedCreateWithoutFreeAgentLinkInput>
+  }
+
+  export type CustomerInvoiceUpsertWithoutFreeAgentLinkInput = {
+    update: XOR<CustomerInvoiceUpdateWithoutFreeAgentLinkInput, CustomerInvoiceUncheckedUpdateWithoutFreeAgentLinkInput>
+    create: XOR<CustomerInvoiceCreateWithoutFreeAgentLinkInput, CustomerInvoiceUncheckedCreateWithoutFreeAgentLinkInput>
+    where?: CustomerInvoiceWhereInput
+  }
+
+  export type CustomerInvoiceUpdateToOneWithWhereWithoutFreeAgentLinkInput = {
+    where?: CustomerInvoiceWhereInput
+    data: XOR<CustomerInvoiceUpdateWithoutFreeAgentLinkInput, CustomerInvoiceUncheckedUpdateWithoutFreeAgentLinkInput>
+  }
+
+  export type CustomerInvoiceUpdateWithoutFreeAgentLinkInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    currency?: StringFieldUpdateOperationsInput | string
+    billToName?: StringFieldUpdateOperationsInput | string
+    billToAddress?: StringFieldUpdateOperationsInput | string
+    billToEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    purchaseOrderReference?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentTermsDays?: IntFieldUpdateOperationsInput | number
+    netPence?: IntFieldUpdateOperationsInput | number
+    vatRateBp?: IntFieldUpdateOperationsInput | number
+    vatPence?: IntFieldUpdateOperationsInput | number
+    totalPence?: IntFieldUpdateOperationsInput | number
+    issuerDetails?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentDetails?: NullableStringFieldUpdateOperationsInput | string | null
+    issuedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    voidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    voidReason?: NullableStringFieldUpdateOperationsInput | string | null
+    voidedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Organisation?: PartnerOrganisationUpdateOneWithoutCustomerInvoiceNestedInput
+    WorkOrder?: PartnerWorkOrderUpdateOneWithoutCustomerInvoiceNestedInput
+    Job?: FieldJobUpdateOneWithoutCustomerInvoiceNestedInput
+    Quotation?: WorkOrderQuotationUpdateOneWithoutCustomerInvoiceNestedInput
+    Line?: CustomerInvoiceLineUpdateManyWithoutInvoiceNestedInput
+    Payment?: CustomerInvoicePaymentUpdateManyWithoutInvoiceNestedInput
+    Dispute?: CustomerInvoiceDisputeUpdateManyWithoutInvoiceNestedInput
+    Event?: CustomerInvoiceEventUpdateManyWithoutInvoiceNestedInput
+  }
+
+  export type CustomerInvoiceUncheckedUpdateWithoutFreeAgentLinkInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    number?: IntFieldUpdateOperationsInput | number
+    organisationId?: NullableStringFieldUpdateOperationsInput | string | null
+    workOrderId?: NullableStringFieldUpdateOperationsInput | string | null
+    jobId?: NullableStringFieldUpdateOperationsInput | string | null
+    quotationId?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    currency?: StringFieldUpdateOperationsInput | string
+    billToName?: StringFieldUpdateOperationsInput | string
+    billToAddress?: StringFieldUpdateOperationsInput | string
+    billToEmail?: NullableStringFieldUpdateOperationsInput | string | null
+    purchaseOrderReference?: NullableStringFieldUpdateOperationsInput | string | null
+    notes?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentTermsDays?: IntFieldUpdateOperationsInput | number
+    netPence?: IntFieldUpdateOperationsInput | number
+    vatRateBp?: IntFieldUpdateOperationsInput | number
+    vatPence?: IntFieldUpdateOperationsInput | number
+    totalPence?: IntFieldUpdateOperationsInput | number
+    issuerDetails?: NullableStringFieldUpdateOperationsInput | string | null
+    paymentDetails?: NullableStringFieldUpdateOperationsInput | string | null
+    issuedOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    dueOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    voidedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    voidReason?: NullableStringFieldUpdateOperationsInput | string | null
+    voidedById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Line?: CustomerInvoiceLineUncheckedUpdateManyWithoutInvoiceNestedInput
+    Payment?: CustomerInvoicePaymentUncheckedUpdateManyWithoutInvoiceNestedInput
+    Dispute?: CustomerInvoiceDisputeUncheckedUpdateManyWithoutInvoiceNestedInput
+    Event?: CustomerInvoiceEventUncheckedUpdateManyWithoutInvoiceNestedInput
   }
 
   export type saml_relay_statesCreateManyFlow_stateInput = {
@@ -309962,6 +313064,7 @@ export namespace Prisma {
     Payment?: CustomerInvoicePaymentUpdateManyWithoutInvoiceNestedInput
     Dispute?: CustomerInvoiceDisputeUpdateManyWithoutInvoiceNestedInput
     Event?: CustomerInvoiceEventUpdateManyWithoutInvoiceNestedInput
+    FreeAgentLink?: FreeAgentInvoiceLinkUpdateOneWithoutInvoiceNestedInput
   }
 
   export type CustomerInvoiceUncheckedUpdateWithoutJobInput = {
@@ -309996,6 +313099,7 @@ export namespace Prisma {
     Payment?: CustomerInvoicePaymentUncheckedUpdateManyWithoutInvoiceNestedInput
     Dispute?: CustomerInvoiceDisputeUncheckedUpdateManyWithoutInvoiceNestedInput
     Event?: CustomerInvoiceEventUncheckedUpdateManyWithoutInvoiceNestedInput
+    FreeAgentLink?: FreeAgentInvoiceLinkUncheckedUpdateOneWithoutInvoiceNestedInput
   }
 
   export type CustomerInvoiceUncheckedUpdateManyWithoutJobInput = {
@@ -310934,6 +314038,7 @@ export namespace Prisma {
     Payment?: CustomerInvoicePaymentUpdateManyWithoutInvoiceNestedInput
     Dispute?: CustomerInvoiceDisputeUpdateManyWithoutInvoiceNestedInput
     Event?: CustomerInvoiceEventUpdateManyWithoutInvoiceNestedInput
+    FreeAgentLink?: FreeAgentInvoiceLinkUpdateOneWithoutInvoiceNestedInput
   }
 
   export type CustomerInvoiceUncheckedUpdateWithoutOrganisationInput = {
@@ -310968,6 +314073,7 @@ export namespace Prisma {
     Payment?: CustomerInvoicePaymentUncheckedUpdateManyWithoutInvoiceNestedInput
     Dispute?: CustomerInvoiceDisputeUncheckedUpdateManyWithoutInvoiceNestedInput
     Event?: CustomerInvoiceEventUncheckedUpdateManyWithoutInvoiceNestedInput
+    FreeAgentLink?: FreeAgentInvoiceLinkUncheckedUpdateOneWithoutInvoiceNestedInput
   }
 
   export type CustomerInvoiceUncheckedUpdateManyWithoutOrganisationInput = {
@@ -311348,6 +314454,7 @@ export namespace Prisma {
     Payment?: CustomerInvoicePaymentUpdateManyWithoutInvoiceNestedInput
     Dispute?: CustomerInvoiceDisputeUpdateManyWithoutInvoiceNestedInput
     Event?: CustomerInvoiceEventUpdateManyWithoutInvoiceNestedInput
+    FreeAgentLink?: FreeAgentInvoiceLinkUpdateOneWithoutInvoiceNestedInput
   }
 
   export type CustomerInvoiceUncheckedUpdateWithoutWorkOrderInput = {
@@ -311382,6 +314489,7 @@ export namespace Prisma {
     Payment?: CustomerInvoicePaymentUncheckedUpdateManyWithoutInvoiceNestedInput
     Dispute?: CustomerInvoiceDisputeUncheckedUpdateManyWithoutInvoiceNestedInput
     Event?: CustomerInvoiceEventUncheckedUpdateManyWithoutInvoiceNestedInput
+    FreeAgentLink?: FreeAgentInvoiceLinkUncheckedUpdateOneWithoutInvoiceNestedInput
   }
 
   export type CustomerInvoiceUncheckedUpdateManyWithoutWorkOrderInput = {
@@ -311507,6 +314615,7 @@ export namespace Prisma {
     Payment?: CustomerInvoicePaymentUpdateManyWithoutInvoiceNestedInput
     Dispute?: CustomerInvoiceDisputeUpdateManyWithoutInvoiceNestedInput
     Event?: CustomerInvoiceEventUpdateManyWithoutInvoiceNestedInput
+    FreeAgentLink?: FreeAgentInvoiceLinkUpdateOneWithoutInvoiceNestedInput
   }
 
   export type CustomerInvoiceUncheckedUpdateWithoutQuotationInput = {
@@ -311541,6 +314650,7 @@ export namespace Prisma {
     Payment?: CustomerInvoicePaymentUncheckedUpdateManyWithoutInvoiceNestedInput
     Dispute?: CustomerInvoiceDisputeUncheckedUpdateManyWithoutInvoiceNestedInput
     Event?: CustomerInvoiceEventUncheckedUpdateManyWithoutInvoiceNestedInput
+    FreeAgentLink?: FreeAgentInvoiceLinkUncheckedUpdateOneWithoutInvoiceNestedInput
   }
 
   export type CustomerInvoiceUncheckedUpdateManyWithoutQuotationInput = {

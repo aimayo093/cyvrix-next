@@ -90,9 +90,18 @@ const baseField = { key: "serial_numbers", label: "Serial numbers", kind: "text"
   const unsignedSig = await jobs.submitReport(userId, job.id, { ...reportBase, acknowledgedBy: "", signaturePng: PNG, answers: { site_clean: "on", serial_numbers: "ABC123", test_result: "Pass", cable_m: "12.5" } });
   check("a signature without a name is refused", [unsignedSig.ok, unsignedSig.ok ? "" : /Enter the name/.test(unsignedSig.reason)], [false, true]);
 
+  await prisma.serviceCatalogueItem.update({ where: { id: svc.id }, data: { minimumPhotos: 1 } });
+  const completeAnswers = { site_clean: "on", serial_numbers: "  ABC123  ", test_result: "Pass", cable_m: "12.5", unknown: "drop me" };
+  const noPhoto = await jobs.submitReport(userId, job.id, { ...reportBase, acknowledgedBy: "Sam Jones", signaturePng: PNG, answers: completeAnswers });
+  check("a service minimum photo count blocks the report until a photo is added", [noPhoto.ok, noPhoto.ok ? "" : /needs at least 1 photo/.test(noPhoto.reason)], [false, true]);
+  await prisma.fieldJobPhoto.create({
+    data: {
+      id: crypto.randomUUID(), jobId: job.id, profileId, engineerName: "Report Engineer", stage: "after", note: "Switch installed",
+      storagePath: `reports/${run}/photo.jpg`, sha256: "a".repeat(64), sizeBytes: 1234, width: 640, height: 480,
+    },
+  });
   const good = await jobs.submitReport(userId, job.id, {
-    ...reportBase, acknowledgedBy: "Sam Jones", signaturePng: PNG,
-    answers: { site_clean: "on", serial_numbers: "  ABC123  ", test_result: "Pass", cable_m: "12.5", unknown: "drop me" },
+    ...reportBase, acknowledgedBy: "Sam Jones", signaturePng: PNG, answers: completeAnswers,
   });
   check("a complete configured report with signature is submitted", good.ok, true);
   const report = await prisma.fieldJobReport.findFirstOrThrow({ where: { jobId: job.id, version: 1 } });

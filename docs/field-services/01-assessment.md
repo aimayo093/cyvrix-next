@@ -17,15 +17,17 @@ engineer rate cards, quotations, commercial snapshots and margin controls
 and SLA policies, snapshots and countdowns (section 3c); Phase 6 adds
 configurable service report forms, customer signature capture and print-ready
 report versions (section 3d); Phase 7 adds customer invoices, payment terms,
-receipts, disputes, aged-debt reporting and a manual accounting CSV export
-(section 3e). The public marketing pages `/field-services`, `/partner-registration` and
-`/engineer-network` are readable while field services is off, and are linked
-from the home/services Field Engineering card, the service detail page and the
-site footer. Registration, the partner portal, the engineer app and emails stay
-gated by `FIELD_SERVICES_ENABLED=true` (and the privacy policy sections).
-Registration stays closed until the privacy policy covers engineers (and partner registration until it
-covers partner organisations and their people). Xero integration and
-self-billing are deferred pending credentials and the accountant's decision;
+receipts, disputes, aged-debt reporting, a manual accounting CSV export and
+FreeAgent OAuth Draft invoice sync (section 3e). Per-service minimum report
+photo counts are enforced in Phase 6. The public marketing pages
+`/field-services`, `/partner-registration` and `/engineer-network` are
+readable while field services is off, and are linked from the home/services
+Field Engineering card, the service detail page and the site footer.
+Registration, the partner portal, the engineer app and emails stay gated by
+`FIELD_SERVICES_ENABLED=true` (and the privacy policy sections). Registration
+stays closed until the privacy policy covers engineers (and partner
+registration until it covers partner organisations and their people).
+Self-billing and credit notes are deferred pending the accountant's decision;
 the rest of Phases 2 and 8 to 9 is a plan, not a feature. Section 5 gives the
 state of each phase.
 
@@ -48,8 +50,8 @@ state of each phase.
 
 ## 2. What does not exist
 
-Searched for and not found in this repository: Xero or any accounting
-integration, payments, SMS or WhatsApp sending, routing or maps,
+Searched for and not found in this repository: accounting integration (FreeAgent
+OAuth was added in Phase 7), payments, SMS or WhatsApp sending, routing or maps,
 ServiceNow, ConnectWise, HaloPSA or similar connectors, and any Cyvrix Nexus
 integration. There is a read-only operations feed (`DECISIONS.md` §15) that could
 carry field services figures later. Each of these needs an account, credentials
@@ -334,10 +336,14 @@ job and its pay. Partners and rate cards can fill the same record later.
   pages show the partner's recorded white-label brand/report note only when
   configured by CYVRIX; approved evidence photos are served through a separate
   partner-authorised route scoped to that organisation's work orders.
-- **Still missing from Phase 6:** per-service photo-count minimums/enforcement,
-  offline report capture (deliberately not added without a privacy assessment),
-  and a separate customer-facing portal signature ceremony. The engineer's
-  device browser is the signing surface.
+- **Minimum photos can be configured per service.** `ServiceCatalogueItem.minimumPhotos`
+  (0 to 20, default 0) is edited in Admin → Field services → Services. The
+  engineer's report page shows the requirement and `submitReport` refuses a
+  report until enough of that engineer's unsent photos are attached (they are
+  then frozen with the report version).
+- **Still missing from Phase 6:** offline report capture (deliberately not added
+  without a privacy assessment) and a separate customer-facing portal signature
+  ceremony. The engineer's device browser is the signing surface.
 
 ## 3e. Decisions made for customer invoices, payment terms and disputes
 
@@ -374,13 +380,20 @@ job and its pay. Partners and rate cards can fill the same record later.
   visible only inside the owning organisation. The invoice print page is
   print-ready and uses the same browser Print / Save as PDF approach as reports
   and engineers' invoices.
-- **Manual accounting, not Xero yet.** The admin Customer billing tab shows
-  outstanding, overdue, disputed and paid figures, aged-debt buckets and a
-  downloadable CSV register of issued/void invoices and payments for import
-  into an accounting system. Xero/API integration needs credentials and an
-  accounting decision; self-billing and credit notes are not built yet. Only
-  GBP and 0%/20% VAT are handled, consistent with the rest of the field
-  services build.
+- **Accounting uses FreeAgent, with a manual CSV fallback.** The admin Customer
+  billing tab shows outstanding, overdue, disputed and paid figures, aged-debt
+  buckets and a downloadable CSV register of issued/void invoices and payments.
+  An administrator can connect FreeAgent via OAuth 2.0 (tokens sealed with
+  `AUTH_SECRET` in a server-only table) and send an issued invoice as a
+  **Draft** in FreeAgent; CYVRIX never emails the customer from that sync, and
+  FreeAgent handles sending, external status and payments. Existing contacts
+  are matched by organisation name or billing email; otherwise one is created
+  with the invoice's billing details. FreeAgent requires
+  `FREEAGENT_CLIENT_ID`, `FREEAGENT_CLIENT_SECRET` and
+  `FREEAGENT_REDIRECT_URI` (and optional `FREEAGENT_SANDBOX=true`). Duplicate
+  uploads are prevented per local invoice by `FreeAgentInvoiceLink`. Self-billing,
+  credit notes and multi-currency are not built yet; only GBP and 0%/20% VAT are
+  handled, consistent with the rest of the field services build.
 - **Operational requirement:** set `FIELD_SERVICES_CUSTOMER_INVOICE_ISSUER`
   before issuing invoices; issuing is refused without it. The issuer and
   payment details are frozen into each issued invoice so later environment
@@ -428,24 +441,25 @@ what the browser reports. A link click is never counted.
 | 3 | Partner portal | Built, switched off with field services: registration and approval, organisation team roles, sites, work orders, quotations and approval, bulk CSV request import, completion acceptance/rework, work-order and general messages, white-label settings, admin partner pages. Not built: separate finance documents/invoices UI; message attachments |
 | 4 | Service catalogue, rate cards, quotations, margins | Built: service catalogue, customer and engineer rate cards with versioning and effective dates, deterministic resolution, margin controls, job commercial snapshots, accepted quotations, admin pages. Not built: using an accepted quotation to generate a customer invoice (Phase 7); multicurrency accounting/exchange-rate records beyond storing a currency code |
 | 5 | Matching, dispatch, offers, SLA | Built: eligibility rules, explainable weighted matching, dispatch views (list, Kanban, calendar, timeline, workload, coverage, partner queue), configurable SLA policies, per-job SLA snapshots, pause/resume on hold, warnings and lateness. Not built: maps/routing distances, automatic offers/allocation, several engineers on one job, external SLA alert messages, customer-specific board permissions beyond existing partner scoping |
-| 6 | On-site work, evidence, reports | Built: progress, holds with reasons, written report versions, photos, configurable service/category report fields, optional customer signature capture, print-ready report versions with PDF via browser print, partner-authorised approved photo access. Not built: enforced minimum photo counts, customer-facing portal signing ceremony, offline reporting |
-| 7 | Quality, earnings, expenses, invoicing | Built (manual accounting): report review and rework, amounts owed, expense claims, engineers' invoices, payments recorded by the founder, customer invoices from accepted quotations or completed jobs, partner payment terms and due dates, receipts and reversals, partner disputes, aged-debt view and CSV register. Not built: Xero/API accounting integration, self-billing, credit notes/refunds and multi-currency accounting. Needs an accounting decision and credentials |
+| 6 | On-site work, evidence, reports | Built: progress, holds with reasons, written report versions, photos, enforced per-service minimum photo counts, configurable service/category report fields, optional customer signature capture, print-ready report versions with PDF via browser print, partner-authorised approved photo access. Not built: customer-facing portal signing ceremony, offline reporting |
+| 7 | Quality, earnings, expenses, invoicing | Built: report review and rework, amounts owed, expense claims, engineers' invoices, payments recorded by the founder, customer invoices from accepted quotations or completed jobs, partner payment terms and due dates, receipts and reversals, partner disputes, aged-debt view, CSV register, and FreeAgent OAuth connection with Draft invoice sync. Not built: self-billing, credit notes/refunds and multi-currency accounting; FreeAgent needs app credentials and a connected account |
 | 8 | Nexus and AI agents | Not started. No Nexus contract exists here. Engineer data must not reach the DeepSeek agents (`DECISIONS.md` §20, D4) |
 | 9 | Hardening and launch | Not started |
 
 Build order from here: still settle the reviewed agreements and the privacy
 policy sections, configure the transaction pooler (section 7) before live
 dispatch/SLA use, and give the accountant the payment terms, VAT and
-self-billing decisions. Xero integration waits for credentials; the manual CSV
-register is available now. Phase 8 Nexus reporting/agents remains blocked
+self-billing decisions. Create a FreeAgent developer app, set its environment
+variables and connect it in Customer billing; the manual CSV register remains
+available as a fallback. Phase 8 Nexus reporting/agents remains blocked
 because no Nexus contract exists; keep engineer data away from the DeepSeek
 agents. The remaining gaps are the Phase 2 items (agreements, references,
-interviews, phone verification, calendar leave and notification choices),
-Phase 5/6 refinements (maps/routing, automatic allocation, multi-engineer jobs,
-minimum photo counts, customer-facing signing), Phase 9 hardening and real-device
-testing. Phases 3 to 7 are ready for setup and testing now, but field services
-and partner registration remain switched off until the launch steps in the
-runbook are completed.
+interviews, phone verification), Phase 5/6 refinements (maps/routing,
+automatic allocation, multi-engineer jobs, external SLA alerts,
+customer-facing signing), Phase 9 hardening and real-device testing. Phases 3
+to 7 are ready for setup and testing now, but field services and partner
+registration remain switched off until the launch steps in the runbook are
+completed.
 
 ## 6. To settle before switching on
 

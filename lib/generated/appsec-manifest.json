@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-17T16:37:17.757Z",
-  "fileCount": 447,
-  "apiRouteCount": 38,
+  "generatedAt": "2026-12-17T16:59:37.768Z",
+  "fileCount": 451,
+  "apiRouteCount": 40,
   "mutatingRouteCount": 17,
   "findings": [
     {
@@ -112,9 +112,9 @@
     {
       "id": "appsec_webhooks",
       "label": "Webhook signature verification",
-      "status": "not_applicable",
+      "status": "pass",
       "method": "Looked for inbound webhook routes, by name and by behaviour (provider signature headers, event parsing), and whether each verifies a signature.",
-      "detail": "No inbound webhook endpoint exists, so there is no unsigned webhook to exploit.",
+      "detail": "Every webhook route verifies a signature.",
       "limitation": "A webhook that neither has a webhook-like name nor reads a provider signature header would be missed.",
       "evidence": []
     },

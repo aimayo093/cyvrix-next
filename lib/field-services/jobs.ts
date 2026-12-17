@@ -31,7 +31,7 @@ import { canDiscuss } from "./messages-core";
 import { queueEmail } from "./outbox";
 import { refreshSlaForJobTx, resumeSlaTx, pauseSlaTx } from "./sla";
 import { rankedCandidatesFor } from "./matching";
-import { formFieldsForJob } from "./report-forms";
+import { formFieldsForJob, minimumPhotosForJob } from "./report-forms";
 import { cleanReportAnswers, signatureProblem } from "./report-forms-core";
 import { workOrderStatusForJob } from "./partners-core";
 import { fieldServicesEnabled } from "./switch";
@@ -553,6 +553,13 @@ export const submitReport = (userId: string, jobId: string, input: ReportInput) 
     const signaturePng = input.signaturePng?.trim() || null;
     const signature = signatureProblem(input.acknowledgedBy, signaturePng);
     if (signature) return no(signature);
+    const minimumPhotos = await minimumPhotosForJob(jobId, tx);
+    if (minimumPhotos > 0) {
+      const photos = await tx.fieldJobPhoto.count({ where: { jobId, profileId: me.id, reportId: null, removedAt: null } });
+      if (photos < minimumPhotos) {
+        return no(`This service needs at least ${minimumPhotos} photo${minimumPhotos === 1 ? "" : "s"} with the report. Add ${minimumPhotos - photos} more before sending it.`);
+      }
+    }
     const version = (await tx.fieldJobReport.count({ where: { jobId } })) + 1;
     const id = crypto.randomUUID();
     await tx.fieldJobReport.create({

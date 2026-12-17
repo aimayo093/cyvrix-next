@@ -17,8 +17,9 @@ import {
 } from "@/lib/field-services/billing-core";
 import {
   issueCustomerInvoiceAction, recordCustomerPaymentAction, resolveCustomerInvoiceDisputeAction,
-  reverseCustomerPaymentAction, updateCustomerInvoiceDraftAction, voidCustomerInvoiceAction,
+  reverseCustomerPaymentAction, syncInvoiceToFreeAgentAction, updateCustomerInvoiceDraftAction, voidCustomerInvoiceAction,
 } from "@/lib/field-services/billing-actions";
+import { freeAgentStatus } from "@/lib/field-services/freeagent";
 import { plainDay } from "@/components/field-services/InvoiceDocument";
 import { londonParts, money } from "@/lib/field-services/jobs-core";
 import { canReviewEngineers } from "@/lib/roles";
@@ -63,6 +64,7 @@ async function Content({ params, searchParams }: Props) {
     ...invoice.Dispute.map((d) => d.resolvedById),
   ]);
   const issuerReady = customerInvoiceIssuer() !== null;
+  const freeAgent = await freeAgentStatus();
   const idField = <input type="hidden" name="invoiceId" value={invoice.id} />;
   return (
     <div className="space-y-6">
@@ -100,6 +102,29 @@ async function Content({ params, searchParams }: Props) {
             {invoice.purchaseOrderReference && <p><strong>Purchase order:</strong> {invoice.purchaseOrderReference}</p>}
             <p><strong>Payment terms:</strong> {invoice.paymentTermsDays} days</p>
             <p className="text-xs text-slate-500">Created by {names.get(invoice.createdById) ?? "a former member of staff"}.</p>
+          </section>
+
+          <section className={`${card} space-y-3`} aria-labelledby="freeagent">
+            <h2 id="freeagent" className={h2}>FreeAgent</h2>
+            {invoice.FreeAgentLink ? (
+              <>
+                <p className="text-slate-700">Draft created in FreeAgent on {when(invoice.FreeAgentLink.syncedAt)}{invoice.FreeAgentLink.status ? ` · ${invoice.FreeAgentLink.status}` : ""}.</p>
+                <p><a href={invoice.FreeAgentLink.url} target="_blank" rel="noreferrer" className={link}>Open in FreeAgent</a></p>
+                <p className="text-xs text-slate-500">Reference {invoice.FreeAgentLink.reference}. FreeAgent handles the external status and payments.</p>
+              </>
+            ) : invoice.status !== "issued" ? (
+              <p className="text-slate-600">Only an issued invoice can be sent to FreeAgent.</p>
+            ) : freeAgent.connected ? (
+              <form action={syncInvoiceToFreeAgentAction} className="space-y-2">
+                {idField}
+                <p className="leading-relaxed text-slate-600">Creates a Draft invoice in FreeAgent with the matching contact and line items. No customer email is sent.</p>
+                <button type="submit" className={primaryButton}>Create Draft in FreeAgent</button>
+              </form>
+            ) : (
+              <p className="leading-relaxed text-slate-600">
+                FreeAgent is not connected. <Link href="/admin/field-services?tab=billing" className={link}>Connect FreeAgent in Customer billing</Link>{!freeAgent.configured ? " after setting its environment variables" : ""}.
+              </p>
+            )}
           </section>
 
           {invoice.status === "draft" && (
