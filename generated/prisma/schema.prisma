@@ -2552,6 +2552,8 @@ model EngineerProfile {
   ownTransport         Boolean                 @default(false)
   overnightTravel      Boolean                 @default(false)
   availability         Json                    @default("{}")
+  /// Per-category phone notification choices; missing categories default to on.
+  pushPrefs            Json                    @default("{}")
   engagementPreference String?
   expectedHourlyPence  Int?
   expectedDailyPence   Int?

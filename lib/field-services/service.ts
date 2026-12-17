@@ -13,6 +13,7 @@ import {
   checkMove,
   CLOSED_STATUSES,
   deletionDue,
+  leaveProblems,
   readAvailability,
   STATUS_LABEL,
   submissionProblems,
@@ -22,12 +23,14 @@ import {
   type Availability,
   type DocumentKindKey,
   type EngineerStatus,
+  type LeavePeriod,
   type SkillLevel,
   type Verdict,
 } from "./core";
 import { EMAILED_STATUSES } from "./emails";
 import { HELD_STATUSES, jobReference } from "./jobs-core";
 import { queueEmail, queueWelcome } from "./outbox";
+import { pushPrefsFromEnabled } from "./push-core";
 
 /**
  * Field services operations. Each takes who is acting and checks what they may
@@ -247,7 +250,7 @@ export type CoverageInput = {
   travelRadiusMiles: number;
   ownTransport: boolean;
   overnightTravel: boolean;
-  availability: Omit<Availability, "accepting">;
+  availability: Omit<Availability, "accepting" | "leave">;
 };
 
 async function editOwn(
@@ -275,10 +278,46 @@ export const saveTerms = (userId: string, data: TermsInput) =>
 
 export const saveCoverage = (userId: string, data: CoverageInput) =>
   editOwn(userId, canEditAvailability, async (tx, p) => {
-    // The form does not show the "available for work" switch, so saving it must not turn it back on.
-    const availability: Availability = { ...data.availability, accepting: readAvailability(p.availability).accepting };
+    // The weekly form does not show the accepting switch or leave periods; keep both.
+    const current = readAvailability(p.availability);
+    const availability: Availability = { ...data.availability, accepting: current.accepting, leave: current.leave };
     await tx.engineerProfile.update({ where: { id: p.id }, data: { ...data, availability } });
   });
+
+/** Add a one-off leave period. Expired periods are dropped so they do not use up the list or clutter the schedule. */
+export async function addLeave(userId: string, input: { from: string; to: string; note: string | null }): Promise<Verdict> {
+  return editOwn(userId, canEditAvailability, async (tx, p) => {
+    const now = new Date();
+    const current = readAvailability(p.availability);
+    const active = current.leave.filter((period) => Date.parse(period.to) > now.getTime());
+    const note = input.note?.trim() ? input.note.trim().slice(0, 120) : null;
+    const problem = leaveProblems(input.from, input.to, note, active.length, now);
+    if (problem) return { ok: false, reason: problem };
+    const next: LeavePeriod = { id: crypto.randomUUID(), from: new Date(input.from).toISOString(), to: new Date(input.to).toISOString(), note };
+    const leave = [...active, next].sort((a, b) => a.from.localeCompare(b.from));
+    await tx.engineerProfile.update({ where: { id: p.id }, data: { availability: { ...(p.availability as Prisma.JsonObject), leave } } });
+    await audit(tx, userId, "engineer.leave_added", p.id, { leaveId: next.id, from: next.from, to: next.to });
+  });
+}
+
+export async function removeLeave(userId: string, id: string): Promise<Verdict> {
+  return editOwn(userId, canEditAvailability, async (tx, p) => {
+    const current = readAvailability(p.availability);
+    const kept = current.leave.filter((period) => period.id !== id);
+    if (kept.length === current.leave.length) return { ok: false, reason: "That leave period could not be found." };
+    await tx.engineerProfile.update({ where: { id: p.id }, data: { availability: { ...(p.availability as Prisma.JsonObject), leave: kept } } });
+    await audit(tx, userId, "engineer.leave_removed", p.id, { leaveId: id });
+  });
+}
+
+/** Save which categories of phone notification the engineer wants. Emails still cover every category. */
+export async function savePushPrefs(userId: string, enabled: string[]): Promise<Verdict> {
+  return editOwn(userId, () => true, async (tx, p) => {
+    const prefs = pushPrefsFromEnabled(enabled);
+    await tx.engineerProfile.update({ where: { id: p.id }, data: { pushPrefs: prefs as Prisma.InputJsonValue } });
+    await audit(tx, userId, "engineer.notification_prefs_updated", p.id, { categories: Object.entries(prefs).filter(([, on]) => on).map(([key]) => key).join(",") });
+  });
+}
 
 /** The "available for work" switch on the app's home page. */
 export const setAccepting = (userId: string, accepting: boolean) =>

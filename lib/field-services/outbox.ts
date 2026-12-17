@@ -12,7 +12,7 @@ import { invoicePath, staffInvoicePath } from "./invoices-core";
 import { durationText, eventText, HELD_STATUSES, jobReference, jobWhen, offerIsOpen } from "./jobs-core";
 import { canDiscuss, staffThreadPath, threadPath } from "./messages-core";
 import { hasPushDevice, pushTo, type PushPost } from "./push";
-import { invoicePush, messagePush, offerPush, PUSH_STALE_MS, pushKeys, pushKindFor, pushOf, statusPush, updatePush, type PushMessage } from "./push-core";
+import { invoicePush, messagePush, offerPush, PUSH_STALE_MS, pushCategoryFor, pushKeys, pushKindFor, pushOf, readPushPrefs, statusPush, updatePush, type PushMessage } from "./push-core";
 import { fieldServicesEnabled, installRemindersEnabled } from "./switch";
 
 /**
@@ -226,6 +226,11 @@ async function compose(row: Claimed): Promise<Composed> {
  */
 async function sendPushRow(row: Claimed, emailKind: string, now: Date, post?: PushPost): Promise<{ status: "sent" | "failed" | "cancelled"; detail: string | null }> {
   if (now.getTime() - row.dueAt.getTime() > PUSH_STALE_MS) return { status: "cancelled", detail: "Too late to be worth a notification. The email is separate." };
+  const category = pushCategoryFor(emailKind);
+  if (category) {
+    const profile = await prisma.engineerProfile.findUnique({ where: { userId: row.userId }, select: { pushPrefs: true } });
+    if (!readPushPrefs(profile?.pushPrefs)[category]) return { status: "cancelled", detail: "Phone notifications for this category are turned off. The email is separate." };
+  }
   const composed = await compose({ ...row, kind: emailKind });
   if ("skip" in composed) return { status: "cancelled", detail: composed.skip };
   if (!composed.push) return { status: "cancelled", detail: "There is no notification for this." };

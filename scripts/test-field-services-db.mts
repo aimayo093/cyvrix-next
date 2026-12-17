@@ -151,7 +151,11 @@ check("and the refused change altered nothing", await prisma.engineerSkill.count
   check("pressing submit twice submits once", [results.filter((r) => r.ok).length, await prisma.engineerStatusHistory.count({ where: { profileId: sam.id, toStatus: "submitted" } })], [1, 1]);
 }
 check("a submitted application is fixed", [(await service.saveSkills(sam.userId, [])).ok, (await service.recordDocument(sam.userId, doc("insurance", "b"))).ok], [false, false]);
-check("an engineer can say they are not available", [(await service.setAccepting(sam.userId, false)).ok, ((await profileOf("sam@example.com")).availability as { days: string[]; accepting: boolean })], [true, { to: "18:00", days: ["mon", "tue"], from: "08:00", nights: false, accepting: false, emergency: true }]);
+{
+  const accepting = (await service.setAccepting(sam.userId, false)).ok;
+  const a = (await profileOf("sam@example.com")).availability as { to: string; days: string[]; from: string; nights: boolean; accepting: boolean; emergency: boolean; leave: unknown[] };
+  check("an engineer can say they are not available", [accepting, a.to, a.days, a.from, a.nights, a.accepting, a.emergency, a.leave], [true, "18:00", ["mon", "tue"], "08:00", false, false, true, []]);
+}
 check("availability is not", (await service.saveCoverage(sam.userId, { town: "Neath", postcodeDistrict: "SA11", travelRadiusMiles: 40, ownTransport: true, overnightTravel: false, availability: { days: ["fri"], from: "09:00", to: "17:00", nights: false, emergency: false } })).ok, true);
 check("saving the schedule does not make them available again", ((await profileOf("sam@example.com")).availability as { accepting: boolean }).accepting, false);
 

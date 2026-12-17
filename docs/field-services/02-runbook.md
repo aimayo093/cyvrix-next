@@ -48,8 +48,10 @@
    and review yourself in Admin → Field services. Then create a test job, offer it
    to yourself, accept it on the phone, work through it, add photos with the camera
    and from the gallery, claim an expense with a photo of a receipt, and send a
-   report. Turn notifications on in Profile, lock the phone, and offer yourself
-   another job. Cancel
+   report. Turn notifications on in Profile, choose one notification category to
+   turn off, lock the phone, and offer yourself another job. Also record a leave
+   period covering a test job in Schedule and check the job cannot be offered
+   during it, then remove the leave. Cancel
    the test jobs and refuse the claim rather than approving them, or they are
    recorded as money owed.
 7. Check the public links: the Field Engineering card on the home and services pages and the footer link to `/field-services`, `/partner-registration` and `/engineer-network`; the footer Staff Sign In link opens `/admin/field-services` after staff sign-in. Navigation/Footer CMS can still override or extend these, but the code keeps the routes visible if a cached footer predates them.

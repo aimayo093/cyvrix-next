@@ -122,6 +122,7 @@ function commercial(job: MatchJob, c: MatchCandidate): { score: number; explanat
 export function scoreCandidate(job: MatchJob, c: MatchCandidate, weights: MatchingWeights): MatchResult {
   const candidateForEligibility = {
     status: c.status, active: c.active, accepting: c.accepting, verifiedSkillIds: c.verifiedSkillIds, visits: c.visits,
+    leave: readAvailability(c.availability).leave,
   };
   const problems = eligibilityProblems(job, candidateForEligibility, "offering");
   const skill = technicalSkill(job, c);

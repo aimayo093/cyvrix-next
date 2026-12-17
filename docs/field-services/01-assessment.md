@@ -191,6 +191,13 @@ job and its pay. Partners and rate cards can fill the same record later.
   administrator at once. It is not an emergency line: the page says to call 999.
 - **New messages appear within about 20 seconds while a page is open.** It asks
   again rather than holding a connection open, because the database has few to spare.
+- **Leave is absolute; the weekly schedule is a preference** (17 December 2026).
+  Engineers record one-off leave periods on the Schedule page (up to 20 future
+  periods, each up to 60 days, stored in `availability.leave`). A job that
+  overlaps recorded leave cannot be offered or accepted and is flagged in
+  matching; jobs outside usual days or hours still only get a matching note.
+  Phone notification choices are per category in Profile and stored in
+  `EngineerProfile.pushPrefs`; they never stop emails.
 - **Not built:** files in messages (photos and receipts go on the job), notes
   only staff can see, messages with partners, and deleting one message.
 - **Job emails carry no customer, address or amount**, nor the reasons and
@@ -417,7 +424,7 @@ what the browser reports. A link click is never counted.
 | --- | --- | --- |
 | 0 | Assessment, security model, plan | Done: this document |
 | 1 | Recruitment pages, registration, profile, documents, approval, invitation | Built, switched off except the public `/engineer-network` page and the admin. Not built: agreements (stage 9), references, interview scheduling, phone verification, photo uploads |
-| 2 | Engineer app | Part built with Phase 1: identity, install page, home, application, availability, jobs, messages, earnings, notifications. Not built: calendar exceptions and leave, choosing which notifications to get |
+| 2 | Engineer app | Part built with Phase 1: identity, install page, home, application, availability, jobs, messages, earnings, notifications, recorded leave/time off that blocks offers during those periods, and per-category phone notification choices. Not built: phone verification, agreements, references and interview scheduling |
 | 3 | Partner portal | Built, switched off with field services: registration and approval, organisation team roles, sites, work orders, quotations and approval, bulk CSV request import, completion acceptance/rework, work-order and general messages, white-label settings, admin partner pages. Not built: separate finance documents/invoices UI; message attachments |
 | 4 | Service catalogue, rate cards, quotations, margins | Built: service catalogue, customer and engineer rate cards with versioning and effective dates, deterministic resolution, margin controls, job commercial snapshots, accepted quotations, admin pages. Not built: using an accepted quotation to generate a customer invoice (Phase 7); multicurrency accounting/exchange-rate records beyond storing a currency code |
 | 5 | Matching, dispatch, offers, SLA | Built: eligibility rules, explainable weighted matching, dispatch views (list, Kanban, calendar, timeline, workload, coverage, partner queue), configurable SLA policies, per-job SLA snapshots, pause/resume on hold, warnings and lateness. Not built: maps/routing distances, automatic offers/allocation, several engineers on one job, external SLA alert messages, customer-specific board permissions beyond existing partner scoping |

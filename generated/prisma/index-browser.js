@@ -1804,6 +1804,7 @@ exports.Prisma.EngineerProfileScalarFieldEnum = {
   ownTransport: 'ownTransport',
   overnightTravel: 'overnightTravel',
   availability: 'availability',
+  pushPrefs: 'pushPrefs',
   engagementPreference: 'engagementPreference',
   expectedHourlyPence: 'expectedHourlyPence',
   expectedDailyPence: 'expectedDailyPence',

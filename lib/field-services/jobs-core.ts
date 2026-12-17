@@ -3,7 +3,7 @@
  * their own. Who may move a job on, and when, is decided here; the service does
  * it under a lock, and the database backs up the parts that must never fail.
  */
-import { DAYS, penceToPounds, type ActorKind, type Availability, type DayKey, type Verdict } from "./core";
+import { DAYS, penceToPounds, type ActorKind, type Availability, type DayKey, type LeavePeriod, type Verdict } from "./core";
 
 export const JOB_STATUSES = [
   "draft",
@@ -125,7 +125,20 @@ export type Candidate = {
   verifiedSkillIds: string[];
   /** Jobs they hold whose visit is still to come or under way. */
   visits: Slot[];
+  /** Recorded leave periods; a job during leave cannot be offered or accepted. */
+  leave?: LeavePeriod[];
 };
+
+/** The leave period overlapping this job slot, if any. */
+export function leaveDuring(slot: Slot, leave: LeavePeriod[] = []): LeavePeriod | null {
+  const start = slot.startsAt.getTime();
+  const end = ends(slot);
+  return leave.find((period) => {
+    const from = Date.parse(period.from);
+    const to = Date.parse(period.to);
+    return Number.isFinite(from) && Number.isFinite(to) && from < end && start < to;
+  }) ?? null;
+}
 
 /**
  * What stops this engineer taking this job. Every one is absolute: nothing
@@ -140,6 +153,7 @@ export function eligibilityProblems(job: Slot & { skills: { id: string; name: st
   const lacking = job.skills.filter((s) => !c.verifiedSkillIds.includes(s.id)).map((s) => s.name);
   if (lacking.length) out.push(`Not checked for: ${lacking.join(", ")}.`);
   if (c.visits.some((v) => overlaps(job, v))) out.push("Already has a job at that time.");
+  if (leaveDuring(job, c.leave)) out.push("Is on leave at that time.");
   return out;
 }
 
@@ -148,6 +162,7 @@ export function scheduleNotes(slot: Slot, a: Availability): string[] {
   const start = londonParts(slot.startsAt);
   const end = londonParts(new Date(ends(slot)));
   const out: string[] = [];
+  if (leaveDuring(slot, a.leave)) out.push("Is on leave during this time.");
   if (!a.days.includes(start.day)) out.push(`Does not usually work on a ${DAYS[start.day]}.`);
   if (start.time < a.from || end.time > a.to || end.date !== start.date) out.push(`Usually works ${a.from} to ${a.to}${a.nights ? ", and takes night work" : ""}.`);
   return out;

@@ -1122,6 +1122,18 @@ specification. Full reasoning, coverage and what is missing:
   them the app does not offer them. The phone gives us the address we send to,
   so `push-core.ts` allows only the browser makers' own services. Do not widen
   that list to make an unknown browser work.
+- **Engineers can record leave and choose which phone notifications they get**
+  (17 December 2026, Phase 2 gaps). Leave periods are stored in
+  `EngineerProfile.availability.leave` as UTC instants with an optional
+  120-character note, up to 20 periods of up to 60 days each; expired periods
+  are pruned when leave is next changed. A job overlapping recorded leave is
+  absolutely ineligible for offer or acceptance and is flagged in matching notes,
+  while the normal weekly schedule still only produces soft matching notes.
+  Engineers can switch phone notifications off by category (`job_offer`,
+  `job_update`, `status_update`, `message`, `invoice_update`) in Profile;
+  categories default on and stored in `EngineerProfile.pushPrefs`. Emails are
+  never suppressed by these choices, and the outbox checks the current choice
+  when a queued notification is due.
 - **Messages with engineers are their own records, not client tickets** (17
   December 2026). The specification says to reuse the existing messaging, but a
   ticket belongs to a client company and shows in the client portal. An engineer

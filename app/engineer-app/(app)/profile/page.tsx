@@ -3,11 +3,11 @@ import Link from "next/link";
 import { PushSetting } from "@/components/engineer/PushSetting";
 import { QueryNotice } from "@/components/engineer/QueryNotice";
 import { AppLoading, cardClass, Check, hintClass, secondaryClass, textLinkClass } from "@/components/engineer/ui";
-import { engineerSignOut, setRemindersAction, withdrawApplicationAction } from "@/lib/field-services/actions";
+import { engineerSignOut, savePushPrefsAction, setRemindersAction, withdrawApplicationAction } from "@/lib/field-services/actions";
 import { APPLICATION_RETENTION_MONTHS, nextStatuses, STATUS_LABEL, type EngineerStatus } from "@/lib/field-services/core";
 import { currentSessionId } from "@/lib/auth";
 import { pushOnHere } from "@/lib/field-services/push";
-import { pushKeys } from "@/lib/field-services/push-core";
+import { PUSH_CATEGORIES, pushKeys, readPushPrefs } from "@/lib/field-services/push-core";
 import { requireEngineer } from "@/lib/field-services/session";
 import { installRemindersEnabled, serviceWorkerAllowed } from "@/lib/field-services/switch";
 
@@ -30,6 +30,7 @@ async function Content() {
   // Not offered until our key is set up.
   const keys = serviceWorkerAllowed ? pushKeys() : null;
   const pushOn = keys ? await pushOnHere(await currentSessionId()) : false;
+  const pushPrefs = readPushPrefs(profile.pushPrefs);
   const installed = Boolean(profile.appStandaloneSeenAt || profile.appInstalledAt);
 
   return (
@@ -72,6 +73,19 @@ async function Content() {
         )}
         {/* Keyed, so it follows when the app turns them back on by itself after signing in. */}
         {keys && <PushSetting key={String(pushOn)} engineerId={profile.id} publicKey={keys.publicKey} initiallyOn={pushOn} />}
+        {keys && (
+          <form action={savePushPrefsAction} className="space-y-3 border-t border-white/10 pt-4">
+            <h3 className="text-base font-bold">What to notify you about</h3>
+            <p className={hintClass}>Choose which phone notifications you want, on every phone signed in to your account. Emails still cover everything.</p>
+            <fieldset className="space-y-3">
+              <legend className="sr-only">Phone notification categories</legend>
+              {Object.entries(PUSH_CATEGORIES).map(([key, label]) => (
+                <Check key={key} name="category" value={key} label={label} defaultChecked={pushPrefs[key as keyof typeof PUSH_CATEGORIES]} />
+              ))}
+            </fieldset>
+            <button type="submit" className={secondaryClass}>Save notification choices</button>
+          </form>
+        )}
       </section>
 
       <section className={`${cardClass} space-y-4`} aria-labelledby="history">

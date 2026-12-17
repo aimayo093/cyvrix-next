@@ -158603,6 +158603,7 @@ export namespace Prisma {
     ownTransport: number
     overnightTravel: number
     availability: number
+    pushPrefs: number
     engagementPreference: number
     expectedHourlyPence: number
     expectedDailyPence: number
@@ -158725,6 +158726,7 @@ export namespace Prisma {
     ownTransport?: true
     overnightTravel?: true
     availability?: true
+    pushPrefs?: true
     engagementPreference?: true
     expectedHourlyPence?: true
     expectedDailyPence?: true
@@ -158848,6 +158850,7 @@ export namespace Prisma {
     ownTransport: boolean
     overnightTravel: boolean
     availability: JsonValue
+    pushPrefs: JsonValue
     engagementPreference: string | null
     expectedHourlyPence: number | null
     expectedDailyPence: number | null
@@ -158903,6 +158906,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: boolean
+    pushPrefs?: boolean
     engagementPreference?: boolean
     expectedHourlyPence?: boolean
     expectedDailyPence?: boolean
@@ -158953,6 +158957,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: boolean
+    pushPrefs?: boolean
     engagementPreference?: boolean
     expectedHourlyPence?: boolean
     expectedDailyPence?: boolean
@@ -158990,6 +158995,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: boolean
+    pushPrefs?: boolean
     engagementPreference?: boolean
     expectedHourlyPence?: boolean
     expectedDailyPence?: boolean
@@ -159027,6 +159033,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: boolean
+    pushPrefs?: boolean
     engagementPreference?: boolean
     expectedHourlyPence?: boolean
     expectedDailyPence?: boolean
@@ -159046,7 +159053,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type EngineerProfileOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "status" | "statusChangedAt" | "submittedAt" | "phone" | "country" | "professionalTitle" | "yearsExperience" | "summary" | "town" | "postcodeDistrict" | "travelRadiusMiles" | "ownTransport" | "overnightTravel" | "availability" | "engagementPreference" | "expectedHourlyPence" | "expectedDailyPence" | "vatRegistered" | "businessName" | "companyNumber" | "engagementClass" | "engagementClassNote" | "engagementClassById" | "engagementClassAt" | "privacyAcceptedAt" | "privacyVersionHash" | "remindersOff" | "appInstalledAt" | "appStandaloneSeenAt" | "createdAt" | "updatedAt", ExtArgs["result"]["engineerProfile"]>
+  export type EngineerProfileOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "status" | "statusChangedAt" | "submittedAt" | "phone" | "country" | "professionalTitle" | "yearsExperience" | "summary" | "town" | "postcodeDistrict" | "travelRadiusMiles" | "ownTransport" | "overnightTravel" | "availability" | "pushPrefs" | "engagementPreference" | "expectedHourlyPence" | "expectedDailyPence" | "vatRegistered" | "businessName" | "companyNumber" | "engagementClass" | "engagementClassNote" | "engagementClassById" | "engagementClassAt" | "privacyAcceptedAt" | "privacyVersionHash" | "remindersOff" | "appInstalledAt" | "appStandaloneSeenAt" | "createdAt" | "updatedAt", ExtArgs["result"]["engineerProfile"]>
   export type EngineerProfileInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     User?: boolean | UserDefaultArgs<ExtArgs>
     Skill?: boolean | EngineerProfile$SkillArgs<ExtArgs>
@@ -159107,6 +159114,10 @@ export namespace Prisma {
       ownTransport: boolean
       overnightTravel: boolean
       availability: Prisma.JsonValue
+      /**
+       * Per-category phone notification choices; missing categories default to on.
+       */
+      pushPrefs: Prisma.JsonValue
       engagementPreference: string | null
       expectedHourlyPence: number | null
       expectedDailyPence: number | null
@@ -159579,6 +159590,7 @@ export namespace Prisma {
     readonly ownTransport: FieldRef<"EngineerProfile", 'Boolean'>
     readonly overnightTravel: FieldRef<"EngineerProfile", 'Boolean'>
     readonly availability: FieldRef<"EngineerProfile", 'Json'>
+    readonly pushPrefs: FieldRef<"EngineerProfile", 'Json'>
     readonly engagementPreference: FieldRef<"EngineerProfile", 'String'>
     readonly expectedHourlyPence: FieldRef<"EngineerProfile", 'Int'>
     readonly expectedDailyPence: FieldRef<"EngineerProfile", 'Int'>
@@ -215657,6 +215669,7 @@ export namespace Prisma {
     ownTransport: 'ownTransport',
     overnightTravel: 'overnightTravel',
     availability: 'availability',
+    pushPrefs: 'pushPrefs',
     engagementPreference: 'engagementPreference',
     expectedHourlyPence: 'expectedHourlyPence',
     expectedDailyPence: 'expectedDailyPence',
@@ -227397,6 +227410,7 @@ export namespace Prisma {
     ownTransport?: BoolFilter<"EngineerProfile"> | boolean
     overnightTravel?: BoolFilter<"EngineerProfile"> | boolean
     availability?: JsonFilter<"EngineerProfile">
+    pushPrefs?: JsonFilter<"EngineerProfile">
     engagementPreference?: StringNullableFilter<"EngineerProfile"> | string | null
     expectedHourlyPence?: IntNullableFilter<"EngineerProfile"> | number | null
     expectedDailyPence?: IntNullableFilter<"EngineerProfile"> | number | null
@@ -227446,6 +227460,7 @@ export namespace Prisma {
     ownTransport?: SortOrder
     overnightTravel?: SortOrder
     availability?: SortOrder
+    pushPrefs?: SortOrder
     engagementPreference?: SortOrderInput | SortOrder
     expectedHourlyPence?: SortOrderInput | SortOrder
     expectedDailyPence?: SortOrderInput | SortOrder
@@ -227498,6 +227513,7 @@ export namespace Prisma {
     ownTransport?: BoolFilter<"EngineerProfile"> | boolean
     overnightTravel?: BoolFilter<"EngineerProfile"> | boolean
     availability?: JsonFilter<"EngineerProfile">
+    pushPrefs?: JsonFilter<"EngineerProfile">
     engagementPreference?: StringNullableFilter<"EngineerProfile"> | string | null
     expectedHourlyPence?: IntNullableFilter<"EngineerProfile"> | number | null
     expectedDailyPence?: IntNullableFilter<"EngineerProfile"> | number | null
@@ -227547,6 +227563,7 @@ export namespace Prisma {
     ownTransport?: SortOrder
     overnightTravel?: SortOrder
     availability?: SortOrder
+    pushPrefs?: SortOrder
     engagementPreference?: SortOrderInput | SortOrder
     expectedHourlyPence?: SortOrderInput | SortOrder
     expectedDailyPence?: SortOrderInput | SortOrder
@@ -227591,6 +227608,7 @@ export namespace Prisma {
     ownTransport?: BoolWithAggregatesFilter<"EngineerProfile"> | boolean
     overnightTravel?: BoolWithAggregatesFilter<"EngineerProfile"> | boolean
     availability?: JsonWithAggregatesFilter<"EngineerProfile">
+    pushPrefs?: JsonWithAggregatesFilter<"EngineerProfile">
     engagementPreference?: StringNullableWithAggregatesFilter<"EngineerProfile"> | string | null
     expectedHourlyPence?: IntNullableWithAggregatesFilter<"EngineerProfile"> | number | null
     expectedDailyPence?: IntNullableWithAggregatesFilter<"EngineerProfile"> | number | null
@@ -243982,6 +244000,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -244031,6 +244050,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -244078,6 +244098,7 @@ export namespace Prisma {
     ownTransport?: BoolFieldUpdateOperationsInput | boolean
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -244127,6 +244148,7 @@ export namespace Prisma {
     ownTransport?: BoolFieldUpdateOperationsInput | boolean
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -244175,6 +244197,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -244210,6 +244233,7 @@ export namespace Prisma {
     ownTransport?: BoolFieldUpdateOperationsInput | boolean
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -244246,6 +244270,7 @@ export namespace Prisma {
     ownTransport?: BoolFieldUpdateOperationsInput | boolean
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -256406,6 +256431,7 @@ export namespace Prisma {
     ownTransport?: SortOrder
     overnightTravel?: SortOrder
     availability?: SortOrder
+    pushPrefs?: SortOrder
     engagementPreference?: SortOrder
     expectedHourlyPence?: SortOrder
     expectedDailyPence?: SortOrder
@@ -277004,6 +277030,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -277051,6 +277078,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -277316,6 +277344,7 @@ export namespace Prisma {
     ownTransport?: BoolFieldUpdateOperationsInput | boolean
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -277363,6 +277392,7 @@ export namespace Prisma {
     ownTransport?: BoolFieldUpdateOperationsInput | boolean
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -290342,6 +290372,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -290390,6 +290421,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -290479,6 +290511,7 @@ export namespace Prisma {
     ownTransport?: BoolFieldUpdateOperationsInput | boolean
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -290527,6 +290560,7 @@ export namespace Prisma {
     ownTransport?: BoolFieldUpdateOperationsInput | boolean
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -290606,6 +290640,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -290654,6 +290689,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -290716,6 +290752,7 @@ export namespace Prisma {
     ownTransport?: BoolFieldUpdateOperationsInput | boolean
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -290764,6 +290801,7 @@ export namespace Prisma {
     ownTransport?: BoolFieldUpdateOperationsInput | boolean
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -290810,6 +290848,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -290858,6 +290897,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -290920,6 +290960,7 @@ export namespace Prisma {
     ownTransport?: BoolFieldUpdateOperationsInput | boolean
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -290968,6 +291009,7 @@ export namespace Prisma {
     ownTransport?: BoolFieldUpdateOperationsInput | boolean
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -291014,6 +291056,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -291062,6 +291105,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -291124,6 +291168,7 @@ export namespace Prisma {
     ownTransport?: BoolFieldUpdateOperationsInput | boolean
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -291172,6 +291217,7 @@ export namespace Prisma {
     ownTransport?: BoolFieldUpdateOperationsInput | boolean
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -291218,6 +291264,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -291266,6 +291313,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -291889,6 +291937,7 @@ export namespace Prisma {
     ownTransport?: BoolFieldUpdateOperationsInput | boolean
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -291937,6 +291986,7 @@ export namespace Prisma {
     ownTransport?: BoolFieldUpdateOperationsInput | boolean
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -292663,6 +292713,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -292711,6 +292762,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -292900,6 +292952,7 @@ export namespace Prisma {
     ownTransport?: BoolFieldUpdateOperationsInput | boolean
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -292948,6 +293001,7 @@ export namespace Prisma {
     ownTransport?: BoolFieldUpdateOperationsInput | boolean
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -293289,6 +293343,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -293337,6 +293392,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -293531,6 +293587,7 @@ export namespace Prisma {
     ownTransport?: BoolFieldUpdateOperationsInput | boolean
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -293579,6 +293636,7 @@ export namespace Prisma {
     ownTransport?: BoolFieldUpdateOperationsInput | boolean
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -293773,6 +293831,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -293821,6 +293880,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -294026,6 +294086,7 @@ export namespace Prisma {
     ownTransport?: BoolFieldUpdateOperationsInput | boolean
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -294074,6 +294135,7 @@ export namespace Prisma {
     ownTransport?: BoolFieldUpdateOperationsInput | boolean
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -294234,6 +294296,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -294282,6 +294345,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -294548,6 +294612,7 @@ export namespace Prisma {
     ownTransport?: BoolFieldUpdateOperationsInput | boolean
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -294596,6 +294661,7 @@ export namespace Prisma {
     ownTransport?: BoolFieldUpdateOperationsInput | boolean
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -294808,6 +294874,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -294856,6 +294923,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -295045,6 +295113,7 @@ export namespace Prisma {
     ownTransport?: BoolFieldUpdateOperationsInput | boolean
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -295093,6 +295162,7 @@ export namespace Prisma {
     ownTransport?: BoolFieldUpdateOperationsInput | boolean
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -295186,6 +295256,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -295234,6 +295305,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -295326,6 +295398,7 @@ export namespace Prisma {
     ownTransport?: BoolFieldUpdateOperationsInput | boolean
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -295374,6 +295447,7 @@ export namespace Prisma {
     ownTransport?: BoolFieldUpdateOperationsInput | boolean
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -295636,6 +295710,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -295684,6 +295759,7 @@ export namespace Prisma {
     ownTransport?: boolean
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -295857,6 +295933,7 @@ export namespace Prisma {
     ownTransport?: BoolFieldUpdateOperationsInput | boolean
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -295905,6 +295982,7 @@ export namespace Prisma {
     ownTransport?: BoolFieldUpdateOperationsInput | boolean
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null

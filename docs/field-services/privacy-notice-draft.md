@@ -19,7 +19,8 @@ we can decide whether we can offer you work, and contact you about it.
 
 What we hold: your name, email address and phone number; your job title,
 experience, skills and certifications; your town, the first half of your
-postcode, how far you travel and when you are available; how you would like to
+postcode, how far you travel and when you are available, including any leave
+periods you record; how you would like to
 be engaged and what you expect to be paid; your business details if you have a
 business; your CV and any certificates or insurance documents you upload; and
 the history of your application, including our reviewers' notes. If we offer you
@@ -32,7 +33,7 @@ reference. We keep the messages you and we send
 each other in the app, and when each was read. We also record
 whether the Cyvrix Engineer app has been installed, so we stop reminding you. If
 you turn on notifications, we hold the address your browser gives us for sending
-them to that phone.
+them to that phone, and the notification categories you choose to turn off.
 
 What we do not ask for at this stage: your full address, identity or
 right-to-work documents, or bank details. The app does not track your location:

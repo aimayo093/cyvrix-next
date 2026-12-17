@@ -16,6 +16,7 @@ import {
   completionPercent,
   ENGINEER_STATUSES,
   installState,
+  leaveProblems,
   nextStatuses,
   normalisePhone,
   postcodeDistrict,
@@ -29,14 +30,14 @@ import {
   deletionDue,
 } from "../lib/field-services/core";
 import {
-  checkStep, durationText, eligibilityProblems, eventText, expenseLabel, expenseProblem, JOB_STATUSES, jobNumberOf, jobReference, jobStatusLabel, londonInput, londonMonthStart, londonToUtc, money, nextSteps, offerExpiry, offerIsOpen,
+  checkStep, durationText, eligibilityProblems, eventText, expenseLabel, expenseProblem, JOB_STATUSES, jobNumberOf, jobReference, jobStatusLabel, leaveDuring, londonInput, londonMonthStart, londonToUtc, money, nextSteps, offerExpiry, offerIsOpen,
   overlaps, partPaymentProblem, PHOTO_STATUSES, photoStageLabel, reportProblems, scheduleNotes, tellsEngineer, tellsStaff, type ReportInput,
 } from "../lib/field-services/jobs-core";
 import { preparePhoto } from "../lib/field-services/photo-image";
 import { accountExistsEmail, EMAILED_STATUSES, installReminderEmail, invoiceStaffEmail, invoiceUpdateEmail, jobOfferEmail, jobStaffEmail, jobUpdateEmail, messageEmail, messageStaffEmail, statusEmail, welcomeEmail } from "../lib/field-services/emails";
 import { canInvoiceAs, cleanInvoice, cleanVatNumber, invoiceAddress, invoicePath, invoiceProblem, MAX_LINES, nextInvoiceNumber, ratePercent, staffInvoicePath, VAT_RATE_BP, vatOn } from "../lib/field-services/invoices-core";
 import { canBeUrgent, canDiscuss, cleanMessage, lengthNote, messageProblem, staffThreadPath, threadPath, worthTelling } from "../lib/field-services/messages-core";
-import { invoicePush, messagePush, offerPush, outboxLabel, pushEndpointAllowed, pushKeys, pushKindFor, pushOf, statusPush, updatePush, welcomePush } from "../lib/field-services/push-core";
+import { invoicePush, messagePush, offerPush, outboxLabel, pushCategoryFor, pushEndpointAllowed, pushKeys, pushKindFor, pushOf, pushPrefsFromEnabled, readPushPrefs, statusPush, updatePush, welcomePush } from "../lib/field-services/push-core";
 import { fieldServicesEnabled, installRemindersEnabled, privacyNoticeCoversEngineers } from "../lib/field-services/switch";
 import { claimFindings } from "../lib/claim-rules";
 import { canReviewEngineers, homePathFor, isAdminRole } from "../lib/roles";
@@ -130,8 +131,38 @@ check("pounds become whole pence", ["25", "£25.50", "£ 25.50", "1,250.5", "0.1
 check("a misplaced comma is refused", ["1,2", "12,34.50"].map(poundsToPence), ["invalid", "invalid"]);
 check("bad amounts are refused, blank is blank", ["abc", "-5", "1.234", "0", ""].map(poundsToPence), ["invalid", "invalid", "invalid", "invalid", null]);
 check("phone numbers", ["07700 900123", "+44 (0)7700 900-123", "12345", "call me"].map(normalisePhone), ["07700900123", "+4407700900123", null, null]);
-check("availability ignores rubbish", readAvailability({ days: ["mon", "funday", 3], from: "25:00", nights: "yes" }), { days: ["mon"], from: "08:00", to: "18:00", nights: false, emergency: false, accepting: true });
+check("availability ignores rubbish", readAvailability({ days: ["mon", "funday", 3], from: "25:00", nights: "yes" }), { days: ["mon"], from: "08:00", to: "18:00", nights: false, emergency: false, accepting: true, leave: [] });
 check("only a clear no means not available", [readAvailability({ accepting: false }).accepting, readAvailability({ accepting: "no" }).accepting], [false, true]);
+{
+  const parsed = readAvailability({ leave: [
+    { id: "b", from: "2027-01-10T09:00:00Z", to: "2027-01-10T17:00:00Z", note: "  Dentist  " },
+    { id: "bad", from: "2027-01-10T18:00:00Z", to: "2027-01-10T09:00:00Z" },
+    { id: "a", from: "2026-12-24T00:00:00Z", to: "2027-01-02T00:00:00Z", note: null },
+  ] });
+  check("leave periods are tidied, sorted and invalid ones ignored", parsed.leave.map((l) => [l.id, l.from, l.note]), [["a", "2026-12-24T00:00:00.000Z", null], ["b", "2027-01-10T09:00:00.000Z", "Dentist"]]);
+  const now = new Date("2026-12-17T12:00:00Z");
+  check("leave validation covers dates, future, duration and limits", [
+    leaveProblems("not-a-date", "2026-12-20T09:00:00Z", null, 0, now),
+    leaveProblems("2026-12-20T09:00:00Z", "2026-12-20T09:00:00Z", null, 0, now),
+    leaveProblems("2026-12-01T09:00:00Z", "2026-12-02T09:00:00Z", null, 0, now),
+    leaveProblems("2026-12-20T09:00:00Z", "2027-03-20T09:00:00Z", null, 0, now),
+    leaveProblems("2026-12-20T09:00:00Z", "2026-12-21T09:00:00Z", null, 20, now),
+    leaveProblems("2026-12-20T09:00:00Z", "2026-12-21T09:00:00Z", "x".repeat(121), 0, now),
+    leaveProblems("2026-12-20T09:00:00Z", "2026-12-21T09:00:00Z", "Family trip", 0, now),
+  ], [
+    "Enter a valid start and end date and time.",
+    "The leave must end after it starts.",
+    "The end of leave must be in the future.",
+    "Leave can be up to 60 days at a time.",
+    "You can record up to 20 leave periods. Remove one first.",
+    "Keep the leave note to 120 characters.",
+    null,
+  ]);
+  check("leave overlaps a job slot only when the times intersect", [
+    leaveDuring({ startsAt: new Date("2026-12-24T10:00:00Z"), durationMinutes: 60 }, parsed.leave)?.id ?? null,
+    leaveDuring({ startsAt: new Date("2027-01-05T10:00:00Z"), durationMinutes: 60 }, parsed.leave),
+  ], ["a", null]);
+}
 
 console.log("\n  Reminders and retries");
 const base = { remindersEnabled: true, remindersOff: false, active: true, status: "draft", appInstalledAt: null, appStandaloneSeenAt: null };
@@ -179,8 +210,11 @@ console.log("\n  Jobs");
   check("a suitable engineer has no problems", eligibilityProblems(job, fit, "offering"), []);
   check("each rule stops it on its own", [{ status: "suspended" }, { active: false }, { accepting: false }, { verifiedSkillIds: ["b"] }, { visits: [slot] }].map((x) => eligibilityProblems(job, { ...fit, ...x }, "offering").length), [1, 1, 1, 1, 1]);
   check("accepting settles being available", eligibilityProblems(job, { ...fit, accepting: false }, "accepting"), []);
-  const week = { days: ["tue" as const], from: "10:00", to: "18:00", nights: false, emergency: false, accepting: true };
+  const leave = [{ id: "l1", from: "2026-12-21T10:00:00.000Z", to: "2026-12-21T11:00:00.000Z", note: null }];
+  check("leave blocks an offer and acceptance", [eligibilityProblems(job, { ...fit, leave }, "offering"), eligibilityProblems(job, { ...fit, leave }, "accepting")], [["Is on leave at that time."], ["Is on leave at that time."]]);
+  const week = { days: ["tue" as const], from: "10:00", to: "18:00", nights: false, emergency: false, accepting: true, leave: [] };
   check("odd days and hours are pointed out", scheduleNotes(slot, week), ["Does not usually work on a Monday.", "Usually works 10:00 to 18:00."]);
+  check("leave is also noted in matching availability", scheduleNotes(slot, { ...week, leave }), ["Is on leave during this time.", "Does not usually work on a Monday.", "Usually works 10:00 to 18:00."]);
 
   const now = at("2026-12-20T10:00:00Z");
   check("an offer never outlives the start", [offerExpiry(4, slot.startsAt, now).toISOString(), offerExpiry(72, slot.startsAt, now).toISOString()], ["2026-12-20T14:00:00.000Z", "2026-12-21T09:00:00.000Z"]);
@@ -277,6 +311,16 @@ console.log("\n  Phone notifications");
   check("the browsers' own services are allowed", ["https://fcm.googleapis.com/fcm/send/abc", "https://updates.push.services.mozilla.com/wpush/v2/abc", "https://web.push.apple.com/abc", "https://wns2-par02p.notify.windows.com/w/?token=abc"].map(pushEndpointAllowed), [true, true, true, true]);
   check("nothing else is", ["http://fcm.googleapis.com/x", "https://fcm.googleapis.com.evil.test/x", "https://evil.test/fcm.googleapis.com", "https://push.apple.com.evil.test/", "https://evilpush.apple.com/", "https://127.0.0.1/", "https://fcm.googleapis.com:8443/x", "https://a:b@fcm.googleapis.com/x", "nonsense", ""].filter(pushEndpointAllowed), []);
   check("offers, job updates and decisions go to the phone; the rest does not", ["job_offer", "job_update", "status_update", "welcome", "install_reminder_24h", "account_exists", "job_staff"].map((k) => pushKindFor(k) !== null), [true, true, true, false, false, false, false]);
+  check("phone notification categories can be chosen independently and default on", [
+    readPushPrefs(null), readPushPrefs({ job_offer: false, message: false }),
+    pushPrefsFromEnabled(["job_update"]),
+    pushCategoryFor("invoice_update"), pushCategoryFor("welcome"),
+  ], [
+    { job_offer: true, job_update: true, status_update: true, message: true, invoice_update: true },
+    { job_offer: false, job_update: true, status_update: true, message: false, invoice_update: true },
+    { job_offer: false, job_update: true, status_update: false, message: false, invoice_update: false },
+    "invoice_update", null,
+  ]);
   check("a row knows which email it goes with", [pushOf("push_job_offer"), pushOf("job_offer"), outboxLabel("push_job_offer"), outboxLabel("job_offer")], ["job_offer", null, "phone notification: job offer", "job offer"]);
   const kinds = ["released", "site_changed", "report_returned", "completed", "cancelled", "paid", "payment_corrected", "expense_approved", "expense_refused"];
   const all = [offerPush({ jobId: "j", answerBy: "Sun 20 Dec, 10:00" }), ...kinds.map((kind) => updatePush({ jobId: "j", kind })), statusPush, welcomePush];

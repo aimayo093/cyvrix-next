@@ -85,13 +85,17 @@ async function lockEngineer(tx: Tx, where: { id: string } | { userId: string }) 
 }
 type Engineer = NonNullable<Awaited<ReturnType<typeof lockEngineer>>>;
 
-const asCandidate = (e: Engineer) => ({
-  status: e.status,
-  active: e.User.active,
-  accepting: readAvailability(e.availability).accepting,
-  verifiedSkillIds: e.Skill.map((s) => s.skillId),
-  visits: e.Job,
-});
+const asCandidate = (e: Engineer) => {
+  const availability = readAvailability(e.availability);
+  return {
+    status: e.status,
+    active: e.User.active,
+    accepting: availability.accepting,
+    verifiedSkillIds: e.Skill.map((s) => s.skillId),
+    visits: e.Job,
+    leave: availability.leave,
+  };
+};
 type NeedsSkills = Slot & { Skill: { Skill: { id: string; name: string } }[] };
 const needs = (job: NeedsSkills) => ({ startsAt: job.startsAt, durationMinutes: job.durationMinutes, skills: job.Skill.map((s) => s.Skill) });
 const nameOf = (e: Engineer) => e.User.name?.trim() || e.User.email;

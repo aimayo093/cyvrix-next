@@ -43,6 +43,10 @@ console.log("\n  Matching weights and eligibility");
   check("a booking clash is absolute", [clash.eligible, clash.problems.includes("Already has a job at that time.")], [false, true]);
   const notAccepting = scoreCandidate(job, baseCandidate({ accepting: false }), DEFAULT_MATCHING_WEIGHTS);
   check("not accepting work is an offering blocker", [notAccepting.eligible, notAccepting.problems], [false, ["Not available for work at the moment."]]);
+  const onLeave = scoreCandidate(job, baseCandidate({
+    availability: { days: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], from: "08:00", to: "18:00", nights: false, emergency: false, accepting: true, leave: [{ id: "l1", from: "2026-12-21T09:00:00.000Z", to: "2026-12-21T12:00:00.000Z", note: null }] },
+  }), DEFAULT_MATCHING_WEIGHTS);
+  check("being on leave is an absolute blocker", [onLeave.eligible, onLeave.problems.includes("Is on leave at that time.")], [false, true]);
 }
 
 console.log("\n  Matching score breakdown");
