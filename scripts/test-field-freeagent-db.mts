@@ -16,7 +16,7 @@ process.env.FIELD_SERVICES_ENABLED = "true";
 process.env.AUTH_SECRET = `freeagent-test-${crypto.randomUUID()}`;
 process.env.FREEAGENT_CLIENT_ID = "client-id";
 process.env.FREEAGENT_CLIENT_SECRET = "client-secret";
-process.env.FREEAGENT_REDIRECT_URI = "https://www.cyvrix.co.uk/api/admin/field-services/accounting/freeagent/callback";
+process.env.FREEAGENT_REDIRECT_URI = "https://www.cyvrix.co.uk/api/admin/field-services/accounting/freeagent/complete";
 process.env.FREEAGENT_SANDBOX = "true";
 process.env.FIELD_SERVICES_CUSTOMER_INVOICE_ISSUER = "CYVRIX LIMITED\n1 Test Road\nNeath SA11 1AA";
 delete process.env.FREEAGENT_API_BASE;

@@ -20,7 +20,7 @@ function check(name: string, actual: unknown, expected: unknown) {
 
 console.log("\n  Configuration and OAuth");
 {
-  const base = { FREEAGENT_CLIENT_ID: "client-id", FREEAGENT_CLIENT_SECRET: "client-secret", FREEAGENT_REDIRECT_URI: "https://www.cyvrix.co.uk/api/admin/field-services/accounting/freeagent/callback" };
+  const base = { FREEAGENT_CLIENT_ID: "client-id", FREEAGENT_CLIENT_SECRET: "client-secret", FREEAGENT_REDIRECT_URI: "https://www.cyvrix.co.uk/api/admin/field-services/accounting/freeagent/complete" };
   check("configuration needs every required environment value", [freeAgentConfig({}), freeAgentConfig({ ...base, FREEAGENT_CLIENT_SECRET: "" }), freeAgentMissingEnv({ FREEAGENT_CLIENT_ID: "x" })], [null, null, ["FREEAGENT_CLIENT_SECRET", "FREEAGENT_REDIRECT_URI"]]);
   const prod = freeAgentConfig(base)!;
   check("production and sandbox choices select the right API", [prod.apiBase, prod.sandbox, freeAgentConfig({ ...base, FREEAGENT_SANDBOX: "true" })?.apiBase, freeAgentConfig({ ...base, FREEAGENT_SANDBOX: "on" })?.sandbox], ["https://api.freeagent.com", false, "https://api.sandbox.freeagent.com", true]);

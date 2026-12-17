@@ -36,7 +36,7 @@
    and optionally `FIELD_SERVICES_CUSTOMER_PAYMENT_DETAILS` before issuing any
    customer invoice. For FreeAgent, create an app in the FreeAgent Developer
    Dashboard, add a redirect URI such as
-   `https://www.cyvrix.co.uk/api/admin/field-services/accounting/freeagent/callback`
+   `https://www.cyvrix.co.uk/api/admin/field-services/accounting/freeagent/complete`
    and set `FREEAGENT_CLIENT_ID`, `FREEAGENT_CLIENT_SECRET` and
    `FREEAGENT_REDIRECT_URI` (plus `FREEAGENT_SANDBOX=true` while testing against
    the sandbox). Connect it from Customer billing; sending an invoice creates a
