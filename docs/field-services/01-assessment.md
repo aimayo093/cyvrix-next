@@ -140,7 +140,7 @@ job and its pay. Partners and rate cards can fill the same record later.
 - **Who can invoice follows CYVRIX's recorded classification**, not the
   engineer's preference: independent contractors and subcontracting companies.
   Employees and agency workers are told no invoice is needed. If the
-  classification changes, an invoice not yet paid shows administrators a warning.
+  classification changes, an open invoice shows administrators a warning.
 - **VAT is added at 20% when the engineer gives a VAT number**, worked out on the
   whole invoice to the nearest penny. The number's shape is checked, not whether
   it is theirs: the page links to the gov.uk checker. No other rate, the flat
