@@ -235,10 +235,8 @@ export async function updateContactSettings(formData: FormData) {
 }
 
 /** Serialize legal-page writes so peer reads and notices agree under concurrency. */
-const LEGAL_PAGES_LOCK_KEY = 746001001;
-
 async function lockLegalPages(tx: Prisma.TransactionClient) {
-  await tx.$queryRaw`SELECT pg_advisory_xact_lock(CAST(${LEGAL_PAGES_LOCK_KEY} AS bigint))`;
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('legal-pages'))`;
 }
 
 /** Published records for the other public legal routes, read inside the lock. */
