@@ -2355,6 +2355,65 @@ exports.Prisma.FieldCommercialSettingScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.FieldMatchingSettingScalarFieldEnum = {
+  id: 'id',
+  skillWeightBp: 'skillWeightBp',
+  geographicWeightBp: 'geographicWeightBp',
+  availabilityWeightBp: 'availabilityWeightBp',
+  qualityWeightBp: 'qualityWeightBp',
+  commercialWeightBp: 'commercialWeightBp',
+  updatedById: 'updatedById',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FieldSlaPolicyScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  serviceLevel: 'serviceLevel',
+  partnerOrganisationId: 'partnerOrganisationId',
+  serviceCategory: 'serviceCategory',
+  country: 'country',
+  timeZone: 'timeZone',
+  workingDays: 'workingDays',
+  startTime: 'startTime',
+  endTime: 'endTime',
+  holidays: 'holidays',
+  acknowledgeMinutes: 'acknowledgeMinutes',
+  acceptMinutes: 'acceptMinutes',
+  arriveMinutes: 'arriveMinutes',
+  restoreMinutes: 'restoreMinutes',
+  resolveMinutes: 'resolveMinutes',
+  escalationMinutes: 'escalationMinutes',
+  active: 'active',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FieldJobSlaScalarFieldEnum = {
+  id: 'id',
+  jobId: 'jobId',
+  policyId: 'policyId',
+  policyName: 'policyName',
+  timeZone: 'timeZone',
+  workingDays: 'workingDays',
+  startTime: 'startTime',
+  endTime: 'endTime',
+  holidays: 'holidays',
+  acknowledgeMinutes: 'acknowledgeMinutes',
+  acceptMinutes: 'acceptMinutes',
+  arriveMinutes: 'arriveMinutes',
+  restoreMinutes: 'restoreMinutes',
+  resolveMinutes: 'resolveMinutes',
+  escalationMinutes: 'escalationMinutes',
+  acknowledgeDueAt: 'acknowledgeDueAt',
+  acceptDueAt: 'acceptDueAt',
+  arriveDueAt: 'arriveDueAt',
+  restoreDueAt: 'restoreDueAt',
+  resolveDueAt: 'resolveDueAt',
+  pausedAt: 'pausedAt',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -2659,7 +2718,10 @@ exports.Prisma.ModelName = {
   RateCardVersion: 'RateCardVersion',
   RateCardEntry: 'RateCardEntry',
   FieldJobCommercial: 'FieldJobCommercial',
-  FieldCommercialSetting: 'FieldCommercialSetting'
+  FieldCommercialSetting: 'FieldCommercialSetting',
+  FieldMatchingSetting: 'FieldMatchingSetting',
+  FieldSlaPolicy: 'FieldSlaPolicy',
+  FieldJobSla: 'FieldJobSla'
 };
 
 /**

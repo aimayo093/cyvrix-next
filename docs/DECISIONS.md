@@ -1153,6 +1153,21 @@ specification. Full reasoning, coverage and what is missing:
   organisations and their people. Full reasoning:
   `docs/field-services/01-assessment.md`, section 3b.
 
+- **Matching, dispatch and SLA are deterministic and explainable** (18 December
+  2026, Phase 5). Eligibility is absolute before any score; scoring uses
+  admin-configurable weights (default skill 30%, geographic 25%, availability
+  20%, quality 15%, commercial 10%, total forced to 100%). No maps or routing
+  provider exists, so geographic scoring uses recorded postcode area and travel
+  radius and says distance is not calculated; limited history scores neutrally
+  and declined offers are never counted. Dispatch views read real records only.
+  SLA policies use business minutes in Europe/London with working days, hours
+  and holidays, snapshot onto each job, auto-apply the most specific match when
+  a work order becomes a job, freeze after draft, and pause while a job is on
+  hold. Other time zones, automatic allocation, multi-engineer jobs, maps and
+  external SLA alert messages are not built. Dispatch must not be switched on
+  before `DATABASE_URL` uses the transaction pooler. Full reasoning:
+  `docs/field-services/01-assessment.md`, section 3c.
+
 **Would change it:** an app on its own subdomain (needs its own sign-in or a
 shared cookie); offline job reports (needs a separate privacy assessment);
 giving any AI agent engineer data (D4: not while agents run on DeepSeek).

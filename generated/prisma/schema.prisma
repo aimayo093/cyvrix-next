@@ -2707,6 +2707,7 @@ model FieldJob {
   Conversation     EngineerConversation[]
   WorkOrder        PartnerWorkOrder?
   Commercial       FieldJobCommercial?
+  Sla              FieldJobSla?
 
   @@index([status, startsAt])
   @@index([engineerId, status])
@@ -3097,6 +3098,7 @@ model PartnerOrganisation {
   RateCardVersion           RateCardVersion[]
   Commercial                FieldJobCommercial[]
   Message                   PartnerMessage[]
+  SlaPolicy                 FieldSlaPolicy[]
 
   @@index([status])
   @@schema("public")
@@ -3422,5 +3424,83 @@ model FieldCommercialSetting {
   updatedById            String?
   updatedAt              DateTime @default(now()) @updatedAt
 
+  @@schema("public")
+}
+
+// ── Phase 5: matching, dispatch and SLA ────────────────────────────────────
+
+/// Adjustable weighting for the deterministic matching engine (basis points summing to 10,000).
+model FieldMatchingSetting {
+  id                   String   @id @default("default")
+  skillWeightBp        Int      @default(3000)
+  geographicWeightBp   Int      @default(2500)
+  availabilityWeightBp Int      @default(2000)
+  qualityWeightBp      Int      @default(1500)
+  commercialWeightBp   Int      @default(1000)
+  updatedById          String?
+  updatedAt            DateTime @default(now()) @updatedAt
+
+  @@schema("public")
+}
+
+/// Configurable service-level policy. Deadlines are calculated in business
+/// minutes using the policy's working days, hours and holiday dates.
+model FieldSlaPolicy {
+  id                    String               @id
+  name                  String
+  serviceLevel          String?
+  partnerOrganisationId String?
+  serviceCategory       String?
+  country               String               @default("GB")
+  timeZone              String               @default("Europe/London")
+  workingDays           String[]             @default(["mon", "tue", "wed", "thu", "fri"])
+  startTime             String               @default("08:00")
+  endTime               String               @default("18:00")
+  holidays              String[]             @default([])
+  acknowledgeMinutes    Int                  @default(60)
+  acceptMinutes         Int                  @default(120)
+  arriveMinutes         Int                  @default(0)
+  restoreMinutes        Int                  @default(240)
+  resolveMinutes        Int                  @default(480)
+  escalationMinutes     Int                  @default(30)
+  active                Boolean              @default(true)
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @default(now()) @updatedAt
+  Organisation          PartnerOrganisation? @relation(fields: [partnerOrganisationId], references: [id], onDelete: SetNull)
+  Job                   FieldJobSla[]
+
+  @@index([active, serviceLevel])
+  @@schema("public")
+}
+
+/// Snapshot of the SLA targets and business calendar applied to one job.
+model FieldJobSla {
+  id                 String          @id
+  jobId              String          @unique
+  policyId           String?
+  policyName         String
+  timeZone           String
+  workingDays        String[]
+  startTime          String
+  endTime            String
+  holidays           String[]
+  acknowledgeMinutes Int
+  acceptMinutes      Int
+  arriveMinutes      Int
+  restoreMinutes     Int
+  resolveMinutes     Int
+  escalationMinutes  Int
+  acknowledgeDueAt   DateTime
+  acceptDueAt        DateTime
+  arriveDueAt        DateTime
+  restoreDueAt       DateTime
+  resolveDueAt       DateTime
+  /// Set while a job is on hold; resuming shifts the outstanding deadlines by the pause.
+  pausedAt           DateTime?
+  createdAt          DateTime        @default(now())
+  Policy             FieldSlaPolicy? @relation(fields: [policyId], references: [id], onDelete: SetNull)
+  Job                FieldJob        @relation(fields: [jobId], references: [id], onDelete: Restrict)
+
+  @@index([jobId])
   @@schema("public")
 }
