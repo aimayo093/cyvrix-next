@@ -263,6 +263,8 @@ let contractVersion = "";
 }
 
 console.log("\n  Job from work order and margin controls");
+let createdJobId = "";
+let engUserId = "";
 {
   const start = new Date(Date.now() + 96 * HOUR);
   const jobInput = {
@@ -275,6 +277,7 @@ console.log("\n  Job from work order and margin controls");
   const created = await partners.createJobFromWorkOrder(admin, order1, jobInput);
   check("an approved work order creates a field job with its commercial snapshot", created.ok, true);
   if (!created.ok) throw new Error(created.reason);
+  createdJobId = created.id;
   const job = await prisma.fieldJob.findUniqueOrThrow({ where: { id: created.id }, include: { Commercial: true, WorkOrder: true } });
   check("the accepted quotation sets the customer charge and the engineer card sets pay", [job.Commercial?.customerChargePence, job.payPence, job.travelPence, job.Commercial?.engineerPaySource], [10000, 8000, 500, "rate_card"]);
   check("the work order is linked and awaiting dispatch", [job.WorkOrder?.id, job.WorkOrder?.status, job.WorkOrder?.jobId], [order1, "awaiting_dispatch", created.id]);
@@ -284,6 +287,7 @@ console.log("\n  Job from work order and margin controls");
 
   // Engineer is approved for the skill and available, so the linked work order should follow the real job.
   const engUser = crypto.randomUUID();
+  engUserId = engUser;
   const engProfile = crypto.randomUUID();
   await prisma.user.create({ data: { id: engUser, email: `engineer-${run}@example.test`, name: "Approved Engineer", passwordHash: "x", role: "ENGINEER", emailVerified: new Date(), updatedAt: new Date() } });
   await prisma.engineerProfile.create({ data: { id: engProfile, userId: engUser, phone: "07700900125", privacyAcceptedAt: new Date(), privacyVersionHash: "x", status: "approved", town: "Cardiff", postcodeDistrict: "CF10", availability: { days: ["mon", "tue", "wed", "thu", "fri", "sat", "sun"], from: "00:00", to: "23:59", accepting: true }, engagementClass: "independent_contractor", engagementClassNote: "Assessed", engagementClassById: founder.id, engagementClassAt: new Date(), Skill: { create: { id: crypto.randomUUID(), skillId: svc.Skill[0].skillId, level: "expert", verifiedAt: new Date(), verifiedById: admin.id, verifiedHow: "Test" } } } });
@@ -296,6 +300,16 @@ console.log("\n  Job from work order and margin controls");
   check("a manual job can resolve customer contract and engineer rates", (await commercial.saveJobCommercial(admin, manual.id, { partnerOrganisationId: org1Id, serviceId: svc.id, contractRef: "C-1", customerChargePence: null, otherDirectCostPence: 0, vatRateBp: 2000, exceptionReason: "" })).ok, true);
   const mJob = await prisma.fieldJob.findUniqueOrThrow({ where: { id: manual.id }, include: { Commercial: true } });
   check("contract price and classification pay are stored on the snapshot", [mJob.Commercial?.customerChargePence, mJob.Commercial?.customerRateVersionId, mJob.payPence, mJob.Commercial?.engineerPaySource], [16000, contractVersion, 8000, "rate_card"]);
+  const manualBase = { ...jobInput, payPence: 8000, customerName: "Client Ltd", siteAddress: "4 Client Road\nCardiff CF10 1AA" };
+  check("a non-commercial edit on a draft job with a snapshot is allowed", (await jobs.updateJob(admin, manual.id, { ...manualBase, title: "Manual job for contract rate edited" })).ok, true);
+  const payEdit = await jobs.updateJob(admin, manual.id, { ...manualBase, payPence: 9000 });
+  check("draft edits cannot replace rate-card-derived pay while keeping its provenance", [payEdit.ok, payEdit.ok ? "" : /Engineer pay is set by the active rate card/.test(payEdit.reason)], [false, true]);
+  const tampered = await jobs.createJob(admin, { ...jobInput, title: "Tamper margin job", description: "A draft job used to test the commercial gate before offering.", customerName: "Client Ltd", siteAddress: "6 Client Road\nCardiff CF10 1AA", skillIds: [svc.Skill[0].skillId] });
+  if (!tampered.ok) throw new Error(tampered.reason);
+  check("a healthy draft snapshot is saved", (await commercial.saveJobCommercial(admin, tampered.id, { partnerOrganisationId: org1Id, serviceId: svc.id, contractRef: "C-1", customerChargePence: null, otherDirectCostPence: 0, vatRateBp: 2000, exceptionReason: "" })).ok, true);
+  await prisma.fieldJobCommercial.update({ where: { jobId: tampered.id }, data: { customerChargePence: 1000 } });
+  const tamperedOffer = await jobs.offerJob(admin, tampered.id, [engProfile], 24);
+  check("offering refuses a snapshot left below the minimum margin without founder approval", [tamperedOffer.ok, tamperedOffer.ok ? "" : /minimum contribution margin/.test(tamperedOffer.reason)], [false, true]);
 
   const loss = await jobs.createJob(admin, { ...jobInput, title: "Loss making job check", description: "A separate manual job to test the minimum margin gate.", customerName: "Client Ltd", siteAddress: "5 Client Road\nCardiff CF10 1AA", skillIds: [svc.Skill[0].skillId] });
   if (!loss.ok) throw new Error(loss.reason);
@@ -308,6 +322,25 @@ console.log("\n  Job from work order and margin controls");
 
 console.log("\n  Completion, guards and isolation");
 {
+  for (const to of ["en_route", "on_site", "in_progress", "work_done"]) {
+    const moved = await jobs.moveJob(engUserId, createdJobId, to, "");
+    if (!moved.ok) throw new Error(`${to}: ${moved.reason}`);
+  }
+  const reportInput = { outcome: "complete" as const, workDone: "Replaced both switches and tested every port.", findings: null, equipment: null, materials: null, testing: "Every port passed.", outstanding: null, acknowledgedBy: null };
+  const firstReport = await jobs.submitReport(engUserId, createdJobId, reportInput);
+  const report1 = await prisma.fieldJobReport.findFirstOrThrow({ where: { jobId: createdJobId, version: 1 } });
+  const firstReview = await jobs.reviewReport(admin, createdJobId, report1.id, true, "");
+  const earning = await prisma.fieldJobEarning.findFirstOrThrow({ where: { jobId: createdJobId, kind: "job" } });
+  const paid = await jobs.markPaid(founder, earning.id, new Date().toISOString().slice(0, 10), "FP-9001");
+  check("the first completion records one payment obligation and moves the work order for acceptance", [reason(firstReport), reason(firstReview), reason(paid), await prisma.fieldJobEarning.count({ where: { jobId: createdJobId, kind: "job" } }), (await prisma.partnerWorkOrder.findUniqueOrThrow({ where: { id: order1 } })).status], ["ok", "ok", "ok", 1, "customer_acceptance_pending"]);
+  const rework = await partners.respondToCompletion(actor1, order1, false, "The report is missing test results.");
+  check("partner rework reopens the field job and keeps the recorded payment", [reason(rework), (await prisma.fieldJob.findUniqueOrThrow({ where: { id: createdJobId } })).status, (await prisma.partnerWorkOrder.findUniqueOrThrow({ where: { id: order1 } })).status, (await prisma.fieldJobEarning.findFirstOrThrow({ where: { jobId: createdJobId, kind: "job" } })).status], ["ok", "rework_required", "rework_required", "paid"]);
+  const secondReport = await jobs.submitReport(engUserId, createdJobId, { ...reportInput, testing: "Every port passed on the second visit as well." });
+  const report2 = await prisma.fieldJobReport.findFirstOrThrow({ where: { jobId: createdJobId, version: 2 } });
+  const secondReview = await jobs.reviewReport(admin, createdJobId, report2.id, true, "");
+  check("the engineer can resubmit and staff can approve without creating a second payment", [reason(secondReport), reason(secondReview), await prisma.fieldJobEarning.count({ where: { jobId: createdJobId, kind: "job" } }), (await prisma.partnerWorkOrder.findUniqueOrThrow({ where: { id: order1 } })).status], ["ok", "ok", 1, "customer_acceptance_pending"]);
+  check("the partner can then accept completion and close the reworked work order", [reason(await partners.respondToCompletion(actor1, order1, true, "")), (await prisma.partnerWorkOrder.findUniqueOrThrow({ where: { id: order1 } })).status], ["ok", "closed"]);
+
   await prisma.partnerWorkOrder.update({ where: { id: order2 }, data: { status: "customer_acceptance_pending" } });
   check("a partner requests rework with a reason", [reason(await partners.respondToCompletion(actor1, order2, false, "The report is missing test results.")), (await prisma.partnerWorkOrder.findUniqueOrThrow({ where: { id: order2 } })).status], ["ok", "rework_required"]);
   await prisma.partnerWorkOrder.update({ where: { id: order2 }, data: { status: "customer_acceptance_pending" } });

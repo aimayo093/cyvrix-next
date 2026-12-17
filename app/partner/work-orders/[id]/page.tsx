@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { answerQuotationAction, cancelWorkOrderAction, respondCompletionAction, sendPartnerMessageAction } from "@/lib/field-services/partner-actions";
 import {
-  canApprovePartnerQuotation, canCreatePartnerWorkOrder, canMessagePartner, partnerCancelProblem, workOrderReference,
+  canApprovePartnerQuotation, canCreatePartnerWorkOrder, canMessagePartner, canSeePartnerCosts, partnerCancelProblem, workOrderReference,
   workOrderStatusLabel,
 } from "@/lib/field-services/partners-core";
 import { requirePartnerUser } from "@/lib/field-services/partner-session";
@@ -55,6 +55,7 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
   if (!order) notFound();
   await prisma.partnerMessage.updateMany({ where: { organisationId: actor.organisationId, workOrderId: order.id, fromPartner: false, readAt: null }, data: { readAt: new Date() } });
   const active = actor.orgStatus === "active";
+  const showCosts = canSeePartnerCosts(actor.role);
   const canApprove = active && canApprovePartnerQuotation(actor.role);
   const canRequest = active && canCreatePartnerWorkOrder(actor.role);
   const canCancel = canRequest && !order.jobId && partnerCancelProblem(order.status) === null;
@@ -96,6 +97,7 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
                       <span className={`${pillClass} ${statusTone(q.status)}`}>{q.status === "sent" ? "Awaiting your answer" : q.status === "accepted" ? "Accepted" : q.status === "declined" ? "Declined" : q.status === "withdrawn" ? "Withdrawn" : q.status === "expired" ? "Expired" : "Draft"}</span>
                     </div>
                     {q.status !== "draft" && (
+                      showCosts ? (
                       <>
                         <table className="mt-3 w-full text-left text-xs">
                           <thead className="text-slate-500"><tr><th className="py-1">Item</th><th className="py-1 text-right">Qty</th><th className="py-1 text-right">Unit</th><th className="py-1 text-right">Total</th></tr></thead>
@@ -110,6 +112,9 @@ async function Content({ params, searchParams }: { params: Promise<{ id: string 
                         {q.validUntil && <p className={hintClass}>Valid until {dayOnly.format(q.validUntil)}</p>}
                         {q.responseNote && <p className="mt-1 text-slate-600">Your note: {q.responseNote}</p>}
                       </>
+                      ) : (
+                        <p className="mt-2 text-slate-600">Pricing and notes are visible to organisation administrators and finance users.</p>
+                      )
                     )}
                     {q.status === "sent" && q.id === latestSent?.id && (
                       canApprove ? (
