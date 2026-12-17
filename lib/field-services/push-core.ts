@@ -3,7 +3,7 @@
  * on their own. A notification shows on a locked screen, so its words say less
  * than the email: no place, title, customer, amount or decision.
  */
-import { emailSubjectFor } from "./emails";
+import { hasUpdateEmail } from "./emails";
 
 export type PushMessage = { title: string; body: string; /** Inside the app. */ path: string };
 export type PushKeys = { publicKey: string; privateKey: string };
@@ -53,12 +53,9 @@ export const PUSH_STALE_MS = 24 * 3_600_000;
 
 export const offerPush = (i: { jobId: string; answerBy: string }): PushMessage => ({ title: "New job offer", body: `Open the app to read it. Answer by ${i.answerBy}.`, path: `/engineer-app/jobs/${i.jobId}` });
 
-/** Null when that event is not one the engineer is told about. */
-export function updatePush(i: { jobId: string; reference: string; kind: string }): PushMessage | null {
-  const subject = emailSubjectFor(i.kind);
-  if (!subject) return null;
-  return { title: i.reference, body: `${subject[0].toUpperCase()}${subject.slice(1)}. Open the app to read more.`, path: `/engineer-app/jobs/${i.jobId}` };
-}
+/** The same words whatever happened, good or bad. Null when that event is not one the engineer is told about. */
+export const updatePush = (i: { jobId: string; kind: string }): PushMessage | null =>
+  hasUpdateEmail(i.kind) ? { title: "Cyvrix Engineer", body: "There is an update to one of your jobs. Open the app to read it.", path: `/engineer-app/jobs/${i.jobId}` } : null;
 
 /** Whatever the decision was, the lock screen does not say. */
 export const statusPush: PushMessage = { title: "Cyvrix Engineer", body: "There is news about your account. Open the app to read it.", path: "/engineer-app" };

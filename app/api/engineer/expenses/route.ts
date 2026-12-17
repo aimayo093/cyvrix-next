@@ -47,9 +47,6 @@ export async function POST(req: Request) {
   const jobId = z.uuid().safeParse(text("jobId", 64));
   const id = z.uuid().safeParse(text("id", 64));
   if (!jobId.success || !id.success) return no("That job could not be found.", 404);
-  const may = await mayClaimExpense(userId, jobId.data);
-  if (!may.ok) return no(may.reason);
-
   const category = text("category", 20);
   if (!Object.hasOwn(EXPENSE_CATEGORIES, category)) return no("Choose what the cost was.");
   const amountPence = poundsToPence(text("amount", 12));
@@ -57,6 +54,10 @@ export async function POST(req: Request) {
   const input = { category: category as ExpenseCategory, amountPence, spentOn: text("spentOn", 10), description: text("description", 300), noReceipt: text("noReceipt", 300) || null };
 
   const file = data?.get("receipt");
+  const hasReceipt = file instanceof File && file.size > 0;
+  const may = await mayClaimExpense(userId, jobId.data, id.data, input, hasReceipt);
+  if (!may.ok) return no(may.reason);
+
   let receipt: Receipt | null = null;
   /** Nothing may stay in the bucket without a record pointing at it. */
   const discard = async () => {
@@ -64,7 +65,7 @@ export async function POST(req: Request) {
       console.error("[field-services] orphaned upload", { bucket: EXPENSE_RECEIPTS_BUCKET, storagePath: receipt.storagePath });
     }
   };
-  if (file instanceof File && file.size > 0) {
+  if (hasReceipt) {
     if (file.size > MAX_BYTES) return no("That photo is too large. Photos must be 4 MB or smaller.", 413);
     const picture = await preparePhoto(Buffer.from(await file.arrayBuffer()));
     if (!picture) return no("The receipt could not be read as a photo. Use a JPEG or PNG.");

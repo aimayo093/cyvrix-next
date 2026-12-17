@@ -1,5 +1,6 @@
 import "server-only";
 import crypto from "node:crypto";
+import type { Prisma } from "@/generated/prisma";
 import { prisma } from "@/lib/prisma";
 import { EXPENSE_RECEIPTS_BUCKET, removeDocument } from "@/lib/procurement/storage";
 import { canReviewEngineers } from "@/lib/roles";
@@ -17,11 +18,23 @@ import type { Picture } from "./photo-image";
  * withdrawn and approved at the same time.
  */
 
+type Tx = Prisma.TransactionClient;
 const OK: Verdict = { ok: true };
 const no = (reason: string): { ok: false; reason: string } => ({ ok: false, reason });
 
-/** Asked before a file is read or stored; claimExpense asks again. */
-export const mayClaimExpense = (userId: string, jobId: string) => onJobIHeld(userId, jobId, async () => OK);
+const TOO_MANY = `You have ${MAX_OPEN_EXPENSES} claims waiting on this job. We need to answer some of them first.`;
+const problemWith = (input: ExpenseInput, hasReceipt: boolean, arranged: Date) => expenseProblem(input, hasReceipt, londonParts(new Date()).date, londonParts(arranged).date);
+const tooMany = async (tx: Tx, jobId: string, profileId: string) => (await tx.fieldJobExpense.count({ where: { jobId, profileId, status: "claimed" } })) >= MAX_OPEN_EXPENSES;
+
+/** Everything that can be known before the receipt is read and stored. claimExpense asks it all again. */
+export const mayClaimExpense = (userId: string, jobId: string, id: string, input: ExpenseInput, hasReceipt: boolean) =>
+  onJobIHeld(userId, jobId, async (tx, job, me) => {
+    const problem = problemWith(input, hasReceipt, job.createdAt);
+    if (problem) return no(problem);
+    // One sent again is already among those waiting.
+    if (await tx.fieldJobExpense.count({ where: { id } })) return OK;
+    return (await tooMany(tx, jobId, me.id)) ? no(TOO_MANY) : OK;
+  });
 
 export type Receipt = Omit<Picture, "buffer"> & { storagePath: string };
 
@@ -29,7 +42,7 @@ export type Receipt = Omit<Picture, "buffer"> & { storagePath: string };
 export async function claimExpense(userId: string, jobId: string, id: string, input: ExpenseInput, receipt: Receipt | null): Promise<Verdict & { duplicate?: boolean }> {
   let duplicate = false;
   const verdict = await onJobIHeld(userId, jobId, async (tx, job, me) => {
-    const problem = expenseProblem(input, Boolean(receipt), londonParts(new Date()).date, londonParts(job.createdAt).date);
+    const problem = problemWith(input, Boolean(receipt), job.createdAt);
     if (problem) return no(problem);
     const spentOn = new Date(`${input.spentOn}T00:00:00Z`);
     const noReceipt = receipt ? null : input.noReceipt;
@@ -43,8 +56,7 @@ export async function claimExpense(userId: string, jobId: string, id: string, in
       duplicate = true;
       return OK;
     }
-    const open = await tx.fieldJobExpense.count({ where: { jobId, profileId: me.id, status: "claimed" } });
-    if (open >= MAX_OPEN_EXPENSES) return no(`You have ${MAX_OPEN_EXPENSES} claims waiting on this job. We need to answer some of them first.`);
+    if (await tooMany(tx, jobId, me.id)) return no(TOO_MANY);
     await tx.fieldJobExpense.create({
       data: { id, jobId, profileId: me.id, engineerName: me.User.name?.trim() || me.User.email, category: input.category, amountPence: input.amountPence, spentOn, description: input.description, noReceipt, ...receipt },
     });

@@ -70,7 +70,8 @@ async function Content() {
             )}
           </>
         )}
-        {keys && <PushSetting engineerId={profile.id} publicKey={keys.publicKey} initiallyOn={pushOn} />}
+        {/* Keyed, so it follows when the app turns them back on by itself after signing in. */}
+        {keys && <PushSetting key={String(pushOn)} engineerId={profile.id} publicKey={keys.publicKey} initiallyOn={pushOn} />}
       </section>
 
       <section className={`${cardClass} space-y-4`} aria-labelledby="history">

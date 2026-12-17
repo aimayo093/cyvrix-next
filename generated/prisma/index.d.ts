@@ -173209,6 +173209,9 @@ export namespace Prisma {
       endpoint: string
       p256dh: string
       auth: string
+      /**
+       * When it was last turned on or linked to a new sign-in.
+       */
       createdAt: Date
     }, ExtArgs["result"]["engineerPushDevice"]>
     composites: {}

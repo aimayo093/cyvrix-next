@@ -1,8 +1,8 @@
-import { withdrawExpenseAction } from "@/lib/field-services/job-actions";
 import type { jobForEngineer } from "@/lib/field-services/job-views";
 import { EXPENSE_STATUS_LABEL, expenseLabel, jobReference, londonParts, money } from "@/lib/field-services/jobs-core";
 import { ExpenseForm } from "./ExpenseForm";
 import { cardClass, Tag, textLinkClass } from "./ui";
+import { WithdrawClaim } from "./WithdrawClaim";
 
 type Shown = NonNullable<Awaited<ReturnType<typeof jobForEngineer>>>["expenses"];
 
@@ -35,13 +35,7 @@ export function Expenses({ job, expenses }: { job: { id: string; number: number 
               {expenses.open && (c.receipt || c.status === "claimed") && (
                 <div className="flex flex-wrap gap-x-6">
                   {c.receipt && <a href={`/api/engineer/expenses/${c.id}`} target="_blank" rel="noreferrer" className={`${textLinkClass} inline-flex min-h-11 items-center text-sm`}>See the receipt<span className="sr-only"> for {c.description}</span></a>}
-                  {c.status === "claimed" && (
-                    <form action={withdrawExpenseAction}>
-                      <input type="hidden" name="jobId" value={job.id} />
-                      <input type="hidden" name="expenseId" value={c.id} />
-                      <button type="submit" className={`${textLinkClass} min-h-11 text-sm`}>Withdraw<span className="sr-only"> the claim for {c.description}</span></button>
-                    </form>
-                  )}
+                  {c.status === "claimed" && <WithdrawClaim jobId={job.id} expenseId={c.id} description={c.description} hasReceipt={c.receipt} />}
                 </div>
               )}
             </li>

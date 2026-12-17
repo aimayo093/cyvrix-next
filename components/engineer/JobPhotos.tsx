@@ -4,7 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { removePhotoAction } from "@/lib/field-services/job-actions";
 import { MAX_PHOTOS, PHOTO_STAGES, photoStageLabel } from "@/lib/field-services/jobs-core";
-import { shrinkPhoto } from "./shrink-photo";
+import { shrinkPhoto, TOO_LARGE } from "./shrink-photo";
 import { cardClass, Field, focusClass, inputClass, primaryClass, secondaryClass } from "./ui";
 
 export type ShownPhoto = { id: string; stage: string; note: string | null; width: number; height: number };
@@ -14,7 +14,7 @@ type Sent = { ok: true } | { ok: false; error: string; again: boolean };
 
 async function send(jobId: string, { file, stage, note }: Waiting): Promise<Sent> {
   const photo = await shrinkPhoto(file);
-  if (!photo) return { ok: false, error: "That file could not be read as a photo. Use a JPEG or PNG.", again: false };
+  if (!photo) return { ok: false, error: TOO_LARGE, again: false };
   const body = new FormData();
   body.set("jobId", jobId);
   body.set("stage", stage);

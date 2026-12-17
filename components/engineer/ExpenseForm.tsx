@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useRouter } from "next/navigation";
 import { EXPENSE_CATEGORIES } from "@/lib/field-services/jobs-core";
-import { shrinkPhoto } from "./shrink-photo";
+import { shrinkPhoto, TOO_LARGE } from "./shrink-photo";
 import { Field, inputClass, primaryClass, secondaryClass, textLinkClass } from "./ui";
 
 const LOST = "We could not tell whether that was sent. Check your connection, then press Send the claim again. It will not be counted twice.";
@@ -18,19 +18,31 @@ export function ExpenseForm({ jobId, reference, today }: { jobId: string; refere
   const [sending, setSending] = React.useState(false);
   const [result, setResult] = React.useState<{ good: boolean; text: string } | null>(null);
 
+  // Choosing or removing the receipt swaps one button for the other, so whoever pressed it is taken to the new one.
+  const receiptButton = React.useRef<HTMLButtonElement>(null);
+  const moveFocus = React.useRef(false);
+  React.useEffect(() => {
+    if (moveFocus.current) receiptButton.current?.focus();
+    moveFocus.current = false;
+  }, [receipt]);
+  function choose(file: File | null) {
+    moveFocus.current = Boolean(file) !== Boolean(receipt);
+    setReceipt(file);
+  }
+
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (sending) return;
     const body = new FormData(event.currentTarget);
     setSending(true);
     setResult(null);
-    claimId.current ??= crypto.randomUUID();
-    body.set("id", claimId.current);
-    body.set("jobId", jobId);
     try {
+      claimId.current ??= crypto.randomUUID();
+      body.set("id", claimId.current);
+      body.set("jobId", jobId);
       if (receipt) {
         const photo = await shrinkPhoto(receipt);
-        if (!photo) return setResult({ good: false, text: "The receipt could not be read as a photo. Use a JPEG or PNG." });
+        if (!photo) return setResult({ good: false, text: TOO_LARGE });
         body.set("receipt", photo, "receipt.jpg");
       }
       const response = await fetch("/api/engineer/expenses", { method: "POST", body, signal: AbortSignal.timeout(90_000) });
@@ -77,7 +89,7 @@ export function ExpenseForm({ jobId, reference, today }: { jobId: string; refere
           hidden
           aria-label="Receipt"
           onChange={(e) => {
-            setReceipt(e.target.files?.[0] ?? null);
+            choose(e.target.files?.[0] ?? null);
             setResult(null);
             e.target.value = "";
           }}
@@ -85,10 +97,10 @@ export function ExpenseForm({ jobId, reference, today }: { jobId: string; refere
         {receipt ? (
           <p className="flex items-center justify-between gap-3 text-base">
             <span className="min-w-0 truncate">{receipt.name}</span>
-            <button type="button" onClick={() => setReceipt(null)} disabled={sending} className={`${textLinkClass} min-h-11 shrink-0 text-sm`}>Remove<span className="sr-only"> the receipt</span></button>
+            <button ref={receiptButton} type="button" onClick={() => choose(null)} disabled={sending} className={`${textLinkClass} min-h-11 shrink-0 text-sm`}>Remove<span className="sr-only"> the receipt</span></button>
           </p>
         ) : (
-          <button type="button" onClick={() => picker.current?.click()} disabled={sending} className={`${secondaryClass} disabled:opacity-60`}>Add the receipt</button>
+          <button ref={receiptButton} type="button" onClick={() => picker.current?.click()} disabled={sending} className={`${secondaryClass} disabled:opacity-60`}>Add the receipt</button>
         )}
       </div>
       {!receipt && (

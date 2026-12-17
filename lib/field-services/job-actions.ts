@@ -64,7 +64,7 @@ export async function giveUpJobAction(fd: FormData) {
 }
 
 export async function withdrawExpenseAction(fd: FormData) {
-  await onJob(fd, (userId, jobId) => withdrawExpense(userId, jobId, text(fd, "expenseId", 64)), "Claim withdrawn. The receipt has been deleted.");
+  await onJob(fd, (userId, jobId) => withdrawExpense(userId, jobId, text(fd, "expenseId", 64)), "Claim withdrawn. Any receipt has been deleted.");
 }
 
 const REPORT_FIELDS = ["outcome", "workDone", "findings", "equipment", "materials", "testing", "outstanding", "acknowledgedBy"] as const;

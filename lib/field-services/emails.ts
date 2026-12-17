@@ -143,8 +143,7 @@ const JOB_UPDATE: Record<string, { subject: string; body: string }> = {
   expense_refused: { subject: "expense not approved", body: "We could not approve an expense you claimed for this job. The reason is in the app. You can claim again if something was missing." },
 };
 
-/** Also what a phone notification says. Null when that event is not one the engineer is told about. */
-export const emailSubjectFor = (kind: string): string | null => (Object.hasOwn(JOB_UPDATE, kind) ? JOB_UPDATE[kind].subject : null);
+export const hasUpdateEmail = (kind: string) => Object.hasOwn(JOB_UPDATE, kind);
 
 /** Null when that event is not one the engineer is emailed about. */
 export function jobUpdateEmail(i: { name: string | null; site: string; jobId: string; reference: string; kind: string; supportEmail: string }): EmailContent | null {

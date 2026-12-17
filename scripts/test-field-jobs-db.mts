@@ -394,7 +394,7 @@ let bobsClaim = "";
   };
 
   await jobs.offerJob(admin, id, [ann.id, bob.id], 24);
-  check("an offer alone is not enough to claim", [(await expenses.mayClaimExpense(bob.userId, id)).ok, (await make1(bob)).ok], [false, false]);
+  check("an offer alone is not enough to claim", [(await expenses.mayClaimExpense(bob.userId, id, crypto.randomUUID(), claim(), true)).ok, (await make1(bob)).ok], [false, false]);
   await jobs.acceptOffer(bob.userId, id);
   await post();
   const paper = receipt();
@@ -438,9 +438,15 @@ let bobsClaim = "";
   const had = await prisma.fieldJobExpense.count({ where: { jobId: id, profileId: bob.id, status: "claimed" } });
   const many = await Promise.all(Array.from({ length: MAX_OPEN_EXPENSES + 2 }, () => make1(bob)));
   check("no more than the limit waiting, however fast they arrive", many.filter((r) => r.ok).length, MAX_OPEN_EXPENSES - had);
+  const ask = (claimId: string, over = {}, paper = true) => expenses.mayClaimExpense(bob.userId, id, claimId, claim(over), paper);
+  check("all of that is checked before a receipt is stored, and one sent again is not refused", [(await ask(crypto.randomUUID())).ok, (await ask(many.find((m) => m.ok)!.id)).ok], [false, true]);
   for (const m of many.slice(1)) if (m.ok) await expenses.withdrawExpense(bob.userId, id, m.id, bin);
 
+  check("so is everything else that can be", [(await ask(crypto.randomUUID())).ok, (await ask(crypto.randomUUID(), { description: "x" })).ok, (await ask(crypto.randomUUID(), {}, false)).ok], [true, false, false]);
+  const listed = async (who: typeof bob) => (await views.leftJobs(who)).filter((j) => j.id === id).map((j) => ["status" in j, "payPence" in j]);
+  check("a job they have is not among those they left", await listed(bob), []);
   await jobs.releaseJob(admin, id, "The customer moved the date", 0);
+  check("once taken off it they can still find it, without its status or pay, and nobody else can", [await listed(bob), await listed(ann)], [[[false, false]], []]);
   check("someone taken off the job can still claim what they spent", [(await views.jobForEngineer(bob, id))?.view, (await views.jobForEngineer(bob, id))?.expenses.open, (await make1(bob, { description: "Train fare already booked", category: "travel" })).ok], ["offer", true, true]);
   await prisma.engineerProfile.update({ where: { id: bob.id }, data: { status: "suspended" } });
   check("a suspended engineer cannot claim or open receipts, and still sees the claims", [(await make1(bob)).ok, await expenses.receiptPathFor(asEngineer(bob), first.id), (await views.jobForEngineer({ ...bob, status: "suspended" }, id))?.expenses.open, Boolean((await views.jobForEngineer({ ...bob, status: "suspended" }, id))?.expenses.claims.length)], [false, null, false, true]);
@@ -528,6 +534,23 @@ console.log("\n  Phone notifications");
   await offer();
   check("being signed out by time does not", await go(), ["a1"]);
 
+  const old = await session(ann.userId);
+  await push.savePushDevice(ann.userId, old, phone("old"));
+  await prisma.userSession.update({ where: { id: old }, data: { revokedAt: new Date(), revokedReason: "signed_out" } });
+  const ten: string[] = [];
+  for (let i = 0; i < 9; i += 1) {
+    ten.push(await session(ann.userId));
+    await push.savePushDevice(ann.userId, ten[i], phone(`t${i}`));
+  }
+  const kept = async () => (await prisma.engineerPushDevice.findMany({ where: { userId: ann.userId } })).map((d) => d.endpoint.split(`${run}-`)[1]).sort();
+  check("a signed-out phone does not use up one of the ten", (await kept()).join(" "), "a1 t0 t1 t2 t3 t4 t5 t6 t7 t8");
+  await push.savePushDevice(ann.userId, s1, phone("a1"));
+  const eleventh = await session(ann.userId);
+  await push.savePushDevice(ann.userId, eleventh, phone("t9"));
+  check("and the one dropped is the one longest out of use", (await kept()).join(" "), "a1 t1 t2 t3 t4 t5 t6 t7 t8 t9");
+  for (const one of [...ten, eleventh]) await push.forgetPushOnSignOut(one);
+  check("signing out in the app forgets the address", await kept(), ["a1"]);
+
   const late = await offer();
   await jobs.withdrawOffers(admin, late);
   check("an offer that has gone is not announced", [await go(), inbox.length], [[], 0]);
@@ -589,6 +612,19 @@ console.log("\n  Phone notifications");
   delete process.env.VAPID_PUBLIC_KEY;
   delete process.env.VAPID_PRIVATE_KEY;
   await prisma.userSession.delete({ where: { id: s3 } });
+}
+
+console.log("\n  The queue");
+{
+  await post();
+  const id = await make({ startsAt: new Date(Date.now() + 9000 * HOUR) });
+  await jobs.offerJob(admin, id, [ann.id, bob.id], 24);
+  // What Postgres believes of a nearly empty table, which once made it take every email and send one.
+  await prisma.$executeRaw`UPDATE pg_class SET reltuples = 1, relpages = greatest(1, pg_relation_size(oid) / 8192) WHERE oid = '"public"."OutboxEmail"'::regclass`;
+  inbox = [];
+  await drainOutbox({ send: deliver, limit: 1 });
+  check("one is taken at a time, even from a table Postgres thinks is empty", [inbox.length, await prisma.outboxEmail.count({ where: { status: "sending" } }), (await post()).length], [1, 0, 1]);
+  await jobs.withdrawOffers(admin, id);
 }
 
 console.log("\n  Records");

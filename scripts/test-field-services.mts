@@ -255,10 +255,10 @@ console.log("\n  Phone notifications");
   check("offers, job updates and decisions go to the phone; the rest does not", ["job_offer", "job_update", "status_update", "welcome", "install_reminder_24h", "account_exists", "job_staff"].map((k) => pushKindFor(k) !== null), [true, true, true, false, false, false, false]);
   check("a row knows which email it goes with", [pushOf("push_job_offer"), pushOf("job_offer"), outboxLabel("push_job_offer"), outboxLabel("job_offer")], ["job_offer", null, "phone notification: job offer", "job offer"]);
   const kinds = ["released", "site_changed", "report_returned", "completed", "cancelled", "paid", "payment_corrected", "expense_approved", "expense_refused"];
-  const all = [offerPush({ jobId: "j", answerBy: "Sun 20 Dec, 10:00" }), ...kinds.map((kind) => updatePush({ jobId: "j", reference: "CYV-FS-10001", kind })), statusPush, welcomePush];
-  check("every update has words, and nothing unknown does", [all.every(Boolean), updatePush({ jobId: "j", reference: "r", kind: "offered" }), updatePush({ jobId: "j", reference: "r", kind: "toString" })], [true, null, null]);
+  const all = [offerPush({ jobId: "j", answerBy: "Sun 20 Dec, 10:00" }), ...kinds.map((kind) => updatePush({ jobId: "j", kind })), statusPush, welcomePush];
+  check("every update has words, and nothing unknown does", [all.every(Boolean), updatePush({ jobId: "j", kind: "offered" }), updatePush({ jobId: "j", kind: "toString" })], [true, null, null]);
   check("all stay inside the app and name no amount or claim", [all.every((m) => m!.path.startsWith("/engineer-app")), claimFindings(all.map((m) => m!.body).join("\n")), /£/.test(JSON.stringify(all))], [true, [], false]);
-  check("a decision is not shown on a locked screen", /approv|reject|suspend|accept/i.test(statusPush.title + statusPush.body), false);
+  check("a decision, or which job, is not shown on a locked screen", [new Set(kinds.map((kind) => JSON.stringify(updatePush({ jobId: "j", kind })))).size, all.filter((m) => /approv|reject|suspend|accept|cancel|paid|CYV-FS/i.test(m!.title + m!.body))], [1, []]);
 }
 
 console.log("\n  Public pages");
@@ -340,9 +340,9 @@ console.log("\n  Service worker");
   await wait("push", { data: { json: () => ({ title: "New job offer", body: "Open the app.", path: "/engineer-app/jobs/1" }) } });
   await wait("push", { data: { json: () => { throw new Error("not JSON"); } } });
   await wait("push", { data: null });
-  for (const path of ["https://evil.test/", "//evil.test", "/engineer-apples", "/admin", 7]) await wait("push", { data: { json: () => ({ title: "T", body: "B", path }) } });
+  for (const path of ["https://evil.test/", "//evil.test", "/engineer-apples", "/engineer-app/../admin", "/engineer-app/%2e%2e/admin", "/admin", 7]) await wait("push", { data: { json: () => ({ title: "T", body: "B", path }) } });
   check("a notification shows its words, and always shows something", notes.slice(0, 3), [["New job offer", "Open the app.", "/engineer-app/jobs/1"], ["Cyvrix Engineer", "There is something new in the app.", "/engineer-app"], ["Cyvrix Engineer", "There is something new in the app.", "/engineer-app"]]);
-  check("it only ever leads into the app", notes.slice(3).map((n) => n[2]), Array(5).fill("/engineer-app"));
+  check("it only ever leads into the app", notes.slice(3).map((n) => n[2]), Array(7).fill("/engineer-app"));
   let focused = 0;
   const tap = (path: string) => wait("notificationclick", { notification: { close: () => {}, data: { path } } });
   windows = [{ url: `${site}/engineer-app/jobs/2/report`, focus: () => void (focused += 1) }];

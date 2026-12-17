@@ -1,5 +1,6 @@
 import "server-only";
 import crypto from "node:crypto";
+import { cache } from "react";
 import { sendNotification, WebPushError } from "web-push";
 import { prisma } from "@/lib/prisma";
 import type { Verdict } from "./core";
@@ -54,7 +55,8 @@ export async function pushTo(userId: string, message: PushMessage, { send = post
 
 export const hasPushDevice = async (tx: Pick<typeof prisma, "engineerPushDevice">, userId: string) => (await tx.engineerPushDevice.count({ where: working(userId) })) > 0;
 
-export const pushOnHere = async (sessionId: string | null) => Boolean(sessionId && (await prisma.engineerPushDevice.count({ where: { sessionId } })));
+/** Asked by the layout and the page; looked up once for both. */
+export const pushOnHere = cache(async (sessionId: string | null) => Boolean(sessionId && (await prisma.engineerPushDevice.count({ where: { sessionId } }))));
 
 /** Remembers the browser this session is in. One browser has one row, so it belongs to whoever asked last. */
 export async function savePushDevice(userId: string, sessionId: string, device: PushDevice): Promise<Verdict> {
@@ -62,9 +64,11 @@ export async function savePushDevice(userId: string, sessionId: string, device: 
   if (!validPushDevice(device)) return { ok: false, reason: "We cannot send notifications to this browser. We will keep emailing you." };
   const { endpoint, p256dh, auth } = device;
   await prisma.$transaction(async (tx) => {
-    // This browser's earlier address, if it has been given a new one.
-    await tx.engineerPushDevice.deleteMany({ where: { sessionId, endpoint: { not: endpoint } } });
-    await tx.engineerPushDevice.upsert({ where: { endpoint }, create: { id: crypto.randomUUID(), userId, sessionId, endpoint, p256dh, auth }, update: { userId, sessionId, p256dh, auth } });
+    // This browser's earlier address, if it has been given a new one, and phones that were signed out.
+    await tx.engineerPushDevice.deleteMany({ where: { endpoint: { not: endpoint }, OR: [{ sessionId }, { userId, Session: { revokedAt: { not: null } } }] } });
+    // Dated afresh each time, so the one dropped below is the one longest out of use.
+    const createdAt = new Date();
+    await tx.engineerPushDevice.upsert({ where: { endpoint }, create: { id: crypto.randomUUID(), userId, sessionId, endpoint, p256dh, auth, createdAt }, update: { userId, sessionId, p256dh, auth, createdAt } });
     const extra = await tx.engineerPushDevice.findMany({ where: { userId }, orderBy: { createdAt: "desc" }, skip: MAX_DEVICES, select: { id: true } });
     if (extra.length) await tx.engineerPushDevice.deleteMany({ where: { id: { in: extra.map((d) => d.id) } } });
   });
@@ -75,3 +79,5 @@ export async function savePushDevice(userId: string, sessionId: string, device: 
 export async function removePushDevice(userId: string, sessionId: string, endpoint: string | null) {
   await prisma.engineerPushDevice.deleteMany({ where: { userId, OR: [{ sessionId }, ...(endpoint ? [{ endpoint }] : [])] } });
 }
+
+export const forgetPushOnSignOut = (sessionId: string) => prisma.engineerPushDevice.deleteMany({ where: { sessionId } });

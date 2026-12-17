@@ -134,7 +134,8 @@ job and its pay. Partners and rate cards can fill the same record later.
   notification proves it works. Signing out stops them on that phone; being signed
   out by time does not, or they would stop every eight hours. They come back by
   themselves when the same engineer signs in again on the same phone, and never
-  for a different one. An iPhone needs the app installed first.
+  for a different one. An iPhone needs the app installed first. A phone whose
+  engineer has not signed in on it for about 30 days is forgotten with its session.
 - **Job emails carry no customer, address or amount**, nor the reasons and
   messages people type, which might name one. Those are read in the app. Staff updates go to
   whoever created the job.

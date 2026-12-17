@@ -66,11 +66,14 @@ async function failInterrupted(now: Date) {
  * Takes one row that is due, so two runs at once never send the same one, and a
  * run that is cut off strands at most the email it was sending. Notifications go
  * first: they are quick, and are no use behind a queue of slow emails.
+ *
+ * "=" and not "IN": with IN, Postgres may run the inner query once for every
+ * row of a small table, which takes them all and sends only the first.
  */
 async function claimNext(now: Date, emails: boolean): Promise<Claimed | undefined> {
   const rows = await prisma.$queryRaw<Claimed[]>`
     UPDATE "public"."OutboxEmail" SET "status" = 'sending', "lockedAt" = ${now}, "attempts" = "attempts" + 1
-    WHERE "id" IN (
+    WHERE "id" = (
       SELECT "id" FROM "public"."OutboxEmail" WHERE "status" = 'pending' AND "dueAt" <= ${now}
         AND (${emails} OR starts_with("kind", 'push_'))
       ORDER BY starts_with("kind", 'push_') DESC, "dueAt" LIMIT 1 FOR UPDATE SKIP LOCKED
@@ -107,7 +110,7 @@ async function composeJob(row: Claimed, user: { email: string; name: string | nu
   if (event.kind === "paid" && !(await prisma.fieldJobEarning.count({ where: { jobId: event.jobId, profileId: profile.id, status: "paid" } }))) return { skip: "The payment record was corrected." };
   const send = jobUpdateEmail({ name: user.name, site: SITE_URL, jobId: event.jobId, reference: jobReference(event.Job.number), kind: event.kind, supportEmail: SUPPORT_EMAIL });
   return send
-    ? { to: user.email, send, push: updatePush({ jobId: event.jobId, reference: jobReference(event.Job.number), kind: event.kind }) }
+    ? { to: user.email, send, push: updatePush({ jobId: event.jobId, kind: event.kind }) }
     : { skip: "No email goes out for this update." };
 }
 

@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { reportAppEvent } from "@/lib/field-services/actions";
 import { turnOnPush } from "@/lib/field-services/push-actions";
 import { pushChosen, pushSupported, subscribe } from "./push-browser";
@@ -81,6 +81,7 @@ export function EngineerAppRuntime({ engineerId, useWorker, resumePush }: Props)
     () => navigator.onLine,
     () => true
   );
+  const router = useRouter();
   const [waiting, setWaiting] = React.useState<ServiceWorker | null>(null);
 
   React.useEffect(() => {
@@ -140,8 +141,13 @@ export function EngineerAppRuntime({ engineerId, useWorker, resumePush }: Props)
     if (!useWorker || !engineerId || !resumePush || !pushSupported() || Notification.permission !== "granted" || !pushChosen(engineerId)) return;
     void subscribe(resumePush)
       .then((device) => turnOnPush(device, true))
-      .catch(() => {});
-  }, [useWorker, engineerId, resumePush]);
+      .then(({ error }) => {
+        if (error) throw new Error(error);
+        router.refresh();
+      })
+      // Not worth interrupting anyone: Profile shows them as off, and emails still come.
+      .catch((error) => console.warn("[engineer-app] notifications not turned back on", error instanceof Error ? error.message : "error"));
+  }, [useWorker, engineerId, resumePush, router]);
 
   function update() {
     if (!waiting) return;

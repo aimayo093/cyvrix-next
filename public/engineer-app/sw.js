@@ -54,7 +54,12 @@ self.addEventListener("fetch", (event) => {
 });
 
 /** Only ever a page of this app, whatever the message says. */
-const appPath = (path) => (typeof path === "string" && (path === "/engineer-app" || path.startsWith("/engineer-app/")) ? path : "/engineer-app");
+function appPath(path) {
+  if (typeof path !== "string" || !URL.canParse(path, self.location.origin)) return "/engineer-app";
+  // Resolved first, so "/engineer-app/../admin" is seen for what it is.
+  const { origin, pathname } = new URL(path, self.location.origin);
+  return origin === self.location.origin && (pathname === "/engineer-app" || pathname.startsWith("/engineer-app/")) ? pathname : "/engineer-app";
+}
 
 self.addEventListener("push", (event) => {
   let message = {};

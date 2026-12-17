@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
 import { breachedPasswordProblem } from "@/lib/breached-passwords";
-import { clearSession } from "@/lib/auth";
+import { clearSession, currentSessionId } from "@/lib/auth";
 import { sendVerificationEmail } from "@/lib/email-verification";
 import { legalVersionHash } from "@/lib/legal-notices-core";
 import { newPasswordProblem } from "@/lib/password-reset-core";
@@ -22,6 +22,7 @@ import {
   type SkillLevel,
   type Verdict,
 } from "./core";
+import { forgetPushOnSignOut } from "./push";
 import { drainQuietly } from "./outbox";
 import {
   addCertification,
@@ -127,6 +128,9 @@ export async function resendConfirmation() {
 }
 
 export async function engineerSignOut() {
+  const sessionId = await currentSessionId();
+  // Ending the session stops notifications by itself, so a problem here must not keep anyone signed in.
+  if (sessionId) await forgetPushOnSignOut(sessionId).catch(() => {});
   await clearSession();
   redirect(SIGN_IN_PATH);
 }

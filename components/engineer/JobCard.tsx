@@ -54,13 +54,14 @@ export function OfferCard({ offer }: { offer: { payPence: number; travelPence: n
   );
 }
 
-export function JobRow({ job }: { job: Shown & { status: string } }) {
+/** Without a status for a job that is no longer theirs. */
+export function JobRow({ job }: { job: Shown & { status?: string } }) {
   return (
     <li>
       <Link href={`/engineer-app/jobs/${job.id}`} className={`block rounded-xl py-3 hover:bg-white/5 ${focusClass}`}>
         <span className="flex items-start justify-between gap-3">
           <span className="text-base font-bold">{job.title}</span>
-          <span className="shrink-0"><JobTag status={job.status} /></span>
+          {job.status && <span className="shrink-0"><JobTag status={job.status} /></span>}
         </span>
         <span className="mt-1 block text-sm leading-relaxed text-slate-300">{jobReference(job.number)} · {job.town} · {jobWhen(job.startsAt)}</span>
       </Link>

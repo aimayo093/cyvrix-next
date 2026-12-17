@@ -3,9 +3,13 @@
 const LONGEST_SIDE = 2048;
 const MAX_BYTES = 4 * 1024 * 1024;
 
+/** What to say when shrinkPhoto gives nothing. */
+export const TOO_LARGE = "This phone could not open that file to shrink it, and it is too large to send as it is. Use a JPEG or PNG smaller than 4 MB.";
+
 /**
  * Shrinks a photo on the phone, so it sends on a weak signal. Drawing it again
  * also leaves out where it was taken; the server does the same for every photo.
+ * Null when this browser cannot open it and it is too large to send as it is.
  */
 export async function shrinkPhoto(file: File): Promise<Blob | null> {
   try {
