@@ -117,7 +117,7 @@ async function record(tx: Tx, job: { id: string; createdById: string }, e: Event
   if (tellsStaff(what)) await queueEmail(tx, { dedupeKey: `job_staff:${id}`, kind: "job_staff", userId: job.createdById, payload: { eventId: id } });
 }
 
-async function manage(staff: Staff, jobId: string, change: (tx: Tx, job: Job, now: Date) => Promise<Verdict>): Promise<Verdict> {
+export async function manage(staff: Staff, jobId: string, change: (tx: Tx, job: Job, now: Date) => Promise<Verdict>): Promise<Verdict> {
   if (!canReviewEngineers(staff.role)) return REFUSED;
   return prisma.$transaction(async (tx) => {
     const now = new Date();
@@ -415,7 +415,7 @@ export async function declineOffer(userId: string, jobId: string, reason: string
 }
 
 /** For the engineer who holds the job and is still approved. Anyone else is told it could not be found. */
-async function onMyJob(userId: string, jobId: string, change: (tx: Tx, job: Job, me: Engineer) => Promise<Verdict>): Promise<Verdict> {
+export async function onMyJob(userId: string, jobId: string, change: (tx: Tx, job: Job, me: Engineer) => Promise<Verdict>): Promise<Verdict> {
   return prisma.$transaction(async (tx) => {
     const job = await lockJob(tx, jobId, new Date());
     const me = await lockEngineer(tx, { userId });
@@ -452,9 +452,12 @@ export const submitReport = (userId: string, jobId: string, input: ReportInput) 
     const problems = reportProblems(input);
     if (problems.length) return no(problems.join(" "));
     const version = (await tx.fieldJobReport.count({ where: { jobId } })) + 1;
-    await tx.fieldJobReport.create({ data: { id: crypto.randomUUID(), jobId, version, profileId: me.id, engineerName: job.engineerName ?? nameOf(me), ...input } });
+    const id = crypto.randomUUID();
+    await tx.fieldJobReport.create({ data: { id, jobId, version, profileId: me.id, engineerName: job.engineerName ?? nameOf(me), ...input } });
+    // Only this engineer's own: someone who held the job before may have left some.
+    const photos = await tx.fieldJobPhoto.updateMany({ where: { jobId, profileId: me.id, reportId: null, removedAt: null }, data: { reportId: id } });
     await tx.fieldJob.update({ where: { id: jobId }, data: { status: "report_submitted" } });
-    await record(tx, job, { kind: "report_submitted", toStatus: "report_submitted", by: "engineer", actorId: userId, engineer: me }, { version });
+    await record(tx, job, { kind: "report_submitted", toStatus: "report_submitted", by: "engineer", actorId: userId, engineer: me }, { version, photos: photos.count });
     return OK;
   });
 

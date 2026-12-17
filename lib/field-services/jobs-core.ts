@@ -195,6 +195,14 @@ export const OUTCOMES = {
 } as const;
 export type Outcome = keyof typeof OUTCOMES;
 
+/** When photos can be added: from reaching the site until the report is sent, and again if it comes back. */
+export const PHOTO_STATUSES: readonly string[] = ["on_site", "in_progress", "on_hold", ...REPORT_STATUSES];
+/** Waiting to go with one report. */
+export const MAX_PHOTOS = 20;
+export const PHOTO_STAGES = { before: "Before", after: "After", detail: "Close-up or label" } as const;
+export type PhotoStage = keyof typeof PHOTO_STAGES;
+export const photoStageLabel = (stage: string) => (Object.hasOwn(PHOTO_STAGES, stage) ? PHOTO_STAGES[stage as PhotoStage] : stage);
+
 export type ReportInput = {
   outcome: Outcome;
   workDone: string;

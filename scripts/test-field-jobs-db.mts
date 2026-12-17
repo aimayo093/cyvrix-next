@@ -22,8 +22,9 @@ for (const key of ["SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "MAIL_HOST", "MAIL
 const { prisma } = await import("../lib/prisma");
 const jobs = await import("../lib/field-services/jobs");
 const views = await import("../lib/field-services/job-views");
+const photos = await import("../lib/field-services/photos");
 const service = await import("../lib/field-services/service");
-const { jobReference } = await import("../lib/field-services/jobs-core");
+const { jobReference, MAX_PHOTOS } = await import("../lib/field-services/jobs-core");
 const { drainOutbox } = await import("../lib/field-services/outbox");
 
 let passed = 0;
@@ -286,10 +287,94 @@ console.log("\n  Emails sent late");
   check("a payment recorded by mistake is not announced, only the correction", (await post()).filter((m) => m.subject.includes(jobReference(held.number))).map((m) => m.subject.split(": ")[1]), ["payment record corrected"]);
 }
 
+console.log("\n  Photos");
+const photoJob = await make({ startsAt: new Date(Date.now() + 900 * HOUR) });
+{
+  const id = photoJob;
+  let n = 0;
+  const pic = (over = {}) => ({ id: crypto.randomUUID(), storagePath: `${id}/${crypto.randomUUID()}.jpg`, sha256: `${run}-${(n += 1)}`, sizeBytes: 1000, width: 20, height: 10, stage: "before" as const, note: "Cabinet 4", ...over });
+  const take = async (who: { id: string; userId: string }) => {
+    await jobs.offerJob(admin, id, [who.id], 24);
+    await jobs.acceptOffer(who.userId, id);
+  };
+  const onSite = async (who: { userId: string }) => {
+    for (const to of ["en_route", "on_site"]) await jobs.moveJob(who.userId, id, to, "");
+  };
+  const asEngineer = (who: { userId: string }) => ({ id: who.userId, role: "ENGINEER" as const });
+  const gone: string[] = [];
+  const bin = async (path: string) => Boolean(gone.push(path));
+
+  await take(bob);
+  check("no photos before reaching the site", [(await photos.mayAddPhoto(bob.userId, id)).ok, (await photos.addPhoto(bob.userId, id, pic())).ok], [false, false]);
+  await onSite(bob);
+  const bobs = pic();
+  check("the engineer on site can add one", [(await photos.mayAddPhoto(bob.userId, id)).ok, (await photos.addPhoto(bob.userId, id, bobs)).ok], [true, true]);
+  check("nobody else can", [(await photos.addPhoto(ann.userId, id, pic())).ok, (await photos.addPhoto(admin.id, id, pic())).ok], [false, false]);
+  check("the same picture sent again is kept once", [await photos.addPhoto(bob.userId, id, { ...pic(), sha256: bobs.sha256 }), await prisma.fieldJobPhoto.count({ where: { jobId: id } })], [{ ok: true, duplicate: true }, 1]);
+  check("they and an administrator can see it, nobody else", [
+    await photos.photoPathFor(asEngineer(bob), bobs.id), await photos.photoPathFor(admin, bobs.id), await photos.photoPathFor(asEngineer(ann), bobs.id), await photos.photoPathFor(support, bobs.id),
+    await photos.photoPathFor({ id: "client", role: "CLIENT" }, bobs.id),
+  ], [bobs.storagePath, bobs.storagePath, null, null, null]);
+  await prisma.engineerProfile.update({ where: { id: bob.id }, data: { status: "suspended" } });
+  check("a suspended engineer can neither see nor add photos", [await photos.photoPathFor(asEngineer(bob), bobs.id), (await photos.addPhoto(bob.userId, id, pic())).ok], [null, false]);
+  await prisma.engineerProfile.update({ where: { id: bob.id }, data: { status: "approved" } });
+
+  await jobs.releaseJob(admin, id, "Bob was taken ill on site", 0, bob.id);
+  check("someone taken off the job no longer sees it", await photos.photoPathFor(asEngineer(bob), bobs.id), null);
+  await take(ann);
+  await onSite(ann);
+  const mine = async () => {
+    const shown = await views.jobForEngineer(ann, id);
+    return shown?.view === "mine" ? shown.photos.map((p) => p.id) : null;
+  };
+  check("and the next engineer is not shown it", [await mine(), await photos.photoPathFor(asEngineer(ann), bobs.id), (await photos.removeMyPhoto(ann.userId, id, bobs.id, bin)).ok], [[], null, false]);
+
+  const full = await Promise.all(Array.from({ length: MAX_PHOTOS + 2 }, () => photos.addPhoto(ann.userId, id, pic())));
+  check("no more than the limit, however fast they arrive", [full.filter((r) => r.ok).length, (await mine())?.length], [MAX_PHOTOS, MAX_PHOTOS]);
+  const twentieth = await prisma.fieldJobPhoto.findFirstOrThrow({ where: { jobId: id, profileId: ann.id } });
+  check("at the limit, one sent twice is still recognised", [(await photos.mayAddPhoto(ann.userId, id)).ok, await photos.addPhoto(ann.userId, id, { ...pic(), sha256: twentieth.sha256 })], [true, { ok: true, duplicate: true }]);
+  const [a, b, ...rest] = await prisma.fieldJobPhoto.findMany({ where: { jobId: id, profileId: ann.id }, orderBy: { createdAt: "asc" } });
+  check("a file that cannot be deleted keeps its record", [(await photos.removeMyPhoto(ann.userId, id, a.id, async () => false)).ok, (await mine())?.includes(a.id)], [false, true]);
+  check("taking one back deletes the file", [(await photos.removeMyPhoto(ann.userId, id, a.id, bin)).ok, gone, (await mine())?.includes(a.id), await photos.photoPathFor(admin, a.id)], [true, [a.storagePath], false, null]);
+  for (const p of rest.slice(1)) await photos.removeMyPhoto(ann.userId, id, p.id, bin);
+
+  for (const to of ["in_progress", "work_done"]) await jobs.moveJob(ann.userId, id, to, "");
+  check("the report takes their own photos with it", [(await jobs.submitReport(ann.userId, id, report)).ok, await prisma.fieldJobPhoto.count({ where: { jobId: id, reportId: { not: null }, removedAt: null } }), (await prisma.fieldJobPhoto.findUniqueOrThrow({ where: { id: bobs.id } })).reportId], [true, 2, null]);
+  check("after that they can add and remove nothing", [(await photos.addPhoto(ann.userId, id, pic())).ok, (await photos.removeMyPhoto(ann.userId, id, b.id, bin)).ok], [false, false]);
+  const sent = await prisma.fieldJobReport.findFirstOrThrow({ where: { jobId: id } });
+  await jobs.reviewReport(admin, id, sent.id, false, "Please add a photo of the labels.");
+  check("if it comes back, what was sent stays and more can be added", [(await photos.removeMyPhoto(ann.userId, id, b.id, bin)).ok, (await photos.addPhoto(ann.userId, id, pic({ stage: "detail" }))).ok], [false, true]);
+  await jobs.submitReport(ann.userId, id, report);
+  check("and goes with the new version", (await prisma.fieldJobReport.findMany({ where: { jobId: id }, orderBy: { version: "asc" }, select: { _count: { select: { Photo: { where: { removedAt: null } } } } } })).map((r) => r._count.Photo), [2, 1]);
+
+  check("support staff and engineers cannot remove a sent photo", [(await photos.removePhoto(support, id, b.id, "Shows a person clearly", bin)).ok, (await photos.removePhoto(asEngineer(ann), id, b.id, "Shows a person clearly", bin)).ok], [false, false]);
+  check("an administrator can, and must say why", [(await photos.removePhoto(admin, id, b.id, "no", bin)).ok, (await photos.removePhoto(admin, id, b.id, "Shows a person clearly", bin)).ok, gone.includes(b.storagePath)], [false, true, true]);
+  const after = await prisma.fieldJobPhoto.findUniqueOrThrow({ where: { id: b.id } });
+  check("the reason stays and the engineer's note goes", [after.removeReason, after.removedById, after.note], ["Shows a person clearly", admin.id, null]);
+  const left = rest[0].id;
+  check("the database refuses to alter, move or delete one", [
+    await refused(() => prisma.fieldJobPhoto.update({ where: { id: left }, data: { sha256: "x" } }), /photo cannot be changed/),
+    await refused(() => prisma.fieldJobPhoto.update({ where: { id: left }, data: { note: "Something else" } }), /photo cannot be changed/),
+    await refused(() => prisma.fieldJobPhoto.update({ where: { id: left }, data: { reportId: null } }), /photo cannot be changed/),
+    await refused(() => prisma.fieldJobPhoto.update({ where: { id: b.id }, data: { removedAt: null, removedById: null } }), /photo cannot be changed/),
+    await refused(() => prisma.fieldJobPhoto.update({ where: { id: left }, data: { removedAt: new Date(), removedById: admin.id } }), /FieldJobPhoto_(reason|note)_check|23514/),
+    await refused(() => prisma.fieldJobPhoto.update({ where: { id: left }, data: { removedAt: new Date(), removedById: admin.id, removeReason: "  ", note: null } }), /FieldJobPhoto_reason_check|23514/),
+    await refused(() => prisma.fieldJobPhoto.update({ where: { id: left }, data: { removedAt: new Date(), removedById: admin.id, removeReason: "Shows a person" } }), /FieldJobPhoto_note_check|23514/),
+    await refused(() => prisma.fieldJobPhoto.update({ where: { id: left }, data: { removeReason: "Shows a person" } }), /FieldJobPhoto_removed_check|23514/),
+    await refused(() => prisma.fieldJobPhoto.update({ where: { id: bobs.id }, data: { reportId: first.id } }), /report on its own job/),
+    await refused(() => prisma.fieldJobPhoto.create({ data: { ...pic(), jobId: id, engineerName: "Ann", reportId: sent.id } }), /before its report is sent/),
+    await refused(() => prisma.fieldJobPhoto.delete({ where: { id: left } }), /photo record cannot be deleted/),
+  ], Array(11).fill(true));
+  const last = await prisma.fieldJobReport.findFirstOrThrow({ where: { jobId: id, version: 2 } });
+  await jobs.reviewReport(admin, id, last.id, true, "");
+  const done = await views.jobForEngineer(ann, id);
+  check("once the job is over the engineer sees how many, not the pictures", [done?.view === "mine" && done.photos, done?.view === "mine" && done.reports.map((r) => r._count.Photo), await photos.photoPathFor(asEngineer(ann), left), Boolean(await photos.photoPathFor(admin, left))], [[], [1, 1], null, true]);
+}
+
 console.log("\n  Records");
 check("history cannot be rewritten or deleted", [await refused(() => prisma.fieldJobEvent.updateMany({ where: { jobId: j1 }, data: { note: "x" } }), /history cannot be changed/), await refused(() => prisma.fieldJobEvent.deleteMany({ where: { jobId: j1 } }), /history cannot be changed/)], [true, true]);
 check("a job cannot be deleted", await refused(() => prisma.fieldJob.delete({ where: { id: j1 } }), /never deleted|foreign key|23503|Foreign key/i), true);
-check("the audit log holds no names, sites or reasons", /Hidden|Secret|locked|serial|moved the date|example\.com/.test(JSON.stringify(await prisma.auditLog.findMany({ where: { action: { startsWith: "field_job." } }, select: { metadata: true } }))), false);
+check("the audit log holds no names, sites or reasons", /Hidden|Secret|locked|serial|moved the date|Cabinet|Shows a person|example\.com/.test(JSON.stringify(await prisma.auditLog.findMany({ where: { action: { startsWith: "field_job." } }, select: { metadata: true } }))), false);
 {
   const open = await prisma.$queryRaw<{ t: string }[]>`
     SELECT c.relname AS t FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
@@ -305,10 +390,11 @@ check("the audit log holds no names, sites or reasons", /Hidden|Secret|locked|se
   check("an account we owe money to is not deleted", [await purge(), await refused(() => prisma.user.delete({ where: { id: bob.userId } }), /FieldJobEarning_owed_check|23514/)], [0, true]);
   for (const e of await prisma.fieldJobEarning.findMany({ where: { profileId: bob.id, status: "owed" } })) await jobs.markPaid(founder, e.id, today, "FP-2002");
   check("once paid it is", await purge(), 1);
-  check("the work, the report and the payment stay, with the name", await Promise.all([
+  check("the work, the report, the photos and the payment stay, with the name", await Promise.all([
     prisma.fieldJob.count({ where: { engineerName: "Bob", engineerId: null, status: "completed" } }),
     prisma.fieldJobReport.count({ where: { engineerName: "Bob", profileId: null, status: "approved" } }),
     prisma.fieldJobEarning.count({ where: { engineerName: "Bob", profileId: null, status: "paid" } }),
+    prisma.fieldJobPhoto.count({ where: { jobId: photoJob, engineerName: "Bob", profileId: null } }),
   ]).then((n) => n.every((x) => x > 0)), true);
 }
 check("an unknown skill cannot be asked for", (await jobs.createJob(admin, input({ skillIds: [other.id, crypto.randomUUID()] }))).ok, false);

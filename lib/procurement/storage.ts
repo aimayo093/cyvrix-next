@@ -10,7 +10,9 @@ import { createClient } from "@supabase/supabase-js";
 export const COMPANY_DOCUMENTS_BUCKET = "company-documents";
 /** Engineer CVs and certificates (docs/field-services). Private in the same way, kept apart from company files. */
 export const ENGINEER_DOCUMENTS_BUCKET = "engineer-documents";
-export type PrivateBucket = typeof COMPANY_DOCUMENTS_BUCKET | typeof ENGINEER_DOCUMENTS_BUCKET;
+/** Photos of field service work. Private in the same way. */
+export const JOB_PHOTOS_BUCKET = "job-photos";
+export type PrivateBucket = typeof COMPANY_DOCUMENTS_BUCKET | typeof ENGINEER_DOCUMENTS_BUCKET | typeof JOB_PHOTOS_BUCKET;
 export const SIGNED_URL_SECONDS = 300;
 
 function serviceClient() {
@@ -51,6 +53,18 @@ export async function removeDocument(path: string, bucket: PrivateBucket = COMPA
     return false;
   }
   return true;
+}
+
+/** The file itself, for a page that shows it without handing out a link. Null when it cannot be read. */
+export async function readDocument(path: string, bucket: PrivateBucket): Promise<Blob | null> {
+  const client = serviceClient();
+  if (!client) return null;
+  const { data, error } = await client.storage.from(bucket).download(path);
+  if (error || !data) {
+    console.error("[procurement] document read failed", error?.name ?? "no data");
+    return null;
+  }
+  return data;
 }
 
 export async function signedDocumentUrl(path: string, downloadName: string, bucket: PrivateBucket = COMPANY_DOCUMENTS_BUCKET): Promise<string | null> {

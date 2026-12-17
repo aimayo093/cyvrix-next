@@ -8,6 +8,7 @@ import type { Verdict } from "./core";
 import { acceptOffer, declineOffer, giveUpJob, moveJob, submitReport } from "./jobs";
 import { jobStatusLabel, OUTCOMES, type Outcome, type ReportInput } from "./jobs-core";
 import { drainQuietly } from "./outbox";
+import { removeMyPhoto } from "./photos";
 import { requireEngineer } from "./session";
 
 /** What an engineer can do with a job. The service checks on every one that it is theirs and that the step is allowed. */
@@ -87,4 +88,14 @@ export async function submitReportAction(_previous: ReportState, fd: FormData): 
   if (!result.ok) return { error: result.reason, values };
   after(drainQuietly);
   redirect(`${JOBS}/${id}?status=success&message=${encodeURIComponent("Report sent. We will check it and email you.")}`);
+}
+
+/** Answers in place, so a half-written report on the same page is not disturbed. */
+export async function removePhotoAction(jobId: string, photoId: string): Promise<{ error: string | null }> {
+  const { user } = await requireEngineer();
+  if (!z.uuid().safeParse(jobId).success || !z.uuid().safeParse(photoId).success) return { error: "That photo could not be found." };
+  const wait = await tooMany(user.id);
+  if (wait) return { error: wait };
+  const result = await removeMyPhoto(user.id, jobId, photoId);
+  return { error: result.ok ? null : result.reason };
 }

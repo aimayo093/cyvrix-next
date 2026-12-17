@@ -8,6 +8,7 @@ import { normalisePhone, postcodeDistrict, poundsToPence, type Verdict } from ".
 import { cancelJob, createJob, markPaid, offerJob, releaseJob, reviewReport, undoPaid, updateJob, updateSite, withdrawOffers, type JobInput, type Staff } from "./jobs";
 import { londonToUtc } from "./jobs-core";
 import { drainQuietly } from "./outbox";
+import { removePhoto } from "./photos";
 
 /** Job actions for administrators. The service checks the role again on every one. */
 
@@ -143,6 +144,10 @@ export async function reviewReportAction(fd: FormData) {
     (staff, id) => reviewReport(staff, id, text(fd, "reportId", 64), approve, text(fd, "note")),
     approve ? "Report approved. What the engineer is owed is now under Earnings." : "Sent back to the engineer."
   );
+}
+
+export async function removeJobPhotoAction(fd: FormData) {
+  await onJob(fd, (staff, id) => removePhoto(staff, id, text(fd, "photoId", 64), text(fd, "reason", 300)), "Photo removed. The file has been deleted.");
 }
 
 async function onEarning(fd: FormData, act: (staff: Staff, id: string) => Promise<Verdict>, message: string) {

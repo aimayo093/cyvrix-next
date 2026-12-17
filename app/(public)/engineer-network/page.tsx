@@ -64,7 +64,7 @@ const IN_THE_APP = [
   { title: "Follow your application", detail: "See where it is, what we have asked for and every step it has been through." },
   { title: "Say when you are free", detail: "One switch for available or not, and a schedule for your days, hours and travel." },
   { title: "Accept jobs", detail: "Each offer shows the town, the time, the work and the pay. You see the full address once the job is yours." },
-  { title: "Work through a job", detail: "Tell us when you are on your way, on site and finished, then send your report from your phone." },
+  { title: "Work through a job", detail: "Tell us when you are on your way, on site and finished, then send your report, with photos, from your phone." },
   { title: "See what you have earned", detail: "What each approved job pays, and whether it has been paid." },
   { title: "Keep documents together", detail: "Upload your CV and certificates, and see which expire soon." },
   { title: "Reach a person", detail: "Support is one tap away, with answers to the usual questions." },
@@ -227,7 +227,7 @@ export default function EngineerNetworkPage() {
             ))}
           </dl>
           <p className="mt-10 max-w-3xl border-l-2 border-[#2691F0] pl-4 text-base font-medium leading-relaxed text-slate-200">
-            <strong className="text-white">Not in the app yet:</strong> photos with your reports, claiming expenses, messages and notifications on your phone. For now, offers come by email as well as in the app, and you reach us by email.
+            <strong className="text-white">Not in the app yet:</strong> claiming expenses, messages and notifications on your phone. For now, offers come by email as well as in the app, and you reach us by email.
           </p>
         </div>
       </section>

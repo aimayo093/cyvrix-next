@@ -18,6 +18,8 @@ const OFFER = {
 
 const SITE = { customerName: true, siteAddress: true, contactName: true, contactPhone: true, instructions: true } satisfies Prisma.FieldJobSelect;
 
+const PHOTO = { id: true, reportId: true, stage: true, note: true, width: true, height: true } satisfies Prisma.FieldJobPhotoSelect;
+
 const LISTED = {
   id: true, number: true, title: true, town: true, postcodeDistrict: true, startsAt: true, durationMinutes: true, status: true, payPence: true, travelPence: true,
 } satisfies Prisma.FieldJobSelect;
@@ -62,16 +64,19 @@ export async function jobForEngineer(me: Viewer, jobId: string, now = new Date()
     return { view: "offer" as const, why: off?.actorKind === "staff" ? off.note : null, job, offer, open: me.status === "approved" && status === "offered" && offerIsOpen(offer, now) };
   }
   const held = HELD_STATUSES.includes(status);
-  const [site, events, reports] = await Promise.all([
-    held && me.status === "approved" ? prisma.fieldJob.findUnique({ where: { id: jobId }, select: SITE }) : null,
+  const working = held && me.status === "approved";
+  const [site, photos, events, reports] = await Promise.all([
+    working ? prisma.fieldJob.findUnique({ where: { id: jobId }, select: SITE }) : null,
+    // Pictures of the customer's site, so on the same terms as its address. Afterwards a report says how many there were.
+    working ? prisma.fieldJobPhoto.findMany({ where: { jobId, profileId: me.id, removedAt: null }, orderBy: { createdAt: "asc" }, select: PHOTO }) : [],
     prisma.fieldJobEvent.findMany({
       where: { jobId, profileId: me.id },
       orderBy: { createdAt: "asc" },
       select: { id: true, kind: true, toStatus: true, note: true, actorKind: true, createdAt: true },
     }),
-    prisma.fieldJobReport.findMany({ where: { jobId, profileId: me.id }, orderBy: { version: "desc" }, omit: { reviewedById: true, profileId: true } }),
+    prisma.fieldJobReport.findMany({ where: { jobId, profileId: me.id }, orderBy: { version: "desc" }, omit: { reviewedById: true, profileId: true }, include: { _count: { select: { Photo: { where: { removedAt: null } } } } } }),
   ]);
-  return { view: "mine" as const, job: { ...job, status }, offer, held, site, events, reports };
+  return { view: "mine" as const, job: { ...job, status }, offer, held, site, photos, events, reports };
 }
 
 /** The figures on the app's home page, counted from the records. */

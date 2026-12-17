@@ -41,7 +41,7 @@ const day = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "E
 const startOfToday = () => new Date().setUTCHours(0, 0, 0, 0);
 const SOON_MS = 60 * 24 * 60 * 60 * 1000;
 
-/** Only things that work today. Photos of the work are not built yet. */
+/** Only things that work today. Photos are added from the job. */
 const QUICK = [
   { href: "/engineer-app/application/coverage", label: "Schedule", icon: CalendarDays },
   { href: "/engineer-app/application/documents", label: "Documents", icon: FileText },
