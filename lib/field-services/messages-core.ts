@@ -9,12 +9,12 @@ export const MAX_MESSAGE = 2000;
 /** The address of the conversation that is about no job. */
 export const GENERAL = "general";
 
-/** Nobody types this much. Work on a message stops here, and it is refused as too long. */
+/** Nobody types this much, so the box stops counting. */
 const FAR_TOO_LONG = 20_000;
 
-/** What is kept of what was typed: line breaks stay, other control characters and the space around it go. */
+/** What is kept of what was typed: line breaks stay, other control characters and the space around it go. Never cuts it short: one that is too long is refused. */
 export const cleanMessage = (v: unknown) =>
-  typeof v === "string" ? v.slice(0, FAR_TOO_LONG).replace(/\r\n?/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f\u007f]+/g, " ").trim() : "";
+  typeof v === "string" ? v.replace(/\r\n?/g, "\n").replace(/[\u0000-\u0009\u000b-\u001f\u007f-\u009f]+/g, " ").trim() : "";
 
 /** Said under the box as someone nears the limit. Counts what would be sent. */
 export function lengthNote(typed: string): string | null {
