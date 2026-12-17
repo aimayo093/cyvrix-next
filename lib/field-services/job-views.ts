@@ -1,0 +1,106 @@
+import "server-only";
+import type { Prisma } from "@/generated/prisma";
+import { prisma } from "@/lib/prisma";
+import { HELD_STATUSES, londonMonthStart, offerIsOpen, VISIT_STATUSES } from "./jobs-core";
+
+/**
+ * What an engineer may read about jobs. Every field is chosen by name: the
+ * customer, the site, the contact and staff notes are only in SITE, so no page
+ * can show them by accident.
+ */
+
+type Viewer = { id: string; status: string };
+
+const OFFER = {
+  id: true, number: true, title: true, description: true, requirements: true, terms: true, town: true, postcodeDistrict: true,
+  startsAt: true, durationMinutes: true, Skill: { select: { Skill: { select: { name: true } } } },
+} satisfies Prisma.FieldJobSelect;
+
+const SITE = { customerName: true, siteAddress: true, contactName: true, contactPhone: true, instructions: true } satisfies Prisma.FieldJobSelect;
+
+const LISTED = {
+  id: true, number: true, title: true, town: true, postcodeDistrict: true, startsAt: true, durationMinutes: true, status: true, payPence: true, travelPence: true,
+} satisfies Prisma.FieldJobSelect;
+
+/** Offers this engineer can answer now, soonest first. None unless they are approved. */
+export async function openOffers(me: Viewer, now = new Date()) {
+  if (me.status !== "approved") return [];
+  return prisma.fieldJobOffer.findMany({
+    where: { profileId: me.id, status: "open", expiresAt: { gt: now }, Job: { status: "offered" } },
+    orderBy: { Job: { startsAt: "asc" } },
+    select: { id: true, payPence: true, travelPence: true, expiresAt: true, Job: { select: OFFER } },
+  });
+}
+
+export const heldJobs = (me: Viewer) =>
+  prisma.fieldJob.findMany({ where: { engineerId: me.id, status: { in: [...HELD_STATUSES] } }, orderBy: { startsAt: "asc" }, select: LISTED });
+
+export const pastJobs = (me: Viewer) =>
+  prisma.fieldJob.findMany({ where: { engineerId: me.id, status: { in: ["completed", "cancelled"] } }, orderBy: { startsAt: "desc" }, take: 50, select: LISTED });
+
+/**
+ * One job as this engineer may see it, or null. Someone offered it sees the
+ * offer. The engineer who holds it also sees the site, while they are approved
+ * and until the job is over. Nobody else learns that it exists.
+ */
+export async function jobForEngineer(me: Viewer, jobId: string, now = new Date()) {
+  const found = await prisma.fieldJob.findUnique({
+    where: { id: jobId },
+    select: {
+      ...OFFER,
+      status: true,
+      engineerId: true,
+      Offer: { where: { profileId: me.id }, orderBy: { createdAt: "desc" }, take: 1, select: { status: true, payPence: true, travelPence: true, expiresAt: true } },
+    },
+  });
+  if (!found?.Offer[0]) return null;
+  const { engineerId, status, Offer: [offer], ...job } = found;
+  if (engineerId !== me.id) {
+    // What became of a job they did not take is not theirs to know, so its status stays here.
+    // Why we took them off it, which the email leaves to this page.
+    const off = offer.status === "released" ? await prisma.fieldJobEvent.findFirst({ where: { jobId, profileId: me.id, kind: "released" }, orderBy: { createdAt: "desc" }, select: { note: true, actorKind: true } }) : null;
+    return { view: "offer" as const, why: off?.actorKind === "staff" ? off.note : null, job, offer, open: me.status === "approved" && status === "offered" && offerIsOpen(offer, now) };
+  }
+  const held = HELD_STATUSES.includes(status);
+  const [site, events, reports] = await Promise.all([
+    held && me.status === "approved" ? prisma.fieldJob.findUnique({ where: { id: jobId }, select: SITE }) : null,
+    prisma.fieldJobEvent.findMany({
+      where: { jobId, profileId: me.id },
+      orderBy: { createdAt: "asc" },
+      select: { id: true, kind: true, toStatus: true, note: true, actorKind: true, createdAt: true },
+    }),
+    prisma.fieldJobReport.findMany({ where: { jobId, profileId: me.id }, orderBy: { version: "desc" }, omit: { reviewedById: true, profileId: true } }),
+  ]);
+  return { view: "mine" as const, job: { ...job, status }, offer, held, site, events, reports };
+}
+
+/** The figures on the app's home page, counted from the records. */
+export async function workSummary(me: Viewer, now = new Date()) {
+  const [month, completed, upcoming] = await Promise.all([
+    prisma.fieldJobEarning.aggregate({ where: { profileId: me.id, createdAt: { gte: londonMonthStart(now) } }, _sum: { payPence: true, travelPence: true } }),
+    prisma.fieldJob.count({ where: { engineerId: me.id, status: "completed" } }),
+    prisma.fieldJob.count({ where: { engineerId: me.id, status: { in: [...VISIT_STATUSES] } } }),
+  ]);
+  return { monthPence: (month._sum.payPence ?? 0) + (month._sum.travelPence ?? 0), completed, upcoming };
+}
+
+export const myEarnings = (me: Viewer) =>
+  prisma.fieldJobEarning.findMany({
+    where: { profileId: me.id },
+    orderBy: { createdAt: "desc" },
+    take: 200,
+    select: {
+      id: true, kind: true, payPence: true, travelPence: true, status: true, paidOn: true, paidReference: true, createdAt: true,
+      Job: { select: { number: true, title: true } },
+    },
+  });
+
+/** Totals over every record, not only the ones listed. */
+export async function earningTotals(me: Viewer) {
+  const rows = await prisma.fieldJobEarning.groupBy({ by: ["status"], where: { profileId: me.id }, _sum: { payPence: true, travelPence: true } });
+  const of = (status: string) => {
+    const sum = rows.find((r) => r.status === status)?._sum;
+    return (sum?.payPence ?? 0) + (sum?.travelPence ?? 0);
+  };
+  return { owedPence: of("owed"), paidPence: of("paid") };
+}

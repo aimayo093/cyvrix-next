@@ -4,11 +4,13 @@ Written 16 December 2026 from the code on `main` at `b6a6356`. The founder's
 specification (Cyvrix Field Services, 46 sections) is the source; section
 numbers below are the specification's.
 
-**Status: Phase 1 is built and switched off.** It covers recruitment,
-registration, the application, staff review, the welcome email and an
-installable app. Only `/engineer-network`, which explains how joining
+**Status: Phase 1 and a first version of jobs are built and switched off.**
+Phase 1 covers recruitment, registration, the application, staff review, the
+welcome email and an installable app. Jobs (section 3a) covers creating a job,
+offering it, accepting it, doing it, reporting on it and recording what is owed. Only `/engineer-network`, which explains how joining
 works, is public until `FIELD_SERVICES_ENABLED=true` is set,
-and registration stays closed until the privacy policy covers engineers. Phases 2 to 9 are plans, not features.
+and registration stays closed until the privacy policy covers engineers. The rest of Phases 2 to 9 is a plan, not a feature. Section 5
+gives the state of each phase.
 
 ## 1. What already exists, and what is reused
 
@@ -70,6 +72,45 @@ or a contract before it can be built, and none is claimed anywhere on the site.
 - **Reviews are limited to administrators** (`ADMIN`, `SUPER_ADMIN`), and opening
   a document is audited.
 
+## 3a. Decisions made for jobs
+
+Built before partners and rate cards, at the founder's request (16 December
+2026), because CYVRIX can already take work by hand: an administrator enters the
+job and its pay. Partners and rate cards can fill the same record later.
+
+- **A job is a new record (`FieldJob`), not `work_orders`.** That table drives
+  satisfaction surveys and has a title, a free-text status and one assignee.
+- **No customer charge is stored.** The specification forbids showing it to
+  engineers, and nothing needs it yet. When it is added, keep it out of
+  `FieldJob` and out of `job-views.ts`.
+- **An offer hides the customer and the site.** Engineers see the town and the
+  first half of the postcode. The address, contact and instructions appear once
+  they accept, and go when the job is over or the engineer is suspended. The
+  form refuses an offer whose wording names the customer, the contact or the
+  first line of the address; it cannot catch every way of hinting at them.
+- **Offering is a person's choice, and nobody bids.** Several engineers may hold
+  an offer at the same pay and the first to accept gets it. The rules that
+  cannot be outweighed: approved, every skill checked by a person, switched to
+  available, and free at that time. Usual days and hours are shown, not enforced.
+  Distance is not calculated: there is no mapping provider.
+- **One engineer per job is kept by the database** (a partial unique index) as
+  well as by locking the job. Jobs for several engineers are not built.
+- **The agreed pay, terms and time cannot change after acceptance** (trigger).
+  To change them, take the job back and offer it again.
+- **Times come from the engineer pressing a button.** No location is read.
+- **Reports are kept as sent.** A correction is a new version. "Agreed on site
+  with" is a name the engineer typed, shown as that and not as a signature.
+- **Approving a report records what is owed.** Ending a job early asks what is
+  owed, because work already done may have to be paid for whatever the customer
+  does. Only the founder records a payment, with its date and bank reference.
+  The site moves no money and holds no bank details.
+- **Job emails carry no customer, address or amount**, nor the reasons and
+  messages people type, which might name one. Those are read in the app. Staff updates go to
+  whoever created the job.
+- **Deleting an engineer keeps the work.** The 12-month deletion removes the
+  account; the job, report and payment stay with the name on them. An account
+  still owed money, or holding a job, cannot be deleted (database constraint).
+
 ## 4. Email
 
 | Email | When | Stops when |
@@ -77,6 +118,9 @@ or a contract before it can be built, and none is claimed anywhere on the site.
 | Welcome, with confirmation and install links | On registration | Never repeated unless staff press Send again |
 | Install reminders | 24 hours, 72 hours, 7 days | The app is seen installed, reminders are off, or the application is closed |
 | Status changes | Submitted, more information, assessment, conditional, approved, suspended, not accepted | — |
+| Job offer | An offer is made | The offer has ended before it is sent |
+| Job updates to the engineer | Taken off, site changed, report sent back or approved, cancelled, payment recorded | The job has moved on |
+| Job updates to staff | Accepted, declined, given up, on hold, report sent | The person no longer manages jobs |
 | "You already have an account" | Someone registers with a used address | At most one a day |
 
 Each is a row written with the event that owes it, so a mail outage loses
@@ -94,18 +138,18 @@ what the browser reports. A link click is never counted.
 | --- | --- | --- |
 | 0 | Assessment, security model, plan | Done: this document |
 | 1 | Recruitment pages, registration, profile, documents, approval, invitation | Built, switched off except the public `/engineer-network` page and the admin. Not built: agreements (stage 9), references, interview scheduling, phone verification, photo uploads |
-| 2 | Engineer app | Part built with Phase 1: identity, install page, home, application, availability. Not built: push notifications, calendar exceptions and leave |
+| 2 | Engineer app | Part built with Phase 1: identity, install page, home, application, availability, jobs, earnings. Not built: push notifications, calendar exceptions and leave |
 | 3 | Partner portal | Not started |
 | 4 | Service catalogue, rate cards, quotations, margins | Not started. The skills catalogue exists |
-| 5 | Matching, dispatch, offers, SLA | Not started |
-| 6 | On-site work, evidence, reports | Not started |
-| 7 | Quality, earnings, expenses, invoicing | Not started. Needs an accounting decision |
+| 5 | Matching, dispatch, offers, SLA | Part built: eligibility rules, offers by hand, safe acceptance, clash checks. Not built: scoring, maps and distance, automatic offers, several engineers on a job, SLA timers |
+| 6 | On-site work, evidence, reports | Part built: progress, holds with reasons, written reports. Not built: photos, customer signatures, PDF reports, forms per service |
+| 7 | Quality, earnings, expenses, invoicing | Part built: report review and rework, amounts owed, payments recorded by the founder. Not built: expenses, engineers' invoices, disputes, customer invoices, accounting. Needs an accounting decision |
 | 8 | Nexus and AI agents | Not started. No Nexus contract exists here. Engineer data must not reach the DeepSeek agents (`DECISIONS.md` §20, D4) |
 | 9 | Hardening and launch | Not started |
 
 Build order from here: agreements (once reviewed), then Phase 3 partners and
-Phase 4 rate cards, because a work order cannot be offered without a customer,
-a price and a rate.
+Phase 4 rate cards, so jobs can come from partners and be priced from agreed
+rates instead of by hand. Photos with reports are the most useful gap in jobs.
 
 ## 6. To settle before switching on
 

@@ -78,7 +78,7 @@ The CYVRIX Admin dashboard is split into dedicated, secure modules designed to m
 - **Off switch**: set `PROCUREMENT_ENABLED=false` in Vercel and redeploy to hide these pages, refuse procurement uploads and actions, turn off the procurement agent API and stop the daily feed run. Remove it (or set `true`) to turn it back on. Nothing is deleted.
 - Design and reasons: `docs/procurement/` and `docs/DECISIONS.md` section 20.
 
-### I. Field services (engineer recruitment)
+### I. Field services (engineers and their jobs)
 *Route: `/admin/field-services`. Administrators only. Engineers cannot register until `FIELD_SERVICES_ENABLED=true` is set in Vercel; this page works before then.*
 - **Overview**: how many engineers are at each stage and whose move it is, what still has to be done before anyone can register, what approval needs, and what is not built yet.
 - **Engineers**: everyone who has registered, with a filter by status and a search by name, town, postcode area or skill. Open one to review it.
@@ -86,8 +86,13 @@ The CYVRIX Admin dashboard is split into dedicated, secure modules designed to m
 - **Approval** is refused until the email address is confirmed, at least one skill is verified, the CV is accepted, no document is waiting and the founder has recorded an engagement classification.
 - **Engagement classification** (founder only): CYVRIX's own assessment of how the person would be engaged, with its basis. It is not what the engineer said they prefer. Take advice on employment status and IR35 first.
 - **Deletion**: an application that was withdrawn, refused or closed is deleted with its account and files after 12 months, and one the engineer never finished 12 months after its last change. The application's page here shows the date. Putting a closed one back under review stops the countdown; closing it again starts a new 12 months. Deletion carries on while field services is switched off.
+- **Jobs**: "New job" creates one and tells nobody. The first half of the form is what any engineer offered the job reads, so keep the customer and the site out of it. The second half is seen only by the engineer who accepts. The pay is what CYVRIX pays the engineer; never enter what the customer is charged.
+- **Offering a job**: the job's page lists the approved engineers who can take it and says why the others cannot. Choose one or more; the first to accept gets it. You cannot offer jobs while field services is switched off. To change a job that is being offered, withdraw the offers first.
+- **While a job is under way**: the page shows each step as the engineer records it, and whoever created the job is emailed when it is accepted, declined, put on hold, given up or reported. "Take the job back" and "Cancel the job" both ask what the engineer is still owed under the terms they accepted.
+- **Reports**: approve a report, or send it back saying what to change. Approving completes the job and records the agreed pay as owed.
+- **Earnings**: what is owed to engineers and what has been paid. The site pays nobody. The founder pays by bank, then records the date and the bank's payment reference, which the engineer sees. Never enter bank details.
 - **Skills catalogue**: add skills, or retire one so it is no longer offered. Engineers who already have it keep it.
-- **Emails**: every email owed to an engineer and whether our mail provider accepted it. "Send again" is on the engineer's page.
+- **Emails**: every email owed to an engineer, or to one of us about a job, and whether our mail provider accepted it. "Send again" is on the engineer's page.
 - Switching on, switching off and what to do when something fails: `docs/field-services/02-runbook.md`.
 
 ---

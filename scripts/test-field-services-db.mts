@@ -12,7 +12,9 @@
 import crypto from "node:crypto";
 
 const url = process.env.FIELD_SERVICES_TEST_DATABASE_URL ?? "";
-if (!/^postgres(ql)?:\/\/[^@]*@(127\.0\.0\.1|localhost)[:/]/.test(url)) {
+// No query string: "?host=" there would override the host that is checked here.
+const target = URL.canParse(url) ? new URL(url) : null;
+if (!target || !/^postgres(ql)?:$/.test(target.protocol) || !["127.0.0.1", "localhost"].includes(target.hostname) || target.search) {
   console.error("Set FIELD_SERVICES_TEST_DATABASE_URL to a throwaway database on 127.0.0.1.");
   process.exit(1);
 }

@@ -91,7 +91,7 @@ const STATUS_WORDS: Record<EngineerStatus, { subject: string; body: string } | n
   info_requested: { subject: "We need a little more information", body: "We have looked at your application and need something more before we can continue." },
   assessment_required: { subject: "Next step: a short assessment", body: "Your application has passed its first review. We would like to talk through some of your experience, and will contact you to arrange a time." },
   conditionally_approved: { subject: "Your application is conditionally approved", body: "Your application is approved subject to the points below." },
-  approved: { subject: "Your application is approved", body: "Your application to the CYVRIX Engineer Network is approved. We will contact you when we have work that fits your skills and area. Approval is not a promise of work, and the terms of any job are agreed with you first." },
+  approved: { subject: "Your application is approved", body: "Your application to the CYVRIX Engineer Network is approved. When we have work that fits your skills and area, we will email you and the offer will appear in the app. Approval is not a promise of work, and the terms of any job are agreed with you first." },
   suspended: { subject: "Your engineer account is suspended", body: "Your account with the CYVRIX Engineer Network has been suspended." },
   rejected: { subject: "The outcome of your application", body: "Thank you for applying to the CYVRIX Engineer Network. We are not able to accept your application." },
 };
@@ -113,3 +113,54 @@ export function statusEmail(i: { name: string | null; site: string; status: Engi
 }
 
 export const EMAILED_STATUSES = (Object.keys(STATUS_WORDS) as EngineerStatus[]).filter((s) => STATUS_WORDS[s] !== null);
+
+// ── Jobs ───────────────────────────────────────────────────────────────────
+// Email is not private, so none of these names the customer, the site, a
+// contact or an amount of money. Reasons and messages are typed freely and may
+// do so, so they are left out too. The link leads to them, after signing in.
+
+export function jobOfferEmail(i: { name: string | null; site: string; jobId: string; reference: string; title: string; town: string; when: string; duration: string; answerBy: string }): EmailContent {
+  return render(`Job offer ${i.reference}: ${i.town}, ${i.when}`, [
+    { p: `Dear ${firstName(i.name)},` },
+    { p: "We would like to offer you a job." },
+    { p: `${i.title}\n${i.town}\n${i.when}, about ${i.duration}` },
+    { p: `Open it to see what it involves and what it pays, then accept or decline by ${i.answerBy}. It may have been offered to other engineers too, and goes to the first who accepts.` },
+    { button: { label: "See the offer", url: `${i.site}/engineer-app/jobs/${i.jobId}` } },
+    { p: "You can always say no, and you do not have to say why." },
+    { p: SIGN_OFF },
+  ]);
+}
+
+const JOB_UPDATE: Record<string, { subject: string; body: string }> = {
+  released: { subject: "you are no longer on this job", body: "We have taken you off this job, so please do not attend. The reason is in the app." },
+  site_changed: { subject: "site details changed", body: "The site details for this job have changed. Please read them before you travel." },
+  report_returned: { subject: "your report needs changes", body: "We have read your report and need something more before we can approve it. Open the job to see what." },
+  completed: { subject: "report approved", body: "Your report is approved and the job is complete. What we owe you for it is now under Earnings in the app." },
+  cancelled: { subject: "job cancelled", body: "This job has been cancelled, so please do not attend. The reason is in the app." },
+  paid: { subject: "payment recorded", body: "We have recorded a payment to you for this job. The details are under Earnings in the app. If it has not reached you, please tell us." },
+  payment_corrected: { subject: "payment record corrected", body: "We recorded a payment to you for this job by mistake, and have put the record right. It shows as owed until we pay you." },
+};
+
+/** Null when that event is not one the engineer is emailed about. */
+export function jobUpdateEmail(i: { name: string | null; site: string; jobId: string; reference: string; kind: string; supportEmail: string }): EmailContent | null {
+  const words = JOB_UPDATE[i.kind];
+  if (!words) return null;
+  const money = ["completed", "paid", "payment_corrected"].includes(i.kind);
+  return render(`${i.reference}: ${words.subject}`, [
+    { p: `Dear ${firstName(i.name)},` },
+    { p: words.body },
+    { button: money ? { label: "See my earnings", url: `${i.site}/engineer-app/earnings` } : { label: "Open the job", url: `${i.site}/engineer-app/jobs/${i.jobId}` } },
+    ...(money ? [{ p: `Something wrong? Write to ${i.supportEmail}.` }] : []),
+    { p: SIGN_OFF },
+  ]);
+}
+
+/** To the member of staff who created the job. */
+export function jobStaffEmail(i: { site: string; jobId: string; reference: string; title: string; what: string; engineer: string; hasNote: boolean }): EmailContent {
+  return render(`${i.reference}: ${i.what}`, [
+    { p: `${i.reference}, ${i.title}` },
+    { p: `${i.what}. Engineer: ${i.engineer}.` },
+    ...(i.hasNote ? [{ p: "They left a message. Open the job to read it." }] : []),
+    { button: { label: "Open the job", url: `${i.site}/admin/field-services/jobs/${i.jobId}` } },
+  ]);
+}

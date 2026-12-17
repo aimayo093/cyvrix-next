@@ -1,16 +1,18 @@
 import "server-only";
 import crypto from "node:crypto";
-import { Prisma } from "@/generated/prisma";
+import { Prisma, type UserRole } from "@/generated/prisma";
 import { issueVerificationLink } from "@/lib/email-verification";
 import { prisma } from "@/lib/prisma";
+import { canReviewEngineers } from "@/lib/roles";
 import { availableTransports, sendEmail, type OutgoingEmail, type SendResult } from "@/lib/send-email";
 import { SITE_URL } from "@/lib/structured-data";
 import { isReminder, MAX_ATTEMPTS, REMINDERS, reminderSkipReason, retryDelayMs, type EngineerStatus } from "./core";
-import { accountExistsEmail, installReminderEmail, statusEmail, welcomeEmail, type EmailContent } from "./emails";
+import { accountExistsEmail, installReminderEmail, jobOfferEmail, jobStaffEmail, jobUpdateEmail, statusEmail, welcomeEmail, type EmailContent } from "./emails";
+import { durationText, eventText, HELD_STATUSES, jobReference, jobWhen, offerIsOpen } from "./jobs-core";
 import { fieldServicesEnabled, installRemindersEnabled } from "./switch";
 
 /**
- * Emails owed to engineers.
+ * Emails owed to engineers, and to staff about their jobs.
  *
  * A row is written in the same transaction as the event that owes it, so
  * registration never fails because a mail server is down. Sending happens
@@ -73,6 +75,47 @@ async function claimNext(now: Date): Promise<Claimed | undefined> {
 
 type Composed = { send: EmailContent; to: string } | { skip: string };
 
+/** Read when it is sent, so a late retry never offers a job that has gone or sends someone to one that is off. */
+async function composeJob(row: Claimed, user: { email: string; name: string | null; active: boolean }, profile: { id: string; status: string }): Promise<Composed> {
+  if (!user.active) return { skip: "The account is closed." };
+  const { offerId = "", eventId = "" } = (row.payload ?? {}) as { offerId?: string; eventId?: string };
+  if (row.kind === "job_offer") {
+    const offer = await prisma.fieldJobOffer.findUnique({ where: { id: offerId }, include: { Job: true } });
+    if (!offer || offer.profileId !== profile.id) return { skip: "The offer could not be found." };
+    if (!offerIsOpen(offer, new Date()) || offer.Job.status !== "offered" || profile.status !== "approved") return { skip: "The offer is no longer open." };
+    return {
+      to: user.email,
+      send: jobOfferEmail({
+        name: user.name, site: SITE_URL, jobId: offer.jobId, reference: jobReference(offer.Job.number), title: offer.Job.title, town: offer.Job.town,
+        when: jobWhen(offer.Job.startsAt), duration: durationText(offer.Job.durationMinutes), answerBy: jobWhen(offer.expiresAt),
+      }),
+    };
+  }
+  const event = await prisma.fieldJobEvent.findUnique({ where: { id: eventId }, include: { Job: { select: { number: true, status: true, engineerId: true } } } });
+  if (!event || event.profileId !== profile.id) return { skip: "The job update could not be found." };
+  if (event.kind === "site_changed" && (event.Job.engineerId !== profile.id || !HELD_STATUSES.includes(event.Job.status))) return { skip: "The engineer is no longer on the job." };
+  if (event.kind === "report_returned" && (event.Job.engineerId !== profile.id || event.Job.status !== "rework_required")) return { skip: "The job has moved on since." };
+  // Taken off and then given the job again: "please do not attend" would now be wrong.
+  if (event.kind === "released" && event.Job.engineerId === profile.id) return { skip: "The engineer has the job again." };
+  if (event.kind === "paid" && !(await prisma.fieldJobEarning.count({ where: { jobId: event.jobId, profileId: profile.id, status: "paid" } }))) return { skip: "The payment record was corrected." };
+  const send = jobUpdateEmail({ name: user.name, site: SITE_URL, jobId: event.jobId, reference: jobReference(event.Job.number), kind: event.kind, supportEmail: SUPPORT_EMAIL });
+  return send ? { to: user.email, send } : { skip: "No email goes out for this update." };
+}
+
+async function composeJobStaff(row: Claimed, user: { email: string; role: UserRole; active: boolean }): Promise<Composed> {
+  if (!user.active || !canReviewEngineers(user.role)) return { skip: "This person no longer manages jobs." };
+  const event = await prisma.fieldJobEvent.findUnique({ where: { id: (row.payload as { eventId?: string } | null)?.eventId ?? "" }, include: { Job: { select: { number: true, title: true } } } });
+  if (!event) return { skip: "The job update could not be found." };
+  const engineer = event.profileId ? await prisma.engineerProfile.findUnique({ where: { id: event.profileId }, select: { User: { select: { name: true } } } }) : null;
+  return {
+    to: user.email,
+    send: jobStaffEmail({
+      site: SITE_URL, jobId: event.jobId, reference: jobReference(event.Job.number), title: event.Job.title, what: eventText(event),
+      engineer: engineer?.User.name ?? "no longer on record", hasNote: Boolean(event.note),
+    }),
+  };
+}
+
 async function compose(row: Claimed): Promise<Composed> {
   const user = await prisma.user.findUnique({
     where: { id: row.userId },
@@ -84,6 +127,7 @@ async function compose(row: Claimed): Promise<Composed> {
   if (row.kind === "account_exists") {
     return { to: user.email, send: accountExistsEmail({ name: user.name, site: SITE_URL, engineer: user.role === "ENGINEER" }) };
   }
+  if (row.kind === "job_staff") return composeJobStaff(row, user);
   if (!profile) return { skip: "There is no engineer record for this account." };
 
   if (row.kind === "welcome") {
@@ -96,6 +140,7 @@ async function compose(row: Claimed): Promise<Composed> {
     if (skip) return { skip };
     return { to: user.email, send: installReminderEmail({ name: user.name, site: SITE_URL, last: row.kind === REMINDERS[REMINDERS.length - 1].kind }) };
   }
+  if (row.kind === "job_offer" || row.kind === "job_update") return composeJob(row, user, profile);
   if (row.kind === "status_update") {
     const historyId = (row.payload as { historyId?: string } | null)?.historyId ?? "";
     const change = await prisma.engineerStatusHistory.findUnique({

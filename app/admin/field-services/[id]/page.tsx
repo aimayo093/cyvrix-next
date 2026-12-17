@@ -31,6 +31,7 @@ import {
   reviewDocumentAction,
   verifySkillAction,
 } from "@/lib/field-services/staff-actions";
+import { jobReference, jobStatusLabel, jobWhen } from "@/lib/field-services/jobs-core";
 import { prisma } from "@/lib/prisma";
 import { canReviewEngineers } from "@/lib/roles";
 
@@ -65,6 +66,7 @@ async function Content({ params, searchParams }: Props) {
       Document: { orderBy: { createdAt: "desc" } },
       Certification: { orderBy: { createdAt: "asc" } },
       History: { orderBy: { createdAt: "desc" } },
+      Job: { orderBy: { startsAt: "desc" }, take: 20, select: { id: true, number: true, title: true, status: true, startsAt: true } },
     },
   });
   if (!p) notFound();
@@ -283,6 +285,20 @@ async function Content({ params, searchParams }: Props) {
               </form>
             ) : (
               <p className="text-sm text-slate-500">Only the founder can record this.</p>
+            )}
+          </section>
+
+          <section className={`${card} space-y-3`}>
+            <h2 className={h2}>Jobs</h2>
+            {p.Job.length === 0 ? <p className="text-sm text-slate-600">None yet.</p> : (
+              <ul className="divide-y divide-slate-100 text-sm">
+                {p.Job.map((j) => (
+                  <li key={j.id} className="py-2">
+                    <Link href={`/admin/field-services/jobs/${j.id}`} className="font-bold text-[#0f5aab] hover:underline">{jobReference(j.number)}</Link> {j.title}
+                    <span className="block text-xs text-slate-500">{jobStatusLabel(j.status)} · {jobWhen(j.startsAt)}</span>
+                  </li>
+                ))}
+              </ul>
             )}
           </section>
 

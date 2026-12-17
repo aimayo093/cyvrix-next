@@ -3,10 +3,12 @@ import Link from "next/link";
 import { forbidden } from "next/navigation";
 import { connection } from "next/server";
 import { AdminStatusNotice } from "@/components/admin/AdminStatusNotice";
+import { Earnings, jobFigures, Jobs } from "@/components/admin/field-services/JobTabs";
 import { card, field, label, pill, primaryButton, secondaryButton, when } from "@/components/admin/procurement/ui";
 import { PrivateRouteFallback } from "@/components/shared/PrivateRouteFallback";
 import { requireAdmin } from "@/lib/auth";
 import { ENGINEER_STATUSES, installState, STATUS_LABEL, type EngineerStatus } from "@/lib/field-services/core";
+import { money } from "@/lib/field-services/jobs-core";
 import { addSkillAction, setSkillActiveAction } from "@/lib/field-services/staff-actions";
 import { recruitmentClosedReason } from "@/lib/field-services/session";
 import { fieldServicesEnabled, installRemindersEnabled, privacyNoticeCoversEngineers } from "@/lib/field-services/switch";
@@ -23,6 +25,8 @@ type Props = { searchParams: Promise<Search> };
 
 const TABS = [
   { key: "overview", label: "Overview" },
+  { key: "jobs", label: "Jobs" },
+  { key: "earnings", label: "Earnings" },
   { key: "engineers", label: "Engineers" },
   { key: "skills", label: "Skills catalogue" },
   { key: "emails", label: "Emails" },
@@ -72,6 +76,8 @@ async function Content({ searchParams }: Props) {
         ))}
       </nav>
       {tab === "overview" && <Overview />}
+      {tab === "jobs" && <Jobs view={sp.view} />}
+      {tab === "earnings" && <Earnings view={sp.view} founder={user.role === "SUPER_ADMIN"} />}
       {tab === "engineers" && <Engineers view={sp.view} q={sp.q} />}
       {tab === "skills" && <Skills />}
       {tab === "emails" && <Emails />}
@@ -85,7 +91,7 @@ const adminH2 = "font-outfit text-lg font-black text-[#041635]";
 const Heading = () => (
   <header>
     <h1 className="font-outfit text-2xl font-black text-[#041635]">Field services</h1>
-    <p className="mt-1 max-w-3xl text-sm text-slate-500">Engineers who want to work with CYVRIX: recruiting them, reviewing them and keeping their records.</p>
+    <p className="mt-1 max-w-3xl text-sm text-slate-500">Recruiting and reviewing engineers, giving them jobs, checking their reports and recording what they are owed.</p>
   </header>
 );
 
@@ -108,8 +114,8 @@ const STAGES: { status: EngineerStatus; who: "Us" | "Them" | "Nobody"; means: st
   { status: "info_requested", who: "Them", means: "Can edit the application again, with your message in front of them." },
   { status: "assessment_required", who: "Us", means: "Arrange a conversation about their experience, then decide." },
   { status: "conditionally_approved", who: "Us", means: "Approved subject to the conditions you wrote. Approve fully once they are met." },
-  { status: "approved", who: "Nobody", means: "Can be contacted about work." },
-  { status: "suspended", who: "Us", means: "Stopped for now, with the reason you gave." },
+  { status: "approved", who: "Nobody", means: "Can be offered jobs." },
+  { status: "suspended", who: "Us", means: "Stopped for now, with the reason you gave. Cannot see or accept jobs." },
   { status: "rejected", who: "Nobody", means: "Told why, and can ask for it to be looked at again. Deleted after 12 months." },
   { status: "archived", who: "Nobody", means: "Withdrawn or closed. Deleted after 12 months." },
 ];
@@ -121,18 +127,23 @@ const APPROVAL = [
   "The founder has recorded how they would be engaged",
 ];
 
-const NOT_BUILT = ["Creating jobs and offering them to engineers", "Job reports and photos from site", "Earnings and payments", "Messaging in the app", "Partner work orders"];
+const NOT_BUILT = ["Photos with job reports", "Expense claims and engineers' invoices", "Notifications on the phone (offers go by email)", "Messaging in the app", "Distances and automatic matching", "Customer charges, invoices and partner work orders"];
 
 async function Overview() {
-  const [counts, policy, skills, waitingEmails] = await Promise.all([
+  const [counts, policy, skills, waitingEmails, jobs] = await Promise.all([
     prisma.engineerProfile.groupBy({ by: ["status"], _count: true }),
     prisma.legalPage.findUnique({ where: { slug: "privacy-policy" }, select: { status: true, body: true } }),
     prisma.skillCatalogueItem.count({ where: { active: true } }),
     prisma.outboxEmail.count({ where: { status: { in: ["pending", "failed"] } } }),
+    jobFigures(),
   ]);
   const count = new Map(counts.map((c) => [c.status, c._count]));
   const sum = (of: EngineerStatus[]) => of.reduce((n, s) => n + (count.get(s) ?? 0), 0);
-  const figures = [
+  const figures: { label: string; value: string | number; href: string }[] = [
+    { label: "Jobs with nobody assigned", value: jobs.unassigned, href: "?tab=jobs&view=unassigned" },
+    { label: "Jobs with an engineer", value: jobs.held, href: "?tab=jobs&view=held" },
+    { label: "Reports to check", value: jobs.review, href: "?tab=jobs&view=review" },
+    { label: "Owed to engineers", value: money(jobs.owedPence), href: "?tab=earnings" },
     { label: "Registered", value: counts.reduce((n, c) => n + c._count, 0), href: "?tab=engineers" },
     { label: "Waiting to be reviewed", value: sum(["submitted"]), href: "?tab=engineers&view=submitted" },
     { label: "Approved", value: sum(["approved"]), href: "?tab=engineers&view=approved" },
@@ -155,7 +166,7 @@ async function Overview() {
   ];
   return (
     <div className="space-y-6">
-      <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+      <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {figures.map((f) => (
           <div key={f.label} className={card}>
             <dt className="text-sm text-slate-600"><Link href={`/admin/field-services${f.href}`} className={adminLink}>{f.label}</Link></dt>
@@ -199,7 +210,6 @@ async function Overview() {
           <section className={card} aria-labelledby="later">
             <h2 id="later" className={adminH2}>Not built yet</h2>
             <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-700">{NOT_BUILT.map((x) => <li key={x}>{x}</li>)}</ul>
-            <p className="mt-3 text-sm leading-relaxed text-slate-600">Until then the app shows engineers no jobs and no earnings.</p>
           </section>
         </div>
       </div>
@@ -379,7 +389,7 @@ async function Emails() {
   return (
     <section className="space-y-4">
       <p className="max-w-3xl text-sm text-slate-600">
-        Every email owed to an engineer. &ldquo;Sent&rdquo; means our mail provider accepted it, not that it was read. Installation reminders are {installRemindersEnabled() ? "on" : "off (FIELD_SERVICES_REMINDERS)"}.{" "}
+        Every email owed to an engineer, or to one of us about a job. &ldquo;Sent&rdquo; means our mail provider accepted it, not that it was read. Installation reminders are {installRemindersEnabled() ? "on" : "off (FIELD_SERVICES_REMINDERS)"}.{" "}
         {counts.map((c) => `${EMAIL_STATE[c.status] ?? c.status}: ${c._count}`).join(" · ")}
       </p>
       {availableTransports().length === 0 && (
@@ -394,7 +404,7 @@ async function Emails() {
           <table className="w-full min-w-200 text-left text-sm">
             <thead className="border-b border-slate-200 text-xs font-bold uppercase tracking-wide text-slate-500">
               <tr>
-                <th scope="col" className="px-4 py-3">Engineer</th>
+                <th scope="col" className="px-4 py-3">To</th>
                 <th scope="col" className="px-4 py-3">About</th>
                 <th scope="col" className="px-4 py-3">State</th>
                 <th scope="col" className="px-4 py-3">When</th>

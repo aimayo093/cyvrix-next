@@ -26,6 +26,7 @@ import {
   type Verdict,
 } from "./core";
 import { EMAILED_STATUSES } from "./emails";
+import { HELD_STATUSES, jobReference } from "./jobs-core";
 import { queueEmail, queueWelcome } from "./outbox";
 
 /**
@@ -177,7 +178,9 @@ export async function purgeUnconfirmed(now = new Date()): Promise<number> {
  * Deletes applications kept for their full time (deletionDue): the files, then
  * the account with everything on it. Each is checked again under its lock, so
  * one reopened a moment ago stays. If a file cannot be deleted the record stays
- * too, still naming it, and the next run tries again.
+ * too, still naming it, and the next run tries again. An account we still owe
+ * money to waits until it is paid. Job records, reports and payments stay, with
+ * the name: they are business records (docs/field-services/01-assessment.md).
  */
 export async function purgeFinished(
   options: { now?: Date; stopAt?: number; remove?: typeof removeDocument } = {}
@@ -190,6 +193,7 @@ export async function purgeFinished(
   const candidates = await prisma.engineerProfile.findMany({
     where: {
       User: { role: "ENGINEER" },
+      Earning: { none: { status: "owed" } },
       OR: [
         { status: { in: [...UNFINISHED_STATUSES] }, updatedAt: { lt: before } },
         { status: { in: [...CLOSED_STATUSES] }, History: { some: { toStatus: { in: [...CLOSED_STATUSES] }, createdAt: { lt: before } } } },
@@ -425,6 +429,11 @@ export const changeStatus = (reviewer: Reviewer, profileId: string, to: string, 
     // And one that was submitted goes back through review, never straight to editing.
     if (p.status === "archived" && to === "draft" && p.submittedAt) {
       return { ok: false, reason: `This application has been submitted before. Choose "${STATUS_LABEL.under_review}".` };
+    }
+    // Closing a record ends in its deletion, so nobody can be part way through a job. Suspending is always possible.
+    if (CLOSED_STATUSES.includes(to)) {
+      const jobs = await tx.fieldJob.findMany({ where: { engineerId: p.id, status: { in: [...HELD_STATUSES] } }, select: { number: true } });
+      if (jobs.length) return { ok: false, reason: `This engineer still holds ${jobs.map((j) => jobReference(j.number)).join(", ")}. Take the job back or cancel it first.` };
     }
     if (to === "approved" || to === "conditionally_approved") {
       const problems = approvalProblems({ ...facts(p), emailVerified: Boolean(p.User.emailVerified) });
