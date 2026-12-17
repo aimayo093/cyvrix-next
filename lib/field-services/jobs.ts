@@ -27,6 +27,7 @@ import {
   type ReportInput,
   type Slot,
 } from "./jobs-core";
+import { canDiscuss } from "./messages-core";
 import { queueEmail } from "./outbox";
 import { fieldServicesEnabled } from "./switch";
 
@@ -433,6 +434,10 @@ export const onMyJob = (userId: string, jobId: string, change: OwnChange) => asE
 /** Also for one who held it and was taken off: they may have spent money on it. */
 export const onJobIHeld = (userId: string, jobId: string, change: OwnChange) =>
   asEngineer(userId, jobId, (job, me) => job.Offer.some((o) => o.profileId === me.id && TAKEN_STATUSES.includes(o.status)), change);
+
+/** For asking about it: while it is offered to them, and from accepting it onwards. */
+export const onJobIDiscuss = (userId: string, jobId: string, change: OwnChange) =>
+  asEngineer(userId, jobId, (job, me) => canDiscuss(job.Offer.filter((o) => o.profileId === me.id), new Date()), change);
 
 export const moveJob = (userId: string, jobId: string, to: string, reason: string) =>
   onMyJob(userId, jobId, async (tx, job, me) => {

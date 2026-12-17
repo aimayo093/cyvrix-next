@@ -4,11 +4,13 @@ import { forbidden } from "next/navigation";
 import { connection } from "next/server";
 import { AdminStatusNotice } from "@/components/admin/AdminStatusNotice";
 import { Earnings, jobFigures, Jobs } from "@/components/admin/field-services/JobTabs";
+import { Messages } from "@/components/admin/field-services/MessagesTab";
 import { card, field, label, pill, primaryButton, secondaryButton, when } from "@/components/admin/procurement/ui";
 import { PrivateRouteFallback } from "@/components/shared/PrivateRouteFallback";
 import { requireAdmin } from "@/lib/auth";
 import { ENGINEER_STATUSES, installState, STATUS_LABEL, type EngineerStatus } from "@/lib/field-services/core";
 import { money } from "@/lib/field-services/jobs-core";
+import { waitingConversations } from "@/lib/field-services/messages";
 import { addSkillAction, setSkillActiveAction } from "@/lib/field-services/staff-actions";
 import { recruitmentClosedReason } from "@/lib/field-services/session";
 import { outboxLabel, pushKeys } from "@/lib/field-services/push-core";
@@ -29,6 +31,7 @@ const TABS = [
   { key: "jobs", label: "Jobs" },
   { key: "earnings", label: "Earnings" },
   { key: "engineers", label: "Engineers" },
+  { key: "messages", label: "Messages" },
   { key: "skills", label: "Skills catalogue" },
   { key: "emails", label: "Emails" },
 ] as const;
@@ -80,6 +83,7 @@ async function Content({ searchParams }: Props) {
       {tab === "jobs" && <Jobs view={sp.view} />}
       {tab === "earnings" && <Earnings view={sp.view} founder={user.role === "SUPER_ADMIN"} />}
       {tab === "engineers" && <Engineers view={sp.view} q={sp.q} />}
+      {tab === "messages" && <Messages view={sp.view} q={sp.q} />}
       {tab === "skills" && <Skills />}
       {tab === "emails" && <Emails />}
     </div>
@@ -128,15 +132,16 @@ const APPROVAL = [
   "The founder has recorded how they would be engaged",
 ];
 
-const NOT_BUILT = ["Engineers' invoices", "Messaging in the app", "Distances and automatic matching", "Customer charges, invoices and partner work orders"];
+const NOT_BUILT = ["Engineers' invoices", "Files in messages, and messages with partners", "Distances and automatic matching", "Customer charges, invoices and partner work orders"];
 
 async function Overview() {
-  const [counts, policy, skills, waitingEmails, jobs] = await Promise.all([
+  const [counts, policy, skills, waitingEmails, jobs, messages] = await Promise.all([
     prisma.engineerProfile.groupBy({ by: ["status"], _count: true }),
     prisma.legalPage.findUnique({ where: { slug: "privacy-policy" }, select: { status: true, body: true } }),
     prisma.skillCatalogueItem.count({ where: { active: true } }),
     prisma.outboxEmail.count({ where: { status: { in: ["pending", "failed"] }, NOT: { kind: { startsWith: "push_" } } } }),
     jobFigures(),
+    waitingConversations(),
   ]);
   const count = new Map(counts.map((c) => [c.status, c._count]));
   const sum = (of: EngineerStatus[]) => of.reduce((n, s) => n + (count.get(s) ?? 0), 0);
@@ -145,6 +150,7 @@ async function Overview() {
     { label: "Jobs with an engineer", value: jobs.held, href: "?tab=jobs&view=held" },
     { label: "Reports to check", value: jobs.review, href: "?tab=jobs&view=review" },
     { label: "Expense claims to check", value: jobs.expenses, href: "?tab=earnings" },
+    { label: "Messages waiting for a reply", value: messages, href: "?tab=messages" },
     { label: "Owed to engineers", value: money(jobs.owedPence), href: "?tab=earnings" },
     { label: "Registered", value: counts.reduce((n, c) => n + c._count, 0), href: "?tab=engineers" },
     { label: "Waiting to be reviewed", value: sum(["submitted"]), href: "?tab=engineers&view=submitted" },
@@ -392,7 +398,7 @@ async function Emails() {
   return (
     <section className="space-y-4">
       <p className="max-w-3xl text-sm text-slate-600">
-        Every email owed to an engineer, or to one of us about a job, and the phone notifications that go with them. &ldquo;Sent&rdquo; means our mail provider, or the phone&apos;s notification service, accepted it, not that it was read. Installation reminders are {installRemindersEnabled() ? "on" : "off (FIELD_SERVICES_REMINDERS)"}.{" "}
+        Every email owed to an engineer, or to one of us about a job or a message, and the phone notifications that go with them. &ldquo;Sent&rdquo; means our mail provider, or the phone&apos;s notification service, accepted it, not that it was read. Installation reminders are {installRemindersEnabled() ? "on" : "off (FIELD_SERVICES_REMINDERS)"}.{" "}
         {counts.map((c) => `${EMAIL_STATE[c.status] ?? c.status}: ${c._count}`).join(" · ")}
       </p>
       {availableTransports().length === 0 && (
