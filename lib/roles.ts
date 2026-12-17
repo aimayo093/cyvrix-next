@@ -44,6 +44,16 @@ export function canReviewEngineers(role: UserRole): boolean {
   return role === "SUPER_ADMIN" || role === "ADMIN";
 }
 
+/** Who may change the service catalogue and rate cards. */
+export function canManageCommercial(role: UserRole): boolean {
+  return role === "SUPER_ADMIN" || role === "ADMIN";
+}
+
+/** Who may see customer charges, compensation snapshots and margins. */
+export function canViewCommercial(role: UserRole): boolean {
+  return role === "SUPER_ADMIN" || role === "ADMIN" || role === "FINANCE_VIEWER";
+}
+
 /**
  * Who may open the Security Centre, run scans, and see the security posture
  * anywhere in the admin — including the Today dashboard's security card.

@@ -1078,6 +1078,7 @@ model User {
   EngineerProfile EngineerProfile?
   PushDevice EngineerPushDevice[]
   OutboxEmail     OutboxEmail[]
+  PartnerMembership PartnerMembership[]
 
   @@schema("public")
 }
@@ -2527,6 +2528,7 @@ model SkillCatalogueItem {
   createdAt DateTime        @default(now())
   Engineer  EngineerSkill[]
   Job       FieldJobSkill[]
+  Service   ServiceCatalogueSkill[]
 
   @@schema("public")
 }
@@ -2703,6 +2705,8 @@ model FieldJob {
   Photo            FieldJobPhoto[]
   Expense          FieldJobExpense[]
   Conversation     EngineerConversation[]
+  WorkOrder        PartnerWorkOrder?
+  Commercial       FieldJobCommercial?
 
   @@index([status, startsAt])
   @@index([engineerId, status])
@@ -3024,5 +3028,399 @@ model EngineerPushDevice {
 
   @@index([userId])
   @@index([sessionId])
+  @@schema("public")
+}
+
+// ── Phase 3: partner portal ────────────────────────────────────────────────
+
+/// An organisation asking to become a CYVRIX field-service partner.
+model PartnerApplication {
+  id                          String              @id
+  organisationName            String
+  registrationNumber          String?
+  registeredAddress           String
+  country                     String              @default("GB")
+  website                     String?
+  businessContactName         String
+  businessContactEmail        String
+  businessContactPhone        String?
+  financeContactName          String?
+  financeContactEmail         String?
+  serviceDeliveryContactName  String?
+  serviceDeliveryContactEmail String?
+  serviceCategories           String[]            @default([])
+  expectedJobVolume           String?
+  geographicRequirements      String?
+  requiredServiceLevels       String?
+  purchaseOrderRequired       Boolean             @default(false)
+  billingPreferences          String?
+  commercialRequirements      String?
+  insuranceCompliance         String?
+  /// submitted, under_review, info_requested, approved, rejected, archived
+  status                      String              @default("submitted")
+  reviewNote                  String?
+  reviewedById                String?
+  reviewedAt                  DateTime?
+  organisationId              String?
+  createdUserId               String?
+  createdAt                   DateTime            @default(now())
+  updatedAt                   DateTime            @default(now()) @updatedAt
+  Organisation                PartnerOrganisation? @relation(fields: [organisationId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([businessContactEmail])
+  @@schema("public")
+}
+
+/// An approved B2B partner. Every portal query is scoped to one of these.
+model PartnerOrganisation {
+  id                           String               @id
+  name                         String
+  registrationNumber           String?
+  registeredAddress            String
+  country                      String               @default("GB")
+  website                      String?
+  /// active, suspended, closed
+  status                       String               @default("active")
+  whiteLabelBrandName          String?
+  whiteLabelReportTemplate     String?
+  whiteLabelContactRules       String?
+  whiteLabelOnSiteId           String?
+  whiteLabelEscalation         String?
+  whiteLabelConfidentiality    String?
+  createdAt                    DateTime             @default(now())
+  updatedAt                    DateTime             @default(now()) @updatedAt
+  Application                  PartnerApplication[]
+  Membership                   PartnerMembership[]
+  Site                         PartnerSite[]
+  WorkOrder                    PartnerWorkOrder[]
+  RateCardVersion              RateCardVersion[]
+  Commercial                   FieldJobCommercial[]
+  Message                      PartnerMessage[]
+
+  @@index([status])
+  @@schema("public")
+}
+
+model PartnerMembership {
+  id             String              @id
+  organisationId String
+  userId         String
+  /// org_admin, dispatch_requester, technical_contact, finance_user, reporting_user
+  role           String              @default("dispatch_requester")
+  /// active or suspended
+  status         String              @default("active")
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @default(now()) @updatedAt
+  Organisation   PartnerOrganisation @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  User           User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organisationId, userId])
+  @@index([userId, status])
+  @@schema("public")
+}
+
+model PartnerSite {
+  id                 String              @id
+  organisationId     String
+  name               String
+  address            String
+  town               String
+  postcode           String
+  country            String              @default("GB")
+  contactName        String?
+  contactPhone       String?
+  accessInstructions String?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @default(now()) @updatedAt
+  Organisation       PartnerOrganisation @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  WorkOrder          PartnerWorkOrder[]
+
+  @@index([organisationId])
+  @@schema("public")
+}
+
+/// A partner's request for engineering work. A linked FieldJob carries the
+/// operational state; this record also keeps the commercial lifecycle.
+model PartnerWorkOrder {
+  id                     String                  @id
+  /// Shown as CYV-PO-10001 (workOrderReference in partners-core.ts).
+  number                 Int                     @unique @default(autoincrement())
+  organisationId         String
+  siteId                 String?
+  createdById            String
+  createdByName          String
+  title                  String
+  description            String
+  externalReference      String?
+  endCustomerReference   String?
+  serviceId              String?
+  requirements           String?
+  requiredCertifications String?
+  requiredTools          String?
+  equipmentDetails       String?
+  requestedStart         DateTime?
+  durationMinutes        Int?
+  priority               String                  @default("standard")
+  serviceLevel           String?
+  purchaseOrderReference String?
+  /// draft, submitted, awaiting_quotation, quoted, awaiting_customer_approval, approved,
+  /// awaiting_dispatch, engineer_matching, offered, accepted, scheduled, en_route, on_site,
+  /// in_progress, on_hold, escalated, work_completed, report_submitted, quality_review,
+  /// rework_required, customer_acceptance_pending, closed, cancelled
+  status                 String                  @default("submitted")
+  cancelledReason        String?
+  jobId                  String?                 @unique
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @default(now()) @updatedAt
+  Organisation           PartnerOrganisation     @relation(fields: [organisationId], references: [id], onDelete: Restrict)
+  Site                   PartnerSite?            @relation(fields: [siteId], references: [id], onDelete: SetNull)
+  Service                ServiceCatalogueItem?   @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  Job                    FieldJob?               @relation(fields: [jobId], references: [id], onDelete: SetNull)
+  Quotation              WorkOrderQuotation[]
+  Event                  PartnerWorkOrderEvent[]
+  Message                PartnerMessage[]
+
+  @@index([organisationId, createdAt])
+  @@index([status, createdAt])
+  @@index([jobId])
+  @@schema("public")
+}
+
+/// Append-only history of a partner work order.
+model PartnerWorkOrderEvent {
+  id           String           @id
+  workOrderId  String
+  kind         String
+  fromStatus   String?
+  toStatus     String
+  note         String?
+  actorId      String?
+  /// partner, staff or system
+  actorKind    String
+  createdAt    DateTime         @default(now())
+  WorkOrder    PartnerWorkOrder @relation(fields: [workOrderId], references: [id], onDelete: Restrict)
+
+  @@index([workOrderId, createdAt])
+  @@schema("public")
+}
+
+model WorkOrderQuotation {
+  id            String                  @id
+  workOrderId   String
+  version       Int
+  /// draft, sent, accepted, declined, expired, withdrawn
+  status        String                  @default("draft")
+  currency      String                  @default("GBP")
+  netPence      Int
+  vatRateBp     Int                     @default(2000)
+  vatPence      Int
+  totalPence    Int
+  notes         String?
+  validUntil    DateTime?               @db.Date
+  createdById   String
+  sentAt        DateTime?
+  respondedById String?
+  respondedAt   DateTime?
+  responseNote  String?
+  createdAt     DateTime                @default(now())
+  updatedAt     DateTime                @default(now()) @updatedAt
+  WorkOrder     PartnerWorkOrder        @relation(fields: [workOrderId], references: [id], onDelete: Restrict)
+  Item          WorkOrderQuotationItem[]
+
+  @@unique([workOrderId, version])
+  @@index([workOrderId, createdAt])
+  @@schema("public")
+}
+
+model WorkOrderQuotationItem {
+  id          String             @id
+  quotationId String
+  description String
+  quantity    Int                @default(1)
+  unitPence   Int
+  totalPence  Int
+  Quotation   WorkOrderQuotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+
+  @@index([quotationId])
+  @@schema("public")
+}
+
+/// Partner-to-CYVRIX conversation, either general or about one work order.
+model PartnerMessage {
+  id             String              @id
+  organisationId String
+  workOrderId    String?
+  fromPartner    Boolean
+  authorId       String
+  authorName     String
+  body           String
+  readAt         DateTime?
+  createdAt      DateTime            @default(now())
+  Organisation   PartnerOrganisation @relation(fields: [organisationId], references: [id], onDelete: Cascade)
+  WorkOrder      PartnerWorkOrder?   @relation(fields: [workOrderId], references: [id], onDelete: Cascade)
+
+  @@index([organisationId, createdAt])
+  @@index([workOrderId, createdAt])
+  @@schema("public")
+}
+
+// ── Phase 4: service catalogue, rate cards and commercial snapshots ─────────
+
+/// Configurable service types, managed by administrators without a deploy.
+model ServiceCatalogueItem {
+  id                      String                  @id
+  key                     String                  @unique
+  name                    String
+  category                String
+  description             String?
+  minExperienceYears      Int?
+  requiredCertifications  String?
+  requiredTools           String?
+  insuranceRequirements   String?
+  securityRequirements    String?
+  standardDurationMinutes Int?
+  slaRequirements         String?
+  pricingNotes            String?
+  reportingRequirements   String?
+  evidenceRequirements    String?
+  regionalAvailability    String?
+  active                  Boolean                 @default(true)
+  createdAt               DateTime                @default(now())
+  updatedAt               DateTime                @default(now()) @updatedAt
+  Skill                   ServiceCatalogueSkill[]
+  RateCardVersion         RateCardVersion[]
+  PartnerWorkOrder        PartnerWorkOrder[]
+  Commercial              FieldJobCommercial[]
+
+  @@index([category, active])
+  @@schema("public")
+}
+
+model ServiceCatalogueSkill {
+  serviceId String
+  skillId   String
+  Service   ServiceCatalogueItem @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  Skill     SkillCatalogueItem   @relation(fields: [skillId], references: [id], onDelete: Restrict)
+
+  @@id([serviceId, skillId])
+  @@index([skillId])
+  @@schema("public")
+}
+
+/// A named rate card; its terms live in immutable-once-active versions.
+model RateCard {
+  id        String            @id
+  /// customer or engineer
+  side      String
+  name      String
+  notes     String?
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @default(now()) @updatedAt
+  Version   RateCardVersion[]
+
+  @@index([side])
+  @@schema("public")
+}
+
+/// draft -> under_review -> approved -> active -> expired -> archived.
+/// Effective dates are inclusive. Only one matching active definition may apply.
+model RateCardVersion {
+  id                     String               @id
+  rateCardId             String
+  version                Int                  @default(1)
+  status                 String               @default("draft")
+  currency               String               @default("GBP")
+  country                String               @default("GB")
+  region                 String?
+  partnerOrganisationId  String?
+  contractRef            String?
+  serviceId              String?
+  serviceCategory        String?
+  skillLevel             String?
+  engagementClass        String?
+  urgency                String?
+  serviceLevel           String?
+  contractDurationMonths Int?
+  effectiveFrom          DateTime             @db.Date
+  effectiveTo            DateTime?            @db.Date
+  notes                  String?
+  createdById            String
+  approvedById           String?
+  approvedAt             DateTime?
+  activatedAt            DateTime?
+  createdAt              DateTime             @default(now())
+  updatedAt              DateTime             @default(now()) @updatedAt
+  RateCard               RateCard             @relation(fields: [rateCardId], references: [id], onDelete: Cascade)
+  Organisation           PartnerOrganisation? @relation(fields: [partnerOrganisationId], references: [id], onDelete: Restrict)
+  Service                ServiceCatalogueItem? @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  Entry                  RateCardEntry[]
+  CustomerCommercial     FieldJobCommercial[] @relation("CustomerRateVersion")
+  EngineerCommercial     FieldJobCommercial[] @relation("EngineerRateVersion")
+
+  @@unique([rateCardId, version])
+  @@index([status, effectiveFrom])
+  @@index([partnerOrganisationId])
+  @@index([serviceId])
+  @@schema("public")
+}
+
+model RateCardEntry {
+  id          String          @id
+  versionId   String
+  /// hourly, daily, half_day, fixed, min_callout, emergency_callout, evening, night,
+  /// weekend, public_holiday, overtime, travel_time, mileage, accommodation,
+  /// materials, cancellation, no_access, repeat_visit
+  kind        String
+  amountPence Int
+  unit        String?
+  Version     RateCardVersion @relation(fields: [versionId], references: [id], onDelete: Cascade)
+
+  @@unique([versionId, kind])
+  @@index([versionId])
+  @@schema("public")
+}
+
+/// Snapshot of the customer charge and expected direct costs for a job. Staff
+/// only: never selected by engineer views. Frozen once the job leaves draft.
+model FieldJobCommercial {
+  id                    String               @id
+  jobId                 String               @unique
+  partnerOrganisationId String?
+  serviceId             String?
+  currency              String               @default("GBP")
+  customerChargePence   Int
+  vatRateBp             Int                  @default(2000)
+  otherDirectCostPence  Int                  @default(0)
+  customerRateVersionId String?
+  engineerRateVersionId String?
+  /// rate_card, manual or override
+  engineerPaySource     String?
+  exceptionReason       String?
+  approvedById          String?
+  createdById           String
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @default(now()) @updatedAt
+  Job                   FieldJob             @relation(fields: [jobId], references: [id], onDelete: Restrict)
+  Organisation          PartnerOrganisation? @relation(fields: [partnerOrganisationId], references: [id], onDelete: SetNull)
+  Service               ServiceCatalogueItem? @relation(fields: [serviceId], references: [id], onDelete: SetNull)
+  CustomerRateVersion   RateCardVersion?     @relation("CustomerRateVersion", fields: [customerRateVersionId], references: [id], onDelete: SetNull)
+  EngineerRateVersion   RateCardVersion?     @relation("EngineerRateVersion", fields: [engineerRateVersionId], references: [id], onDelete: SetNull)
+
+  @@index([partnerOrganisationId])
+  @@index([serviceId])
+  @@index([createdAt])
+  @@schema("public")
+}
+
+/// Singleton commercial policy. Amounts are integer pence; margins are basis points.
+model FieldCommercialSetting {
+  id                     String   @id @default("default")
+  targetMarginBp         Int      @default(3000)
+  minimumMarginBp        Int      @default(1500)
+  approvalThresholdPence Int      @default(100000)
+  updatedById            String?
+  updatedAt              DateTime @default(now()) @updatedAt
+
   @@schema("public")
 }

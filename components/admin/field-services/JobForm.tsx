@@ -9,7 +9,7 @@ const h2 = "font-outfit text-lg font-black text-[#041635]";
 const hint = "text-xs leading-relaxed text-slate-500";
 
 /** Split in two on purpose: what any engineer offered the job reads, and what only the one who accepts it does. */
-export function JobForm({ jobId, initial, skills }: { jobId?: string; initial: JobFormValues; skills: Skill[] }) {
+export function JobForm({ jobId, workOrderId, initial, skills }: { jobId?: string; workOrderId?: string; initial: JobFormValues; skills: Skill[] }) {
   const [state, submit, pending] = React.useActionState(saveJobAction, { error: null, values: initial });
   const v = state.values;
   const categories = [...new Set(skills.map((s) => s.category))];
@@ -21,6 +21,7 @@ export function JobForm({ jobId, initial, skills }: { jobId?: string; initial: J
   return (
     <form action={submit} className="max-w-3xl space-y-6">
       {jobId && <input type="hidden" name="jobId" value={jobId} />}
+      {!jobId && workOrderId && <input type="hidden" name="workOrderId" value={workOrderId} />}
       {state.error && (
         <p ref={error} role="alert" tabIndex={-1} className="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm font-semibold text-rose-800">{state.error}</p>
       )}

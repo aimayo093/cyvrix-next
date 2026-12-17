@@ -2098,6 +2098,263 @@ exports.Prisma.EngineerPushDeviceScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.PartnerApplicationScalarFieldEnum = {
+  id: 'id',
+  organisationName: 'organisationName',
+  registrationNumber: 'registrationNumber',
+  registeredAddress: 'registeredAddress',
+  country: 'country',
+  website: 'website',
+  businessContactName: 'businessContactName',
+  businessContactEmail: 'businessContactEmail',
+  businessContactPhone: 'businessContactPhone',
+  financeContactName: 'financeContactName',
+  financeContactEmail: 'financeContactEmail',
+  serviceDeliveryContactName: 'serviceDeliveryContactName',
+  serviceDeliveryContactEmail: 'serviceDeliveryContactEmail',
+  serviceCategories: 'serviceCategories',
+  expectedJobVolume: 'expectedJobVolume',
+  geographicRequirements: 'geographicRequirements',
+  requiredServiceLevels: 'requiredServiceLevels',
+  purchaseOrderRequired: 'purchaseOrderRequired',
+  billingPreferences: 'billingPreferences',
+  commercialRequirements: 'commercialRequirements',
+  insuranceCompliance: 'insuranceCompliance',
+  status: 'status',
+  reviewNote: 'reviewNote',
+  reviewedById: 'reviewedById',
+  reviewedAt: 'reviewedAt',
+  organisationId: 'organisationId',
+  createdUserId: 'createdUserId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PartnerOrganisationScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  registrationNumber: 'registrationNumber',
+  registeredAddress: 'registeredAddress',
+  country: 'country',
+  website: 'website',
+  status: 'status',
+  whiteLabelBrandName: 'whiteLabelBrandName',
+  whiteLabelReportTemplate: 'whiteLabelReportTemplate',
+  whiteLabelContactRules: 'whiteLabelContactRules',
+  whiteLabelOnSiteId: 'whiteLabelOnSiteId',
+  whiteLabelEscalation: 'whiteLabelEscalation',
+  whiteLabelConfidentiality: 'whiteLabelConfidentiality',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PartnerMembershipScalarFieldEnum = {
+  id: 'id',
+  organisationId: 'organisationId',
+  userId: 'userId',
+  role: 'role',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PartnerSiteScalarFieldEnum = {
+  id: 'id',
+  organisationId: 'organisationId',
+  name: 'name',
+  address: 'address',
+  town: 'town',
+  postcode: 'postcode',
+  country: 'country',
+  contactName: 'contactName',
+  contactPhone: 'contactPhone',
+  accessInstructions: 'accessInstructions',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PartnerWorkOrderScalarFieldEnum = {
+  id: 'id',
+  number: 'number',
+  organisationId: 'organisationId',
+  siteId: 'siteId',
+  createdById: 'createdById',
+  createdByName: 'createdByName',
+  title: 'title',
+  description: 'description',
+  externalReference: 'externalReference',
+  endCustomerReference: 'endCustomerReference',
+  serviceId: 'serviceId',
+  requirements: 'requirements',
+  requiredCertifications: 'requiredCertifications',
+  requiredTools: 'requiredTools',
+  equipmentDetails: 'equipmentDetails',
+  requestedStart: 'requestedStart',
+  durationMinutes: 'durationMinutes',
+  priority: 'priority',
+  serviceLevel: 'serviceLevel',
+  purchaseOrderReference: 'purchaseOrderReference',
+  status: 'status',
+  cancelledReason: 'cancelledReason',
+  jobId: 'jobId',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.PartnerWorkOrderEventScalarFieldEnum = {
+  id: 'id',
+  workOrderId: 'workOrderId',
+  kind: 'kind',
+  fromStatus: 'fromStatus',
+  toStatus: 'toStatus',
+  note: 'note',
+  actorId: 'actorId',
+  actorKind: 'actorKind',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.WorkOrderQuotationScalarFieldEnum = {
+  id: 'id',
+  workOrderId: 'workOrderId',
+  version: 'version',
+  status: 'status',
+  currency: 'currency',
+  netPence: 'netPence',
+  vatRateBp: 'vatRateBp',
+  vatPence: 'vatPence',
+  totalPence: 'totalPence',
+  notes: 'notes',
+  validUntil: 'validUntil',
+  createdById: 'createdById',
+  sentAt: 'sentAt',
+  respondedById: 'respondedById',
+  respondedAt: 'respondedAt',
+  responseNote: 'responseNote',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.WorkOrderQuotationItemScalarFieldEnum = {
+  id: 'id',
+  quotationId: 'quotationId',
+  description: 'description',
+  quantity: 'quantity',
+  unitPence: 'unitPence',
+  totalPence: 'totalPence'
+};
+
+exports.Prisma.PartnerMessageScalarFieldEnum = {
+  id: 'id',
+  organisationId: 'organisationId',
+  workOrderId: 'workOrderId',
+  fromPartner: 'fromPartner',
+  authorId: 'authorId',
+  authorName: 'authorName',
+  body: 'body',
+  readAt: 'readAt',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.ServiceCatalogueItemScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  name: 'name',
+  category: 'category',
+  description: 'description',
+  minExperienceYears: 'minExperienceYears',
+  requiredCertifications: 'requiredCertifications',
+  requiredTools: 'requiredTools',
+  insuranceRequirements: 'insuranceRequirements',
+  securityRequirements: 'securityRequirements',
+  standardDurationMinutes: 'standardDurationMinutes',
+  slaRequirements: 'slaRequirements',
+  pricingNotes: 'pricingNotes',
+  reportingRequirements: 'reportingRequirements',
+  evidenceRequirements: 'evidenceRequirements',
+  regionalAvailability: 'regionalAvailability',
+  active: 'active',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.ServiceCatalogueSkillScalarFieldEnum = {
+  serviceId: 'serviceId',
+  skillId: 'skillId'
+};
+
+exports.Prisma.RateCardScalarFieldEnum = {
+  id: 'id',
+  side: 'side',
+  name: 'name',
+  notes: 'notes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.RateCardVersionScalarFieldEnum = {
+  id: 'id',
+  rateCardId: 'rateCardId',
+  version: 'version',
+  status: 'status',
+  currency: 'currency',
+  country: 'country',
+  region: 'region',
+  partnerOrganisationId: 'partnerOrganisationId',
+  contractRef: 'contractRef',
+  serviceId: 'serviceId',
+  serviceCategory: 'serviceCategory',
+  skillLevel: 'skillLevel',
+  engagementClass: 'engagementClass',
+  urgency: 'urgency',
+  serviceLevel: 'serviceLevel',
+  contractDurationMonths: 'contractDurationMonths',
+  effectiveFrom: 'effectiveFrom',
+  effectiveTo: 'effectiveTo',
+  notes: 'notes',
+  createdById: 'createdById',
+  approvedById: 'approvedById',
+  approvedAt: 'approvedAt',
+  activatedAt: 'activatedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.RateCardEntryScalarFieldEnum = {
+  id: 'id',
+  versionId: 'versionId',
+  kind: 'kind',
+  amountPence: 'amountPence',
+  unit: 'unit'
+};
+
+exports.Prisma.FieldJobCommercialScalarFieldEnum = {
+  id: 'id',
+  jobId: 'jobId',
+  partnerOrganisationId: 'partnerOrganisationId',
+  serviceId: 'serviceId',
+  currency: 'currency',
+  customerChargePence: 'customerChargePence',
+  vatRateBp: 'vatRateBp',
+  otherDirectCostPence: 'otherDirectCostPence',
+  customerRateVersionId: 'customerRateVersionId',
+  engineerRateVersionId: 'engineerRateVersionId',
+  engineerPaySource: 'engineerPaySource',
+  exceptionReason: 'exceptionReason',
+  approvedById: 'approvedById',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FieldCommercialSettingScalarFieldEnum = {
+  id: 'id',
+  targetMarginBp: 'targetMarginBp',
+  minimumMarginBp: 'minimumMarginBp',
+  approvalThresholdPence: 'approvalThresholdPence',
+  updatedById: 'updatedById',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -2386,7 +2643,23 @@ exports.Prisma.ModelName = {
   EngineerConversation: 'EngineerConversation',
   EngineerMessage: 'EngineerMessage',
   OutboxEmail: 'OutboxEmail',
-  EngineerPushDevice: 'EngineerPushDevice'
+  EngineerPushDevice: 'EngineerPushDevice',
+  PartnerApplication: 'PartnerApplication',
+  PartnerOrganisation: 'PartnerOrganisation',
+  PartnerMembership: 'PartnerMembership',
+  PartnerSite: 'PartnerSite',
+  PartnerWorkOrder: 'PartnerWorkOrder',
+  PartnerWorkOrderEvent: 'PartnerWorkOrderEvent',
+  WorkOrderQuotation: 'WorkOrderQuotation',
+  WorkOrderQuotationItem: 'WorkOrderQuotationItem',
+  PartnerMessage: 'PartnerMessage',
+  ServiceCatalogueItem: 'ServiceCatalogueItem',
+  ServiceCatalogueSkill: 'ServiceCatalogueSkill',
+  RateCard: 'RateCard',
+  RateCardVersion: 'RateCardVersion',
+  RateCardEntry: 'RateCardEntry',
+  FieldJobCommercial: 'FieldJobCommercial',
+  FieldCommercialSetting: 'FieldCommercialSetting'
 };
 
 /**

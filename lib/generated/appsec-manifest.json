@@ -1,8 +1,8 @@
 {
-  "generatedAt": "2026-12-16T22:39:20.274Z",
-  "fileCount": 346,
-  "apiRouteCount": 32,
-  "mutatingRouteCount": 15,
+  "generatedAt": "2026-12-17T11:43:16.886Z",
+  "fileCount": 423,
+  "apiRouteCount": 36,
+  "mutatingRouteCount": 17,
   "findings": [
     {
       "id": "appsec_xss",
@@ -21,7 +21,7 @@
       "id": "appsec_csrf",
       "label": "Cross-site request forgery",
       "status": "pass",
-      "method": "Checked 15 state-changing API route(s) for an origin, referer or CSRF token check.",
+      "method": "Checked 17 state-changing API route(s) for an origin, referer or CSRF token check.",
       "detail": "Every state-changing API route inspects request origin.",
       "limitation": "Server actions carry framework CSRF protection and are not counted here. The session cookie is SameSite, which already blocks the cross-site form post this describes, so an unflagged route is not necessarily exploitable.",
       "evidence": []
@@ -30,7 +30,7 @@
       "id": "appsec_uploads",
       "label": "File upload validation",
       "status": "pass",
-      "method": "Examined 5 route(s) that read request bodies as form data or binary.",
+      "method": "Examined 7 route(s) that read request bodies as form data or binary.",
       "detail": "Every upload route checks type or size before accepting a file.",
       "limitation": "Presence of a check is not correctness of a check. Content sniffing beats an extension test, and this cannot tell which is used.",
       "evidence": []
@@ -63,6 +63,8 @@
       "evidence": [
         "app/(auth)/forgot-password/page.tsx",
         "app/(auth)/reset-password/page.tsx",
+        "lib/field-services/partner-actions.ts",
+        "lib/field-services/staff-partner-actions.ts",
         "lib/password-reset-core.ts",
         "lib/password-reset.ts"
       ]
@@ -93,7 +95,7 @@
       "id": "appsec_rate_limits",
       "label": "Rate limiting on public endpoints",
       "status": "pass",
-      "method": "Checked 10 public state-changing route(s) for a rate limit call.",
+      "method": "Checked 12 public state-changing route(s) for a rate limit call.",
       "detail": "Every public state-changing route enforces a rate limit.",
       "limitation": "Does not evaluate whether the configured limits are appropriate, nor cover server actions.",
       "evidence": []
@@ -129,7 +131,7 @@
       "id": "appsec_input_validation",
       "label": "Request body validation",
       "status": "pass",
-      "method": "Checked 12 state-changing route(s) that read a request body for schema validation. Routes with no body are excluded.",
+      "method": "Checked 14 state-changing route(s) that read a request body for schema validation. Routes with no body are excluded.",
       "detail": "Every state-changing route validates its body against a schema.",
       "limitation": "Presence of a schema is not the same as a schema that constrains the right things.",
       "evidence": []
