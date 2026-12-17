@@ -84,6 +84,7 @@ let calls: Call[] = [];
 let createdContact = "";
 let tokenMode: "first" | "refresh" = "first";
 let invoiceSeq = 80;
+let invoiceGate: { promise: Promise<void>; onStart: (() => void) | null } | null = null;
 globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   const rawUrl = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
   const url = new URL(rawUrl);
@@ -106,6 +107,11 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
       ? json(200, { user: { first_name: "Ada", last_name: "Lovelace", email: "ada@example.test" } })
       : json(401, { error: "invalid_token" });
   }
+  if (url.pathname === "/v2/company") {
+    return auth === "Bearer access-token-1" || auth === "Bearer access-token-2"
+      ? json(200, { company: { id: 1, name: "Cyvrix Test Ltd", subdomain: "cyvrix-test" } })
+      : json(401, { error: "invalid_token" });
+  }
   if (url.pathname === "/v2/contacts" && method === "GET") {
     const valid = auth === "Bearer access-token-1" || auth === "Bearer access-token-2";
     if (!valid) return json(401, { error: "invalid_token" });
@@ -120,6 +126,10 @@ globalThis.fetch = (async (input: RequestInfo | URL, init?: RequestInit) => {
   if (url.pathname === "/v2/invoices" && method === "POST") {
     const data = JSON.parse(body);
     if (!data.invoice?.contact || data.invoice?.send_new_invoice_emails !== false || data.invoice?.invoice_items?.length !== 1) return json(422, { error: "invalid_invoice" });
+    if (invoiceGate) {
+      invoiceGate.onStart?.();
+      await invoiceGate.promise;
+    }
     const id = ++invoiceSeq;
     return json(201, { invoice: { url: `https://api.sandbox.freeagent.com/v2/invoices/${id}`, reference: data.invoice.reference, status: "Draft" } });
   }
@@ -137,6 +147,7 @@ console.log("\n  Connection and encrypted tokens");
   check("the admin connects FreeAgent through OAuth", connected.ok, true);
   const row = await prisma.freeAgentConnection.findUniqueOrThrow({ where: { id: "default" } });
   check("tokens are stored sealed, not in plain text", [row.accessTokenSealed.includes("access-token-1"), row.refreshTokenSealed.includes("refresh-token-1"), openSecret(row.accessTokenSealed, "freeagent-oauth"), openSecret(row.refreshTokenSealed, "freeagent-oauth")], [false, false, "access-token-1", "refresh-token-1"]);
+  check("the FreeAgent account subdomain is stored for web links", row.companySubdomain, "cyvrix-test");
   const status = await freeagent.freeAgentStatus();
   check("connection status exposes the account but no tokens", [status.connected, status.connectedEmail, status.connectedName, JSON.stringify(status).includes("access-token-1")], [true, "ada@example.test", "Ada Lovelace", false]);
 }
@@ -145,7 +156,7 @@ console.log("\n  Sending draft invoices");
 {
   calls = [];
   const sent = await freeagent.syncInvoiceToFreeAgent(admin, invoice1.id);
-  check("an issued invoice becomes a FreeAgent draft", [sent.ok, sent.ok ? sent.url : "", sent.ok ? sent.reference : ""], [true, "https://api.sandbox.freeagent.com/v2/invoices/81", invoice1.reference]);
+  check("an issued invoice becomes a FreeAgent draft", [sent.ok, sent.ok ? sent.url : "", sent.ok ? sent.reference : ""], [true, "https://cyvrix-test.sandbox.freeagent.com/invoices/81", invoice1.reference]);
   const contactCall = calls.find((c) => c.url.includes("/v2/contacts") && c.method === "POST");
   const invoiceCall = calls.find((c) => c.url.includes("/v2/invoices") && c.method === "POST");
   const sentPayload = invoiceCall ? JSON.parse(invoiceCall.body).invoice : {};
@@ -156,10 +167,33 @@ console.log("\n  Sending draft invoices");
   ], [true, "https://api.sandbox.freeagent.com/v2/contacts/77", invoice1.reference, issueDay, core.addDays(issueDay, 30), 30, "PO-FA-1", false, "20", "100.00"]);
   const link = await prisma.freeAgentInvoiceLink.findUniqueOrThrow({ where: { invoiceId: invoice1.id } });
   const staffView = await billing.customerInvoiceForStaff(admin, invoice1.id);
-  check("the local invoice records its FreeAgent link", [link.url, link.status, staffView?.FreeAgentLink?.url], ["https://api.sandbox.freeagent.com/v2/invoices/81", "Draft", "https://api.sandbox.freeagent.com/v2/invoices/81"]);
+  check("the local invoice records its FreeAgent API and web links", [link.url, link.webUrl, link.status, staffView?.FreeAgentLink?.url, staffView?.FreeAgentLink?.webUrl], ["https://api.sandbox.freeagent.com/v2/invoices/81", "https://cyvrix-test.sandbox.freeagent.com/invoices/81", "Draft", "https://api.sandbox.freeagent.com/v2/invoices/81", "https://cyvrix-test.sandbox.freeagent.com/invoices/81"]);
   const callsBefore = calls.filter((c) => c.url.includes("/v2/invoices")).length;
   const again = await freeagent.syncInvoiceToFreeAgent(admin, invoice1.id);
   check("sending the same invoice again is refused without calling FreeAgent", [again.ok, calls.filter((c) => c.url.includes("/v2/invoices")).length === callsBefore], [false, true]);
+}
+
+console.log("\n  Concurrent sync reservation");
+{
+  const invoice3 = await makeIssuedInvoice("Firewall licence", "Supply firewall licence");
+  let release!: () => void;
+  const promise = new Promise<void>((resolve) => { release = resolve; });
+  let onStart!: () => void;
+  const started = new Promise<void>((resolve) => { onStart = resolve; });
+  invoiceGate = { promise, onStart };
+  const before = calls.filter((c) => c.url.includes("/v2/invoices")).length;
+  const first = freeagent.syncInvoiceToFreeAgent(admin, invoice3.id);
+  await started;
+  const second = await freeagent.syncInvoiceToFreeAgent(admin, invoice3.id);
+  check("a concurrent sync is refused while the first holds the reservation", [second.ok, second.ok ? "" : second.reason], [false, "A FreeAgent sync is already in progress for this invoice."]);
+  const during = await prisma.freeAgentSyncClaim.findUnique({ where: { invoiceId: invoice3.id } });
+  check("the reservation stays held until the external draft is linked", Boolean(during), true);
+  release();
+  invoiceGate = null;
+  const firstResult = await first;
+  const after = await prisma.freeAgentSyncClaim.findUnique({ where: { invoiceId: invoice3.id } });
+  const firstCalls = calls.filter((c) => c.url.includes("/v2/invoices")).length - before;
+  check("the first sync completes once and releases its reservation", [firstResult.ok, firstCalls, after], [true, 1, null]);
 }
 
 console.log("\n  Token refresh, contact reuse and disconnect");
@@ -175,7 +209,7 @@ console.log("\n  Token refresh, contact reuse and disconnect");
   check("an existing contact is reused instead of duplicated", contactPost, undefined);
   const row = await prisma.freeAgentConnection.findUniqueOrThrow({ where: { id: "default" } });
   check("refreshed tokens replace the sealed pair", [openSecret(row.accessTokenSealed, "freeagent-oauth"), openSecret(row.refreshTokenSealed, "freeagent-oauth")], ["access-token-2", "refresh-token-2"]);
-  check("the second invoice links to a new FreeAgent draft", (await prisma.freeAgentInvoiceLink.findUniqueOrThrow({ where: { invoiceId: invoice2.id } })).url, "https://api.sandbox.freeagent.com/v2/invoices/82");
+  check("the second invoice links to a new FreeAgent draft", (await prisma.freeAgentInvoiceLink.findUniqueOrThrow({ where: { invoiceId: invoice2.id } })).url, "https://api.sandbox.freeagent.com/v2/invoices/83");
   const disconnected = await freeagent.disconnectFreeAgent(admin);
   check("FreeAgent can be disconnected without changing invoices", [disconnected.ok, (await freeagent.freeAgentStatus()).connected, (await prisma.freeAgentInvoiceLink.count({ where: { invoiceId: { in: [invoice1.id, invoice2.id] } } }))], [true, false, 2]);
 }
@@ -184,7 +218,7 @@ console.log("\n  Server-only tables");
 {
   const publicTables = await prisma.$queryRaw<{ t: string }[]>`
     SELECT c.relname AS t FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-    WHERE n.nspname = 'public' AND c.relname IN ('FreeAgentConnection', 'FreeAgentInvoiceLink')
+    WHERE n.nspname = 'public' AND c.relname IN ('FreeAgentConnection', 'FreeAgentInvoiceLink', 'FreeAgentSyncClaim')
       AND (NOT c.relrowsecurity OR has_table_privilege('anon', c.oid, 'SELECT') OR has_table_privilege('authenticated', c.oid, 'SELECT'))`;
   check("FreeAgent tables are server-only", publicTables, []);
   const column = await prisma.$queryRaw<{ count: bigint }[]>`

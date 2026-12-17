@@ -5,8 +5,9 @@
 import {
   contactMatchesInvoice, findFreeAgentContact, freeAgentAuthorizationUrl, freeAgentBasicAuth, freeAgentConfig,
   freeAgentContactPayload, freeAgentInvoicePayload, freeAgentMissingEnv, freeAgentResourceUrl, freeAgentTokenBody,
-  parseFreeAgentContactResponse, parseFreeAgentContacts, parseFreeAgentInvoiceResponse, parseFreeAgentTokenResponse,
-  parseFreeAgentUser, type FreeAgentContact, type FreeAgentInvoiceSource,
+  freeAgentWebInvoiceUrl, parseFreeAgentCompanySubdomain, parseFreeAgentContactResponse, parseFreeAgentContacts,
+  parseFreeAgentInvoiceResponse, parseFreeAgentTokenResponse, parseFreeAgentUser,
+  type FreeAgentContact, type FreeAgentInvoiceSource,
 } from "../lib/field-services/freeagent-core";
 
 let passed = 0;
@@ -80,6 +81,15 @@ console.log("\n  Contacts and invoice mapping");
     contact: { organisation_name: "Example MSP Ltd", default_payment_terms_in_days: 30, charge_sales_tax: "Always", email: "ap@example.test", billing_email: "ap@example.test", address1: "1 High Street", address2: "Swansea", address3: "SA1 1AA" },
   });
   check("zero-VAT contacts are marked never charging sales tax", freeAgentContactPayload({ ...invoice, vatRateBp: 0, billToEmail: null }).contact, { organisation_name: "Example MSP Ltd", default_payment_terms_in_days: 30, charge_sales_tax: "Never", address1: "1 High Street", address2: "Swansea", address3: "SA1 1AA" });
+  const longAddress = freeAgentContactPayload({ ...invoice, billToAddress: "Unit 5\nBusiness Park\nIndustrial Estate\nSwansea\nWest Glamorgan\nSA1 1AA\nUnited Kingdom" }).contact;
+  check("billing address lines beyond three are preserved in FreeAgent fields", [longAddress.address1, longAddress.address2, longAddress.address3, longAddress.town, longAddress.region, longAddress.postcode, longAddress.country], ["Unit 5", "Business Park", "Industrial Estate", "Swansea", "West Glamorgan", "SA1 1AA", "United Kingdom"]);
+  check("FreeAgent company subdomains and web invoice links are safe and account-scoped", [
+    parseFreeAgentCompanySubdomain({ company: { subdomain: "cyvrix-ltd" } }),
+    parseFreeAgentCompanySubdomain({ company: { subdomain: "not a domain" } }),
+    freeAgentWebInvoiceUrl("https://api.freeagent.com/v2/invoices/81", "cyvrix-ltd"),
+    freeAgentWebInvoiceUrl("https://api.sandbox.freeagent.com/v2/invoices/81", "cyvrix-ltd"),
+    freeAgentWebInvoiceUrl("https://api.freeagent.com/v2/invoices/81", null),
+  ], ["cyvrix-ltd", null, "https://cyvrix-ltd.freeagent.com/invoices/81", "https://cyvrix-ltd.sandbox.freeagent.com/invoices/81", null]);
   const payload = freeAgentInvoicePayload(invoice, "https://api.freeagent.com/v2/contacts/2").invoice as Record<string, unknown>;
   check("invoice payload is a draft that sends no customer email", [payload.contact, payload.dated_on, payload.due_on, payload.payment_terms_in_days, payload.reference, payload.currency, payload.po_reference, payload.comments, payload.send_new_invoice_emails, payload.send_reminder_emails, payload.send_thank_you_emails], [
     "https://api.freeagent.com/v2/contacts/2", "2026-12-17", "2027-01-16", 30, "CYV-INV-10042", "GBP", "PO-42", "Thanks for your business.", false, false, false,

@@ -109,7 +109,7 @@ async function Content({ params, searchParams }: Props) {
             {invoice.FreeAgentLink ? (
               <>
                 <p className="text-slate-700">Draft created in FreeAgent on {when(invoice.FreeAgentLink.syncedAt)}{invoice.FreeAgentLink.status ? ` · ${invoice.FreeAgentLink.status}` : ""}.</p>
-                <p><a href={invoice.FreeAgentLink.url} target="_blank" rel="noreferrer" className={link}>Open in FreeAgent</a></p>
+                <p><a href={invoice.FreeAgentLink.webUrl ?? "https://login.freeagent.com/"} target="_blank" rel="noreferrer" className={link}>Open FreeAgent</a></p>
                 <p className="text-xs text-slate-500">Reference {invoice.FreeAgentLink.reference}. FreeAgent handles the external status and payments.</p>
               </>
             ) : invoice.status !== "issued" ? (

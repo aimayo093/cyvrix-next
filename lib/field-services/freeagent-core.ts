@@ -152,6 +152,12 @@ export function freeAgentContactPayload(invoice: Pick<FreeAgentInvoiceSource, "b
   if (lines[0]) contact.address1 = lines[0];
   if (lines[1]) contact.address2 = lines[1];
   if (lines[2]) contact.address3 = lines[2];
+  const tail = lines.slice(3);
+  if (tail[0]) contact.town = tail[0];
+  const region = [tail[1], ...tail.slice(4)].filter(Boolean).join(", ");
+  if (region) contact.region = region;
+  if (tail[2]) contact.postcode = tail[2];
+  if (tail[3]) contact.country = tail[3];
   return { contact };
 }
 
@@ -191,6 +197,30 @@ export function parseFreeAgentUser(value: unknown): { email: string | null; name
   const email = typeof u.email === "string" ? u.email.trim() || null : null;
   const name = [u.first_name, u.last_name].filter((x): x is string => typeof x === "string" && x.trim().length > 0).join(" ").trim() || null;
   return { email, name };
+}
+
+/** The account subdomain used for FreeAgent's web interface, if it is a safe DNS label. */
+export function parseFreeAgentCompanySubdomain(value: unknown): string | null {
+  if (!value || typeof value !== "object" || Array.isArray(value)) return null;
+  const company = (value as { company?: unknown }).company;
+  if (!company || typeof company !== "object" || Array.isArray(company)) return null;
+  const subdomain = typeof (company as Record<string, unknown>).subdomain === "string" ? String((company as Record<string, unknown>).subdomain).trim() : "";
+  return /^[A-Za-z0-9-]{1,63}$/.test(subdomain) ? subdomain : null;
+}
+
+/** Turn the API invoice resource URL into the FreeAgent web-interface URL for the account. */
+export function freeAgentWebInvoiceUrl(apiUrl: string, subdomain: string | null | undefined): string | null {
+  if (!subdomain || !/^[A-Za-z0-9-]{1,63}$/.test(subdomain)) return null;
+  try {
+    const url = new URL(apiUrl);
+    const match = /^\/v2\/invoices\/([^/]+)$/.exec(url.pathname);
+    if (!match) return null;
+    const suffix = url.hostname === "api.sandbox.freeagent.com" ? ".sandbox.freeagent.com" : url.hostname === "api.freeagent.com" ? ".freeagent.com" : null;
+    if (!suffix) return null;
+    return `https://${subdomain}${suffix}/invoices/${encodeURIComponent(match[1])}`;
+  } catch {
+    return null;
+  }
 }
 
 export function parseFreeAgentInvoiceResponse(value: unknown, apiBase: string): { url: string; reference: string | null; status: string | null } | null {

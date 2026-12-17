@@ -2523,6 +2523,7 @@ exports.Prisma.FreeAgentConnectionScalarFieldEnum = {
   connectedById: 'connectedById',
   connectedEmail: 'connectedEmail',
   connectedName: 'connectedName',
+  companySubdomain: 'companySubdomain',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -2530,10 +2531,17 @@ exports.Prisma.FreeAgentConnectionScalarFieldEnum = {
 exports.Prisma.FreeAgentInvoiceLinkScalarFieldEnum = {
   invoiceId: 'invoiceId',
   url: 'url',
+  webUrl: 'webUrl',
   reference: 'reference',
   status: 'status',
   syncedById: 'syncedById',
   syncedAt: 'syncedAt'
+};
+
+exports.Prisma.FreeAgentSyncClaimScalarFieldEnum = {
+  invoiceId: 'invoiceId',
+  claimedById: 'claimedById',
+  claimedAt: 'claimedAt'
 };
 
 exports.Prisma.SortOrder = {
@@ -2851,7 +2859,8 @@ exports.Prisma.ModelName = {
   CustomerInvoiceDispute: 'CustomerInvoiceDispute',
   CustomerInvoiceEvent: 'CustomerInvoiceEvent',
   FreeAgentConnection: 'FreeAgentConnection',
-  FreeAgentInvoiceLink: 'FreeAgentInvoiceLink'
+  FreeAgentInvoiceLink: 'FreeAgentInvoiceLink',
+  FreeAgentSyncClaim: 'FreeAgentSyncClaim'
 };
 
 /**

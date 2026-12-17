@@ -3589,6 +3589,7 @@ model CustomerInvoice {
   Dispute                CustomerInvoiceDispute[]
   Event                  CustomerInvoiceEvent[]
   FreeAgentLink          FreeAgentInvoiceLink?
+  FreeAgentSyncClaim     FreeAgentSyncClaim?
 
   @@index([organisationId, status])
   @@index([status, dueOn])
@@ -3681,6 +3682,7 @@ model FreeAgentConnection {
   connectedById          String
   connectedEmail         String?
   connectedName          String?
+  companySubdomain       String?
   createdAt              DateTime  @default(now())
   updatedAt              DateTime  @default(now()) @updatedAt
 
@@ -3691,11 +3693,22 @@ model FreeAgentConnection {
 model FreeAgentInvoiceLink {
   invoiceId  String          @id
   url        String
+  webUrl     String?
   reference  String
   status     String?
   syncedById String
   syncedAt   DateTime        @default(now())
   Invoice    CustomerInvoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+
+  @@schema("public")
+}
+
+/// Short-lived reservation preventing two concurrent syncs creating duplicate FreeAgent drafts.
+model FreeAgentSyncClaim {
+  invoiceId   String          @id
+  claimedById String
+  claimedAt   DateTime        @default(now())
+  Invoice     CustomerInvoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
 
   @@schema("public")
 }
