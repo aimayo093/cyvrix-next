@@ -18,9 +18,12 @@ and SLA policies, snapshots and countdowns (section 3c); Phase 6 adds
 configurable service report forms, customer signature capture and print-ready
 report versions (section 3d); Phase 7 adds customer invoices, payment terms,
 receipts, disputes, aged-debt reporting and a manual accounting CSV export
-(section 3e). Only `/engineer-network`, which explains how joining works, is
-public until `FIELD_SERVICES_ENABLED=true` is set. Registration stays closed
-until the privacy policy covers engineers (and partner registration until it
+(section 3e). The public marketing pages `/field-services`, `/partner-registration` and
+`/engineer-network` are readable while field services is off, and are linked
+from the home/services Field Engineering card, the service detail page and the
+site footer. Registration, the partner portal, the engineer app and emails stay
+gated by `FIELD_SERVICES_ENABLED=true` (and the privacy policy sections).
+Registration stays closed until the privacy policy covers engineers (and partner registration until it
 covers partner organisations and their people). Xero integration and
 self-billing are deferred pending credentials and the accountant's decision;
 the rest of Phases 2 and 8 to 9 is a plan, not a feature. Section 5 gives the

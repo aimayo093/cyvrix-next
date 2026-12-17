@@ -258,14 +258,17 @@ async function main() {
     { secId: companyCol.id, label: "About Us", url: "/about", order: 1 },
     { secId: companyCol.id, label: "Careers", url: "/careers", order: 2 },
     { secId: companyCol.id, label: "Contact", url: "/contact", order: 3 },
+    { secId: companyCol.id, label: "Partner Registration", url: "/partner-registration", order: 4 },
     // Services Col
     { secId: servicesCol.id, label: "Managed IT Support", url: "/services/managed-it-support", order: 1 },
     { secId: servicesCol.id, label: "Cybersecurity Services", url: "/services/cybersecurity-services", order: 2 },
     { secId: servicesCol.id, label: "Cloud Solutions", url: "/services/cloud-solutions", order: 3 },
+    { secId: servicesCol.id, label: "Field Services", url: "/field-services", order: 4 },
     // Support Col
     { secId: supportCol.id, label: "Client Portal", url: "/login", order: 1 },
     { secId: supportCol.id, label: "Support Desk", url: "/support", order: 2 },
     { secId: supportCol.id, label: "FAQs", url: "/faq", order: 3 },
+    { secId: supportCol.id, label: "Staff Sign In", url: "/login?next=%2Fadmin%2Ffield-services", order: 4 },
     // Legal Col
     { secId: legalCol.id, label: "Privacy Policy", url: "/privacy-policy", order: 1 },
     { secId: legalCol.id, label: "Terms of Service", url: "/terms", order: 2 },

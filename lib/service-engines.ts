@@ -129,8 +129,10 @@ export const serviceEngines: ServiceEngine[] = [
     ],
     image: "/uploads/1780431573692-717624100-thisisengineering-w_zE6qlkQKA-unsplash.jpg",
     imageAlt: "An engineer carrying out hands-on technical work",
-    href: "/book-consultation?service=Field%20Engineering",
-    cta: "Request an engineer",
+    href: "/field-services",
+    cta: "Explore field services",
+    secondaryHref: "/partner-registration",
+    secondaryLabel: "Partner registration",
     icon: Wrench,
   },
   {

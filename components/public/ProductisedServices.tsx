@@ -13,8 +13,8 @@ const specialistRoutes = [
   {
     title: "Field engineering",
     description: "Experienced onsite delivery for deployments, refreshes, surveys, smart hands and multi-site work.",
-    href: "/book-consultation?service=Field%20Engineering",
-    cta: "Request field delivery",
+    href: "/field-services",
+    cta: "Explore field services",
     icon: Wrench,
   },
   {

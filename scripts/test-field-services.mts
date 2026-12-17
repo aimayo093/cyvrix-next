@@ -286,12 +286,23 @@ console.log("\n  Phone notifications");
 }
 
 console.log("\n  Public pages");
-for (const page of ["field-services", "engineer-network"]) {
+for (const page of ["field-services", "engineer-network", "partner-registration"]) {
   const source = fs.readFileSync(`app/(public)/${page}/page.tsx`, "utf8");
   check(`/${page} makes no unevidenced claim`, claimFindings(source), []);
-  // The partner page offers a service, so it waits for the switch. The recruitment page only explains, but must not link to a 404.
-  if (page === "field-services") check("/field-services is hidden while switched off", source.includes("if (!fieldServicesEnabled()) notFound();"), true);
-  else check("/engineer-network can be read while switched off", source.includes("notFound"), false);
+}
+{
+  // The marketing pages are public for discovery. Registration and the partner
+  // portal remain gated by FIELD_SERVICES_ENABLED and the privacy policy.
+  const fieldServices = fs.readFileSync("app/(public)/field-services/page.tsx", "utf8");
+  check("/field-services is public and links to partner registration", [fieldServices.includes("notFound"), fieldServices.includes('href="/partner-registration"')], [false, true]);
+  const engineerNetwork = fs.readFileSync("app/(public)/engineer-network/page.tsx", "utf8");
+  check("/engineer-network can be read while switched off", engineerNetwork.includes("notFound"), false);
+  const footer = fs.readFileSync("components/nav-main/Footer.tsx", "utf8");
+  check("footer links to field services, partner registration and staff sign in", ["/field-services", "/partner-registration", "/login?next=%2Fadmin%2Ffield-services"].map((href) => footer.includes(href)), [true, true, true]);
+  const engines = fs.readFileSync("lib/service-engines.ts", "utf8");
+  check("the field engineering card links to field services and partner registration", [engines.includes('href: "/field-services"'), engines.includes('secondaryHref: "/partner-registration"')], [true, true]);
+  const sitemap = fs.readFileSync("app/sitemap.ts", "utf8");
+  check("both public pages are in the sitemap", ['route("/field-services"', 'route("/partner-registration"'].map((path) => sitemap.includes(path)), [true, true]);
 }
 {
   const source = fs.readFileSync("app/(public)/engineer-network/page.tsx", "utf8");

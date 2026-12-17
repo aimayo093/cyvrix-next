@@ -20,8 +20,11 @@ async function main() {
     { label: 'Industries', href: '/industries', sortOrder: 1 },
     { label: 'Company', href: '/about', sortOrder: 2 },
     { label: 'Contact', href: '/contact', sortOrder: 3 },
-    { label: 'Privacy Policy', href: '/privacy-policy', sortOrder: 4 },
-    { label: 'Terms of Service', href: '/terms', sortOrder: 5 },
+    { label: 'Field Services', href: '/field-services', sortOrder: 4 },
+    { label: 'Partner Registration', href: '/partner-registration', sortOrder: 5 },
+    { label: 'Staff Sign In', href: '/login?next=%2Fadmin%2Ffield-services', sortOrder: 6 },
+    { label: 'Privacy Policy', href: '/privacy-policy', sortOrder: 7 },
+    { label: 'Terms of Service', href: '/terms', sortOrder: 8 },
   ];
 
   for (const link of headerLinks) {

@@ -1,8 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { ArrowRight } from "lucide-react";
-import { fieldServicesEnabled } from "@/lib/field-services/switch";
 
 export const metadata: Metadata = {
   title: "Field services for IT partners",
@@ -30,9 +28,8 @@ const FAQ = [
   { q: "Do you commit to arrival times?", a: "Appointment times are agreed for each visit. We will not offer a fixed response time for an area unless we have the engineers there to keep it." },
 ];
 
-/** Commercial page for partners. Off with the rest of field services until FIELD_SERVICES_ENABLED is set. */
+/** Public commercial page for field services. Partner registration remains gated by the launch switch and privacy policy. */
 export default function FieldServicesPage() {
-  if (!fieldServicesEnabled()) notFound();
   return (
     <div className="bg-[#020817] text-white">
       <section className="border-b border-white/10 bg-[#041635] pb-20 pt-32 md:pb-28 md:pt-40">
@@ -88,6 +85,16 @@ export default function FieldServicesPage() {
               ))}
             </dl>
           </div>
+        </div>
+      </section>
+
+      <section className="border-t border-white/10 bg-[#050F27] py-20" aria-labelledby="partners">
+        <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-5 md:flex-row md:items-center lg:px-8">
+          <div>
+            <h2 id="partners" className="font-outfit text-3xl font-black text-balance">Are you a partner?</h2>
+            <p className="mt-3 max-w-xl text-base font-medium leading-relaxed text-slate-300">Managed service providers, technology partners and multi-site organisations can apply for a partner account to request engineers, raise work orders and follow service delivery.</p>
+          </div>
+          <Link href="/partner-registration" className={secondary}>Partner registration</Link>
         </div>
       </section>
 
