@@ -1234,3 +1234,18 @@ specification. Full reasoning, coverage and what is missing:
 **Would change it:** an app on its own subdomain (needs its own sign-in or a
 shared cookie); offline job reports (needs a separate privacy assessment);
 giving any AI agent engineer data (D4: not while agents run on DeepSeek).
+
+## 22. The database's public API roles have no access
+
+Supabase gives `anon` and `authenticated` access to every new table and counter
+in `public`. The site never uses them: pages and actions go through Prisma on the
+server, and file storage uses the service role. Row level security hid every
+private row, but the access itself had to be removed in each migration, and was
+sometimes missed (the customer invoice and support ticket counters).
+
+`20261219090000_close_public_api_roles` removes it everywhere and stops new
+tables and counters starting with it. Tables still need row level security
+turned on, and a new function must still `REVOKE ... FROM PUBLIC`.
+
+**Would change it:** browser code reading the database through Supabase. Grant
+that one table to the role it needs, with a policy, not the whole schema.
