@@ -81,6 +81,14 @@ const wrapped = toPublicLegalDocument({
 check("hard-wrapped uppercase line merges", wrapped?.paragraphs, [`${wrappedStart} ${wrappedEnd}`, second]);
 check("hard-wrapped fragment is not a heading", wrapped?.sections, undefined);
 
+const wrappedLowerStart = `${substantive} A line that wraps`;
+const wrappedLowerEnd = "onto a lowercase continuation and completes the sentence here.";
+const wrappedLower = toPublicLegalDocument({
+  title,
+  body: `${wrappedLowerStart}\n${wrappedLowerEnd}\n${second}`,
+});
+check("hard-wrapped lowercase line merges", wrappedLower?.paragraphs, [`${wrappedLowerStart} ${wrappedLowerEnd}`, second]);
+
 // A real heading from the template still splits single-newline content.
 const privacyTemplate = getDefaultLegalDocument("privacy-policy")!;
 const singleNewlineSectioned = toPublicLegalDocument(

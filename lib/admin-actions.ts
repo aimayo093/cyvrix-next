@@ -234,10 +234,17 @@ export async function updateContactSettings(formData: FormData) {
     encodeURIComponent("Contact details saved. They are now live on the public Contact page."));
 }
 
-/** Published records for the other public legal routes, for duplicate resolution. */
-async function publishedLegalPeers(slug: string): Promise<LegalPeers> {
+/** Serialize legal-page writes so peer reads and notices agree under concurrency. */
+const LEGAL_PAGES_LOCK_KEY = 746001001;
+
+async function lockLegalPages(tx: Prisma.TransactionClient) {
+  await tx.$queryRaw`SELECT pg_advisory_xact_lock(CAST(${LEGAL_PAGES_LOCK_KEY} AS bigint))`;
+}
+
+/** Published records for the other public legal routes, read inside the lock. */
+async function legalPeersWithin(tx: Prisma.TransactionClient, slug: string): Promise<LegalPeers> {
   const allowed = new Set<string>(publicLegalPageDefinitions.map((page) => page.slug));
-  const records = await prisma.legalPage.findMany({
+  const records = await tx.legalPage.findMany({
     where: { status: "PUBLISHED", slug: { not: slug } },
     select: { slug: true, status: true, title: true, body: true, reviewNotice: true },
   });
@@ -271,13 +278,19 @@ export async function saveLegalPage(formData: FormData) {
     }
   }
 
-  const before = await prisma.legalPage.findUnique({ where: { slug: definition.slug }, select: { status: true, title: true, body: true, reviewNotice: true } });
   const changeSummary = cleanChangeSummary(formData.get("changeSummary") as string | null);
-  const peers = status === "PUBLISHED" ? await publishedLegalPeers(definition.slug) : [];
 
   // The page and its audit entry commit together, so a notice is scheduled
-  // only for a change that is both live and recorded.
-  const saved = await prisma.$transaction(async (tx) => {
+  // only for a change that is both live and recorded. The advisory lock makes
+  // the peer snapshot used for cross-route duplicate resolution consistent
+  // with concurrent legal-page saves.
+  const { saved, changedPages } = await prisma.$transaction(async (tx) => {
+    await lockLegalPages(tx);
+    const before = await tx.legalPage.findUnique({
+      where: { slug: definition.slug },
+      select: { status: true, title: true, body: true, reviewNotice: true },
+    });
+    const peers = status === "PUBLISHED" ? await legalPeersWithin(tx, definition.slug) : [];
     const page = await tx.legalPage.upsert({
       where: { slug: definition.slug },
       create: {
@@ -308,7 +321,9 @@ export async function saveLegalPage(formData: FormData) {
         metadata: { slug: definition.slug, title: page.title, status: page.status },
       },
     });
-    return page;
+    const changed =
+      page.status === "PUBLISHED" ? changedLegalNoticePages(definition.slug, before, page, peers) : [];
+    return { saved: page, changedPages: changed };
   });
 
   // A change to public legal text is announced to every account holder
@@ -316,7 +331,6 @@ export async function saveLegalPage(formData: FormData) {
   // Duplicate suppression means one save can also reveal or hide another
   // route's wording, so compare every public legal route, not only this slug.
   if (saved.status === "PUBLISHED") {
-    const changedPages = changedLegalNoticePages(definition.slug, before, saved, peers);
     if (changedPages.length > 0) {
       for (const changed of changedPages) {
         const notice = {
@@ -2265,26 +2279,38 @@ export async function restoreReviewedLegalPage(formData: FormData) {
         .join(PARAGRAPH_BREAK)
     : reviewed.paragraphs.join(PARAGRAPH_BREAK);
 
-  const peers = existing.status === "PUBLISHED" ? await publishedLegalPeers(slug) : [];
-  const [, restored] = await prisma.$transaction([
-    prisma.auditLog.create({
+  const result = await prisma.$transaction(async (tx) => {
+    await lockLegalPages(tx);
+    const current = await tx.legalPage.findUnique({ where: { slug } });
+    if (!current) return null;
+    const peers = current.status === "PUBLISHED" ? await legalPeersWithin(tx, slug) : [];
+    const restoredPage = await tx.legalPage.update({
+      where: { slug },
+      // The reviewed notice comes back with the reviewed wording, so the page
+      // shows exactly what the reviewed default would.
+      data: { title: reviewed.title, body, reviewNotice: reviewed.reviewNotice ?? undefined, updatedAt: new Date() },
+    });
+    await tx.auditLog.create({
       data: {
         id: crypto.randomUUID(),
         userId: admin.id,
         action: "legal_page_restored_from_reviewed",
         entityType: "LegalPage",
-        entityId: existing.id,
+        entityId: current.id,
         // The previous wording, so this is reversible without a backup file.
-        metadata: { slug, previousTitle: existing.title, previousBody: existing.body ?? "", previousReviewNotice: existing.reviewNotice },
+        metadata: { slug, previousTitle: current.title, previousBody: current.body ?? "", previousReviewNotice: current.reviewNotice },
       },
-    }),
-    prisma.legalPage.update({
-      where: { slug },
-      // The reviewed notice comes back with the reviewed wording, so the page
-      // shows exactly what the reviewed default would.
-      data: { title: reviewed.title, body, reviewNotice: reviewed.reviewNotice ?? undefined, updatedAt: new Date() },
-    }),
-  ]);
+    });
+    const changed =
+      restoredPage.status === "PUBLISHED"
+        ? changedLegalNoticePages(slug, current, restoredPage, peers)
+        : [];
+    return { restored: restoredPage, changedPages: changed };
+  });
+  if (!result) {
+    redirect(`/admin/legal-pages?status=error&message=${encodeURIComponent(`No legal page exists with the slug "${slug}".`)}`);
+  }
+  const { restored, changedPages } = result;
 
   // Scheduled only once the restore has committed: a failed restore must never
   // announce a change. A restore over a stub visitors never saw sends nothing.
@@ -2292,7 +2318,6 @@ export async function restoreReviewedLegalPage(formData: FormData) {
   // route when this record is restored.
   const route = findPublicLegalPageDefinition(slug)?.route;
   if (route && restored.status === "PUBLISHED") {
-    const changedPages = changedLegalNoticePages(slug, existing, restored, peers);
     if (changedPages.length > 0) {
       for (const changed of changedPages) {
         const notice = {
