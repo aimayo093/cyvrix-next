@@ -8,6 +8,7 @@ import {
   recordCustomerPayment, resolveCustomerInvoiceDispute, reverseCustomerPayment, updateCustomerInvoiceDraft,
   voidCustomerInvoice, withdrawCustomerInvoiceDispute,
 } from "./billing";
+import { disconnectFreeAgent, syncInvoiceToFreeAgent } from "./freeagent";
 import { requirePartnerUser } from "./partner-session";
 import type { Staff } from "./jobs";
 
@@ -101,6 +102,21 @@ export async function resolveCustomerInvoiceDisputeAction(fd: FormData) {
   const result = await resolveCustomerInvoiceDispute(staff, text(fd, "disputeId", 64), text(fd, "note", 1000));
   if (!result.ok) return go(staffUrl(invoiceId), "error", result.reason);
   go(staffUrl(invoiceId), "success", "Dispute resolved.");
+}
+
+export async function syncInvoiceToFreeAgentAction(fd: FormData) {
+  const staff = await staffMember();
+  const invoiceId = text(fd, "invoiceId", 64);
+  const result = await syncInvoiceToFreeAgent(staff, invoiceId);
+  if (!result.ok) return go(staffUrl(invoiceId), "error", result.reason);
+  go(staffUrl(invoiceId), "success", `Draft invoice ${result.reference} created in FreeAgent. Review and send it in FreeAgent.`);
+}
+
+export async function disconnectFreeAgentAction() {
+  const staff = await staffMember();
+  const result = await disconnectFreeAgent(staff);
+  if (!result.ok) return go(BILLING, "error", result.reason);
+  go(BILLING, "success", "FreeAgent disconnected. The local invoice records are unchanged.");
 }
 
 export async function openCustomerInvoiceDisputeAction(fd: FormData) {

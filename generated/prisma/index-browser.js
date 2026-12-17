@@ -2275,6 +2275,7 @@ exports.Prisma.ServiceCatalogueItemScalarFieldEnum = {
   pricingNotes: 'pricingNotes',
   reportingRequirements: 'reportingRequirements',
   evidenceRequirements: 'evidenceRequirements',
+  minimumPhotos: 'minimumPhotos',
   regionalAvailability: 'regionalAvailability',
   active: 'active',
   createdAt: 'createdAt',
@@ -2510,6 +2511,37 @@ exports.Prisma.CustomerInvoiceEventScalarFieldEnum = {
   actorId: 'actorId',
   actorKind: 'actorKind',
   createdAt: 'createdAt'
+};
+
+exports.Prisma.FreeAgentConnectionScalarFieldEnum = {
+  id: 'id',
+  apiBase: 'apiBase',
+  accessTokenSealed: 'accessTokenSealed',
+  refreshTokenSealed: 'refreshTokenSealed',
+  expiresAt: 'expiresAt',
+  refreshTokenExpiresAt: 'refreshTokenExpiresAt',
+  connectedById: 'connectedById',
+  connectedEmail: 'connectedEmail',
+  connectedName: 'connectedName',
+  companySubdomain: 'companySubdomain',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FreeAgentInvoiceLinkScalarFieldEnum = {
+  invoiceId: 'invoiceId',
+  url: 'url',
+  webUrl: 'webUrl',
+  reference: 'reference',
+  status: 'status',
+  syncedById: 'syncedById',
+  syncedAt: 'syncedAt'
+};
+
+exports.Prisma.FreeAgentSyncClaimScalarFieldEnum = {
+  invoiceId: 'invoiceId',
+  claimedById: 'claimedById',
+  claimedAt: 'claimedAt'
 };
 
 exports.Prisma.SortOrder = {
@@ -2825,7 +2857,10 @@ exports.Prisma.ModelName = {
   CustomerInvoiceLine: 'CustomerInvoiceLine',
   CustomerInvoicePayment: 'CustomerInvoicePayment',
   CustomerInvoiceDispute: 'CustomerInvoiceDispute',
-  CustomerInvoiceEvent: 'CustomerInvoiceEvent'
+  CustomerInvoiceEvent: 'CustomerInvoiceEvent',
+  FreeAgentConnection: 'FreeAgentConnection',
+  FreeAgentInvoiceLink: 'FreeAgentInvoiceLink',
+  FreeAgentSyncClaim: 'FreeAgentSyncClaim'
 };
 
 /**

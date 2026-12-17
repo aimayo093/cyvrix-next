@@ -3298,6 +3298,8 @@ model ServiceCatalogueItem {
   pricingNotes            String?
   reportingRequirements   String?
   evidenceRequirements    String?
+  /// Minimum photos required with a report for this service (0 means no minimum).
+  minimumPhotos           Int                     @default(0)
   regionalAvailability    String?
   active                  Boolean                 @default(true)
   createdAt               DateTime                @default(now())
@@ -3586,6 +3588,8 @@ model CustomerInvoice {
   Payment                CustomerInvoicePayment[]
   Dispute                CustomerInvoiceDispute[]
   Event                  CustomerInvoiceEvent[]
+  FreeAgentLink          FreeAgentInvoiceLink?
+  FreeAgentSyncClaim     FreeAgentSyncClaim?
 
   @@index([organisationId, status])
   @@index([status, dueOn])
@@ -3664,5 +3668,47 @@ model CustomerInvoiceEvent {
   Invoice   CustomerInvoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
 
   @@index([invoiceId, createdAt])
+  @@schema("public")
+}
+
+/// Server-only FreeAgent OAuth connection. Tokens are sealed with secret-box.
+model FreeAgentConnection {
+  id                     String    @id @default("default")
+  apiBase                String
+  accessTokenSealed      String
+  refreshTokenSealed     String
+  expiresAt              DateTime
+  refreshTokenExpiresAt  DateTime?
+  connectedById          String
+  connectedEmail         String?
+  connectedName          String?
+  companySubdomain       String?
+  createdAt              DateTime  @default(now())
+  updatedAt              DateTime  @default(now()) @updatedAt
+
+  @@schema("public")
+}
+
+/// A customer invoice sent to FreeAgent. One external invoice per local invoice.
+model FreeAgentInvoiceLink {
+  invoiceId  String          @id
+  url        String
+  webUrl     String?
+  reference  String
+  status     String?
+  syncedById String
+  syncedAt   DateTime        @default(now())
+  Invoice    CustomerInvoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+
+  @@schema("public")
+}
+
+/// Short-lived reservation preventing two concurrent syncs creating duplicate FreeAgent drafts.
+model FreeAgentSyncClaim {
+  invoiceId   String          @id
+  claimedById String
+  claimedAt   DateTime        @default(now())
+  Invoice     CustomerInvoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+
   @@schema("public")
 }

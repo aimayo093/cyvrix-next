@@ -1205,7 +1205,10 @@ specification. Full reasoning, coverage and what is missing:
   evidence with the named person, not a verified digital identity. Staff and
   partners can print an immutable report version and save it as PDF through the
   browser; no server-side PDF dependency was added. Partners can fetch approved
-  report photos only through an organisation-scoped route. Full reasoning:
+  report photos only through an organisation-scoped route. Each service also
+  has a configurable `minimumPhotos` count (0–20); the report page shows it and
+  `submitReport` refuses until enough of that engineer's unsent photos are
+  attached, then freezes them with the report version. Full reasoning:
   `docs/field-services/01-assessment.md`, section 3d.
 - **Customer invoices are snapshots of the accepted commercial record and freeze
   on issue** (18 December 2026, Phase 7). Staff draft a customer invoice from a
@@ -1219,9 +1222,14 @@ specification. Full reasoning, coverage and what is missing:
   records or reverses payments; partner administrators and finance users see
   scoped invoices and can raise or withdraw their own disputes, which pause
   payment recording until staff resolve them. Accounting is manual for now: a
-  private CSV register plus an aged-debt view. Xero integration and self-billing
-  remain deferred pending credentials and the accountant's decision. Full
-  reasoning: `docs/field-services/01-assessment.md`, section 3e.
+  private CSV register plus an aged-debt view. Accounting uses FreeAgent rather
+  than Xero: an administrator connects via OAuth 2.0, tokens are sealed with
+  `AUTH_SECRET` in a server-only table, and an issued invoice can be sent as a
+  FreeAgent Draft (contact matched by name/billing email or created, invoice
+  items mapped with 0% or 20% VAT, no customer email sent by CYVRIX). Duplicate
+  uploads are prevented per invoice. Self-billing and credit notes remain
+  deferred pending the accountant's decision. Full reasoning:
+  `docs/field-services/01-assessment.md`, section 3e.
 
 **Would change it:** an app on its own subdomain (needs its own sign-in or a
 shared cookie); offline job reports (needs a separate privacy assessment);

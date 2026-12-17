@@ -85,6 +85,7 @@ export async function saveServiceItemAction(fd: FormData) {
     pricingNotes: text(fd, "pricingNotes", 4000) || null,
     reportingRequirements: text(fd, "reportingRequirements", 4000) || null,
     evidenceRequirements: text(fd, "evidenceRequirements", 4000) || null,
+    minimumPhotos: Number(text(fd, "minimumPhotos", 3) || "0"),
     regionalAvailability: text(fd, "regionalAvailability", 4000) || null,
     skillIds: fd.getAll("skillIds").filter((x): x is string => typeof x === "string" && isId(x)),
   }, id);
