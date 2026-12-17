@@ -43,6 +43,6 @@ export async function requirePartnerUser(): Promise<PartnerActor & { user: { id:
 
 /** Whether this signed-in user belongs to any partner organisation. Used by the client portal redirect. */
 export async function isPartnerUser(userId: string): Promise<boolean> {
-  const count = await prisma.partnerMembership.count({ where: { userId, status: "active" } });
+  const count = await prisma.partnerMembership.count({ where: { userId, status: "active", Organisation: { status: { not: "closed" } } } });
   return count > 0;
 }

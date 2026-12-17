@@ -442,3 +442,84 @@ export async function jobMargin(jobId: string) {
 export function canViewJobMargins(role: Staff["role"]) {
   return canViewCommercial(role);
 }
+
+export type JobCommercialFields = { payPence: number; travelPence: number; startsAt: Date; durationMinutes: number; postcodeDistrict: string };
+
+/**
+ * Re-check the commercial snapshot before a draft job edit changes pay, time
+ * or location. Rate-card-derived pay must still match the active card, and the
+ * margin must stay at or above the minimum (an admin cannot use the job edit
+ * form to bypass the founder-only exception).
+ */
+export async function checkCommercialOnJobEdit(tx: Tx, jobId: string, before: JobCommercialFields, next: JobCommercialFields): Promise<{ ok: true; update?: { engineerRateVersionId?: string | null; engineerPaySource?: string } } | { ok: false; reason: string }> {
+  const c = await tx.fieldJobCommercial.findUnique({ where: { jobId } });
+  if (!c) return { ok: true };
+  const changed = (["payPence", "travelPence", "startsAt", "durationMinutes", "postcodeDistrict"] as const).some((k) => {
+    const a = before[k], b = next[k];
+    return a instanceof Date && b instanceof Date ? a.getTime() !== b.getTime() : a !== b;
+  });
+  if (!changed) return { ok: true };
+  const org = c.partnerOrganisationId ? await tx.partnerOrganisation.findUnique({ where: { id: c.partnerOrganisationId }, select: { id: true, country: true } }) : null;
+  const service = c.serviceId ? await tx.serviceCatalogueItem.findUnique({ where: { id: c.serviceId }, select: { id: true, category: true } }) : null;
+  const context: RateContextInput = {
+    country: org?.country ?? "GB", region: postcodeArea(next.postcodeDistrict), partnerOrganisationId: org?.id ?? null,
+    serviceId: service?.id ?? null, serviceCategory: service?.category ?? null,
+  };
+  const update: { engineerRateVersionId?: string | null; engineerPaySource?: string } = {};
+  if (c.engineerRateVersionId) {
+    const resolved = await resolveJobRateFor({ side: "engineer", asOf: next.startsAt, durationMinutes: next.durationMinutes, context }, tx);
+    if (resolved.ok) {
+      if (next.payPence !== resolved.amountPence) {
+        return no(`Engineer pay is set by the active rate card (${resolved.rateCardName} v${resolved.versionNumber}): £${(resolved.amountPence / 100).toFixed(2)}. Change the rate card to change pay.`);
+      }
+      if (resolved.versionId !== c.engineerRateVersionId) {
+        update.engineerRateVersionId = resolved.versionId;
+        update.engineerPaySource = "rate_card";
+      }
+    } else {
+      update.engineerRateVersionId = null;
+      update.engineerPaySource = "manual";
+    }
+  }
+  const settings = await getCommercialSettings(tx);
+  const margin = marginSummary({
+    revenuePence: c.customerChargePence, payPence: next.payPence, travelPence: next.travelPence,
+    otherDirectCostPence: c.otherDirectCostPence, vatRateBp: c.vatRateBp,
+  }, settings);
+  if (margin.belowMinimum) return no("That change takes the contribution margin below the minimum. Adjust the customer charge or other direct costs in the Commercial panel first.");
+  return Object.keys(update).length ? { ok: true, update } : { ok: true };
+}
+
+/** Final commercial control before a job is offered. Jobs without a snapshot stay manual and are not blocked. */
+export async function commercialOfferProblem(tx: Tx, jobId: string): Promise<string | null> {
+  const job = await tx.fieldJob.findUnique({
+    where: { id: jobId },
+    select: {
+      id: true, payPence: true, travelPence: true, postcodeDistrict: true, durationMinutes: true, startsAt: true,
+      Commercial: { select: { customerChargePence: true, vatRateBp: true, otherDirectCostPence: true, approvedById: true, exceptionReason: true, engineerRateVersionId: true, partnerOrganisationId: true, serviceId: true } },
+    },
+  });
+  if (!job?.Commercial) return null;
+  const c = job.Commercial;
+  const settings = await getCommercialSettings(tx);
+  const expenses = await tx.fieldJobExpense.aggregate({ where: { jobId, status: "approved" }, _sum: { amountPence: true } });
+  const margin = marginSummary({
+    revenuePence: c.customerChargePence, payPence: job.payPence, travelPence: job.travelPence,
+    otherDirectCostPence: c.otherDirectCostPence + (expenses._sum.amountPence ?? 0), vatRateBp: c.vatRateBp,
+  }, settings);
+  if (margin.belowMinimum && !(c.approvedById && (c.exceptionReason ?? "").trim().length >= 10)) {
+    return "The commercial details are below the minimum contribution margin and need founder approval with a written reason before this job can be offered.";
+  }
+  if (c.engineerRateVersionId) {
+    const org = c.partnerOrganisationId ? await tx.partnerOrganisation.findUnique({ where: { id: c.partnerOrganisationId }, select: { id: true, country: true } }) : null;
+    const service = c.serviceId ? await tx.serviceCatalogueItem.findUnique({ where: { id: c.serviceId }, select: { id: true, category: true } }) : null;
+    const resolved = await resolveJobRateFor({
+      side: "engineer", asOf: job.startsAt, durationMinutes: job.durationMinutes,
+      context: { country: org?.country ?? "GB", region: postcodeArea(job.postcodeDistrict), partnerOrganisationId: org?.id ?? null, serviceId: service?.id ?? null, serviceCategory: service?.category ?? null },
+    }, tx);
+    if (resolved.ok && (resolved.versionId !== c.engineerRateVersionId || resolved.amountPence !== job.payPence)) {
+      return "The engineer pay no longer matches the active rate card snapshot. Save the commercial details again before offering this job.";
+    }
+  }
+  return null;
+}

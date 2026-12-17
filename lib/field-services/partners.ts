@@ -6,11 +6,12 @@ import { hashPassword } from "@/lib/password";
 import { canReviewEngineers } from "@/lib/roles";
 import { postcodeDistrict, type Verdict } from "./core";
 import type { Staff } from "./jobs";
-import { createJobWithHook, type JobInput } from "./jobs";
+import { createJobWithHook, holder, record, type JobInput } from "./jobs";
 import { londonToUtc } from "./jobs-core";
 import { saveJobCommercialTx } from "./commercial";
 import { quotationItemProblems, quotationTotals } from "./commercial-core";
 import { applySlaPolicyTx, matchSlaPolicyFor } from "./sla";
+import { queueEmail } from "./outbox";
 import {
   canApprovePartnerQuotation, canCreatePartnerWorkOrder, canManagePartnerMembers, canManagePartnerSites,
   canMessagePartner, checkPartnerApplicationMove, checkWorkOrderMove, partnerApplicationProblems, partnerCancelProblem,
@@ -493,13 +494,27 @@ export async function respondToCompletion(actor: PartnerActor, workOrderId: stri
   if (!canCreatePartnerWorkOrder(actor.role)) return no("Your role cannot respond to completion.");
   return prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT 1 FROM "public"."PartnerWorkOrder" WHERE "id" = ${workOrderId} FOR UPDATE`;
-    const order = await tx.partnerWorkOrder.findUnique({ where: { id: workOrderId }, select: { id: true, organisationId: true, status: true } });
+    const order = await tx.partnerWorkOrder.findUnique({ where: { id: workOrderId }, select: { id: true, organisationId: true, status: true, jobId: true } });
     if (!order || !partnerOwns(actor, order)) return NO_ORDER;
     const to = accept ? "closed" : "rework_required";
     const verdict = checkWorkOrderMove(order.status, to, "partner", note);
     if (!verdict.ok) return verdict;
     await tx.partnerWorkOrder.update({ where: { id: workOrderId }, data: { status: to } });
     await tx.partnerWorkOrderEvent.create({ data: { id: crypto.randomUUID(), workOrderId, kind: accept ? "accepted_completion" : "rework_requested", fromStatus: order.status, toStatus: to, note: note.trim() || null, actorId: actor.userId, actorKind: "partner" } });
+    if (!accept && order.jobId) {
+      // Make the rework actionable for the engineer without touching any payment already recorded.
+      await tx.$queryRaw`SELECT 1 FROM "public"."FieldJob" WHERE "id" = ${order.jobId} FOR UPDATE`;
+      const job = await tx.fieldJob.findUnique({ where: { id: order.jobId }, select: { id: true, createdById: true, status: true, engineerId: true } });
+      if (job && job.status === "completed") {
+        await tx.fieldJob.update({ where: { id: job.id }, data: { status: "rework_required" } });
+        const engineer = job.engineerId ? await holder(tx, job.engineerId) : null;
+        const eventId = await record(tx, job, {
+          kind: "report_returned", toStatus: "rework_required", by: "system", actorId: actor.userId, engineer,
+          note: `Partner requested rework: ${note.trim()}`,
+        }, { partnerRequest: 1 });
+        if (engineer) await queueEmail(tx, { dedupeKey: `job:${eventId}`, kind: "job_update", userId: engineer.userId, payload: { eventId } });
+      }
+    }
     await audit(tx, actor.userId, accept ? "completion_accepted" : "rework_requested", workOrderId, { organisationId: actor.organisationId });
     return OK;
   });

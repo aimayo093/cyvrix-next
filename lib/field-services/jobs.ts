@@ -26,6 +26,7 @@ import {
   type ReportInput,
   type Slot,
 } from "./jobs-core";
+import { checkCommercialOnJobEdit, commercialOfferProblem } from "./commercial";
 import { canDiscuss } from "./messages-core";
 import { queueEmail } from "./outbox";
 import { refreshSlaForJobTx, resumeSlaTx, pauseSlaTx } from "./sla";
@@ -106,7 +107,7 @@ type EventInput = {
 };
 
 /** Writes the history line, the audit entry and any email it owes, all in the caller's transaction. */
-export async function record(tx: Tx, job: { id: string; createdById: string }, e: EventInput, metadata: Record<string, string | number> = {}) {
+export async function record(tx: Tx, job: { id: string; createdById: string }, e: EventInput, metadata: Record<string, string | number> = {}): Promise<string> {
   const id = crypto.randomUUID();
   await tx.fieldJobEvent.create({
     data: {
@@ -132,9 +133,10 @@ export async function record(tx: Tx, job: { id: string; createdById: string }, e
     }
   }
   const what = { kind: e.kind, toStatus: e.toStatus, actorKind: e.by };
-  if (e.quiet) return;
+  if (e.quiet) return id;
   if (e.engineer && tellsEngineer(what)) await queueEmail(tx, { dedupeKey: `job:${id}`, kind: "job_update", userId: e.engineer.userId, payload: { eventId: id } });
   if (tellsStaff(what)) await queueEmail(tx, { dedupeKey: `job_staff:${id}`, kind: "job_staff", userId: job.createdById, payload: { eventId: id } });
+  return id;
 }
 
 export async function manage(staff: Staff, jobId: string, change: (tx: Tx, job: Job, now: Date) => Promise<Verdict>): Promise<Verdict> {
@@ -244,8 +246,13 @@ export const updateJob = (staff: Staff, jobId: string, input: JobInput) =>
     const skillIds = [...new Set(chosen)];
     const problem = offerTextProblem(input) ?? (await skillsProblem(tx, skillIds, job.Skill.map((s) => s.skillId)));
     if (problem) return no(problem);
+    const commercial = await checkCommercialOnJobEdit(tx, jobId,
+      { payPence: job.payPence, travelPence: job.travelPence, startsAt: job.startsAt, durationMinutes: job.durationMinutes, postcodeDistrict: job.postcodeDistrict },
+      { payPence: data.payPence, travelPence: data.travelPence, startsAt: data.startsAt, durationMinutes: data.durationMinutes, postcodeDistrict: data.postcodeDistrict });
+    if (!commercial.ok) return no(commercial.reason);
     await tx.fieldJobSkill.deleteMany({ where: { jobId } });
     const updated = await tx.fieldJob.update({ where: { id: jobId }, data: { ...data, Skill: { create: skillIds.map((skillId) => ({ skillId })) } } });
+    if (commercial.update) await tx.fieldJobCommercial.update({ where: { jobId }, data: commercial.update });
     await refreshSlaForJobTx(tx, { id: updated.id, createdAt: updated.createdAt, startsAt: updated.startsAt, status: updated.status });
     await record(tx, job, { kind: "edited", toStatus: "draft", by: "staff", actorId: staff.id });
     return OK;
@@ -275,6 +282,8 @@ export const offerJob = (staff: Staff, jobId: string, profileIds: string[], hour
     if (!(OFFER_HOURS as readonly number[]).includes(hours)) return no("Choose how long they have to answer.");
     const chosen = [...new Set(profileIds)].sort();
     if (chosen.length === 0) return no("Choose at least one engineer.");
+    const commercialProblem = await commercialOfferProblem(tx, jobId);
+    if (commercialProblem) return no(commercialProblem);
     // All are checked before anything is written, so it is every one of them or none.
     const engineers: Engineer[] = [];
     for (const id of chosen) {
@@ -339,6 +348,7 @@ export const releaseJob = (staff: Staff, jobId: string, reason: string, owedPenc
     if (short) return no(short);
     const engineer = await letGo(tx, staff.id, job, owedPence, holderId, now);
     if (typeof engineer === "string") return no(engineer);
+    if (job.status === "on_hold") await resumeSlaTx(tx, jobId, now);
     await tx.fieldJob.update({ where: { id: jobId }, data: { status: "draft", engineerId: null, engineerName: null } });
     await record(tx, job, { kind: "released", toStatus: "draft", by: "staff", actorId: staff.id, engineer, note: reason }, { owedPence: owedPence ?? 0 });
     return OK;
@@ -373,12 +383,15 @@ export const reviewReport = (staff: Staff, jobId: string, reportId: string, appr
     const to = approve ? "completed" : "rework_required";
     await tx.fieldJob.update({ where: { id: jobId }, data: { status: to } });
     if (approve) {
-      await tx.fieldJobEarning.create({
-        data: {
-          id: crypto.randomUUID(), jobId, offerId: offer.id, profileId: job.engineerId, engineerName: job.engineerName ?? "", kind: "job",
-          payPence: offer.payPence, travelPence: offer.travelPence, createdById: staff.id,
-        },
-      });
+      const alreadyOwed = await tx.fieldJobEarning.findUnique({ where: { offerId: offer.id }, select: { id: true } });
+      if (!alreadyOwed) {
+        await tx.fieldJobEarning.create({
+          data: {
+            id: crypto.randomUUID(), jobId, offerId: offer.id, profileId: job.engineerId, engineerName: job.engineerName ?? "", kind: "job",
+            payPence: offer.payPence, travelPence: offer.travelPence, createdById: staff.id,
+          },
+        });
+      }
     }
     const engineer = await holder(tx, job.engineerId);
     await record(tx, job, { kind: approve ? "completed" : "report_returned", toStatus: to, by: "staff", actorId: staff.id, engineer, note }, { version: report.version });
