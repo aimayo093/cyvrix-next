@@ -3,6 +3,7 @@ import Link from "next/link";
 import { forbidden, notFound } from "next/navigation";
 import { connection } from "next/server";
 import { AdminStatusNotice } from "@/components/admin/AdminStatusNotice";
+import { JobCommercialPanel } from "@/components/admin/field-services/JobCommercialPanel";
 import { JobForm } from "@/components/admin/field-services/JobForm";
 import { card, field, label, pill, primaryButton, secondaryButton, when } from "@/components/admin/procurement/ui";
 import { PrivateRouteFallback } from "@/components/shared/PrivateRouteFallback";
@@ -56,6 +57,7 @@ const include = {
   Photo: { orderBy: { createdAt: "asc" } },
   Earning: { orderBy: { createdAt: "asc" } },
   Expense: { orderBy: { createdAt: "asc" } },
+  WorkOrder: { select: { id: true, number: true, title: true } },
 } satisfies Prisma.FieldJobInclude;
 type Job = Prisma.FieldJobGetPayload<{ include: typeof include }>;
 
@@ -91,6 +93,11 @@ async function Content({ params, searchParams }: Props) {
         <p className="mt-1 text-sm text-slate-500">{jobReference(job.number)} · {job.town} ({job.postcodeDistrict}) · {jobWhen(job.startsAt)}, about {durationText(job.durationMinutes)} · {money(job.payPence)}{job.travelPence ? ` and ${money(job.travelPence)} travel` : ""}</p>
       </header>
       <AdminStatusNotice status={sp.status} message={sp.message} />
+      {job.WorkOrder && (
+        <p className="text-sm text-slate-600">
+          From partner work order <Link href={`/admin/field-services/partner-work-orders/${job.WorkOrder.id}`} className={link}>CYV-PO-{10_000 + job.WorkOrder.number}</Link>: {job.WorkOrder.title}.
+        </p>
+      )}
       {held && holder && holder.status !== "approved" && (
         <p role="status" className="max-w-3xl rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm font-semibold leading-relaxed text-rose-800">
           {job.engineerName} is no longer an approved engineer, so they cannot see the site details or carry on. Take the job back or approve them again.
@@ -124,6 +131,7 @@ async function Content({ params, searchParams }: Props) {
         </div>
         <aside className="space-y-6">
           {held && <Site job={job} />}
+          <JobCommercialPanel jobId={job.id} status={status} role={user.role} />
           {job.Earning.length > 0 && (
             <section className={`${card} space-y-2 text-sm`}>
               <h2 className={h2}>Owed to the engineer</h2>

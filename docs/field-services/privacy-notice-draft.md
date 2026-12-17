@@ -77,6 +77,38 @@ contact details in this policy.
 
 ---
 
+## Proposed section: partner organisations
+
+Partner organisations and their people
+
+If you apply to become a CYVRIX field services partner, or your organisation
+uses the partner portal, we hold what you give us to review the application and
+run the partner relationship. That includes the organisation's name,
+registration number, registered address, country and website; the names, email
+addresses and telephone numbers of its contacts; the names, email addresses and
+portal roles of its team members; its site addresses, site contacts and access
+instructions; the work orders, quotations, messages and status history you send
+us; and any white-label arrangements we record with you. We also keep your
+account and sign-in records, and our notes and decisions on the application and
+any work orders.
+
+Why, and our lawful basis: to take steps at your request before entering a
+contract, to perform our contract with the partner organisation, and our
+legitimate interest in reviewing partners and keeping proper business records.
+
+Who sees it: CYVRIX administrators and the people who arrange or deliver the
+work. An approved engineer only sees the site and work details needed for a job
+they are offered or hold. We do not pass partner contact details to any AI
+provider or sell them to anyone.
+
+How long we keep it: we keep partner records while the organisation is approved
+and afterwards only as long as needed for legal, tax, accounting and dispute
+purposes. You can ask us to correct or delete information using the contact
+details in this policy; we may need to keep records we are legally required to
+retain.
+
+---
+
 ## Before publishing
 
 - The 12 months is the founder's decision of 16 December 2026. The daily job does

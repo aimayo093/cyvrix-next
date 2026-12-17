@@ -9,6 +9,7 @@ import { decideExpense } from "./expenses";
 import { cancelJob, createJob, markPaid, offerJob, releaseJob, reviewReport, undoPaid, updateJob, updateSite, withdrawOffers, type JobInput, type Staff } from "./jobs";
 import { londonToUtc } from "./jobs-core";
 import { drainQuietly } from "./outbox";
+import { createJobFromWorkOrder } from "./partners";
 import { removePhoto } from "./photos";
 
 /** Job actions for administrators. The service checks the role again on every one. */
@@ -82,6 +83,13 @@ export async function saveJobAction(_previous: JobFormState, fd: FormData): Prom
     const result = await updateJob(staff, id, input);
     if (!result.ok) return refuse(result.reason);
     return go(`${JOBS}/${id}`, "success", "Job saved.");
+  }
+  const workOrderId = text(fd, "workOrderId", 64);
+  if (workOrderId) {
+    if (!isId(workOrderId)) return refuse("That partner work order could not be found.");
+    const made = await createJobFromWorkOrder(staff, workOrderId, input);
+    if (!made.ok) return refuse(made.reason);
+    return go(`${JOBS}/${made.id}`, "success", "Job created from the partner work order, with its commercial details saved.");
   }
   const made = await createJob(staff, input);
   if (!made.ok) return refuse(made.reason);

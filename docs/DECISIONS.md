@@ -1088,11 +1088,13 @@ specification. Full reasoning, coverage and what is missing:
   Evidence and Reports became Documents and Application, because reports and
   their photos are reached from the job. Chat is Messages.
 - **Jobs are offered by a person, at the same pay to everyone offered them**
-  (16 December 2026). No customer charge is stored anywhere, the customer and site stay
-  hidden until an engineer accepts, and engineers' pages read jobs only through
-  `lib/field-services/job-views.ts`, which names every field. The database
-  allows one accepted offer per job and freezes the agreed pay, terms and time.
-  Reasons: `docs/field-services/01-assessment.md`, section 3a.
+  (16 December 2026). No customer charge is stored on `FieldJob` and none is
+  shown to engineers; from 18 December 2026 it is stored only in the staff-only
+  `FieldJobCommercial` snapshot (section 3b of the assessment). The customer and
+  site stay hidden until an engineer accepts, and engineers' pages read jobs only
+  through `lib/field-services/job-views.ts`, which names every field. The
+  database allows one accepted offer per job and freezes the agreed pay, terms
+  and time. Reasons: `docs/field-services/01-assessment.md`, section 3a.
 - **Job photos are stored only as our own re-encoded JPEG** (17 December 2026),
   which is what removes the location and makes the file safe. Do not store the
   original "for quality", and do not show photos through the image optimiser or a
@@ -1132,6 +1134,24 @@ specification. Full reasoning, coverage and what is missing:
   founder chooses one engineers may see. Until it is set, none can be sent.
 - **A deleted engineer's work stays**, with their name, as a business record.
   Nobody owed money can be deleted.
+- **Partners and commercial rates have their own records** (18 December 2026,
+  Phases 3 and 4). Partner organisations, memberships, sites, work orders,
+  quotations and messages are separate from client and engineer tables; a
+  partner user is an ordinary `CLIENT` account with an organisation membership
+  and every query is scoped to that organisation. The service catalogue is
+  configurable data. Customer and engineer rate cards are independent and
+  versioned (draft → under review → approved → active → expired → archived),
+  with frozen active versions and deterministic precedence (customer: contract,
+  customer, regional, standard; engineer: classification, regional, standard);
+  an equal-precedence tie is refused. `FieldJobCommercial` holds the customer
+  charge, VAT rate, other direct costs and rate-version references, frozen once
+  the job leaves draft and never selected by engineer views. An accepted partner
+  quotation may set a job-specific customer price. Margin is integer pence and
+  excludes VAT; below the minimum margin only the founder can approve with a
+  written reason, and legally due engineer pay is never blocked. Partner
+  registration stays closed until the published privacy policy covers partner
+  organisations and their people. Full reasoning:
+  `docs/field-services/01-assessment.md`, section 3b.
 
 **Would change it:** an app on its own subdomain (needs its own sign-in or a
 shared cookie); offline job reports (needs a separate privacy assessment);

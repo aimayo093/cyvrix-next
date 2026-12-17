@@ -5,6 +5,9 @@ import { connection } from "next/server";
 import { AdminStatusNotice } from "@/components/admin/AdminStatusNotice";
 import { Earnings, jobFigures, Jobs } from "@/components/admin/field-services/JobTabs";
 import { Messages } from "@/components/admin/field-services/MessagesTab";
+import { PartnersTab } from "@/components/admin/field-services/PartnersTab";
+import { RatesTab } from "@/components/admin/field-services/RatesTab";
+import { ServicesTab } from "@/components/admin/field-services/ServicesTab";
 import { card, field, label, pill, primaryButton, secondaryButton, when } from "@/components/admin/procurement/ui";
 import { PrivateRouteFallback } from "@/components/shared/PrivateRouteFallback";
 import { requireAdmin } from "@/lib/auth";
@@ -33,6 +36,9 @@ const TABS = [
   { key: "earnings", label: "Earnings" },
   { key: "engineers", label: "Engineers" },
   { key: "messages", label: "Messages" },
+  { key: "partners", label: "Partners" },
+  { key: "services", label: "Services" },
+  { key: "rates", label: "Rates & margins" },
   { key: "skills", label: "Skills catalogue" },
   { key: "emails", label: "Emails" },
 ] as const;
@@ -85,6 +91,9 @@ async function Content({ searchParams }: Props) {
       {tab === "earnings" && <Earnings view={sp.view} show={sp.show} founder={user.role === "SUPER_ADMIN"} />}
       {tab === "engineers" && <Engineers view={sp.view} q={sp.q} />}
       {tab === "messages" && <Messages view={sp.view} q={sp.q} />}
+      {tab === "partners" && <PartnersTab />}
+      {tab === "services" && <ServicesTab />}
+      {tab === "rates" && <RatesTab />}
       {tab === "skills" && <Skills />}
       {tab === "emails" && <Emails />}
     </div>
@@ -133,16 +142,19 @@ const APPROVAL = [
   "The founder has recorded how they would be engaged",
 ];
 
-const NOT_BUILT = ["Files in messages, and messages with partners", "Distances and automatic matching", "Customer charges, invoices and partner work orders"];
+const NOT_BUILT = ["Distances, maps and automatic matching", "SLA timers and dispatch views", "Customer invoices, accounting and Nexus integration"];
 
 async function Overview() {
-  const [counts, policy, skills, waitingEmails, jobs, messages] = await Promise.all([
+  const [counts, policy, skills, waitingEmails, jobs, messages, partnerReviews, partnerOrders, servicesCount] = await Promise.all([
     prisma.engineerProfile.groupBy({ by: ["status"], _count: true }),
     prisma.legalPage.findUnique({ where: { slug: "privacy-policy" }, select: { status: true, body: true } }),
     prisma.skillCatalogueItem.count({ where: { active: true } }),
     prisma.outboxEmail.count({ where: { status: { in: ["pending", "failed"] }, NOT: { kind: { startsWith: "push_" } } } }),
     jobFigures(),
     waitingConversations(),
+    prisma.partnerApplication.count({ where: { status: { in: ["submitted", "under_review"] } } }),
+    prisma.partnerWorkOrder.count({ where: { status: { in: ["submitted", "awaiting_quotation", "awaiting_customer_approval"] } } }),
+    prisma.serviceCatalogueItem.count({ where: { active: true } }),
   ]);
   const count = new Map(counts.map((c) => [c.status, c._count]));
   const sum = (of: EngineerStatus[]) => of.reduce((n, s) => n + (count.get(s) ?? 0), 0);
@@ -153,6 +165,9 @@ async function Overview() {
     { label: "Expense claims to check", value: jobs.expenses, href: "?tab=earnings" },
     { label: "Invoices to check or pay", value: jobs.invoices, href: "?tab=earnings&view=invoices" },
     { label: "Messages waiting for a reply", value: messages, href: "?tab=messages" },
+    { label: "Partner applications to review", value: partnerReviews, href: "?tab=partners" },
+    { label: "Partner work orders needing action", value: partnerOrders, href: "?tab=partners" },
+    { label: "Services offered", value: servicesCount, href: "?tab=services" },
     { label: "Owed to engineers", value: money(jobs.owedPence), href: "?tab=earnings" },
     { label: "Registered", value: counts.reduce((n, c) => n + c._count, 0), href: "?tab=engineers" },
     { label: "Waiting to be reviewed", value: sum(["submitted"]), href: "?tab=engineers&view=submitted" },

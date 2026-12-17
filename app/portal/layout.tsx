@@ -15,7 +15,9 @@ import {
 import { Logo } from "@/components/nav-main/Logo";
 import { PrivateRouteFallback } from "@/components/shared/PrivateRouteFallback";
 import { requirePortalUser } from "@/lib/auth";
+import { isPartnerUser } from "@/lib/field-services/partner-session";
 import { prisma } from "@/lib/prisma";
+import { redirect } from "next/navigation";
 
 export const metadata: Metadata = {
   // Overrides the root template so portal tabs stay distinguishable from the public site.
@@ -54,6 +56,7 @@ async function PortalLayoutContent({
 }) {
   await connection();
   const user = await requirePortalUser();
+  if (await isPartnerUser(user.id)) redirect("/partner");
   
   let companyName = "Independent Client";
   if (user.clientCompanyId) {

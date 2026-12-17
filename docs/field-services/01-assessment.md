@@ -1,16 +1,23 @@
 # Field Services: assessment, plan and what is built
 
-Written 16 December 2026 from the code on `main` at `b6a6356`. The founder's
+Written 16 December 2026 from the code on `main` at `b6a6356`; updated 18
+December 2026 for the partner portal and commercial engine. The founder's
 specification (Cyvrix Field Services, 46 sections) is the source; section
 numbers below are the specification's.
 
-**Status: Phase 1 and a first version of jobs are built and switched off.**
-Phase 1 covers recruitment, registration, the application, staff review, the
-welcome email and an installable app. Jobs (section 3a) covers creating a job,
-offering it, accepting it, doing it, reporting on it, claiming expenses and recording what is owed. Only `/engineer-network`, which explains how joining
-works, is public until `FIELD_SERVICES_ENABLED=true` is set,
-and registration stays closed until the privacy policy covers engineers. The rest of Phases 2 to 9 is a plan, not a feature. Section 5
-gives the state of each phase.
+**Status: Phases 1, 3 and 4, and a first version of jobs and the engineer app,
+are built and switched off.** Phase 1 covers recruitment, registration, the
+application, staff review, the welcome email and an installable app. Jobs
+(section 3a) covers creating a job, offering it, accepting it, doing it,
+reporting on it, claiming expenses, engineers' invoices and recording what is
+owed. Phase 3 adds the partner portal and work orders; Phase 4 adds the
+configurable service catalogue, separate customer and engineer rate cards,
+quotations, commercial snapshots and margin controls (section 3b). Only
+`/engineer-network`, which explains how joining works, is public until
+`FIELD_SERVICES_ENABLED=true` is set. Registration stays closed until the
+privacy policy covers engineers (and partner registration until it covers
+partner organisations and their people). The rest of Phases 2 and 5 to 9 is a
+plan, not a feature. Section 5 gives the state of each phase.
 
 ## 1. What already exists, and what is reused
 
@@ -183,6 +190,60 @@ job and its pay. Partners and rate cards can fill the same record later.
   account; the job, report and payment stay with the name on them. An account
   still owed money, or holding a job, cannot be deleted (database constraint).
 
+## 3b. Decisions made for partners and the commercial engine
+
+- **Partners have their own tables and organisations, not a second customer
+  list.** `PartnerOrganisation`, `PartnerMembership`, `PartnerSite`,
+  `PartnerWorkOrder`, `WorkOrderQuotation`, `PartnerWorkOrderEvent` and
+  `PartnerMessage` are separate from `ClientCompany` and from engineer records.
+  A partner account is an ordinary `CLIENT` sign-in attached to a membership;
+  `partnerMembership.role` carries the organisation permissions (organisation
+  administrator, dispatch requester, technical contact, finance user, read-only
+  reporting user). Every portal query is scoped to the membership's
+  organisation, and another organisation's records read as not found.
+- **The portal keeps work orders apart from jobs.** A partner's work order
+  carries its commercial and customer-facing lifecycle; when an administrator
+  creates a field job, the job's operational status is mirrored back onto the
+  work order. This keeps one source of truth for operational transitions while
+  preserving partner-facing status and history.
+- **White-label is configuration, not impersonation.** Brand name, report
+  template, contact rules, on-site identification, escalation and
+  confidentiality are recorded on the partner organisation and shown to the
+  partner. The system never presents another organisation's identity as its own.
+- **The service catalogue is data.** `ServiceCatalogueItem` and
+  `ServiceCatalogueSkill` hold requirements (skills, experience, certifications,
+  tools, insurance, security, duration, SLA, pricing, reporting, evidence and
+  regional availability). The migration seeds a starting catalogue from the
+  specification; administrators edit or retire entries in Admin → Field
+  services → Services without a deploy.
+- **Customer and engineer rate cards are independent and versioned.** Both
+  sides use `RateCard`, `RateCardVersion` and `RateCardEntry`, with statuses
+  draft → under review → approved → active → expired → archived and inclusive
+  effective dates. Only a draft version can be edited; active versions are frozen
+  by database trigger. Customer precedence is contract reference, customer,
+  regional, standard; engineer precedence is classification, regional, standard.
+  A tie at the same precedence and specificity is refused rather than guessed.
+- **Prices are snapshotted, not recalculated.** `FieldJobCommercial` stores the
+  customer charge (excluding VAT), VAT rate, other direct costs and rate-version
+  references, separate from `FieldJob` and never selected by `job-views.ts`.
+  The customer charge and engineer pay are fixed once the job leaves draft; the
+  accepted pay on an offer stays frozen as before. An accepted partner quotation
+  is an approved job-specific price override.
+- **Money is integer pence and VAT is separate.** Contribution is customer charge
+  minus engineer pay, travel, other direct costs and approved expenses; margin is
+  basis points. Customer revenue and VAT are never mixed. This build supports
+  0% and 20% VAT only; the Construction Industry Scheme, VAT reverse charge,
+  flat-rate scheme and CIS deductions are not handled (section 6).
+- **Margin controls never block legally due engineer pay.** Below the configured
+  minimum contribution margin only the founder can approve, with a written
+  reason. Below target is warned, not blocked. Admin and founder roles manage
+  commercial settings; `FINANCE_VIEWER` can view margins; engineers and partners
+  never see engineer pay, margins or other partners' commercial terms.
+- **Partner registration is gated by the privacy policy.** Partner registration
+  needs the published privacy policy to include the partner section in
+  `privacy-notice-draft.md`, just as engineer registration needs the engineer
+  section.
+
 ## 4. Email
 
 | Email | When | Stops when |
@@ -222,17 +283,21 @@ what the browser reports. A link click is never counted.
 | 0 | Assessment, security model, plan | Done: this document |
 | 1 | Recruitment pages, registration, profile, documents, approval, invitation | Built, switched off except the public `/engineer-network` page and the admin. Not built: agreements (stage 9), references, interview scheduling, phone verification, photo uploads |
 | 2 | Engineer app | Part built with Phase 1: identity, install page, home, application, availability, jobs, messages, earnings, notifications. Not built: calendar exceptions and leave, choosing which notifications to get |
-| 3 | Partner portal | Not started |
-| 4 | Service catalogue, rate cards, quotations, margins | Not started. The skills catalogue exists |
+| 3 | Partner portal | Built, switched off with field services: registration and approval, organisation team roles, sites, work orders, quotations and approval, bulk CSV request import, completion acceptance/rework, work-order and general messages, white-label settings, admin partner pages. Not built: separate finance documents/invoices UI; message attachments |
+| 4 | Service catalogue, rate cards, quotations, margins | Built: service catalogue, customer and engineer rate cards with versioning and effective dates, deterministic resolution, margin controls, job commercial snapshots, accepted quotations, admin pages. Not built: using an accepted quotation to generate a customer invoice (Phase 7); multicurrency accounting/exchange-rate records beyond storing a currency code |
 | 5 | Matching, dispatch, offers, SLA | Part built: eligibility rules, offers by hand, safe acceptance, clash checks. Not built: scoring, maps and distance, automatic offers, several engineers on a job, SLA timers |
 | 6 | On-site work, evidence, reports | Part built: progress, holds with reasons, written reports, photos. Not built: customer signatures, PDF reports, forms per service |
 | 7 | Quality, earnings, expenses, invoicing | Part built: report review and rework, amounts owed, expense claims, engineers' invoices, payments recorded by the founder. Not built: self-billing, payment terms and due dates, disputes as their own record, customer invoices, accounting. Needs an accounting decision |
 | 8 | Nexus and AI agents | Not started. No Nexus contract exists here. Engineer data must not reach the DeepSeek agents (`DECISIONS.md` §20, D4) |
 | 9 | Hardening and launch | Not started |
 
-Build order from here: agreements (once reviewed), then Phase 3 partners and
-Phase 4 rate cards, so jobs can come from partners and be priced from agreed
-rates instead of by hand.
+Build order from here: still settle the reviewed agreements and the privacy
+policy sections, then Phase 5 matching, dispatch views and SLA timers (after
+`DATABASE_URL` uses the transaction pooler, see section 7), then Phase 6
+customer forms/PDF reports and Phase 7 customer invoicing and accounting. Phase
+3 and 4 are ready for partner and rate-card setup now, but field services and
+partner registration remain switched off until the launch steps in the runbook
+are completed.
 
 ## 6. To settle before switching on
 
@@ -259,6 +324,17 @@ records the outcomes; it does not make the arrangement compliant.
    Industry Scheme or its VAT reverse charge covers any of the work, how expenses
    should be treated for VAT, and whether the invoice the app makes meets HMRC's
    rules. The app assumes none of them applies. Also agree when invoices are due.
+8. **Customer charging and rate cards.** Before using customer rate cards and
+   quotations for real work, agree the contract rates, which rate kinds apply
+   (hourly, half-day, daily, fixed, call-outs, out-of-hours, travel, mileage,
+   materials, cancellation and no-access), the minimum and target contribution
+   margins, who may approve an override below the minimum, and the customer
+   payment terms. Quotations and these rate cards are commercial records, not
+   invoices; customer invoicing and accounting are Phase 7.
+9. **Partner onboarding and white-label authority.** Agree the partner terms,
+   insurance and compliance evidence expected, and which white-label arrangements
+   are contractually authorised before approving partner organisations or setting
+   a white-label brand or report template.
 
 ## 7. Risks and known limits
 

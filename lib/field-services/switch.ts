@@ -27,6 +27,14 @@ export function installRemindersEnabled(env: Record<string, string | undefined> 
  * A policy published with the draft's "[FOUNDER TO CONFIRM" note does not count.
  */
 export const ENGINEER_PRIVACY_MARKER = "engineers who register with us";
+export const PARTNER_PRIVACY_MARKER = "partner organisations and their people";
+
+export function privacyNoticeCoversPartners(page: { status: string; body: string | null } | null): boolean {
+  if (!page?.body || page.status !== "PUBLISHED" || /\[founder to confirm/i.test(page.body)) return false;
+  const lines = page.body.replace(/<[^>]*>/g, "\n").split(/\r?\n/);
+  const heading = lines.findIndex((line) => line.replace(/^[\s#*\d.)]+|[\s*:.]+$/g, "").toLowerCase() === PARTNER_PRIVACY_MARKER);
+  return heading >= 0 && lines.slice(heading + 1).join(" ").trim().length >= 200;
+}
 
 export function privacyNoticeCoversEngineers(page: { status: string; body: string | null } | null): boolean {
   if (!page?.body || page.status !== "PUBLISHED" || /\[founder to confirm/i.test(page.body)) return false;

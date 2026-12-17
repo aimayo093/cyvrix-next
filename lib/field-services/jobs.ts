@@ -27,8 +27,10 @@ import {
   type ReportInput,
   type Slot,
 } from "./jobs-core";
+import { checkCommercialOnJobEdit, commercialOfferProblem } from "./commercial";
 import { canDiscuss } from "./messages-core";
 import { queueEmail } from "./outbox";
+import { workOrderStatusForJob } from "./partners-core";
 import { fieldServicesEnabled } from "./switch";
 
 /**
@@ -104,7 +106,7 @@ type EventInput = {
 };
 
 /** Writes the history line, the audit entry and any email it owes, all in the caller's transaction. */
-export async function record(tx: Tx, job: { id: string; createdById: string }, e: EventInput, metadata: Record<string, string | number> = {}) {
+export async function record(tx: Tx, job: { id: string; createdById: string }, e: EventInput, metadata: Record<string, string | number> = {}): Promise<string> {
   const id = crypto.randomUUID();
   await tx.fieldJobEvent.create({
     data: {
@@ -116,10 +118,24 @@ export async function record(tx: Tx, job: { id: string; createdById: string }, e
   await tx.auditLog.create({
     data: { id: crypto.randomUUID(), userId: e.actorId, action: `field_job.${e.kind}`, entityType: "FieldJob", entityId: job.id, metadata: { to: e.toStatus, ...metadata } },
   });
+  // Keep a linked partner work order's visible state in step with the real job.
+  if (e.toStatus) {
+    const linked = await tx.partnerWorkOrder.findUnique({ where: { jobId: job.id }, select: { id: true, status: true } });
+    if (linked && !["closed", "cancelled"].includes(linked.status)) {
+      const next = workOrderStatusForJob(e.toStatus);
+      if (next !== linked.status) {
+        await tx.partnerWorkOrder.update({ where: { id: linked.id }, data: { status: next } });
+        await tx.partnerWorkOrderEvent.create({
+          data: { id: crypto.randomUUID(), workOrderId: linked.id, kind: "job_status", fromStatus: linked.status, toStatus: next, actorKind: "system" },
+        });
+      }
+    }
+  }
   const what = { kind: e.kind, toStatus: e.toStatus, actorKind: e.by };
-  if (e.quiet) return;
+  if (e.quiet) return id;
   if (e.engineer && tellsEngineer(what)) await queueEmail(tx, { dedupeKey: `job:${id}`, kind: "job_update", userId: e.engineer.userId, payload: { eventId: id } });
   if (tellsStaff(what)) await queueEmail(tx, { dedupeKey: `job_staff:${id}`, kind: "job_staff", userId: job.createdById, payload: { eventId: id } });
+  return id;
 }
 
 export async function manage(staff: Staff, jobId: string, change: (tx: Tx, job: Job, now: Date) => Promise<Verdict>): Promise<Verdict> {
@@ -190,6 +206,36 @@ export async function createJob(staff: Staff, input: JobInput): Promise<{ ok: tr
   });
 }
 
+/**
+ * Creates a job and lets a caller add linked records (commercial snapshot,
+ * partner work order) in the same transaction. If the hook refuses, nothing is kept.
+ */
+export async function createJobWithHook(
+  staff: Staff,
+  input: JobInput,
+  hook: (tx: Tx, job: { id: string; createdById: string }, now: Date) => Promise<Verdict>
+): Promise<{ ok: true; id: string } | { ok: false; reason: string }> {
+  if (!canReviewEngineers(staff.role)) return REFUSED;
+  const { skillIds: chosen, ...data } = input;
+  const skillIds = [...new Set(chosen)];
+  class HookRefused extends Error {}
+  try {
+    return await prisma.$transaction(async (tx) => {
+      const problem = offerTextProblem(input) ?? (await skillsProblem(tx, skillIds));
+      if (problem) return no(problem);
+      const id = crypto.randomUUID();
+      const job = await tx.fieldJob.create({ data: { id, ...data, createdById: staff.id, Skill: { create: skillIds.map((skillId) => ({ skillId })) } } });
+      await record(tx, job, { kind: "created", toStatus: "draft", by: "staff", actorId: staff.id });
+      const result = await hook(tx, job, new Date());
+      if (!result.ok) throw new HookRefused(result.reason);
+      return { ok: true as const, id };
+    });
+  } catch (error) {
+    if (error instanceof HookRefused) return no(error.message);
+    throw error;
+  }
+}
+
 /** Everything can change until it is offered. While an offer is open nothing can: engineers are deciding on what they were shown. */
 export const updateJob = (staff: Staff, jobId: string, input: JobInput) =>
   manage(staff, jobId, async (tx, job) => {
@@ -199,8 +245,13 @@ export const updateJob = (staff: Staff, jobId: string, input: JobInput) =>
     const skillIds = [...new Set(chosen)];
     const problem = offerTextProblem(input) ?? (await skillsProblem(tx, skillIds, job.Skill.map((s) => s.skillId)));
     if (problem) return no(problem);
+    const commercial = await checkCommercialOnJobEdit(tx, jobId,
+      { payPence: job.payPence, travelPence: job.travelPence, startsAt: job.startsAt, durationMinutes: job.durationMinutes, postcodeDistrict: job.postcodeDistrict },
+      { payPence: data.payPence, travelPence: data.travelPence, startsAt: data.startsAt, durationMinutes: data.durationMinutes, postcodeDistrict: data.postcodeDistrict });
+    if (!commercial.ok) return no(commercial.reason);
     await tx.fieldJobSkill.deleteMany({ where: { jobId } });
     await tx.fieldJob.update({ where: { id: jobId }, data: { ...data, Skill: { create: skillIds.map((skillId) => ({ skillId })) } } });
+    if (commercial.update) await tx.fieldJobCommercial.update({ where: { jobId }, data: commercial.update });
     await record(tx, job, { kind: "edited", toStatus: "draft", by: "staff", actorId: staff.id });
     return OK;
   });
@@ -229,6 +280,8 @@ export const offerJob = (staff: Staff, jobId: string, profileIds: string[], hour
     if (!(OFFER_HOURS as readonly number[]).includes(hours)) return no("Choose how long they have to answer.");
     const chosen = [...new Set(profileIds)].sort();
     if (chosen.length === 0) return no("Choose at least one engineer.");
+    const commercialProblem = await commercialOfferProblem(tx, jobId);
+    if (commercialProblem) return no(commercialProblem);
     // All are checked before anything is written, so it is every one of them or none.
     const engineers: Engineer[] = [];
     for (const id of chosen) {
@@ -327,12 +380,15 @@ export const reviewReport = (staff: Staff, jobId: string, reportId: string, appr
     const to = approve ? "completed" : "rework_required";
     await tx.fieldJob.update({ where: { id: jobId }, data: { status: to } });
     if (approve) {
-      await tx.fieldJobEarning.create({
-        data: {
-          id: crypto.randomUUID(), jobId, offerId: offer.id, profileId: job.engineerId, engineerName: job.engineerName ?? "", kind: "job",
-          payPence: offer.payPence, travelPence: offer.travelPence, createdById: staff.id,
-        },
-      });
+      const alreadyOwed = await tx.fieldJobEarning.findUnique({ where: { offerId: offer.id }, select: { id: true } });
+      if (!alreadyOwed) {
+        await tx.fieldJobEarning.create({
+          data: {
+            id: crypto.randomUUID(), jobId, offerId: offer.id, profileId: job.engineerId, engineerName: job.engineerName ?? "", kind: "job",
+            payPence: offer.payPence, travelPence: offer.travelPence, createdById: staff.id,
+          },
+        });
+      }
     }
     const engineer = await holder(tx, job.engineerId);
     await record(tx, job, { kind: approve ? "completed" : "report_returned", toStatus: to, by: "staff", actorId: staff.id, engineer, note }, { version: report.version });

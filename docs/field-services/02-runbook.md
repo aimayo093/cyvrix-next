@@ -5,15 +5,25 @@
 1. Apply migrations `20261216120000_field_services_recruitment`,
    `20261216180000_field_services_jobs`, `20261217120000_field_services_photos`,
    `20261217150000_field_services_expenses`, `20261217160000_field_services_push`,
-   `20261217180000_field_services_messages` and `20261217200000_field_services_invoices`
+   `20261217180000_field_services_messages`, `20261217200000_field_services_invoices` and
+   `20261218090000_field_services_partners_commercial` and
+   `20261218100000_field_services_partner_rework`
    (dry run first, then apply, with the founder's approval, as for every production
    migration). Apply each **before** deploying the code that uses it, and do not
    promote a branch in Vercel: Admin → Field services and the daily job read the
    tables even while the service is switched off.
 2. Settle section 6 of `01-assessment.md`.
-3. Publish the privacy policy section from `privacy-notice-draft.md`.
-   Publishing emails every account holder.
-4. For phone notifications (optional), make a key pair on your own computer with
+3. Publish the privacy policy sections from `privacy-notice-draft.md` (engineers
+   who register with us, and partner organisations and their people). Publishing
+   emails every account holder. Engineer registration needs the first heading;
+   partner registration needs the second.
+4. In Admin → Field services → Services, review the seeded service catalogue and
+   add or retire entries. In Rates & margins, set the target and minimum
+   contribution margins and create/activate the customer and engineer rate cards
+   (draft → submit for review → approve → activate). Configure partner
+   organisations and their white-label arrangements in Partners. Do not publish
+   rates or coverage claims on the public site.
+5. For phone notifications (optional), make a key pair on your own computer with
    `npx web-push generate-vapid-keys` in this repository. In Vercel, set
    `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` for Production, the private one as
    Sensitive. Never paste the private key anywhere else. Keep the pair: changing
@@ -23,7 +33,7 @@
    it, and it stays on each invoice already sent.
    Then set `FIELD_SERVICES_ENABLED=true` for Production and redeploy.
    It must be a new build: pages built while it was off answer "not found".
-5. Register with an address of your own. Check the welcome email arrives, confirm
+6. Register with an address of your own. Check the welcome email arrives, confirm
    it, install the app on a real Android phone and a real iPhone, upload a PDF,
    and review yourself in Admin → Field services. Then create a test job, offer it
    to yourself, accept it on the phone, work through it, add photos with the camera
@@ -32,11 +42,19 @@
    another job. Cancel
    the test jobs and refuse the claim rather than approving them, or they are
    recorded as money owed.
-6. Add links to `/field-services` and `/engineer-network` in Admin → Navigation.
+7. Add links to `/field-services`, `/engineer-network` and `/partner-registration` in Admin → Navigation.
+8. Test the partner path: apply at `/partner-registration`, approve the
+   application in Admin → Field services → Partners, set the password from the
+   emailed link, add a site, create a work order, prepare and send a quotation,
+   accept it as the partner, create the field job from the work order, and check
+   the commercial snapshot and margin on the job page. Do not leave test rate
+   cards active for real work.
 
 Admin → Field services → Overview checks the privacy policy, the email, storage and
 virus scanner settings, the notification keys, the invoice address and the switch. It cannot check the migration, the advice in
-step 2, the phone tests or the navigation links.
+step 2, the phone tests or the navigation links. Partners, Services and Rates & margins
+have their own tabs; rate cards only take effect once a version is active, and the
+database refuses overlapping versions at the same precedence and scope.
 
 | Variable | Effect | Unset |
 | --- | --- | --- |

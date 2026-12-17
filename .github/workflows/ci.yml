@@ -64,6 +64,7 @@ jobs:
           npm run test:procurement-partnerships
           npm run test:procurement-tender
           npm run test:field-services
+          npm run test:field-services-partners
       - name: Production build
         # No database in CI; the build falls back as it does locally.
         env:

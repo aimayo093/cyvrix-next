@@ -29,7 +29,7 @@ const MAX_POLLING_REQUESTS = 240;
 // Routes that require authentication (any role)
 const SESSION_COOKIE = "cyvrix_session";
 
-const PROTECTED_ROUTES = ["/portal", "/admin", "/security-setup"];
+const PROTECTED_ROUTES = ["/portal", "/partner", "/admin", "/security-setup"];
 
 // Routes that require an internal/admin role
 const ADMIN_ROUTES = ["/admin"];
@@ -93,7 +93,7 @@ export async function proxy(request: NextRequest) {
   }
 
   // ── 2. Route protection ───────────────────────────────────────────────
-  const isProtected = PROTECTED_ROUTES.some((r) => pathname.startsWith(r));
+  const isProtected = PROTECTED_ROUTES.some((r) => pathname === r || pathname.startsWith(`${r}/`));
 
   if (isProtected) {
     const token = request.cookies.get(SESSION_COOKIE)?.value;
