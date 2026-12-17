@@ -4,6 +4,7 @@ import Link from "next/link";
 import { connection } from "next/server";
 import { ArrowRight, BriefcaseBusiness, CalendarDays, Check, ChevronDown, ClipboardList, FileText, Headphones, Home, MessageCircle, Network, UserRound, WalletCards } from "lucide-react";
 import { APPLICATION_RETENTION_MONTHS } from "@/lib/field-services/core";
+import { pushKeys } from "@/lib/field-services/push-core";
 import { recruitmentClosedReason } from "@/lib/field-services/session";
 import { fieldServicesEnabled } from "@/lib/field-services/switch";
 
@@ -65,6 +66,7 @@ const IN_THE_APP = [
   { title: "Say when you are free", detail: "One switch for available or not, and a schedule for your days, hours and travel." },
   { title: "Accept jobs", detail: "Each offer shows the town, the time, the work and the pay. You see the full address once the job is yours." },
   { title: "Work through a job", detail: "Tell us when you are on your way, on site and finished, then send your report, with photos, from your phone." },
+  { title: "Claim agreed costs", detail: "Where a job's terms cover something like parking, claim it with a photo of the receipt. We approve or refuse each claim, and say why if not." },
   { title: "See what you have earned", detail: "What each approved job pays, and whether it has been paid." },
   { title: "Keep documents together", detail: "Upload your CV and certificates, and see which expire soon." },
   { title: "Reach a person", detail: "Support is one tap away, with answers to the usual questions." },
@@ -227,7 +229,7 @@ export default function EngineerNetworkPage() {
             ))}
           </dl>
           <p className="mt-10 max-w-3xl border-l-2 border-[#2691F0] pl-4 text-base font-medium leading-relaxed text-slate-200">
-            <strong className="text-white">Not in the app yet:</strong> claiming expenses, messages and notifications on your phone. For now, offers come by email as well as in the app, and you reach us by email.
+            <strong className="text-white">Not in the app yet:</strong> {pushKeys() ? "messages" : "messages and notifications on your phone"}. Offers come by email as well as in the app, and you reach us by email.
           </p>
         </div>
       </section>

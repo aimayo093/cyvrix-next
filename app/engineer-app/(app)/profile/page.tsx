@@ -1,11 +1,15 @@
 import * as React from "react";
 import Link from "next/link";
+import { PushSetting } from "@/components/engineer/PushSetting";
 import { QueryNotice } from "@/components/engineer/QueryNotice";
 import { AppLoading, cardClass, Check, hintClass, secondaryClass, textLinkClass } from "@/components/engineer/ui";
 import { engineerSignOut, setRemindersAction, withdrawApplicationAction } from "@/lib/field-services/actions";
 import { APPLICATION_RETENTION_MONTHS, nextStatuses, STATUS_LABEL, type EngineerStatus } from "@/lib/field-services/core";
+import { currentSessionId } from "@/lib/auth";
+import { pushOnHere } from "@/lib/field-services/push";
+import { pushKeys } from "@/lib/field-services/push-core";
 import { requireEngineer } from "@/lib/field-services/session";
-import { installRemindersEnabled } from "@/lib/field-services/switch";
+import { installRemindersEnabled, serviceWorkerAllowed } from "@/lib/field-services/switch";
 
 export const metadata = { title: "Profile" };
 
@@ -23,6 +27,9 @@ async function Content() {
   const { profile } = await requireEngineer();
   const canWithdraw = nextStatuses(profile.status, "engineer").some((m) => m.to === "archived");
   const reminders = installRemindersEnabled();
+  // Not offered until our key is set up.
+  const keys = serviceWorkerAllowed ? pushKeys() : null;
+  const pushOn = keys ? await pushOnHere(await currentSessionId()) : false;
   const installed = Boolean(profile.appStandaloneSeenAt || profile.appInstalledAt);
 
   return (
@@ -63,6 +70,7 @@ async function Content() {
             )}
           </>
         )}
+        {keys && <PushSetting engineerId={profile.id} publicKey={keys.publicKey} initiallyOn={pushOn} />}
       </section>
 
       <section className={`${cardClass} space-y-4`} aria-labelledby="history">

@@ -710,10 +710,21 @@ export type FieldJobPhoto = $Result.DefaultSelection<Prisma.$FieldJobPhotoPayloa
  */
 export type FieldJobEarning = $Result.DefaultSelection<Prisma.$FieldJobEarningPayload>
 /**
+ * Model FieldJobExpense
+ * A cost an engineer claims back on a job. Answered once, never altered
+ * (trigger). Approving it creates the amount owed.
+ */
+export type FieldJobExpense = $Result.DefaultSelection<Prisma.$FieldJobExpensePayload>
+/**
  * Model OutboxEmail
- * Emails owed, written with the event that owes them. One per dedupeKey, ever.
+ * Emails and phone notifications owed, written with the event that owes them. One per dedupeKey, ever.
  */
 export type OutboxEmail = $Result.DefaultSelection<Prisma.$OutboxEmailPayload>
+/**
+ * Model EngineerPushDevice
+ * A phone or browser whose engineer asked for notifications. Not used once its session is ended.
+ */
+export type EngineerPushDevice = $Result.DefaultSelection<Prisma.$EngineerPushDevicePayload>
 
 /**
  * Enums
@@ -2394,6 +2405,16 @@ export class PrismaClient<
   get fieldJobEarning(): Prisma.FieldJobEarningDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.fieldJobExpense`: Exposes CRUD operations for the **FieldJobExpense** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more FieldJobExpenses
+    * const fieldJobExpenses = await prisma.fieldJobExpense.findMany()
+    * ```
+    */
+  get fieldJobExpense(): Prisma.FieldJobExpenseDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.outboxEmail`: Exposes CRUD operations for the **OutboxEmail** model.
     * Example usage:
     * ```ts
@@ -2402,6 +2423,16 @@ export class PrismaClient<
     * ```
     */
   get outboxEmail(): Prisma.OutboxEmailDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.engineerPushDevice`: Exposes CRUD operations for the **EngineerPushDevice** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more EngineerPushDevices
+    * const engineerPushDevices = await prisma.engineerPushDevice.findMany()
+    * ```
+    */
+  get engineerPushDevice(): Prisma.EngineerPushDeviceDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -2981,7 +3012,9 @@ export namespace Prisma {
     FieldJobReport: 'FieldJobReport',
     FieldJobPhoto: 'FieldJobPhoto',
     FieldJobEarning: 'FieldJobEarning',
-    OutboxEmail: 'OutboxEmail'
+    FieldJobExpense: 'FieldJobExpense',
+    OutboxEmail: 'OutboxEmail',
+    EngineerPushDevice: 'EngineerPushDevice'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -2997,7 +3030,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "audit_log_entries" | "custom_oauth_providers" | "flow_state" | "identities" | "instances" | "mfa_amr_claims" | "mfa_challenges" | "mfa_factors" | "oauth_authorizations" | "oauth_client_states" | "oauth_clients" | "oauth_consents" | "one_time_tokens" | "refresh_tokens" | "saml_providers" | "saml_relay_states" | "schema_migrations" | "sessions" | "sso_domains" | "sso_providers" | "users" | "webauthn_challenges" | "webauthn_credentials" | "auditLog" | "blogPost" | "careerJob" | "caseStudy" | "clientCompany" | "clientDocument" | "cmsPage" | "contact" | "contentBlock" | "fAQ" | "industry" | "jobApplication" | "knowledgeBaseArticle" | "landingPage" | "lead" | "leadNote" | "legalPage" | "mediaAsset" | "navigationItem" | "newsletterSubscriber" | "notification" | "proposal" | "proposalItem" | "quoteRequest" | "service" | "servicePackage" | "siteSetting" | "testimonial" | "ticket" | "ticketAttachment" | "ticketMessage" | "user" | "userSession" | "rateLimitBucket" | "verificationToken" | "websiteSection" | "audit_logs" | "blog_categories" | "blog_posts" | "career_applications" | "career_jobs" | "case_studies" | "client_companies" | "client_company_users" | "client_documents" | "leads" | "media_assets" | "navigation_items" | "notifications" | "pages" | "profiles" | "quote_requests" | "service_faqs" | "services" | "site_settings" | "support_tickets" | "ticket_messages" | "brandAsset" | "menu" | "menuItem" | "footerSection" | "footerLink" | "pageSection" | "partnerLogo" | "trustedBusinessLogo" | "complianceCard" | "socialLink" | "surveySetting" | "surveyRequest" | "surveyResponse" | "workOrder" | "agentDraft" | "passwordResetToken" | "emailMessage" | "organisation" | "opportunitySource" | "ingestionRun" | "procurementNotice" | "opportunity" | "opportunityEvidence" | "companyDocument" | "companyDocumentVersion" | "companyFact" | "package" | "packageItem" | "approvalRequest" | "approvalDecision" | "executionRecord" | "receipt" | "costEntry" | "supplierPortal" | "supplierAccount" | "partnershipProgramme" | "bidAssessment" | "tenderDocument" | "tenderRequirement" | "skillCatalogueItem" | "engineerProfile" | "engineerSkill" | "engineerDocument" | "engineerCertification" | "engineerStatusHistory" | "fieldJob" | "fieldJobSkill" | "fieldJobOffer" | "fieldJobEvent" | "fieldJobReport" | "fieldJobPhoto" | "fieldJobEarning" | "outboxEmail"
+      modelProps: "audit_log_entries" | "custom_oauth_providers" | "flow_state" | "identities" | "instances" | "mfa_amr_claims" | "mfa_challenges" | "mfa_factors" | "oauth_authorizations" | "oauth_client_states" | "oauth_clients" | "oauth_consents" | "one_time_tokens" | "refresh_tokens" | "saml_providers" | "saml_relay_states" | "schema_migrations" | "sessions" | "sso_domains" | "sso_providers" | "users" | "webauthn_challenges" | "webauthn_credentials" | "auditLog" | "blogPost" | "careerJob" | "caseStudy" | "clientCompany" | "clientDocument" | "cmsPage" | "contact" | "contentBlock" | "fAQ" | "industry" | "jobApplication" | "knowledgeBaseArticle" | "landingPage" | "lead" | "leadNote" | "legalPage" | "mediaAsset" | "navigationItem" | "newsletterSubscriber" | "notification" | "proposal" | "proposalItem" | "quoteRequest" | "service" | "servicePackage" | "siteSetting" | "testimonial" | "ticket" | "ticketAttachment" | "ticketMessage" | "user" | "userSession" | "rateLimitBucket" | "verificationToken" | "websiteSection" | "audit_logs" | "blog_categories" | "blog_posts" | "career_applications" | "career_jobs" | "case_studies" | "client_companies" | "client_company_users" | "client_documents" | "leads" | "media_assets" | "navigation_items" | "notifications" | "pages" | "profiles" | "quote_requests" | "service_faqs" | "services" | "site_settings" | "support_tickets" | "ticket_messages" | "brandAsset" | "menu" | "menuItem" | "footerSection" | "footerLink" | "pageSection" | "partnerLogo" | "trustedBusinessLogo" | "complianceCard" | "socialLink" | "surveySetting" | "surveyRequest" | "surveyResponse" | "workOrder" | "agentDraft" | "passwordResetToken" | "emailMessage" | "organisation" | "opportunitySource" | "ingestionRun" | "procurementNotice" | "opportunity" | "opportunityEvidence" | "companyDocument" | "companyDocumentVersion" | "companyFact" | "package" | "packageItem" | "approvalRequest" | "approvalDecision" | "executionRecord" | "receipt" | "costEntry" | "supplierPortal" | "supplierAccount" | "partnershipProgramme" | "bidAssessment" | "tenderDocument" | "tenderRequirement" | "skillCatalogueItem" | "engineerProfile" | "engineerSkill" | "engineerDocument" | "engineerCertification" | "engineerStatusHistory" | "fieldJob" | "fieldJobSkill" | "fieldJobOffer" | "fieldJobEvent" | "fieldJobReport" | "fieldJobPhoto" | "fieldJobEarning" | "fieldJobExpense" | "outboxEmail" | "engineerPushDevice"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -12769,6 +12802,80 @@ export namespace Prisma {
           }
         }
       }
+      FieldJobExpense: {
+        payload: Prisma.$FieldJobExpensePayload<ExtArgs>
+        fields: Prisma.FieldJobExpenseFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.FieldJobExpenseFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobExpensePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.FieldJobExpenseFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobExpensePayload>
+          }
+          findFirst: {
+            args: Prisma.FieldJobExpenseFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobExpensePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.FieldJobExpenseFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobExpensePayload>
+          }
+          findMany: {
+            args: Prisma.FieldJobExpenseFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobExpensePayload>[]
+          }
+          create: {
+            args: Prisma.FieldJobExpenseCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobExpensePayload>
+          }
+          createMany: {
+            args: Prisma.FieldJobExpenseCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.FieldJobExpenseCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobExpensePayload>[]
+          }
+          delete: {
+            args: Prisma.FieldJobExpenseDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobExpensePayload>
+          }
+          update: {
+            args: Prisma.FieldJobExpenseUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobExpensePayload>
+          }
+          deleteMany: {
+            args: Prisma.FieldJobExpenseDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.FieldJobExpenseUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.FieldJobExpenseUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobExpensePayload>[]
+          }
+          upsert: {
+            args: Prisma.FieldJobExpenseUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobExpensePayload>
+          }
+          aggregate: {
+            args: Prisma.FieldJobExpenseAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateFieldJobExpense>
+          }
+          groupBy: {
+            args: Prisma.FieldJobExpenseGroupByArgs<ExtArgs>
+            result: $Utils.Optional<FieldJobExpenseGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.FieldJobExpenseCountArgs<ExtArgs>
+            result: $Utils.Optional<FieldJobExpenseCountAggregateOutputType> | number
+          }
+        }
+      }
       OutboxEmail: {
         payload: Prisma.$OutboxEmailPayload<ExtArgs>
         fields: Prisma.OutboxEmailFieldRefs
@@ -12840,6 +12947,80 @@ export namespace Prisma {
           count: {
             args: Prisma.OutboxEmailCountArgs<ExtArgs>
             result: $Utils.Optional<OutboxEmailCountAggregateOutputType> | number
+          }
+        }
+      }
+      EngineerPushDevice: {
+        payload: Prisma.$EngineerPushDevicePayload<ExtArgs>
+        fields: Prisma.EngineerPushDeviceFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.EngineerPushDeviceFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerPushDevicePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.EngineerPushDeviceFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerPushDevicePayload>
+          }
+          findFirst: {
+            args: Prisma.EngineerPushDeviceFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerPushDevicePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.EngineerPushDeviceFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerPushDevicePayload>
+          }
+          findMany: {
+            args: Prisma.EngineerPushDeviceFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerPushDevicePayload>[]
+          }
+          create: {
+            args: Prisma.EngineerPushDeviceCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerPushDevicePayload>
+          }
+          createMany: {
+            args: Prisma.EngineerPushDeviceCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.EngineerPushDeviceCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerPushDevicePayload>[]
+          }
+          delete: {
+            args: Prisma.EngineerPushDeviceDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerPushDevicePayload>
+          }
+          update: {
+            args: Prisma.EngineerPushDeviceUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerPushDevicePayload>
+          }
+          deleteMany: {
+            args: Prisma.EngineerPushDeviceDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.EngineerPushDeviceUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.EngineerPushDeviceUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerPushDevicePayload>[]
+          }
+          upsert: {
+            args: Prisma.EngineerPushDeviceUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerPushDevicePayload>
+          }
+          aggregate: {
+            args: Prisma.EngineerPushDeviceAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateEngineerPushDevice>
+          }
+          groupBy: {
+            args: Prisma.EngineerPushDeviceGroupByArgs<ExtArgs>
+            result: $Utils.Optional<EngineerPushDeviceGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.EngineerPushDeviceCountArgs<ExtArgs>
+            result: $Utils.Optional<EngineerPushDeviceCountAggregateOutputType> | number
           }
         }
       }
@@ -13098,7 +13279,9 @@ export namespace Prisma {
     fieldJobReport?: FieldJobReportOmit
     fieldJobPhoto?: FieldJobPhotoOmit
     fieldJobEarning?: FieldJobEarningOmit
+    fieldJobExpense?: FieldJobExpenseOmit
     outboxEmail?: OutboxEmailOmit
+    engineerPushDevice?: EngineerPushDeviceOmit
   }
 
   /* Types for Logging */
@@ -13939,12 +14122,14 @@ export namespace Prisma {
   export type UserCountOutputType = {
     sessions: number
     passwordResetTokens: number
+    PushDevice: number
     OutboxEmail: number
   }
 
   export type UserCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     sessions?: boolean | UserCountOutputTypeCountSessionsArgs
     passwordResetTokens?: boolean | UserCountOutputTypeCountPasswordResetTokensArgs
+    PushDevice?: boolean | UserCountOutputTypeCountPushDeviceArgs
     OutboxEmail?: boolean | UserCountOutputTypeCountOutboxEmailArgs
   }
 
@@ -13976,8 +14161,46 @@ export namespace Prisma {
   /**
    * UserCountOutputType without action
    */
+  export type UserCountOutputTypeCountPushDeviceArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EngineerPushDeviceWhereInput
+  }
+
+  /**
+   * UserCountOutputType without action
+   */
   export type UserCountOutputTypeCountOutboxEmailArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: OutboxEmailWhereInput
+  }
+
+
+  /**
+   * Count Type UserSessionCountOutputType
+   */
+
+  export type UserSessionCountOutputType = {
+    PushDevice: number
+  }
+
+  export type UserSessionCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    PushDevice?: boolean | UserSessionCountOutputTypeCountPushDeviceArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * UserSessionCountOutputType without action
+   */
+  export type UserSessionCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the UserSessionCountOutputType
+     */
+    select?: UserSessionCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * UserSessionCountOutputType without action
+   */
+  export type UserSessionCountOutputTypeCountPushDeviceArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EngineerPushDeviceWhereInput
   }
 
 
@@ -14897,6 +15120,7 @@ export namespace Prisma {
     JobReport: number
     JobPhoto: number
     Earning: number
+    Expense: number
   }
 
   export type EngineerProfileCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -14909,6 +15133,7 @@ export namespace Prisma {
     JobReport?: boolean | EngineerProfileCountOutputTypeCountJobReportArgs
     JobPhoto?: boolean | EngineerProfileCountOutputTypeCountJobPhotoArgs
     Earning?: boolean | EngineerProfileCountOutputTypeCountEarningArgs
+    Expense?: boolean | EngineerProfileCountOutputTypeCountExpenseArgs
   }
 
   // Custom InputTypes
@@ -14985,6 +15210,13 @@ export namespace Prisma {
     where?: FieldJobEarningWhereInput
   }
 
+  /**
+   * EngineerProfileCountOutputType without action
+   */
+  export type EngineerProfileCountOutputTypeCountExpenseArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FieldJobExpenseWhereInput
+  }
+
 
   /**
    * Count Type FieldJobCountOutputType
@@ -14997,6 +15229,7 @@ export namespace Prisma {
     Report: number
     Earning: number
     Photo: number
+    Expense: number
   }
 
   export type FieldJobCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -15006,6 +15239,7 @@ export namespace Prisma {
     Report?: boolean | FieldJobCountOutputTypeCountReportArgs
     Earning?: boolean | FieldJobCountOutputTypeCountEarningArgs
     Photo?: boolean | FieldJobCountOutputTypeCountPhotoArgs
+    Expense?: boolean | FieldJobCountOutputTypeCountExpenseArgs
   }
 
   // Custom InputTypes
@@ -15059,6 +15293,13 @@ export namespace Prisma {
    */
   export type FieldJobCountOutputTypeCountPhotoArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: FieldJobPhotoWhereInput
+  }
+
+  /**
+   * FieldJobCountOutputType without action
+   */
+  export type FieldJobCountOutputTypeCountExpenseArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FieldJobExpenseWhereInput
   }
 
 
@@ -77302,6 +77543,7 @@ export namespace Prisma {
     sessions?: boolean | User$sessionsArgs<ExtArgs>
     passwordResetTokens?: boolean | User$passwordResetTokensArgs<ExtArgs>
     EngineerProfile?: boolean | User$EngineerProfileArgs<ExtArgs>
+    PushDevice?: boolean | User$PushDeviceArgs<ExtArgs>
     OutboxEmail?: boolean | User$OutboxEmailArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["user"]>
@@ -77371,6 +77613,7 @@ export namespace Prisma {
     sessions?: boolean | User$sessionsArgs<ExtArgs>
     passwordResetTokens?: boolean | User$passwordResetTokensArgs<ExtArgs>
     EngineerProfile?: boolean | User$EngineerProfileArgs<ExtArgs>
+    PushDevice?: boolean | User$PushDeviceArgs<ExtArgs>
     OutboxEmail?: boolean | User$OutboxEmailArgs<ExtArgs>
     _count?: boolean | UserCountOutputTypeDefaultArgs<ExtArgs>
   }
@@ -77388,6 +77631,7 @@ export namespace Prisma {
       sessions: Prisma.$UserSessionPayload<ExtArgs>[]
       passwordResetTokens: Prisma.$PasswordResetTokenPayload<ExtArgs>[]
       EngineerProfile: Prisma.$EngineerProfilePayload<ExtArgs> | null
+      PushDevice: Prisma.$EngineerPushDevicePayload<ExtArgs>[]
       OutboxEmail: Prisma.$OutboxEmailPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
@@ -77818,6 +78062,7 @@ export namespace Prisma {
     sessions<T extends User$sessionsArgs<ExtArgs> = {}>(args?: Subset<T, User$sessionsArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$UserSessionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     passwordResetTokens<T extends User$passwordResetTokensArgs<ExtArgs> = {}>(args?: Subset<T, User$passwordResetTokensArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$PasswordResetTokenPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     EngineerProfile<T extends User$EngineerProfileArgs<ExtArgs> = {}>(args?: Subset<T, User$EngineerProfileArgs<ExtArgs>>): Prisma__EngineerProfileClient<$Result.GetResult<Prisma.$EngineerProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    PushDevice<T extends User$PushDeviceArgs<ExtArgs> = {}>(args?: Subset<T, User$PushDeviceArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EngineerPushDevicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     OutboxEmail<T extends User$OutboxEmailArgs<ExtArgs> = {}>(args?: Subset<T, User$OutboxEmailArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$OutboxEmailPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -78351,6 +78596,30 @@ export namespace Prisma {
   }
 
   /**
+   * User.PushDevice
+   */
+  export type User$PushDeviceArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerPushDevice
+     */
+    select?: EngineerPushDeviceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerPushDevice
+     */
+    omit?: EngineerPushDeviceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerPushDeviceInclude<ExtArgs> | null
+    where?: EngineerPushDeviceWhereInput
+    orderBy?: EngineerPushDeviceOrderByWithRelationInput | EngineerPushDeviceOrderByWithRelationInput[]
+    cursor?: EngineerPushDeviceWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: EngineerPushDeviceScalarFieldEnum | EngineerPushDeviceScalarFieldEnum[]
+  }
+
+  /**
    * User.OutboxEmail
    */
   export type User$OutboxEmailArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -78590,6 +78859,8 @@ export namespace Prisma {
     revokedAt?: boolean
     revokedReason?: boolean
     user?: boolean | UserDefaultArgs<ExtArgs>
+    PushDevice?: boolean | UserSession$PushDeviceArgs<ExtArgs>
+    _count?: boolean | UserSessionCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["userSession"]>
 
   export type UserSessionSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -78633,6 +78904,8 @@ export namespace Prisma {
   export type UserSessionOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "createdAt" | "lastSeenAt" | "expiresAt" | "userAgent" | "ipAddress" | "revokedAt" | "revokedReason", ExtArgs["result"]["userSession"]>
   export type UserSessionInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
+    PushDevice?: boolean | UserSession$PushDeviceArgs<ExtArgs>
+    _count?: boolean | UserSessionCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type UserSessionIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     user?: boolean | UserDefaultArgs<ExtArgs>
@@ -78645,6 +78918,7 @@ export namespace Prisma {
     name: "UserSession"
     objects: {
       user: Prisma.$UserPayload<ExtArgs>
+      PushDevice: Prisma.$EngineerPushDevicePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -79054,6 +79328,7 @@ export namespace Prisma {
   export interface Prisma__UserSessionClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     user<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    PushDevice<T extends UserSession$PushDeviceArgs<ExtArgs> = {}>(args?: Subset<T, UserSession$PushDeviceArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EngineerPushDevicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -79490,6 +79765,30 @@ export namespace Prisma {
      * Limit how many UserSessions to delete.
      */
     limit?: number
+  }
+
+  /**
+   * UserSession.PushDevice
+   */
+  export type UserSession$PushDeviceArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerPushDevice
+     */
+    select?: EngineerPushDeviceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerPushDevice
+     */
+    omit?: EngineerPushDeviceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerPushDeviceInclude<ExtArgs> | null
+    where?: EngineerPushDeviceWhereInput
+    orderBy?: EngineerPushDeviceOrderByWithRelationInput | EngineerPushDeviceOrderByWithRelationInput[]
+    cursor?: EngineerPushDeviceWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: EngineerPushDeviceScalarFieldEnum | EngineerPushDeviceScalarFieldEnum[]
   }
 
   /**
@@ -155306,6 +155605,7 @@ export namespace Prisma {
     JobReport?: boolean | EngineerProfile$JobReportArgs<ExtArgs>
     JobPhoto?: boolean | EngineerProfile$JobPhotoArgs<ExtArgs>
     Earning?: boolean | EngineerProfile$EarningArgs<ExtArgs>
+    Expense?: boolean | EngineerProfile$ExpenseArgs<ExtArgs>
     _count?: boolean | EngineerProfileCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["engineerProfile"]>
 
@@ -155431,6 +155731,7 @@ export namespace Prisma {
     JobReport?: boolean | EngineerProfile$JobReportArgs<ExtArgs>
     JobPhoto?: boolean | EngineerProfile$JobPhotoArgs<ExtArgs>
     Earning?: boolean | EngineerProfile$EarningArgs<ExtArgs>
+    Expense?: boolean | EngineerProfile$ExpenseArgs<ExtArgs>
     _count?: boolean | EngineerProfileCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type EngineerProfileIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -155453,6 +155754,7 @@ export namespace Prisma {
       JobReport: Prisma.$FieldJobReportPayload<ExtArgs>[]
       JobPhoto: Prisma.$FieldJobPhotoPayload<ExtArgs>[]
       Earning: Prisma.$FieldJobEarningPayload<ExtArgs>[]
+      Expense: Prisma.$FieldJobExpensePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -155898,6 +156200,7 @@ export namespace Prisma {
     JobReport<T extends EngineerProfile$JobReportArgs<ExtArgs> = {}>(args?: Subset<T, EngineerProfile$JobReportArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     JobPhoto<T extends EngineerProfile$JobPhotoArgs<ExtArgs> = {}>(args?: Subset<T, EngineerProfile$JobPhotoArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobPhotoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     Earning<T extends EngineerProfile$EarningArgs<ExtArgs> = {}>(args?: Subset<T, EngineerProfile$EarningArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobEarningPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    Expense<T extends EngineerProfile$ExpenseArgs<ExtArgs> = {}>(args?: Subset<T, EngineerProfile$ExpenseArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobExpensePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -156574,6 +156877,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: FieldJobEarningScalarFieldEnum | FieldJobEarningScalarFieldEnum[]
+  }
+
+  /**
+   * EngineerProfile.Expense
+   */
+  export type EngineerProfile$ExpenseArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobExpense
+     */
+    select?: FieldJobExpenseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobExpense
+     */
+    omit?: FieldJobExpenseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobExpenseInclude<ExtArgs> | null
+    where?: FieldJobExpenseWhereInput
+    orderBy?: FieldJobExpenseOrderByWithRelationInput | FieldJobExpenseOrderByWithRelationInput[]
+    cursor?: FieldJobExpenseWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: FieldJobExpenseScalarFieldEnum | FieldJobExpenseScalarFieldEnum[]
   }
 
   /**
@@ -161559,6 +161886,7 @@ export namespace Prisma {
     Report?: boolean | FieldJob$ReportArgs<ExtArgs>
     Earning?: boolean | FieldJob$EarningArgs<ExtArgs>
     Photo?: boolean | FieldJob$PhotoArgs<ExtArgs>
+    Expense?: boolean | FieldJob$ExpenseArgs<ExtArgs>
     _count?: boolean | FieldJobCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["fieldJob"]>
 
@@ -161654,6 +161982,7 @@ export namespace Prisma {
     Report?: boolean | FieldJob$ReportArgs<ExtArgs>
     Earning?: boolean | FieldJob$EarningArgs<ExtArgs>
     Photo?: boolean | FieldJob$PhotoArgs<ExtArgs>
+    Expense?: boolean | FieldJob$ExpenseArgs<ExtArgs>
     _count?: boolean | FieldJobCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type FieldJobIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -161673,6 +162002,7 @@ export namespace Prisma {
       Report: Prisma.$FieldJobReportPayload<ExtArgs>[]
       Earning: Prisma.$FieldJobEarningPayload<ExtArgs>[]
       Photo: Prisma.$FieldJobPhotoPayload<ExtArgs>[]
+      Expense: Prisma.$FieldJobExpensePayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -162109,6 +162439,7 @@ export namespace Prisma {
     Report<T extends FieldJob$ReportArgs<ExtArgs> = {}>(args?: Subset<T, FieldJob$ReportArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     Earning<T extends FieldJob$EarningArgs<ExtArgs> = {}>(args?: Subset<T, FieldJob$EarningArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobEarningPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     Photo<T extends FieldJob$PhotoArgs<ExtArgs> = {}>(args?: Subset<T, FieldJob$PhotoArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobPhotoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    Expense<T extends FieldJob$ExpenseArgs<ExtArgs> = {}>(args?: Subset<T, FieldJob$ExpenseArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobExpensePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -162723,6 +163054,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: FieldJobPhotoScalarFieldEnum | FieldJobPhotoScalarFieldEnum[]
+  }
+
+  /**
+   * FieldJob.Expense
+   */
+  export type FieldJob$ExpenseArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobExpense
+     */
+    select?: FieldJobExpenseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobExpense
+     */
+    omit?: FieldJobExpenseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobExpenseInclude<ExtArgs> | null
+    where?: FieldJobExpenseWhereInput
+    orderBy?: FieldJobExpenseOrderByWithRelationInput | FieldJobExpenseOrderByWithRelationInput[]
+    cursor?: FieldJobExpenseWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: FieldJobExpenseScalarFieldEnum | FieldJobExpenseScalarFieldEnum[]
   }
 
   /**
@@ -169034,6 +169389,7 @@ export namespace Prisma {
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
     Offer?: boolean | FieldJobEarning$OfferArgs<ExtArgs>
     Profile?: boolean | FieldJobEarning$ProfileArgs<ExtArgs>
+    Expense?: boolean | FieldJobEarning$ExpenseArgs<ExtArgs>
   }, ExtArgs["result"]["fieldJobEarning"]>
 
   export type FieldJobEarningSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -169098,6 +169454,7 @@ export namespace Prisma {
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
     Offer?: boolean | FieldJobEarning$OfferArgs<ExtArgs>
     Profile?: boolean | FieldJobEarning$ProfileArgs<ExtArgs>
+    Expense?: boolean | FieldJobEarning$ExpenseArgs<ExtArgs>
   }
   export type FieldJobEarningIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
@@ -169116,6 +169473,7 @@ export namespace Prisma {
       Job: Prisma.$FieldJobPayload<ExtArgs>
       Offer: Prisma.$FieldJobOfferPayload<ExtArgs> | null
       Profile: Prisma.$EngineerProfilePayload<ExtArgs> | null
+      Expense: Prisma.$FieldJobExpensePayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -169529,6 +169887,7 @@ export namespace Prisma {
     Job<T extends FieldJobDefaultArgs<ExtArgs> = {}>(args?: Subset<T, FieldJobDefaultArgs<ExtArgs>>): Prisma__FieldJobClient<$Result.GetResult<Prisma.$FieldJobPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     Offer<T extends FieldJobEarning$OfferArgs<ExtArgs> = {}>(args?: Subset<T, FieldJobEarning$OfferArgs<ExtArgs>>): Prisma__FieldJobOfferClient<$Result.GetResult<Prisma.$FieldJobOfferPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     Profile<T extends FieldJobEarning$ProfileArgs<ExtArgs> = {}>(args?: Subset<T, FieldJobEarning$ProfileArgs<ExtArgs>>): Prisma__EngineerProfileClient<$Result.GetResult<Prisma.$EngineerProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    Expense<T extends FieldJobEarning$ExpenseArgs<ExtArgs> = {}>(args?: Subset<T, FieldJobEarning$ExpenseArgs<ExtArgs>>): Prisma__FieldJobExpenseClient<$Result.GetResult<Prisma.$FieldJobExpensePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -170011,6 +170370,25 @@ export namespace Prisma {
   }
 
   /**
+   * FieldJobEarning.Expense
+   */
+  export type FieldJobEarning$ExpenseArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobExpense
+     */
+    select?: FieldJobExpenseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobExpense
+     */
+    omit?: FieldJobExpenseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobExpenseInclude<ExtArgs> | null
+    where?: FieldJobExpenseWhereInput
+  }
+
+  /**
    * FieldJobEarning without action
    */
   export type FieldJobEarningDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -170026,6 +170404,1379 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: FieldJobEarningInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model FieldJobExpense
+   */
+
+  export type AggregateFieldJobExpense = {
+    _count: FieldJobExpenseCountAggregateOutputType | null
+    _avg: FieldJobExpenseAvgAggregateOutputType | null
+    _sum: FieldJobExpenseSumAggregateOutputType | null
+    _min: FieldJobExpenseMinAggregateOutputType | null
+    _max: FieldJobExpenseMaxAggregateOutputType | null
+  }
+
+  export type FieldJobExpenseAvgAggregateOutputType = {
+    amountPence: number | null
+    sizeBytes: number | null
+    width: number | null
+    height: number | null
+  }
+
+  export type FieldJobExpenseSumAggregateOutputType = {
+    amountPence: number | null
+    sizeBytes: number | null
+    width: number | null
+    height: number | null
+  }
+
+  export type FieldJobExpenseMinAggregateOutputType = {
+    id: string | null
+    jobId: string | null
+    profileId: string | null
+    engineerName: string | null
+    category: string | null
+    amountPence: number | null
+    spentOn: Date | null
+    description: string | null
+    storagePath: string | null
+    sha256: string | null
+    sizeBytes: number | null
+    width: number | null
+    height: number | null
+    noReceipt: string | null
+    status: string | null
+    reviewNote: string | null
+    reviewedById: string | null
+    reviewedAt: Date | null
+    earningId: string | null
+    createdAt: Date | null
+  }
+
+  export type FieldJobExpenseMaxAggregateOutputType = {
+    id: string | null
+    jobId: string | null
+    profileId: string | null
+    engineerName: string | null
+    category: string | null
+    amountPence: number | null
+    spentOn: Date | null
+    description: string | null
+    storagePath: string | null
+    sha256: string | null
+    sizeBytes: number | null
+    width: number | null
+    height: number | null
+    noReceipt: string | null
+    status: string | null
+    reviewNote: string | null
+    reviewedById: string | null
+    reviewedAt: Date | null
+    earningId: string | null
+    createdAt: Date | null
+  }
+
+  export type FieldJobExpenseCountAggregateOutputType = {
+    id: number
+    jobId: number
+    profileId: number
+    engineerName: number
+    category: number
+    amountPence: number
+    spentOn: number
+    description: number
+    storagePath: number
+    sha256: number
+    sizeBytes: number
+    width: number
+    height: number
+    noReceipt: number
+    status: number
+    reviewNote: number
+    reviewedById: number
+    reviewedAt: number
+    earningId: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type FieldJobExpenseAvgAggregateInputType = {
+    amountPence?: true
+    sizeBytes?: true
+    width?: true
+    height?: true
+  }
+
+  export type FieldJobExpenseSumAggregateInputType = {
+    amountPence?: true
+    sizeBytes?: true
+    width?: true
+    height?: true
+  }
+
+  export type FieldJobExpenseMinAggregateInputType = {
+    id?: true
+    jobId?: true
+    profileId?: true
+    engineerName?: true
+    category?: true
+    amountPence?: true
+    spentOn?: true
+    description?: true
+    storagePath?: true
+    sha256?: true
+    sizeBytes?: true
+    width?: true
+    height?: true
+    noReceipt?: true
+    status?: true
+    reviewNote?: true
+    reviewedById?: true
+    reviewedAt?: true
+    earningId?: true
+    createdAt?: true
+  }
+
+  export type FieldJobExpenseMaxAggregateInputType = {
+    id?: true
+    jobId?: true
+    profileId?: true
+    engineerName?: true
+    category?: true
+    amountPence?: true
+    spentOn?: true
+    description?: true
+    storagePath?: true
+    sha256?: true
+    sizeBytes?: true
+    width?: true
+    height?: true
+    noReceipt?: true
+    status?: true
+    reviewNote?: true
+    reviewedById?: true
+    reviewedAt?: true
+    earningId?: true
+    createdAt?: true
+  }
+
+  export type FieldJobExpenseCountAggregateInputType = {
+    id?: true
+    jobId?: true
+    profileId?: true
+    engineerName?: true
+    category?: true
+    amountPence?: true
+    spentOn?: true
+    description?: true
+    storagePath?: true
+    sha256?: true
+    sizeBytes?: true
+    width?: true
+    height?: true
+    noReceipt?: true
+    status?: true
+    reviewNote?: true
+    reviewedById?: true
+    reviewedAt?: true
+    earningId?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type FieldJobExpenseAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FieldJobExpense to aggregate.
+     */
+    where?: FieldJobExpenseWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldJobExpenses to fetch.
+     */
+    orderBy?: FieldJobExpenseOrderByWithRelationInput | FieldJobExpenseOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: FieldJobExpenseWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldJobExpenses from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldJobExpenses.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned FieldJobExpenses
+    **/
+    _count?: true | FieldJobExpenseCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: FieldJobExpenseAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: FieldJobExpenseSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: FieldJobExpenseMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: FieldJobExpenseMaxAggregateInputType
+  }
+
+  export type GetFieldJobExpenseAggregateType<T extends FieldJobExpenseAggregateArgs> = {
+        [P in keyof T & keyof AggregateFieldJobExpense]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateFieldJobExpense[P]>
+      : GetScalarType<T[P], AggregateFieldJobExpense[P]>
+  }
+
+
+
+
+  export type FieldJobExpenseGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FieldJobExpenseWhereInput
+    orderBy?: FieldJobExpenseOrderByWithAggregationInput | FieldJobExpenseOrderByWithAggregationInput[]
+    by: FieldJobExpenseScalarFieldEnum[] | FieldJobExpenseScalarFieldEnum
+    having?: FieldJobExpenseScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: FieldJobExpenseCountAggregateInputType | true
+    _avg?: FieldJobExpenseAvgAggregateInputType
+    _sum?: FieldJobExpenseSumAggregateInputType
+    _min?: FieldJobExpenseMinAggregateInputType
+    _max?: FieldJobExpenseMaxAggregateInputType
+  }
+
+  export type FieldJobExpenseGroupByOutputType = {
+    id: string
+    jobId: string
+    profileId: string | null
+    engineerName: string
+    category: string
+    amountPence: number
+    spentOn: Date
+    description: string
+    storagePath: string | null
+    sha256: string | null
+    sizeBytes: number | null
+    width: number | null
+    height: number | null
+    noReceipt: string | null
+    status: string
+    reviewNote: string | null
+    reviewedById: string | null
+    reviewedAt: Date | null
+    earningId: string | null
+    createdAt: Date
+    _count: FieldJobExpenseCountAggregateOutputType | null
+    _avg: FieldJobExpenseAvgAggregateOutputType | null
+    _sum: FieldJobExpenseSumAggregateOutputType | null
+    _min: FieldJobExpenseMinAggregateOutputType | null
+    _max: FieldJobExpenseMaxAggregateOutputType | null
+  }
+
+  type GetFieldJobExpenseGroupByPayload<T extends FieldJobExpenseGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<FieldJobExpenseGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof FieldJobExpenseGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], FieldJobExpenseGroupByOutputType[P]>
+            : GetScalarType<T[P], FieldJobExpenseGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type FieldJobExpenseSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    jobId?: boolean
+    profileId?: boolean
+    engineerName?: boolean
+    category?: boolean
+    amountPence?: boolean
+    spentOn?: boolean
+    description?: boolean
+    storagePath?: boolean
+    sha256?: boolean
+    sizeBytes?: boolean
+    width?: boolean
+    height?: boolean
+    noReceipt?: boolean
+    status?: boolean
+    reviewNote?: boolean
+    reviewedById?: boolean
+    reviewedAt?: boolean
+    earningId?: boolean
+    createdAt?: boolean
+    Job?: boolean | FieldJobDefaultArgs<ExtArgs>
+    Profile?: boolean | FieldJobExpense$ProfileArgs<ExtArgs>
+    Earning?: boolean | FieldJobExpense$EarningArgs<ExtArgs>
+  }, ExtArgs["result"]["fieldJobExpense"]>
+
+  export type FieldJobExpenseSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    jobId?: boolean
+    profileId?: boolean
+    engineerName?: boolean
+    category?: boolean
+    amountPence?: boolean
+    spentOn?: boolean
+    description?: boolean
+    storagePath?: boolean
+    sha256?: boolean
+    sizeBytes?: boolean
+    width?: boolean
+    height?: boolean
+    noReceipt?: boolean
+    status?: boolean
+    reviewNote?: boolean
+    reviewedById?: boolean
+    reviewedAt?: boolean
+    earningId?: boolean
+    createdAt?: boolean
+    Job?: boolean | FieldJobDefaultArgs<ExtArgs>
+    Profile?: boolean | FieldJobExpense$ProfileArgs<ExtArgs>
+    Earning?: boolean | FieldJobExpense$EarningArgs<ExtArgs>
+  }, ExtArgs["result"]["fieldJobExpense"]>
+
+  export type FieldJobExpenseSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    jobId?: boolean
+    profileId?: boolean
+    engineerName?: boolean
+    category?: boolean
+    amountPence?: boolean
+    spentOn?: boolean
+    description?: boolean
+    storagePath?: boolean
+    sha256?: boolean
+    sizeBytes?: boolean
+    width?: boolean
+    height?: boolean
+    noReceipt?: boolean
+    status?: boolean
+    reviewNote?: boolean
+    reviewedById?: boolean
+    reviewedAt?: boolean
+    earningId?: boolean
+    createdAt?: boolean
+    Job?: boolean | FieldJobDefaultArgs<ExtArgs>
+    Profile?: boolean | FieldJobExpense$ProfileArgs<ExtArgs>
+    Earning?: boolean | FieldJobExpense$EarningArgs<ExtArgs>
+  }, ExtArgs["result"]["fieldJobExpense"]>
+
+  export type FieldJobExpenseSelectScalar = {
+    id?: boolean
+    jobId?: boolean
+    profileId?: boolean
+    engineerName?: boolean
+    category?: boolean
+    amountPence?: boolean
+    spentOn?: boolean
+    description?: boolean
+    storagePath?: boolean
+    sha256?: boolean
+    sizeBytes?: boolean
+    width?: boolean
+    height?: boolean
+    noReceipt?: boolean
+    status?: boolean
+    reviewNote?: boolean
+    reviewedById?: boolean
+    reviewedAt?: boolean
+    earningId?: boolean
+    createdAt?: boolean
+  }
+
+  export type FieldJobExpenseOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "jobId" | "profileId" | "engineerName" | "category" | "amountPence" | "spentOn" | "description" | "storagePath" | "sha256" | "sizeBytes" | "width" | "height" | "noReceipt" | "status" | "reviewNote" | "reviewedById" | "reviewedAt" | "earningId" | "createdAt", ExtArgs["result"]["fieldJobExpense"]>
+  export type FieldJobExpenseInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Job?: boolean | FieldJobDefaultArgs<ExtArgs>
+    Profile?: boolean | FieldJobExpense$ProfileArgs<ExtArgs>
+    Earning?: boolean | FieldJobExpense$EarningArgs<ExtArgs>
+  }
+  export type FieldJobExpenseIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Job?: boolean | FieldJobDefaultArgs<ExtArgs>
+    Profile?: boolean | FieldJobExpense$ProfileArgs<ExtArgs>
+    Earning?: boolean | FieldJobExpense$EarningArgs<ExtArgs>
+  }
+  export type FieldJobExpenseIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Job?: boolean | FieldJobDefaultArgs<ExtArgs>
+    Profile?: boolean | FieldJobExpense$ProfileArgs<ExtArgs>
+    Earning?: boolean | FieldJobExpense$EarningArgs<ExtArgs>
+  }
+
+  export type $FieldJobExpensePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "FieldJobExpense"
+    objects: {
+      Job: Prisma.$FieldJobPayload<ExtArgs>
+      Profile: Prisma.$EngineerProfilePayload<ExtArgs> | null
+      Earning: Prisma.$FieldJobEarningPayload<ExtArgs> | null
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      /**
+       * Made by the engineer's app, so sending it twice makes one claim.
+       */
+      id: string
+      jobId: string
+      profileId: string | null
+      engineerName: string
+      /**
+       * parking, travel, parts, hire, stay or other.
+       */
+      category: string
+      amountPence: number
+      spentOn: Date
+      description: string
+      storagePath: string | null
+      sha256: string | null
+      sizeBytes: number | null
+      width: number | null
+      height: number | null
+      /**
+       * Why there is no receipt.
+       */
+      noReceipt: string | null
+      /**
+       * claimed, approved, refused or withdrawn.
+       */
+      status: string
+      /**
+       * Shown to the engineer.
+       */
+      reviewNote: string | null
+      reviewedById: string | null
+      reviewedAt: Date | null
+      earningId: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["fieldJobExpense"]>
+    composites: {}
+  }
+
+  type FieldJobExpenseGetPayload<S extends boolean | null | undefined | FieldJobExpenseDefaultArgs> = $Result.GetResult<Prisma.$FieldJobExpensePayload, S>
+
+  type FieldJobExpenseCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<FieldJobExpenseFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: FieldJobExpenseCountAggregateInputType | true
+    }
+
+  export interface FieldJobExpenseDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['FieldJobExpense'], meta: { name: 'FieldJobExpense' } }
+    /**
+     * Find zero or one FieldJobExpense that matches the filter.
+     * @param {FieldJobExpenseFindUniqueArgs} args - Arguments to find a FieldJobExpense
+     * @example
+     * // Get one FieldJobExpense
+     * const fieldJobExpense = await prisma.fieldJobExpense.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends FieldJobExpenseFindUniqueArgs>(args: SelectSubset<T, FieldJobExpenseFindUniqueArgs<ExtArgs>>): Prisma__FieldJobExpenseClient<$Result.GetResult<Prisma.$FieldJobExpensePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one FieldJobExpense that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {FieldJobExpenseFindUniqueOrThrowArgs} args - Arguments to find a FieldJobExpense
+     * @example
+     * // Get one FieldJobExpense
+     * const fieldJobExpense = await prisma.fieldJobExpense.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends FieldJobExpenseFindUniqueOrThrowArgs>(args: SelectSubset<T, FieldJobExpenseFindUniqueOrThrowArgs<ExtArgs>>): Prisma__FieldJobExpenseClient<$Result.GetResult<Prisma.$FieldJobExpensePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FieldJobExpense that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldJobExpenseFindFirstArgs} args - Arguments to find a FieldJobExpense
+     * @example
+     * // Get one FieldJobExpense
+     * const fieldJobExpense = await prisma.fieldJobExpense.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends FieldJobExpenseFindFirstArgs>(args?: SelectSubset<T, FieldJobExpenseFindFirstArgs<ExtArgs>>): Prisma__FieldJobExpenseClient<$Result.GetResult<Prisma.$FieldJobExpensePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FieldJobExpense that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldJobExpenseFindFirstOrThrowArgs} args - Arguments to find a FieldJobExpense
+     * @example
+     * // Get one FieldJobExpense
+     * const fieldJobExpense = await prisma.fieldJobExpense.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends FieldJobExpenseFindFirstOrThrowArgs>(args?: SelectSubset<T, FieldJobExpenseFindFirstOrThrowArgs<ExtArgs>>): Prisma__FieldJobExpenseClient<$Result.GetResult<Prisma.$FieldJobExpensePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more FieldJobExpenses that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldJobExpenseFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all FieldJobExpenses
+     * const fieldJobExpenses = await prisma.fieldJobExpense.findMany()
+     * 
+     * // Get first 10 FieldJobExpenses
+     * const fieldJobExpenses = await prisma.fieldJobExpense.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const fieldJobExpenseWithIdOnly = await prisma.fieldJobExpense.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends FieldJobExpenseFindManyArgs>(args?: SelectSubset<T, FieldJobExpenseFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobExpensePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a FieldJobExpense.
+     * @param {FieldJobExpenseCreateArgs} args - Arguments to create a FieldJobExpense.
+     * @example
+     * // Create one FieldJobExpense
+     * const FieldJobExpense = await prisma.fieldJobExpense.create({
+     *   data: {
+     *     // ... data to create a FieldJobExpense
+     *   }
+     * })
+     * 
+     */
+    create<T extends FieldJobExpenseCreateArgs>(args: SelectSubset<T, FieldJobExpenseCreateArgs<ExtArgs>>): Prisma__FieldJobExpenseClient<$Result.GetResult<Prisma.$FieldJobExpensePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many FieldJobExpenses.
+     * @param {FieldJobExpenseCreateManyArgs} args - Arguments to create many FieldJobExpenses.
+     * @example
+     * // Create many FieldJobExpenses
+     * const fieldJobExpense = await prisma.fieldJobExpense.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends FieldJobExpenseCreateManyArgs>(args?: SelectSubset<T, FieldJobExpenseCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many FieldJobExpenses and returns the data saved in the database.
+     * @param {FieldJobExpenseCreateManyAndReturnArgs} args - Arguments to create many FieldJobExpenses.
+     * @example
+     * // Create many FieldJobExpenses
+     * const fieldJobExpense = await prisma.fieldJobExpense.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many FieldJobExpenses and only return the `id`
+     * const fieldJobExpenseWithIdOnly = await prisma.fieldJobExpense.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends FieldJobExpenseCreateManyAndReturnArgs>(args?: SelectSubset<T, FieldJobExpenseCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobExpensePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a FieldJobExpense.
+     * @param {FieldJobExpenseDeleteArgs} args - Arguments to delete one FieldJobExpense.
+     * @example
+     * // Delete one FieldJobExpense
+     * const FieldJobExpense = await prisma.fieldJobExpense.delete({
+     *   where: {
+     *     // ... filter to delete one FieldJobExpense
+     *   }
+     * })
+     * 
+     */
+    delete<T extends FieldJobExpenseDeleteArgs>(args: SelectSubset<T, FieldJobExpenseDeleteArgs<ExtArgs>>): Prisma__FieldJobExpenseClient<$Result.GetResult<Prisma.$FieldJobExpensePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one FieldJobExpense.
+     * @param {FieldJobExpenseUpdateArgs} args - Arguments to update one FieldJobExpense.
+     * @example
+     * // Update one FieldJobExpense
+     * const fieldJobExpense = await prisma.fieldJobExpense.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends FieldJobExpenseUpdateArgs>(args: SelectSubset<T, FieldJobExpenseUpdateArgs<ExtArgs>>): Prisma__FieldJobExpenseClient<$Result.GetResult<Prisma.$FieldJobExpensePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more FieldJobExpenses.
+     * @param {FieldJobExpenseDeleteManyArgs} args - Arguments to filter FieldJobExpenses to delete.
+     * @example
+     * // Delete a few FieldJobExpenses
+     * const { count } = await prisma.fieldJobExpense.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends FieldJobExpenseDeleteManyArgs>(args?: SelectSubset<T, FieldJobExpenseDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FieldJobExpenses.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldJobExpenseUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many FieldJobExpenses
+     * const fieldJobExpense = await prisma.fieldJobExpense.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends FieldJobExpenseUpdateManyArgs>(args: SelectSubset<T, FieldJobExpenseUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FieldJobExpenses and returns the data updated in the database.
+     * @param {FieldJobExpenseUpdateManyAndReturnArgs} args - Arguments to update many FieldJobExpenses.
+     * @example
+     * // Update many FieldJobExpenses
+     * const fieldJobExpense = await prisma.fieldJobExpense.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more FieldJobExpenses and only return the `id`
+     * const fieldJobExpenseWithIdOnly = await prisma.fieldJobExpense.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends FieldJobExpenseUpdateManyAndReturnArgs>(args: SelectSubset<T, FieldJobExpenseUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobExpensePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one FieldJobExpense.
+     * @param {FieldJobExpenseUpsertArgs} args - Arguments to update or create a FieldJobExpense.
+     * @example
+     * // Update or create a FieldJobExpense
+     * const fieldJobExpense = await prisma.fieldJobExpense.upsert({
+     *   create: {
+     *     // ... data to create a FieldJobExpense
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the FieldJobExpense we want to update
+     *   }
+     * })
+     */
+    upsert<T extends FieldJobExpenseUpsertArgs>(args: SelectSubset<T, FieldJobExpenseUpsertArgs<ExtArgs>>): Prisma__FieldJobExpenseClient<$Result.GetResult<Prisma.$FieldJobExpensePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of FieldJobExpenses.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldJobExpenseCountArgs} args - Arguments to filter FieldJobExpenses to count.
+     * @example
+     * // Count the number of FieldJobExpenses
+     * const count = await prisma.fieldJobExpense.count({
+     *   where: {
+     *     // ... the filter for the FieldJobExpenses we want to count
+     *   }
+     * })
+    **/
+    count<T extends FieldJobExpenseCountArgs>(
+      args?: Subset<T, FieldJobExpenseCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], FieldJobExpenseCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a FieldJobExpense.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldJobExpenseAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends FieldJobExpenseAggregateArgs>(args: Subset<T, FieldJobExpenseAggregateArgs>): Prisma.PrismaPromise<GetFieldJobExpenseAggregateType<T>>
+
+    /**
+     * Group by FieldJobExpense.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldJobExpenseGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends FieldJobExpenseGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: FieldJobExpenseGroupByArgs['orderBy'] }
+        : { orderBy?: FieldJobExpenseGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, FieldJobExpenseGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetFieldJobExpenseGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the FieldJobExpense model
+   */
+  readonly fields: FieldJobExpenseFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for FieldJobExpense.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__FieldJobExpenseClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    Job<T extends FieldJobDefaultArgs<ExtArgs> = {}>(args?: Subset<T, FieldJobDefaultArgs<ExtArgs>>): Prisma__FieldJobClient<$Result.GetResult<Prisma.$FieldJobPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    Profile<T extends FieldJobExpense$ProfileArgs<ExtArgs> = {}>(args?: Subset<T, FieldJobExpense$ProfileArgs<ExtArgs>>): Prisma__EngineerProfileClient<$Result.GetResult<Prisma.$EngineerProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    Earning<T extends FieldJobExpense$EarningArgs<ExtArgs> = {}>(args?: Subset<T, FieldJobExpense$EarningArgs<ExtArgs>>): Prisma__FieldJobEarningClient<$Result.GetResult<Prisma.$FieldJobEarningPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the FieldJobExpense model
+   */
+  interface FieldJobExpenseFieldRefs {
+    readonly id: FieldRef<"FieldJobExpense", 'String'>
+    readonly jobId: FieldRef<"FieldJobExpense", 'String'>
+    readonly profileId: FieldRef<"FieldJobExpense", 'String'>
+    readonly engineerName: FieldRef<"FieldJobExpense", 'String'>
+    readonly category: FieldRef<"FieldJobExpense", 'String'>
+    readonly amountPence: FieldRef<"FieldJobExpense", 'Int'>
+    readonly spentOn: FieldRef<"FieldJobExpense", 'DateTime'>
+    readonly description: FieldRef<"FieldJobExpense", 'String'>
+    readonly storagePath: FieldRef<"FieldJobExpense", 'String'>
+    readonly sha256: FieldRef<"FieldJobExpense", 'String'>
+    readonly sizeBytes: FieldRef<"FieldJobExpense", 'Int'>
+    readonly width: FieldRef<"FieldJobExpense", 'Int'>
+    readonly height: FieldRef<"FieldJobExpense", 'Int'>
+    readonly noReceipt: FieldRef<"FieldJobExpense", 'String'>
+    readonly status: FieldRef<"FieldJobExpense", 'String'>
+    readonly reviewNote: FieldRef<"FieldJobExpense", 'String'>
+    readonly reviewedById: FieldRef<"FieldJobExpense", 'String'>
+    readonly reviewedAt: FieldRef<"FieldJobExpense", 'DateTime'>
+    readonly earningId: FieldRef<"FieldJobExpense", 'String'>
+    readonly createdAt: FieldRef<"FieldJobExpense", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * FieldJobExpense findUnique
+   */
+  export type FieldJobExpenseFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobExpense
+     */
+    select?: FieldJobExpenseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobExpense
+     */
+    omit?: FieldJobExpenseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobExpenseInclude<ExtArgs> | null
+    /**
+     * Filter, which FieldJobExpense to fetch.
+     */
+    where: FieldJobExpenseWhereUniqueInput
+  }
+
+  /**
+   * FieldJobExpense findUniqueOrThrow
+   */
+  export type FieldJobExpenseFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobExpense
+     */
+    select?: FieldJobExpenseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobExpense
+     */
+    omit?: FieldJobExpenseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobExpenseInclude<ExtArgs> | null
+    /**
+     * Filter, which FieldJobExpense to fetch.
+     */
+    where: FieldJobExpenseWhereUniqueInput
+  }
+
+  /**
+   * FieldJobExpense findFirst
+   */
+  export type FieldJobExpenseFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobExpense
+     */
+    select?: FieldJobExpenseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobExpense
+     */
+    omit?: FieldJobExpenseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobExpenseInclude<ExtArgs> | null
+    /**
+     * Filter, which FieldJobExpense to fetch.
+     */
+    where?: FieldJobExpenseWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldJobExpenses to fetch.
+     */
+    orderBy?: FieldJobExpenseOrderByWithRelationInput | FieldJobExpenseOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FieldJobExpenses.
+     */
+    cursor?: FieldJobExpenseWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldJobExpenses from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldJobExpenses.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FieldJobExpenses.
+     */
+    distinct?: FieldJobExpenseScalarFieldEnum | FieldJobExpenseScalarFieldEnum[]
+  }
+
+  /**
+   * FieldJobExpense findFirstOrThrow
+   */
+  export type FieldJobExpenseFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobExpense
+     */
+    select?: FieldJobExpenseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobExpense
+     */
+    omit?: FieldJobExpenseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobExpenseInclude<ExtArgs> | null
+    /**
+     * Filter, which FieldJobExpense to fetch.
+     */
+    where?: FieldJobExpenseWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldJobExpenses to fetch.
+     */
+    orderBy?: FieldJobExpenseOrderByWithRelationInput | FieldJobExpenseOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FieldJobExpenses.
+     */
+    cursor?: FieldJobExpenseWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldJobExpenses from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldJobExpenses.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FieldJobExpenses.
+     */
+    distinct?: FieldJobExpenseScalarFieldEnum | FieldJobExpenseScalarFieldEnum[]
+  }
+
+  /**
+   * FieldJobExpense findMany
+   */
+  export type FieldJobExpenseFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobExpense
+     */
+    select?: FieldJobExpenseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobExpense
+     */
+    omit?: FieldJobExpenseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobExpenseInclude<ExtArgs> | null
+    /**
+     * Filter, which FieldJobExpenses to fetch.
+     */
+    where?: FieldJobExpenseWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldJobExpenses to fetch.
+     */
+    orderBy?: FieldJobExpenseOrderByWithRelationInput | FieldJobExpenseOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing FieldJobExpenses.
+     */
+    cursor?: FieldJobExpenseWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldJobExpenses from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldJobExpenses.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FieldJobExpenses.
+     */
+    distinct?: FieldJobExpenseScalarFieldEnum | FieldJobExpenseScalarFieldEnum[]
+  }
+
+  /**
+   * FieldJobExpense create
+   */
+  export type FieldJobExpenseCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobExpense
+     */
+    select?: FieldJobExpenseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobExpense
+     */
+    omit?: FieldJobExpenseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobExpenseInclude<ExtArgs> | null
+    /**
+     * The data needed to create a FieldJobExpense.
+     */
+    data: XOR<FieldJobExpenseCreateInput, FieldJobExpenseUncheckedCreateInput>
+  }
+
+  /**
+   * FieldJobExpense createMany
+   */
+  export type FieldJobExpenseCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many FieldJobExpenses.
+     */
+    data: FieldJobExpenseCreateManyInput | FieldJobExpenseCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * FieldJobExpense createManyAndReturn
+   */
+  export type FieldJobExpenseCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobExpense
+     */
+    select?: FieldJobExpenseSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobExpense
+     */
+    omit?: FieldJobExpenseOmit<ExtArgs> | null
+    /**
+     * The data used to create many FieldJobExpenses.
+     */
+    data: FieldJobExpenseCreateManyInput | FieldJobExpenseCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobExpenseIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * FieldJobExpense update
+   */
+  export type FieldJobExpenseUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobExpense
+     */
+    select?: FieldJobExpenseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobExpense
+     */
+    omit?: FieldJobExpenseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobExpenseInclude<ExtArgs> | null
+    /**
+     * The data needed to update a FieldJobExpense.
+     */
+    data: XOR<FieldJobExpenseUpdateInput, FieldJobExpenseUncheckedUpdateInput>
+    /**
+     * Choose, which FieldJobExpense to update.
+     */
+    where: FieldJobExpenseWhereUniqueInput
+  }
+
+  /**
+   * FieldJobExpense updateMany
+   */
+  export type FieldJobExpenseUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update FieldJobExpenses.
+     */
+    data: XOR<FieldJobExpenseUpdateManyMutationInput, FieldJobExpenseUncheckedUpdateManyInput>
+    /**
+     * Filter which FieldJobExpenses to update
+     */
+    where?: FieldJobExpenseWhereInput
+    /**
+     * Limit how many FieldJobExpenses to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * FieldJobExpense updateManyAndReturn
+   */
+  export type FieldJobExpenseUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobExpense
+     */
+    select?: FieldJobExpenseSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobExpense
+     */
+    omit?: FieldJobExpenseOmit<ExtArgs> | null
+    /**
+     * The data used to update FieldJobExpenses.
+     */
+    data: XOR<FieldJobExpenseUpdateManyMutationInput, FieldJobExpenseUncheckedUpdateManyInput>
+    /**
+     * Filter which FieldJobExpenses to update
+     */
+    where?: FieldJobExpenseWhereInput
+    /**
+     * Limit how many FieldJobExpenses to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobExpenseIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * FieldJobExpense upsert
+   */
+  export type FieldJobExpenseUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobExpense
+     */
+    select?: FieldJobExpenseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobExpense
+     */
+    omit?: FieldJobExpenseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobExpenseInclude<ExtArgs> | null
+    /**
+     * The filter to search for the FieldJobExpense to update in case it exists.
+     */
+    where: FieldJobExpenseWhereUniqueInput
+    /**
+     * In case the FieldJobExpense found by the `where` argument doesn't exist, create a new FieldJobExpense with this data.
+     */
+    create: XOR<FieldJobExpenseCreateInput, FieldJobExpenseUncheckedCreateInput>
+    /**
+     * In case the FieldJobExpense was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<FieldJobExpenseUpdateInput, FieldJobExpenseUncheckedUpdateInput>
+  }
+
+  /**
+   * FieldJobExpense delete
+   */
+  export type FieldJobExpenseDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobExpense
+     */
+    select?: FieldJobExpenseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobExpense
+     */
+    omit?: FieldJobExpenseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobExpenseInclude<ExtArgs> | null
+    /**
+     * Filter which FieldJobExpense to delete.
+     */
+    where: FieldJobExpenseWhereUniqueInput
+  }
+
+  /**
+   * FieldJobExpense deleteMany
+   */
+  export type FieldJobExpenseDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FieldJobExpenses to delete
+     */
+    where?: FieldJobExpenseWhereInput
+    /**
+     * Limit how many FieldJobExpenses to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * FieldJobExpense.Profile
+   */
+  export type FieldJobExpense$ProfileArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerProfile
+     */
+    select?: EngineerProfileSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerProfile
+     */
+    omit?: EngineerProfileOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerProfileInclude<ExtArgs> | null
+    where?: EngineerProfileWhereInput
+  }
+
+  /**
+   * FieldJobExpense.Earning
+   */
+  export type FieldJobExpense$EarningArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobEarning
+     */
+    select?: FieldJobEarningSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobEarning
+     */
+    omit?: FieldJobEarningOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobEarningInclude<ExtArgs> | null
+    where?: FieldJobEarningWhereInput
+  }
+
+  /**
+   * FieldJobExpense without action
+   */
+  export type FieldJobExpenseDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobExpense
+     */
+    select?: FieldJobExpenseSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobExpense
+     */
+    omit?: FieldJobExpenseOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobExpenseInclude<ExtArgs> | null
   }
 
 
@@ -171210,6 +172961,1103 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: OutboxEmailInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model EngineerPushDevice
+   */
+
+  export type AggregateEngineerPushDevice = {
+    _count: EngineerPushDeviceCountAggregateOutputType | null
+    _min: EngineerPushDeviceMinAggregateOutputType | null
+    _max: EngineerPushDeviceMaxAggregateOutputType | null
+  }
+
+  export type EngineerPushDeviceMinAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    sessionId: string | null
+    endpoint: string | null
+    p256dh: string | null
+    auth: string | null
+    createdAt: Date | null
+  }
+
+  export type EngineerPushDeviceMaxAggregateOutputType = {
+    id: string | null
+    userId: string | null
+    sessionId: string | null
+    endpoint: string | null
+    p256dh: string | null
+    auth: string | null
+    createdAt: Date | null
+  }
+
+  export type EngineerPushDeviceCountAggregateOutputType = {
+    id: number
+    userId: number
+    sessionId: number
+    endpoint: number
+    p256dh: number
+    auth: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type EngineerPushDeviceMinAggregateInputType = {
+    id?: true
+    userId?: true
+    sessionId?: true
+    endpoint?: true
+    p256dh?: true
+    auth?: true
+    createdAt?: true
+  }
+
+  export type EngineerPushDeviceMaxAggregateInputType = {
+    id?: true
+    userId?: true
+    sessionId?: true
+    endpoint?: true
+    p256dh?: true
+    auth?: true
+    createdAt?: true
+  }
+
+  export type EngineerPushDeviceCountAggregateInputType = {
+    id?: true
+    userId?: true
+    sessionId?: true
+    endpoint?: true
+    p256dh?: true
+    auth?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type EngineerPushDeviceAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which EngineerPushDevice to aggregate.
+     */
+    where?: EngineerPushDeviceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EngineerPushDevices to fetch.
+     */
+    orderBy?: EngineerPushDeviceOrderByWithRelationInput | EngineerPushDeviceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: EngineerPushDeviceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EngineerPushDevices from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EngineerPushDevices.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned EngineerPushDevices
+    **/
+    _count?: true | EngineerPushDeviceCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: EngineerPushDeviceMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: EngineerPushDeviceMaxAggregateInputType
+  }
+
+  export type GetEngineerPushDeviceAggregateType<T extends EngineerPushDeviceAggregateArgs> = {
+        [P in keyof T & keyof AggregateEngineerPushDevice]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateEngineerPushDevice[P]>
+      : GetScalarType<T[P], AggregateEngineerPushDevice[P]>
+  }
+
+
+
+
+  export type EngineerPushDeviceGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EngineerPushDeviceWhereInput
+    orderBy?: EngineerPushDeviceOrderByWithAggregationInput | EngineerPushDeviceOrderByWithAggregationInput[]
+    by: EngineerPushDeviceScalarFieldEnum[] | EngineerPushDeviceScalarFieldEnum
+    having?: EngineerPushDeviceScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: EngineerPushDeviceCountAggregateInputType | true
+    _min?: EngineerPushDeviceMinAggregateInputType
+    _max?: EngineerPushDeviceMaxAggregateInputType
+  }
+
+  export type EngineerPushDeviceGroupByOutputType = {
+    id: string
+    userId: string
+    sessionId: string
+    endpoint: string
+    p256dh: string
+    auth: string
+    createdAt: Date
+    _count: EngineerPushDeviceCountAggregateOutputType | null
+    _min: EngineerPushDeviceMinAggregateOutputType | null
+    _max: EngineerPushDeviceMaxAggregateOutputType | null
+  }
+
+  type GetEngineerPushDeviceGroupByPayload<T extends EngineerPushDeviceGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<EngineerPushDeviceGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof EngineerPushDeviceGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], EngineerPushDeviceGroupByOutputType[P]>
+            : GetScalarType<T[P], EngineerPushDeviceGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type EngineerPushDeviceSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    sessionId?: boolean
+    endpoint?: boolean
+    p256dh?: boolean
+    auth?: boolean
+    createdAt?: boolean
+    User?: boolean | UserDefaultArgs<ExtArgs>
+    Session?: boolean | UserSessionDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["engineerPushDevice"]>
+
+  export type EngineerPushDeviceSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    sessionId?: boolean
+    endpoint?: boolean
+    p256dh?: boolean
+    auth?: boolean
+    createdAt?: boolean
+    User?: boolean | UserDefaultArgs<ExtArgs>
+    Session?: boolean | UserSessionDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["engineerPushDevice"]>
+
+  export type EngineerPushDeviceSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    userId?: boolean
+    sessionId?: boolean
+    endpoint?: boolean
+    p256dh?: boolean
+    auth?: boolean
+    createdAt?: boolean
+    User?: boolean | UserDefaultArgs<ExtArgs>
+    Session?: boolean | UserSessionDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["engineerPushDevice"]>
+
+  export type EngineerPushDeviceSelectScalar = {
+    id?: boolean
+    userId?: boolean
+    sessionId?: boolean
+    endpoint?: boolean
+    p256dh?: boolean
+    auth?: boolean
+    createdAt?: boolean
+  }
+
+  export type EngineerPushDeviceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "sessionId" | "endpoint" | "p256dh" | "auth" | "createdAt", ExtArgs["result"]["engineerPushDevice"]>
+  export type EngineerPushDeviceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    User?: boolean | UserDefaultArgs<ExtArgs>
+    Session?: boolean | UserSessionDefaultArgs<ExtArgs>
+  }
+  export type EngineerPushDeviceIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    User?: boolean | UserDefaultArgs<ExtArgs>
+    Session?: boolean | UserSessionDefaultArgs<ExtArgs>
+  }
+  export type EngineerPushDeviceIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    User?: boolean | UserDefaultArgs<ExtArgs>
+    Session?: boolean | UserSessionDefaultArgs<ExtArgs>
+  }
+
+  export type $EngineerPushDevicePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "EngineerPushDevice"
+    objects: {
+      User: Prisma.$UserPayload<ExtArgs>
+      Session: Prisma.$UserSessionPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      userId: string
+      sessionId: string
+      endpoint: string
+      p256dh: string
+      auth: string
+      createdAt: Date
+    }, ExtArgs["result"]["engineerPushDevice"]>
+    composites: {}
+  }
+
+  type EngineerPushDeviceGetPayload<S extends boolean | null | undefined | EngineerPushDeviceDefaultArgs> = $Result.GetResult<Prisma.$EngineerPushDevicePayload, S>
+
+  type EngineerPushDeviceCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<EngineerPushDeviceFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: EngineerPushDeviceCountAggregateInputType | true
+    }
+
+  export interface EngineerPushDeviceDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['EngineerPushDevice'], meta: { name: 'EngineerPushDevice' } }
+    /**
+     * Find zero or one EngineerPushDevice that matches the filter.
+     * @param {EngineerPushDeviceFindUniqueArgs} args - Arguments to find a EngineerPushDevice
+     * @example
+     * // Get one EngineerPushDevice
+     * const engineerPushDevice = await prisma.engineerPushDevice.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends EngineerPushDeviceFindUniqueArgs>(args: SelectSubset<T, EngineerPushDeviceFindUniqueArgs<ExtArgs>>): Prisma__EngineerPushDeviceClient<$Result.GetResult<Prisma.$EngineerPushDevicePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one EngineerPushDevice that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {EngineerPushDeviceFindUniqueOrThrowArgs} args - Arguments to find a EngineerPushDevice
+     * @example
+     * // Get one EngineerPushDevice
+     * const engineerPushDevice = await prisma.engineerPushDevice.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends EngineerPushDeviceFindUniqueOrThrowArgs>(args: SelectSubset<T, EngineerPushDeviceFindUniqueOrThrowArgs<ExtArgs>>): Prisma__EngineerPushDeviceClient<$Result.GetResult<Prisma.$EngineerPushDevicePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first EngineerPushDevice that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerPushDeviceFindFirstArgs} args - Arguments to find a EngineerPushDevice
+     * @example
+     * // Get one EngineerPushDevice
+     * const engineerPushDevice = await prisma.engineerPushDevice.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends EngineerPushDeviceFindFirstArgs>(args?: SelectSubset<T, EngineerPushDeviceFindFirstArgs<ExtArgs>>): Prisma__EngineerPushDeviceClient<$Result.GetResult<Prisma.$EngineerPushDevicePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first EngineerPushDevice that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerPushDeviceFindFirstOrThrowArgs} args - Arguments to find a EngineerPushDevice
+     * @example
+     * // Get one EngineerPushDevice
+     * const engineerPushDevice = await prisma.engineerPushDevice.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends EngineerPushDeviceFindFirstOrThrowArgs>(args?: SelectSubset<T, EngineerPushDeviceFindFirstOrThrowArgs<ExtArgs>>): Prisma__EngineerPushDeviceClient<$Result.GetResult<Prisma.$EngineerPushDevicePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more EngineerPushDevices that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerPushDeviceFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all EngineerPushDevices
+     * const engineerPushDevices = await prisma.engineerPushDevice.findMany()
+     * 
+     * // Get first 10 EngineerPushDevices
+     * const engineerPushDevices = await prisma.engineerPushDevice.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const engineerPushDeviceWithIdOnly = await prisma.engineerPushDevice.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends EngineerPushDeviceFindManyArgs>(args?: SelectSubset<T, EngineerPushDeviceFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EngineerPushDevicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a EngineerPushDevice.
+     * @param {EngineerPushDeviceCreateArgs} args - Arguments to create a EngineerPushDevice.
+     * @example
+     * // Create one EngineerPushDevice
+     * const EngineerPushDevice = await prisma.engineerPushDevice.create({
+     *   data: {
+     *     // ... data to create a EngineerPushDevice
+     *   }
+     * })
+     * 
+     */
+    create<T extends EngineerPushDeviceCreateArgs>(args: SelectSubset<T, EngineerPushDeviceCreateArgs<ExtArgs>>): Prisma__EngineerPushDeviceClient<$Result.GetResult<Prisma.$EngineerPushDevicePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many EngineerPushDevices.
+     * @param {EngineerPushDeviceCreateManyArgs} args - Arguments to create many EngineerPushDevices.
+     * @example
+     * // Create many EngineerPushDevices
+     * const engineerPushDevice = await prisma.engineerPushDevice.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends EngineerPushDeviceCreateManyArgs>(args?: SelectSubset<T, EngineerPushDeviceCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many EngineerPushDevices and returns the data saved in the database.
+     * @param {EngineerPushDeviceCreateManyAndReturnArgs} args - Arguments to create many EngineerPushDevices.
+     * @example
+     * // Create many EngineerPushDevices
+     * const engineerPushDevice = await prisma.engineerPushDevice.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many EngineerPushDevices and only return the `id`
+     * const engineerPushDeviceWithIdOnly = await prisma.engineerPushDevice.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends EngineerPushDeviceCreateManyAndReturnArgs>(args?: SelectSubset<T, EngineerPushDeviceCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EngineerPushDevicePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a EngineerPushDevice.
+     * @param {EngineerPushDeviceDeleteArgs} args - Arguments to delete one EngineerPushDevice.
+     * @example
+     * // Delete one EngineerPushDevice
+     * const EngineerPushDevice = await prisma.engineerPushDevice.delete({
+     *   where: {
+     *     // ... filter to delete one EngineerPushDevice
+     *   }
+     * })
+     * 
+     */
+    delete<T extends EngineerPushDeviceDeleteArgs>(args: SelectSubset<T, EngineerPushDeviceDeleteArgs<ExtArgs>>): Prisma__EngineerPushDeviceClient<$Result.GetResult<Prisma.$EngineerPushDevicePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one EngineerPushDevice.
+     * @param {EngineerPushDeviceUpdateArgs} args - Arguments to update one EngineerPushDevice.
+     * @example
+     * // Update one EngineerPushDevice
+     * const engineerPushDevice = await prisma.engineerPushDevice.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends EngineerPushDeviceUpdateArgs>(args: SelectSubset<T, EngineerPushDeviceUpdateArgs<ExtArgs>>): Prisma__EngineerPushDeviceClient<$Result.GetResult<Prisma.$EngineerPushDevicePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more EngineerPushDevices.
+     * @param {EngineerPushDeviceDeleteManyArgs} args - Arguments to filter EngineerPushDevices to delete.
+     * @example
+     * // Delete a few EngineerPushDevices
+     * const { count } = await prisma.engineerPushDevice.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends EngineerPushDeviceDeleteManyArgs>(args?: SelectSubset<T, EngineerPushDeviceDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more EngineerPushDevices.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerPushDeviceUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many EngineerPushDevices
+     * const engineerPushDevice = await prisma.engineerPushDevice.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends EngineerPushDeviceUpdateManyArgs>(args: SelectSubset<T, EngineerPushDeviceUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more EngineerPushDevices and returns the data updated in the database.
+     * @param {EngineerPushDeviceUpdateManyAndReturnArgs} args - Arguments to update many EngineerPushDevices.
+     * @example
+     * // Update many EngineerPushDevices
+     * const engineerPushDevice = await prisma.engineerPushDevice.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more EngineerPushDevices and only return the `id`
+     * const engineerPushDeviceWithIdOnly = await prisma.engineerPushDevice.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends EngineerPushDeviceUpdateManyAndReturnArgs>(args: SelectSubset<T, EngineerPushDeviceUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EngineerPushDevicePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one EngineerPushDevice.
+     * @param {EngineerPushDeviceUpsertArgs} args - Arguments to update or create a EngineerPushDevice.
+     * @example
+     * // Update or create a EngineerPushDevice
+     * const engineerPushDevice = await prisma.engineerPushDevice.upsert({
+     *   create: {
+     *     // ... data to create a EngineerPushDevice
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the EngineerPushDevice we want to update
+     *   }
+     * })
+     */
+    upsert<T extends EngineerPushDeviceUpsertArgs>(args: SelectSubset<T, EngineerPushDeviceUpsertArgs<ExtArgs>>): Prisma__EngineerPushDeviceClient<$Result.GetResult<Prisma.$EngineerPushDevicePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of EngineerPushDevices.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerPushDeviceCountArgs} args - Arguments to filter EngineerPushDevices to count.
+     * @example
+     * // Count the number of EngineerPushDevices
+     * const count = await prisma.engineerPushDevice.count({
+     *   where: {
+     *     // ... the filter for the EngineerPushDevices we want to count
+     *   }
+     * })
+    **/
+    count<T extends EngineerPushDeviceCountArgs>(
+      args?: Subset<T, EngineerPushDeviceCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], EngineerPushDeviceCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a EngineerPushDevice.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerPushDeviceAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends EngineerPushDeviceAggregateArgs>(args: Subset<T, EngineerPushDeviceAggregateArgs>): Prisma.PrismaPromise<GetEngineerPushDeviceAggregateType<T>>
+
+    /**
+     * Group by EngineerPushDevice.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerPushDeviceGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends EngineerPushDeviceGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: EngineerPushDeviceGroupByArgs['orderBy'] }
+        : { orderBy?: EngineerPushDeviceGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, EngineerPushDeviceGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetEngineerPushDeviceGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the EngineerPushDevice model
+   */
+  readonly fields: EngineerPushDeviceFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for EngineerPushDevice.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__EngineerPushDeviceClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    User<T extends UserDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserDefaultArgs<ExtArgs>>): Prisma__UserClient<$Result.GetResult<Prisma.$UserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    Session<T extends UserSessionDefaultArgs<ExtArgs> = {}>(args?: Subset<T, UserSessionDefaultArgs<ExtArgs>>): Prisma__UserSessionClient<$Result.GetResult<Prisma.$UserSessionPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the EngineerPushDevice model
+   */
+  interface EngineerPushDeviceFieldRefs {
+    readonly id: FieldRef<"EngineerPushDevice", 'String'>
+    readonly userId: FieldRef<"EngineerPushDevice", 'String'>
+    readonly sessionId: FieldRef<"EngineerPushDevice", 'String'>
+    readonly endpoint: FieldRef<"EngineerPushDevice", 'String'>
+    readonly p256dh: FieldRef<"EngineerPushDevice", 'String'>
+    readonly auth: FieldRef<"EngineerPushDevice", 'String'>
+    readonly createdAt: FieldRef<"EngineerPushDevice", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * EngineerPushDevice findUnique
+   */
+  export type EngineerPushDeviceFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerPushDevice
+     */
+    select?: EngineerPushDeviceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerPushDevice
+     */
+    omit?: EngineerPushDeviceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerPushDeviceInclude<ExtArgs> | null
+    /**
+     * Filter, which EngineerPushDevice to fetch.
+     */
+    where: EngineerPushDeviceWhereUniqueInput
+  }
+
+  /**
+   * EngineerPushDevice findUniqueOrThrow
+   */
+  export type EngineerPushDeviceFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerPushDevice
+     */
+    select?: EngineerPushDeviceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerPushDevice
+     */
+    omit?: EngineerPushDeviceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerPushDeviceInclude<ExtArgs> | null
+    /**
+     * Filter, which EngineerPushDevice to fetch.
+     */
+    where: EngineerPushDeviceWhereUniqueInput
+  }
+
+  /**
+   * EngineerPushDevice findFirst
+   */
+  export type EngineerPushDeviceFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerPushDevice
+     */
+    select?: EngineerPushDeviceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerPushDevice
+     */
+    omit?: EngineerPushDeviceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerPushDeviceInclude<ExtArgs> | null
+    /**
+     * Filter, which EngineerPushDevice to fetch.
+     */
+    where?: EngineerPushDeviceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EngineerPushDevices to fetch.
+     */
+    orderBy?: EngineerPushDeviceOrderByWithRelationInput | EngineerPushDeviceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for EngineerPushDevices.
+     */
+    cursor?: EngineerPushDeviceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EngineerPushDevices from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EngineerPushDevices.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EngineerPushDevices.
+     */
+    distinct?: EngineerPushDeviceScalarFieldEnum | EngineerPushDeviceScalarFieldEnum[]
+  }
+
+  /**
+   * EngineerPushDevice findFirstOrThrow
+   */
+  export type EngineerPushDeviceFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerPushDevice
+     */
+    select?: EngineerPushDeviceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerPushDevice
+     */
+    omit?: EngineerPushDeviceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerPushDeviceInclude<ExtArgs> | null
+    /**
+     * Filter, which EngineerPushDevice to fetch.
+     */
+    where?: EngineerPushDeviceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EngineerPushDevices to fetch.
+     */
+    orderBy?: EngineerPushDeviceOrderByWithRelationInput | EngineerPushDeviceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for EngineerPushDevices.
+     */
+    cursor?: EngineerPushDeviceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EngineerPushDevices from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EngineerPushDevices.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EngineerPushDevices.
+     */
+    distinct?: EngineerPushDeviceScalarFieldEnum | EngineerPushDeviceScalarFieldEnum[]
+  }
+
+  /**
+   * EngineerPushDevice findMany
+   */
+  export type EngineerPushDeviceFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerPushDevice
+     */
+    select?: EngineerPushDeviceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerPushDevice
+     */
+    omit?: EngineerPushDeviceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerPushDeviceInclude<ExtArgs> | null
+    /**
+     * Filter, which EngineerPushDevices to fetch.
+     */
+    where?: EngineerPushDeviceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EngineerPushDevices to fetch.
+     */
+    orderBy?: EngineerPushDeviceOrderByWithRelationInput | EngineerPushDeviceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing EngineerPushDevices.
+     */
+    cursor?: EngineerPushDeviceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EngineerPushDevices from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EngineerPushDevices.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EngineerPushDevices.
+     */
+    distinct?: EngineerPushDeviceScalarFieldEnum | EngineerPushDeviceScalarFieldEnum[]
+  }
+
+  /**
+   * EngineerPushDevice create
+   */
+  export type EngineerPushDeviceCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerPushDevice
+     */
+    select?: EngineerPushDeviceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerPushDevice
+     */
+    omit?: EngineerPushDeviceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerPushDeviceInclude<ExtArgs> | null
+    /**
+     * The data needed to create a EngineerPushDevice.
+     */
+    data: XOR<EngineerPushDeviceCreateInput, EngineerPushDeviceUncheckedCreateInput>
+  }
+
+  /**
+   * EngineerPushDevice createMany
+   */
+  export type EngineerPushDeviceCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many EngineerPushDevices.
+     */
+    data: EngineerPushDeviceCreateManyInput | EngineerPushDeviceCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * EngineerPushDevice createManyAndReturn
+   */
+  export type EngineerPushDeviceCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerPushDevice
+     */
+    select?: EngineerPushDeviceSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerPushDevice
+     */
+    omit?: EngineerPushDeviceOmit<ExtArgs> | null
+    /**
+     * The data used to create many EngineerPushDevices.
+     */
+    data: EngineerPushDeviceCreateManyInput | EngineerPushDeviceCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerPushDeviceIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * EngineerPushDevice update
+   */
+  export type EngineerPushDeviceUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerPushDevice
+     */
+    select?: EngineerPushDeviceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerPushDevice
+     */
+    omit?: EngineerPushDeviceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerPushDeviceInclude<ExtArgs> | null
+    /**
+     * The data needed to update a EngineerPushDevice.
+     */
+    data: XOR<EngineerPushDeviceUpdateInput, EngineerPushDeviceUncheckedUpdateInput>
+    /**
+     * Choose, which EngineerPushDevice to update.
+     */
+    where: EngineerPushDeviceWhereUniqueInput
+  }
+
+  /**
+   * EngineerPushDevice updateMany
+   */
+  export type EngineerPushDeviceUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update EngineerPushDevices.
+     */
+    data: XOR<EngineerPushDeviceUpdateManyMutationInput, EngineerPushDeviceUncheckedUpdateManyInput>
+    /**
+     * Filter which EngineerPushDevices to update
+     */
+    where?: EngineerPushDeviceWhereInput
+    /**
+     * Limit how many EngineerPushDevices to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * EngineerPushDevice updateManyAndReturn
+   */
+  export type EngineerPushDeviceUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerPushDevice
+     */
+    select?: EngineerPushDeviceSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerPushDevice
+     */
+    omit?: EngineerPushDeviceOmit<ExtArgs> | null
+    /**
+     * The data used to update EngineerPushDevices.
+     */
+    data: XOR<EngineerPushDeviceUpdateManyMutationInput, EngineerPushDeviceUncheckedUpdateManyInput>
+    /**
+     * Filter which EngineerPushDevices to update
+     */
+    where?: EngineerPushDeviceWhereInput
+    /**
+     * Limit how many EngineerPushDevices to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerPushDeviceIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * EngineerPushDevice upsert
+   */
+  export type EngineerPushDeviceUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerPushDevice
+     */
+    select?: EngineerPushDeviceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerPushDevice
+     */
+    omit?: EngineerPushDeviceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerPushDeviceInclude<ExtArgs> | null
+    /**
+     * The filter to search for the EngineerPushDevice to update in case it exists.
+     */
+    where: EngineerPushDeviceWhereUniqueInput
+    /**
+     * In case the EngineerPushDevice found by the `where` argument doesn't exist, create a new EngineerPushDevice with this data.
+     */
+    create: XOR<EngineerPushDeviceCreateInput, EngineerPushDeviceUncheckedCreateInput>
+    /**
+     * In case the EngineerPushDevice was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<EngineerPushDeviceUpdateInput, EngineerPushDeviceUncheckedUpdateInput>
+  }
+
+  /**
+   * EngineerPushDevice delete
+   */
+  export type EngineerPushDeviceDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerPushDevice
+     */
+    select?: EngineerPushDeviceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerPushDevice
+     */
+    omit?: EngineerPushDeviceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerPushDeviceInclude<ExtArgs> | null
+    /**
+     * Filter which EngineerPushDevice to delete.
+     */
+    where: EngineerPushDeviceWhereUniqueInput
+  }
+
+  /**
+   * EngineerPushDevice deleteMany
+   */
+  export type EngineerPushDeviceDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which EngineerPushDevices to delete
+     */
+    where?: EngineerPushDeviceWhereInput
+    /**
+     * Limit how many EngineerPushDevices to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * EngineerPushDevice without action
+   */
+  export type EngineerPushDeviceDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerPushDevice
+     */
+    select?: EngineerPushDeviceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerPushDevice
+     */
+    omit?: EngineerPushDeviceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerPushDeviceInclude<ExtArgs> | null
   }
 
 
@@ -173497,6 +176345,32 @@ export namespace Prisma {
   export type FieldJobEarningScalarFieldEnum = (typeof FieldJobEarningScalarFieldEnum)[keyof typeof FieldJobEarningScalarFieldEnum]
 
 
+  export const FieldJobExpenseScalarFieldEnum: {
+    id: 'id',
+    jobId: 'jobId',
+    profileId: 'profileId',
+    engineerName: 'engineerName',
+    category: 'category',
+    amountPence: 'amountPence',
+    spentOn: 'spentOn',
+    description: 'description',
+    storagePath: 'storagePath',
+    sha256: 'sha256',
+    sizeBytes: 'sizeBytes',
+    width: 'width',
+    height: 'height',
+    noReceipt: 'noReceipt',
+    status: 'status',
+    reviewNote: 'reviewNote',
+    reviewedById: 'reviewedById',
+    reviewedAt: 'reviewedAt',
+    earningId: 'earningId',
+    createdAt: 'createdAt'
+  };
+
+  export type FieldJobExpenseScalarFieldEnum = (typeof FieldJobExpenseScalarFieldEnum)[keyof typeof FieldJobExpenseScalarFieldEnum]
+
+
   export const OutboxEmailScalarFieldEnum: {
     id: 'id',
     dedupeKey: 'dedupeKey',
@@ -173513,6 +176387,19 @@ export namespace Prisma {
   };
 
   export type OutboxEmailScalarFieldEnum = (typeof OutboxEmailScalarFieldEnum)[keyof typeof OutboxEmailScalarFieldEnum]
+
+
+  export const EngineerPushDeviceScalarFieldEnum: {
+    id: 'id',
+    userId: 'userId',
+    sessionId: 'sessionId',
+    endpoint: 'endpoint',
+    p256dh: 'p256dh',
+    auth: 'auth',
+    createdAt: 'createdAt'
+  };
+
+  export type EngineerPushDeviceScalarFieldEnum = (typeof EngineerPushDeviceScalarFieldEnum)[keyof typeof EngineerPushDeviceScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -178459,6 +181346,7 @@ export namespace Prisma {
     sessions?: UserSessionListRelationFilter
     passwordResetTokens?: PasswordResetTokenListRelationFilter
     EngineerProfile?: XOR<EngineerProfileNullableScalarRelationFilter, EngineerProfileWhereInput> | null
+    PushDevice?: EngineerPushDeviceListRelationFilter
     OutboxEmail?: OutboxEmailListRelationFilter
   }
 
@@ -178483,6 +181371,7 @@ export namespace Prisma {
     sessions?: UserSessionOrderByRelationAggregateInput
     passwordResetTokens?: PasswordResetTokenOrderByRelationAggregateInput
     EngineerProfile?: EngineerProfileOrderByWithRelationInput
+    PushDevice?: EngineerPushDeviceOrderByRelationAggregateInput
     OutboxEmail?: OutboxEmailOrderByRelationAggregateInput
   }
 
@@ -178510,6 +181399,7 @@ export namespace Prisma {
     sessions?: UserSessionListRelationFilter
     passwordResetTokens?: PasswordResetTokenListRelationFilter
     EngineerProfile?: XOR<EngineerProfileNullableScalarRelationFilter, EngineerProfileWhereInput> | null
+    PushDevice?: EngineerPushDeviceListRelationFilter
     OutboxEmail?: OutboxEmailListRelationFilter
   }, "id" | "email">
 
@@ -178573,6 +181463,7 @@ export namespace Prisma {
     revokedAt?: DateTimeNullableFilter<"UserSession"> | Date | string | null
     revokedReason?: StringNullableFilter<"UserSession"> | string | null
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    PushDevice?: EngineerPushDeviceListRelationFilter
   }
 
   export type UserSessionOrderByWithRelationInput = {
@@ -178586,6 +181477,7 @@ export namespace Prisma {
     revokedAt?: SortOrderInput | SortOrder
     revokedReason?: SortOrderInput | SortOrder
     user?: UserOrderByWithRelationInput
+    PushDevice?: EngineerPushDeviceOrderByRelationAggregateInput
   }
 
   export type UserSessionWhereUniqueInput = Prisma.AtLeast<{
@@ -178602,6 +181494,7 @@ export namespace Prisma {
     revokedAt?: DateTimeNullableFilter<"UserSession"> | Date | string | null
     revokedReason?: StringNullableFilter<"UserSession"> | string | null
     user?: XOR<UserScalarRelationFilter, UserWhereInput>
+    PushDevice?: EngineerPushDeviceListRelationFilter
   }, "id">
 
   export type UserSessionOrderByWithAggregationInput = {
@@ -184431,6 +187324,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportListRelationFilter
     JobPhoto?: FieldJobPhotoListRelationFilter
     Earning?: FieldJobEarningListRelationFilter
+    Expense?: FieldJobExpenseListRelationFilter
   }
 
   export type EngineerProfileOrderByWithRelationInput = {
@@ -184477,6 +187371,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportOrderByRelationAggregateInput
     JobPhoto?: FieldJobPhotoOrderByRelationAggregateInput
     Earning?: FieldJobEarningOrderByRelationAggregateInput
+    Expense?: FieldJobExpenseOrderByRelationAggregateInput
   }
 
   export type EngineerProfileWhereUniqueInput = Prisma.AtLeast<{
@@ -184526,6 +187421,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportListRelationFilter
     JobPhoto?: FieldJobPhotoListRelationFilter
     Earning?: FieldJobEarningListRelationFilter
+    Expense?: FieldJobExpenseListRelationFilter
   }, "id" | "userId">
 
   export type EngineerProfileOrderByWithAggregationInput = {
@@ -184984,6 +187880,7 @@ export namespace Prisma {
     Report?: FieldJobReportListRelationFilter
     Earning?: FieldJobEarningListRelationFilter
     Photo?: FieldJobPhotoListRelationFilter
+    Expense?: FieldJobExpenseListRelationFilter
   }
 
   export type FieldJobOrderByWithRelationInput = {
@@ -185018,6 +187915,7 @@ export namespace Prisma {
     Report?: FieldJobReportOrderByRelationAggregateInput
     Earning?: FieldJobEarningOrderByRelationAggregateInput
     Photo?: FieldJobPhotoOrderByRelationAggregateInput
+    Expense?: FieldJobExpenseOrderByRelationAggregateInput
   }
 
   export type FieldJobWhereUniqueInput = Prisma.AtLeast<{
@@ -185055,6 +187953,7 @@ export namespace Prisma {
     Report?: FieldJobReportListRelationFilter
     Earning?: FieldJobEarningListRelationFilter
     Photo?: FieldJobPhotoListRelationFilter
+    Expense?: FieldJobExpenseListRelationFilter
   }, "id" | "number">
 
   export type FieldJobOrderByWithAggregationInput = {
@@ -185604,6 +188503,7 @@ export namespace Prisma {
     Job?: XOR<FieldJobScalarRelationFilter, FieldJobWhereInput>
     Offer?: XOR<FieldJobOfferNullableScalarRelationFilter, FieldJobOfferWhereInput> | null
     Profile?: XOR<EngineerProfileNullableScalarRelationFilter, EngineerProfileWhereInput> | null
+    Expense?: XOR<FieldJobExpenseNullableScalarRelationFilter, FieldJobExpenseWhereInput> | null
   }
 
   export type FieldJobEarningOrderByWithRelationInput = {
@@ -185624,6 +188524,7 @@ export namespace Prisma {
     Job?: FieldJobOrderByWithRelationInput
     Offer?: FieldJobOfferOrderByWithRelationInput
     Profile?: EngineerProfileOrderByWithRelationInput
+    Expense?: FieldJobExpenseOrderByWithRelationInput
   }
 
   export type FieldJobEarningWhereUniqueInput = Prisma.AtLeast<{
@@ -185647,6 +188548,7 @@ export namespace Prisma {
     Job?: XOR<FieldJobScalarRelationFilter, FieldJobWhereInput>
     Offer?: XOR<FieldJobOfferNullableScalarRelationFilter, FieldJobOfferWhereInput> | null
     Profile?: XOR<EngineerProfileNullableScalarRelationFilter, EngineerProfileWhereInput> | null
+    Expense?: XOR<FieldJobExpenseNullableScalarRelationFilter, FieldJobExpenseWhereInput> | null
   }, "id" | "offerId">
 
   export type FieldJobEarningOrderByWithAggregationInput = {
@@ -185689,6 +188591,144 @@ export namespace Prisma {
     paidById?: StringNullableWithAggregatesFilter<"FieldJobEarning"> | string | null
     createdById?: StringWithAggregatesFilter<"FieldJobEarning"> | string
     createdAt?: DateTimeWithAggregatesFilter<"FieldJobEarning"> | Date | string
+  }
+
+  export type FieldJobExpenseWhereInput = {
+    AND?: FieldJobExpenseWhereInput | FieldJobExpenseWhereInput[]
+    OR?: FieldJobExpenseWhereInput[]
+    NOT?: FieldJobExpenseWhereInput | FieldJobExpenseWhereInput[]
+    id?: StringFilter<"FieldJobExpense"> | string
+    jobId?: StringFilter<"FieldJobExpense"> | string
+    profileId?: StringNullableFilter<"FieldJobExpense"> | string | null
+    engineerName?: StringFilter<"FieldJobExpense"> | string
+    category?: StringFilter<"FieldJobExpense"> | string
+    amountPence?: IntFilter<"FieldJobExpense"> | number
+    spentOn?: DateTimeFilter<"FieldJobExpense"> | Date | string
+    description?: StringFilter<"FieldJobExpense"> | string
+    storagePath?: StringNullableFilter<"FieldJobExpense"> | string | null
+    sha256?: StringNullableFilter<"FieldJobExpense"> | string | null
+    sizeBytes?: IntNullableFilter<"FieldJobExpense"> | number | null
+    width?: IntNullableFilter<"FieldJobExpense"> | number | null
+    height?: IntNullableFilter<"FieldJobExpense"> | number | null
+    noReceipt?: StringNullableFilter<"FieldJobExpense"> | string | null
+    status?: StringFilter<"FieldJobExpense"> | string
+    reviewNote?: StringNullableFilter<"FieldJobExpense"> | string | null
+    reviewedById?: StringNullableFilter<"FieldJobExpense"> | string | null
+    reviewedAt?: DateTimeNullableFilter<"FieldJobExpense"> | Date | string | null
+    earningId?: StringNullableFilter<"FieldJobExpense"> | string | null
+    createdAt?: DateTimeFilter<"FieldJobExpense"> | Date | string
+    Job?: XOR<FieldJobScalarRelationFilter, FieldJobWhereInput>
+    Profile?: XOR<EngineerProfileNullableScalarRelationFilter, EngineerProfileWhereInput> | null
+    Earning?: XOR<FieldJobEarningNullableScalarRelationFilter, FieldJobEarningWhereInput> | null
+  }
+
+  export type FieldJobExpenseOrderByWithRelationInput = {
+    id?: SortOrder
+    jobId?: SortOrder
+    profileId?: SortOrderInput | SortOrder
+    engineerName?: SortOrder
+    category?: SortOrder
+    amountPence?: SortOrder
+    spentOn?: SortOrder
+    description?: SortOrder
+    storagePath?: SortOrderInput | SortOrder
+    sha256?: SortOrderInput | SortOrder
+    sizeBytes?: SortOrderInput | SortOrder
+    width?: SortOrderInput | SortOrder
+    height?: SortOrderInput | SortOrder
+    noReceipt?: SortOrderInput | SortOrder
+    status?: SortOrder
+    reviewNote?: SortOrderInput | SortOrder
+    reviewedById?: SortOrderInput | SortOrder
+    reviewedAt?: SortOrderInput | SortOrder
+    earningId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    Job?: FieldJobOrderByWithRelationInput
+    Profile?: EngineerProfileOrderByWithRelationInput
+    Earning?: FieldJobEarningOrderByWithRelationInput
+  }
+
+  export type FieldJobExpenseWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    storagePath?: string
+    earningId?: string
+    AND?: FieldJobExpenseWhereInput | FieldJobExpenseWhereInput[]
+    OR?: FieldJobExpenseWhereInput[]
+    NOT?: FieldJobExpenseWhereInput | FieldJobExpenseWhereInput[]
+    jobId?: StringFilter<"FieldJobExpense"> | string
+    profileId?: StringNullableFilter<"FieldJobExpense"> | string | null
+    engineerName?: StringFilter<"FieldJobExpense"> | string
+    category?: StringFilter<"FieldJobExpense"> | string
+    amountPence?: IntFilter<"FieldJobExpense"> | number
+    spentOn?: DateTimeFilter<"FieldJobExpense"> | Date | string
+    description?: StringFilter<"FieldJobExpense"> | string
+    sha256?: StringNullableFilter<"FieldJobExpense"> | string | null
+    sizeBytes?: IntNullableFilter<"FieldJobExpense"> | number | null
+    width?: IntNullableFilter<"FieldJobExpense"> | number | null
+    height?: IntNullableFilter<"FieldJobExpense"> | number | null
+    noReceipt?: StringNullableFilter<"FieldJobExpense"> | string | null
+    status?: StringFilter<"FieldJobExpense"> | string
+    reviewNote?: StringNullableFilter<"FieldJobExpense"> | string | null
+    reviewedById?: StringNullableFilter<"FieldJobExpense"> | string | null
+    reviewedAt?: DateTimeNullableFilter<"FieldJobExpense"> | Date | string | null
+    createdAt?: DateTimeFilter<"FieldJobExpense"> | Date | string
+    Job?: XOR<FieldJobScalarRelationFilter, FieldJobWhereInput>
+    Profile?: XOR<EngineerProfileNullableScalarRelationFilter, EngineerProfileWhereInput> | null
+    Earning?: XOR<FieldJobEarningNullableScalarRelationFilter, FieldJobEarningWhereInput> | null
+  }, "id" | "storagePath" | "earningId">
+
+  export type FieldJobExpenseOrderByWithAggregationInput = {
+    id?: SortOrder
+    jobId?: SortOrder
+    profileId?: SortOrderInput | SortOrder
+    engineerName?: SortOrder
+    category?: SortOrder
+    amountPence?: SortOrder
+    spentOn?: SortOrder
+    description?: SortOrder
+    storagePath?: SortOrderInput | SortOrder
+    sha256?: SortOrderInput | SortOrder
+    sizeBytes?: SortOrderInput | SortOrder
+    width?: SortOrderInput | SortOrder
+    height?: SortOrderInput | SortOrder
+    noReceipt?: SortOrderInput | SortOrder
+    status?: SortOrder
+    reviewNote?: SortOrderInput | SortOrder
+    reviewedById?: SortOrderInput | SortOrder
+    reviewedAt?: SortOrderInput | SortOrder
+    earningId?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: FieldJobExpenseCountOrderByAggregateInput
+    _avg?: FieldJobExpenseAvgOrderByAggregateInput
+    _max?: FieldJobExpenseMaxOrderByAggregateInput
+    _min?: FieldJobExpenseMinOrderByAggregateInput
+    _sum?: FieldJobExpenseSumOrderByAggregateInput
+  }
+
+  export type FieldJobExpenseScalarWhereWithAggregatesInput = {
+    AND?: FieldJobExpenseScalarWhereWithAggregatesInput | FieldJobExpenseScalarWhereWithAggregatesInput[]
+    OR?: FieldJobExpenseScalarWhereWithAggregatesInput[]
+    NOT?: FieldJobExpenseScalarWhereWithAggregatesInput | FieldJobExpenseScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"FieldJobExpense"> | string
+    jobId?: StringWithAggregatesFilter<"FieldJobExpense"> | string
+    profileId?: StringNullableWithAggregatesFilter<"FieldJobExpense"> | string | null
+    engineerName?: StringWithAggregatesFilter<"FieldJobExpense"> | string
+    category?: StringWithAggregatesFilter<"FieldJobExpense"> | string
+    amountPence?: IntWithAggregatesFilter<"FieldJobExpense"> | number
+    spentOn?: DateTimeWithAggregatesFilter<"FieldJobExpense"> | Date | string
+    description?: StringWithAggregatesFilter<"FieldJobExpense"> | string
+    storagePath?: StringNullableWithAggregatesFilter<"FieldJobExpense"> | string | null
+    sha256?: StringNullableWithAggregatesFilter<"FieldJobExpense"> | string | null
+    sizeBytes?: IntNullableWithAggregatesFilter<"FieldJobExpense"> | number | null
+    width?: IntNullableWithAggregatesFilter<"FieldJobExpense"> | number | null
+    height?: IntNullableWithAggregatesFilter<"FieldJobExpense"> | number | null
+    noReceipt?: StringNullableWithAggregatesFilter<"FieldJobExpense"> | string | null
+    status?: StringWithAggregatesFilter<"FieldJobExpense"> | string
+    reviewNote?: StringNullableWithAggregatesFilter<"FieldJobExpense"> | string | null
+    reviewedById?: StringNullableWithAggregatesFilter<"FieldJobExpense"> | string | null
+    reviewedAt?: DateTimeNullableWithAggregatesFilter<"FieldJobExpense"> | Date | string | null
+    earningId?: StringNullableWithAggregatesFilter<"FieldJobExpense"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"FieldJobExpense"> | Date | string
   }
 
   export type OutboxEmailWhereInput = {
@@ -185781,6 +188821,74 @@ export namespace Prisma {
     sentAt?: DateTimeNullableWithAggregatesFilter<"OutboxEmail"> | Date | string | null
     lastError?: StringNullableWithAggregatesFilter<"OutboxEmail"> | string | null
     createdAt?: DateTimeWithAggregatesFilter<"OutboxEmail"> | Date | string
+  }
+
+  export type EngineerPushDeviceWhereInput = {
+    AND?: EngineerPushDeviceWhereInput | EngineerPushDeviceWhereInput[]
+    OR?: EngineerPushDeviceWhereInput[]
+    NOT?: EngineerPushDeviceWhereInput | EngineerPushDeviceWhereInput[]
+    id?: StringFilter<"EngineerPushDevice"> | string
+    userId?: StringFilter<"EngineerPushDevice"> | string
+    sessionId?: StringFilter<"EngineerPushDevice"> | string
+    endpoint?: StringFilter<"EngineerPushDevice"> | string
+    p256dh?: StringFilter<"EngineerPushDevice"> | string
+    auth?: StringFilter<"EngineerPushDevice"> | string
+    createdAt?: DateTimeFilter<"EngineerPushDevice"> | Date | string
+    User?: XOR<UserScalarRelationFilter, UserWhereInput>
+    Session?: XOR<UserSessionScalarRelationFilter, UserSessionWhereInput>
+  }
+
+  export type EngineerPushDeviceOrderByWithRelationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    sessionId?: SortOrder
+    endpoint?: SortOrder
+    p256dh?: SortOrder
+    auth?: SortOrder
+    createdAt?: SortOrder
+    User?: UserOrderByWithRelationInput
+    Session?: UserSessionOrderByWithRelationInput
+  }
+
+  export type EngineerPushDeviceWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    endpoint?: string
+    AND?: EngineerPushDeviceWhereInput | EngineerPushDeviceWhereInput[]
+    OR?: EngineerPushDeviceWhereInput[]
+    NOT?: EngineerPushDeviceWhereInput | EngineerPushDeviceWhereInput[]
+    userId?: StringFilter<"EngineerPushDevice"> | string
+    sessionId?: StringFilter<"EngineerPushDevice"> | string
+    p256dh?: StringFilter<"EngineerPushDevice"> | string
+    auth?: StringFilter<"EngineerPushDevice"> | string
+    createdAt?: DateTimeFilter<"EngineerPushDevice"> | Date | string
+    User?: XOR<UserScalarRelationFilter, UserWhereInput>
+    Session?: XOR<UserSessionScalarRelationFilter, UserSessionWhereInput>
+  }, "id" | "endpoint">
+
+  export type EngineerPushDeviceOrderByWithAggregationInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    sessionId?: SortOrder
+    endpoint?: SortOrder
+    p256dh?: SortOrder
+    auth?: SortOrder
+    createdAt?: SortOrder
+    _count?: EngineerPushDeviceCountOrderByAggregateInput
+    _max?: EngineerPushDeviceMaxOrderByAggregateInput
+    _min?: EngineerPushDeviceMinOrderByAggregateInput
+  }
+
+  export type EngineerPushDeviceScalarWhereWithAggregatesInput = {
+    AND?: EngineerPushDeviceScalarWhereWithAggregatesInput | EngineerPushDeviceScalarWhereWithAggregatesInput[]
+    OR?: EngineerPushDeviceScalarWhereWithAggregatesInput[]
+    NOT?: EngineerPushDeviceScalarWhereWithAggregatesInput | EngineerPushDeviceScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"EngineerPushDevice"> | string
+    userId?: StringWithAggregatesFilter<"EngineerPushDevice"> | string
+    sessionId?: StringWithAggregatesFilter<"EngineerPushDevice"> | string
+    endpoint?: StringWithAggregatesFilter<"EngineerPushDevice"> | string
+    p256dh?: StringWithAggregatesFilter<"EngineerPushDevice"> | string
+    auth?: StringWithAggregatesFilter<"EngineerPushDevice"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"EngineerPushDevice"> | Date | string
   }
 
   export type audit_log_entriesCreateInput = {
@@ -191002,6 +194110,7 @@ export namespace Prisma {
     sessions?: UserSessionCreateNestedManyWithoutUserInput
     passwordResetTokens?: PasswordResetTokenCreateNestedManyWithoutUserInput
     EngineerProfile?: EngineerProfileCreateNestedOneWithoutUserInput
+    PushDevice?: EngineerPushDeviceCreateNestedManyWithoutUserInput
     OutboxEmail?: OutboxEmailCreateNestedManyWithoutUserInput
   }
 
@@ -191025,6 +194134,7 @@ export namespace Prisma {
     sessions?: UserSessionUncheckedCreateNestedManyWithoutUserInput
     passwordResetTokens?: PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
     EngineerProfile?: EngineerProfileUncheckedCreateNestedOneWithoutUserInput
+    PushDevice?: EngineerPushDeviceUncheckedCreateNestedManyWithoutUserInput
     OutboxEmail?: OutboxEmailUncheckedCreateNestedManyWithoutUserInput
   }
 
@@ -191048,6 +194158,7 @@ export namespace Prisma {
     sessions?: UserSessionUpdateManyWithoutUserNestedInput
     passwordResetTokens?: PasswordResetTokenUpdateManyWithoutUserNestedInput
     EngineerProfile?: EngineerProfileUpdateOneWithoutUserNestedInput
+    PushDevice?: EngineerPushDeviceUpdateManyWithoutUserNestedInput
     OutboxEmail?: OutboxEmailUpdateManyWithoutUserNestedInput
   }
 
@@ -191071,6 +194182,7 @@ export namespace Prisma {
     sessions?: UserSessionUncheckedUpdateManyWithoutUserNestedInput
     passwordResetTokens?: PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
     EngineerProfile?: EngineerProfileUncheckedUpdateOneWithoutUserNestedInput
+    PushDevice?: EngineerPushDeviceUncheckedUpdateManyWithoutUserNestedInput
     OutboxEmail?: OutboxEmailUncheckedUpdateManyWithoutUserNestedInput
   }
 
@@ -191140,6 +194252,7 @@ export namespace Prisma {
     revokedAt?: Date | string | null
     revokedReason?: string | null
     user: UserCreateNestedOneWithoutSessionsInput
+    PushDevice?: EngineerPushDeviceCreateNestedManyWithoutSessionInput
   }
 
   export type UserSessionUncheckedCreateInput = {
@@ -191152,6 +194265,7 @@ export namespace Prisma {
     ipAddress?: string | null
     revokedAt?: Date | string | null
     revokedReason?: string | null
+    PushDevice?: EngineerPushDeviceUncheckedCreateNestedManyWithoutSessionInput
   }
 
   export type UserSessionUpdateInput = {
@@ -191164,6 +194278,7 @@ export namespace Prisma {
     revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     revokedReason?: NullableStringFieldUpdateOperationsInput | string | null
     user?: UserUpdateOneRequiredWithoutSessionsNestedInput
+    PushDevice?: EngineerPushDeviceUpdateManyWithoutSessionNestedInput
   }
 
   export type UserSessionUncheckedUpdateInput = {
@@ -191176,6 +194291,7 @@ export namespace Prisma {
     ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
     revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     revokedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    PushDevice?: EngineerPushDeviceUncheckedUpdateManyWithoutSessionNestedInput
   }
 
   export type UserSessionCreateManyInput = {
@@ -197803,6 +200919,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningCreateNestedManyWithoutProfileInput
+    Expense?: FieldJobExpenseCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileUncheckedCreateInput = {
@@ -197848,6 +200965,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportUncheckedCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoUncheckedCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutProfileInput
+    Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileUpdateInput = {
@@ -197893,6 +201011,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutProfileNestedInput
+    Expense?: FieldJobExpenseUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileUncheckedUpdateInput = {
@@ -197938,6 +201057,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportUncheckedUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUncheckedUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutProfileNestedInput
+    Expense?: FieldJobExpenseUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileCreateManyInput = {
@@ -198458,6 +201578,7 @@ export namespace Prisma {
     Report?: FieldJobReportCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningCreateNestedManyWithoutJobInput
     Photo?: FieldJobPhotoCreateNestedManyWithoutJobInput
+    Expense?: FieldJobExpenseCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateInput = {
@@ -198491,6 +201612,7 @@ export namespace Prisma {
     Report?: FieldJobReportUncheckedCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutJobInput
     Photo?: FieldJobPhotoUncheckedCreateNestedManyWithoutJobInput
+    Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobUpdateInput = {
@@ -198523,6 +201645,7 @@ export namespace Prisma {
     Report?: FieldJobReportUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutJobNestedInput
     Photo?: FieldJobPhotoUpdateManyWithoutJobNestedInput
+    Expense?: FieldJobExpenseUpdateManyWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateInput = {
@@ -198556,6 +201679,7 @@ export namespace Prisma {
     Report?: FieldJobReportUncheckedUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutJobNestedInput
     Photo?: FieldJobPhotoUncheckedUpdateManyWithoutJobNestedInput
+    Expense?: FieldJobExpenseUncheckedUpdateManyWithoutJobNestedInput
   }
 
   export type FieldJobCreateManyInput = {
@@ -199155,6 +202279,7 @@ export namespace Prisma {
     Job: FieldJobCreateNestedOneWithoutEarningInput
     Offer?: FieldJobOfferCreateNestedOneWithoutEarningInput
     Profile?: EngineerProfileCreateNestedOneWithoutEarningInput
+    Expense?: FieldJobExpenseCreateNestedOneWithoutEarningInput
   }
 
   export type FieldJobEarningUncheckedCreateInput = {
@@ -199172,6 +202297,7 @@ export namespace Prisma {
     paidById?: string | null
     createdById: string
     createdAt?: Date | string
+    Expense?: FieldJobExpenseUncheckedCreateNestedOneWithoutEarningInput
   }
 
   export type FieldJobEarningUpdateInput = {
@@ -199189,6 +202315,7 @@ export namespace Prisma {
     Job?: FieldJobUpdateOneRequiredWithoutEarningNestedInput
     Offer?: FieldJobOfferUpdateOneWithoutEarningNestedInput
     Profile?: EngineerProfileUpdateOneWithoutEarningNestedInput
+    Expense?: FieldJobExpenseUpdateOneWithoutEarningNestedInput
   }
 
   export type FieldJobEarningUncheckedUpdateInput = {
@@ -199206,6 +202333,7 @@ export namespace Prisma {
     paidById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Expense?: FieldJobExpenseUncheckedUpdateOneWithoutEarningNestedInput
   }
 
   export type FieldJobEarningCreateManyInput = {
@@ -199253,6 +202381,164 @@ export namespace Prisma {
     paidReference?: NullableStringFieldUpdateOperationsInput | string | null
     paidById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldJobExpenseCreateInput = {
+    id: string
+    engineerName: string
+    category: string
+    amountPence: number
+    spentOn: Date | string
+    description: string
+    storagePath?: string | null
+    sha256?: string | null
+    sizeBytes?: number | null
+    width?: number | null
+    height?: number | null
+    noReceipt?: string | null
+    status?: string
+    reviewNote?: string | null
+    reviewedById?: string | null
+    reviewedAt?: Date | string | null
+    createdAt?: Date | string
+    Job: FieldJobCreateNestedOneWithoutExpenseInput
+    Profile?: EngineerProfileCreateNestedOneWithoutExpenseInput
+    Earning?: FieldJobEarningCreateNestedOneWithoutExpenseInput
+  }
+
+  export type FieldJobExpenseUncheckedCreateInput = {
+    id: string
+    jobId: string
+    profileId?: string | null
+    engineerName: string
+    category: string
+    amountPence: number
+    spentOn: Date | string
+    description: string
+    storagePath?: string | null
+    sha256?: string | null
+    sizeBytes?: number | null
+    width?: number | null
+    height?: number | null
+    noReceipt?: string | null
+    status?: string
+    reviewNote?: string | null
+    reviewedById?: string | null
+    reviewedAt?: Date | string | null
+    earningId?: string | null
+    createdAt?: Date | string
+  }
+
+  export type FieldJobExpenseUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    engineerName?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    amountPence?: IntFieldUpdateOperationsInput | number
+    spentOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    description?: StringFieldUpdateOperationsInput | string
+    storagePath?: NullableStringFieldUpdateOperationsInput | string | null
+    sha256?: NullableStringFieldUpdateOperationsInput | string | null
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    noReceipt?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Job?: FieldJobUpdateOneRequiredWithoutExpenseNestedInput
+    Profile?: EngineerProfileUpdateOneWithoutExpenseNestedInput
+    Earning?: FieldJobEarningUpdateOneWithoutExpenseNestedInput
+  }
+
+  export type FieldJobExpenseUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    profileId?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerName?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    amountPence?: IntFieldUpdateOperationsInput | number
+    spentOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    description?: StringFieldUpdateOperationsInput | string
+    storagePath?: NullableStringFieldUpdateOperationsInput | string | null
+    sha256?: NullableStringFieldUpdateOperationsInput | string | null
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    noReceipt?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    earningId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldJobExpenseCreateManyInput = {
+    id: string
+    jobId: string
+    profileId?: string | null
+    engineerName: string
+    category: string
+    amountPence: number
+    spentOn: Date | string
+    description: string
+    storagePath?: string | null
+    sha256?: string | null
+    sizeBytes?: number | null
+    width?: number | null
+    height?: number | null
+    noReceipt?: string | null
+    status?: string
+    reviewNote?: string | null
+    reviewedById?: string | null
+    reviewedAt?: Date | string | null
+    earningId?: string | null
+    createdAt?: Date | string
+  }
+
+  export type FieldJobExpenseUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    engineerName?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    amountPence?: IntFieldUpdateOperationsInput | number
+    spentOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    description?: StringFieldUpdateOperationsInput | string
+    storagePath?: NullableStringFieldUpdateOperationsInput | string | null
+    sha256?: NullableStringFieldUpdateOperationsInput | string | null
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    noReceipt?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldJobExpenseUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    profileId?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerName?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    amountPence?: IntFieldUpdateOperationsInput | number
+    spentOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    description?: StringFieldUpdateOperationsInput | string
+    storagePath?: NullableStringFieldUpdateOperationsInput | string | null
+    sha256?: NullableStringFieldUpdateOperationsInput | string | null
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    noReceipt?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    earningId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -199357,6 +202643,74 @@ export namespace Prisma {
     lockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EngineerPushDeviceCreateInput = {
+    id: string
+    endpoint: string
+    p256dh: string
+    auth: string
+    createdAt?: Date | string
+    User: UserCreateNestedOneWithoutPushDeviceInput
+    Session: UserSessionCreateNestedOneWithoutPushDeviceInput
+  }
+
+  export type EngineerPushDeviceUncheckedCreateInput = {
+    id: string
+    userId: string
+    sessionId: string
+    endpoint: string
+    p256dh: string
+    auth: string
+    createdAt?: Date | string
+  }
+
+  export type EngineerPushDeviceUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    endpoint?: StringFieldUpdateOperationsInput | string
+    p256dh?: StringFieldUpdateOperationsInput | string
+    auth?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    User?: UserUpdateOneRequiredWithoutPushDeviceNestedInput
+    Session?: UserSessionUpdateOneRequiredWithoutPushDeviceNestedInput
+  }
+
+  export type EngineerPushDeviceUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    sessionId?: StringFieldUpdateOperationsInput | string
+    endpoint?: StringFieldUpdateOperationsInput | string
+    p256dh?: StringFieldUpdateOperationsInput | string
+    auth?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EngineerPushDeviceCreateManyInput = {
+    id: string
+    userId: string
+    sessionId: string
+    endpoint: string
+    p256dh: string
+    auth: string
+    createdAt?: Date | string
+  }
+
+  export type EngineerPushDeviceUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    endpoint?: StringFieldUpdateOperationsInput | string
+    p256dh?: StringFieldUpdateOperationsInput | string
+    auth?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EngineerPushDeviceUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    sessionId?: StringFieldUpdateOperationsInput | string
+    endpoint?: StringFieldUpdateOperationsInput | string
+    p256dh?: StringFieldUpdateOperationsInput | string
+    auth?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -202870,6 +206224,12 @@ export namespace Prisma {
     isNot?: EngineerProfileWhereInput | null
   }
 
+  export type EngineerPushDeviceListRelationFilter = {
+    every?: EngineerPushDeviceWhereInput
+    some?: EngineerPushDeviceWhereInput
+    none?: EngineerPushDeviceWhereInput
+  }
+
   export type OutboxEmailListRelationFilter = {
     every?: OutboxEmailWhereInput
     some?: OutboxEmailWhereInput
@@ -202881,6 +206241,10 @@ export namespace Prisma {
   }
 
   export type PasswordResetTokenOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type EngineerPushDeviceOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -206455,6 +209819,12 @@ export namespace Prisma {
     none?: FieldJobEarningWhereInput
   }
 
+  export type FieldJobExpenseListRelationFilter = {
+    every?: FieldJobExpenseWhereInput
+    some?: FieldJobExpenseWhereInput
+    none?: FieldJobExpenseWhereInput
+  }
+
   export type EngineerDocumentOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -206484,6 +209854,10 @@ export namespace Prisma {
   }
 
   export type FieldJobEarningOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type FieldJobExpenseOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -207174,6 +210548,11 @@ export namespace Prisma {
     isNot?: FieldJobOfferWhereInput | null
   }
 
+  export type FieldJobExpenseNullableScalarRelationFilter = {
+    is?: FieldJobExpenseWhereInput | null
+    isNot?: FieldJobExpenseWhereInput | null
+  }
+
   export type FieldJobEarningCountOrderByAggregateInput = {
     id?: SortOrder
     jobId?: SortOrder
@@ -207235,6 +210614,89 @@ export namespace Prisma {
     travelPence?: SortOrder
   }
 
+  export type FieldJobExpenseCountOrderByAggregateInput = {
+    id?: SortOrder
+    jobId?: SortOrder
+    profileId?: SortOrder
+    engineerName?: SortOrder
+    category?: SortOrder
+    amountPence?: SortOrder
+    spentOn?: SortOrder
+    description?: SortOrder
+    storagePath?: SortOrder
+    sha256?: SortOrder
+    sizeBytes?: SortOrder
+    width?: SortOrder
+    height?: SortOrder
+    noReceipt?: SortOrder
+    status?: SortOrder
+    reviewNote?: SortOrder
+    reviewedById?: SortOrder
+    reviewedAt?: SortOrder
+    earningId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type FieldJobExpenseAvgOrderByAggregateInput = {
+    amountPence?: SortOrder
+    sizeBytes?: SortOrder
+    width?: SortOrder
+    height?: SortOrder
+  }
+
+  export type FieldJobExpenseMaxOrderByAggregateInput = {
+    id?: SortOrder
+    jobId?: SortOrder
+    profileId?: SortOrder
+    engineerName?: SortOrder
+    category?: SortOrder
+    amountPence?: SortOrder
+    spentOn?: SortOrder
+    description?: SortOrder
+    storagePath?: SortOrder
+    sha256?: SortOrder
+    sizeBytes?: SortOrder
+    width?: SortOrder
+    height?: SortOrder
+    noReceipt?: SortOrder
+    status?: SortOrder
+    reviewNote?: SortOrder
+    reviewedById?: SortOrder
+    reviewedAt?: SortOrder
+    earningId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type FieldJobExpenseMinOrderByAggregateInput = {
+    id?: SortOrder
+    jobId?: SortOrder
+    profileId?: SortOrder
+    engineerName?: SortOrder
+    category?: SortOrder
+    amountPence?: SortOrder
+    spentOn?: SortOrder
+    description?: SortOrder
+    storagePath?: SortOrder
+    sha256?: SortOrder
+    sizeBytes?: SortOrder
+    width?: SortOrder
+    height?: SortOrder
+    noReceipt?: SortOrder
+    status?: SortOrder
+    reviewNote?: SortOrder
+    reviewedById?: SortOrder
+    reviewedAt?: SortOrder
+    earningId?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type FieldJobExpenseSumOrderByAggregateInput = {
+    amountPence?: SortOrder
+    sizeBytes?: SortOrder
+    width?: SortOrder
+    height?: SortOrder
+  }
+
   export type OutboxEmailCountOrderByAggregateInput = {
     id?: SortOrder
     dedupeKey?: SortOrder
@@ -207284,6 +210746,41 @@ export namespace Prisma {
 
   export type OutboxEmailSumOrderByAggregateInput = {
     attempts?: SortOrder
+  }
+
+  export type UserSessionScalarRelationFilter = {
+    is?: UserSessionWhereInput
+    isNot?: UserSessionWhereInput
+  }
+
+  export type EngineerPushDeviceCountOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    sessionId?: SortOrder
+    endpoint?: SortOrder
+    p256dh?: SortOrder
+    auth?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type EngineerPushDeviceMaxOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    sessionId?: SortOrder
+    endpoint?: SortOrder
+    p256dh?: SortOrder
+    auth?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type EngineerPushDeviceMinOrderByAggregateInput = {
+    id?: SortOrder
+    userId?: SortOrder
+    sessionId?: SortOrder
+    endpoint?: SortOrder
+    p256dh?: SortOrder
+    auth?: SortOrder
+    createdAt?: SortOrder
   }
 
   export type NullableStringFieldUpdateOperationsInput = {
@@ -210048,6 +213545,13 @@ export namespace Prisma {
     connect?: EngineerProfileWhereUniqueInput
   }
 
+  export type EngineerPushDeviceCreateNestedManyWithoutUserInput = {
+    create?: XOR<EngineerPushDeviceCreateWithoutUserInput, EngineerPushDeviceUncheckedCreateWithoutUserInput> | EngineerPushDeviceCreateWithoutUserInput[] | EngineerPushDeviceUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: EngineerPushDeviceCreateOrConnectWithoutUserInput | EngineerPushDeviceCreateOrConnectWithoutUserInput[]
+    createMany?: EngineerPushDeviceCreateManyUserInputEnvelope
+    connect?: EngineerPushDeviceWhereUniqueInput | EngineerPushDeviceWhereUniqueInput[]
+  }
+
   export type OutboxEmailCreateNestedManyWithoutUserInput = {
     create?: XOR<OutboxEmailCreateWithoutUserInput, OutboxEmailUncheckedCreateWithoutUserInput> | OutboxEmailCreateWithoutUserInput[] | OutboxEmailUncheckedCreateWithoutUserInput[]
     connectOrCreate?: OutboxEmailCreateOrConnectWithoutUserInput | OutboxEmailCreateOrConnectWithoutUserInput[]
@@ -210073,6 +213577,13 @@ export namespace Prisma {
     create?: XOR<EngineerProfileCreateWithoutUserInput, EngineerProfileUncheckedCreateWithoutUserInput>
     connectOrCreate?: EngineerProfileCreateOrConnectWithoutUserInput
     connect?: EngineerProfileWhereUniqueInput
+  }
+
+  export type EngineerPushDeviceUncheckedCreateNestedManyWithoutUserInput = {
+    create?: XOR<EngineerPushDeviceCreateWithoutUserInput, EngineerPushDeviceUncheckedCreateWithoutUserInput> | EngineerPushDeviceCreateWithoutUserInput[] | EngineerPushDeviceUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: EngineerPushDeviceCreateOrConnectWithoutUserInput | EngineerPushDeviceCreateOrConnectWithoutUserInput[]
+    createMany?: EngineerPushDeviceCreateManyUserInputEnvelope
+    connect?: EngineerPushDeviceWhereUniqueInput | EngineerPushDeviceWhereUniqueInput[]
   }
 
   export type OutboxEmailUncheckedCreateNestedManyWithoutUserInput = {
@@ -210134,6 +213645,20 @@ export namespace Prisma {
     update?: XOR<XOR<EngineerProfileUpdateToOneWithWhereWithoutUserInput, EngineerProfileUpdateWithoutUserInput>, EngineerProfileUncheckedUpdateWithoutUserInput>
   }
 
+  export type EngineerPushDeviceUpdateManyWithoutUserNestedInput = {
+    create?: XOR<EngineerPushDeviceCreateWithoutUserInput, EngineerPushDeviceUncheckedCreateWithoutUserInput> | EngineerPushDeviceCreateWithoutUserInput[] | EngineerPushDeviceUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: EngineerPushDeviceCreateOrConnectWithoutUserInput | EngineerPushDeviceCreateOrConnectWithoutUserInput[]
+    upsert?: EngineerPushDeviceUpsertWithWhereUniqueWithoutUserInput | EngineerPushDeviceUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: EngineerPushDeviceCreateManyUserInputEnvelope
+    set?: EngineerPushDeviceWhereUniqueInput | EngineerPushDeviceWhereUniqueInput[]
+    disconnect?: EngineerPushDeviceWhereUniqueInput | EngineerPushDeviceWhereUniqueInput[]
+    delete?: EngineerPushDeviceWhereUniqueInput | EngineerPushDeviceWhereUniqueInput[]
+    connect?: EngineerPushDeviceWhereUniqueInput | EngineerPushDeviceWhereUniqueInput[]
+    update?: EngineerPushDeviceUpdateWithWhereUniqueWithoutUserInput | EngineerPushDeviceUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: EngineerPushDeviceUpdateManyWithWhereWithoutUserInput | EngineerPushDeviceUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: EngineerPushDeviceScalarWhereInput | EngineerPushDeviceScalarWhereInput[]
+  }
+
   export type OutboxEmailUpdateManyWithoutUserNestedInput = {
     create?: XOR<OutboxEmailCreateWithoutUserInput, OutboxEmailUncheckedCreateWithoutUserInput> | OutboxEmailCreateWithoutUserInput[] | OutboxEmailUncheckedCreateWithoutUserInput[]
     connectOrCreate?: OutboxEmailCreateOrConnectWithoutUserInput | OutboxEmailCreateOrConnectWithoutUserInput[]
@@ -210186,6 +213711,20 @@ export namespace Prisma {
     update?: XOR<XOR<EngineerProfileUpdateToOneWithWhereWithoutUserInput, EngineerProfileUpdateWithoutUserInput>, EngineerProfileUncheckedUpdateWithoutUserInput>
   }
 
+  export type EngineerPushDeviceUncheckedUpdateManyWithoutUserNestedInput = {
+    create?: XOR<EngineerPushDeviceCreateWithoutUserInput, EngineerPushDeviceUncheckedCreateWithoutUserInput> | EngineerPushDeviceCreateWithoutUserInput[] | EngineerPushDeviceUncheckedCreateWithoutUserInput[]
+    connectOrCreate?: EngineerPushDeviceCreateOrConnectWithoutUserInput | EngineerPushDeviceCreateOrConnectWithoutUserInput[]
+    upsert?: EngineerPushDeviceUpsertWithWhereUniqueWithoutUserInput | EngineerPushDeviceUpsertWithWhereUniqueWithoutUserInput[]
+    createMany?: EngineerPushDeviceCreateManyUserInputEnvelope
+    set?: EngineerPushDeviceWhereUniqueInput | EngineerPushDeviceWhereUniqueInput[]
+    disconnect?: EngineerPushDeviceWhereUniqueInput | EngineerPushDeviceWhereUniqueInput[]
+    delete?: EngineerPushDeviceWhereUniqueInput | EngineerPushDeviceWhereUniqueInput[]
+    connect?: EngineerPushDeviceWhereUniqueInput | EngineerPushDeviceWhereUniqueInput[]
+    update?: EngineerPushDeviceUpdateWithWhereUniqueWithoutUserInput | EngineerPushDeviceUpdateWithWhereUniqueWithoutUserInput[]
+    updateMany?: EngineerPushDeviceUpdateManyWithWhereWithoutUserInput | EngineerPushDeviceUpdateManyWithWhereWithoutUserInput[]
+    deleteMany?: EngineerPushDeviceScalarWhereInput | EngineerPushDeviceScalarWhereInput[]
+  }
+
   export type OutboxEmailUncheckedUpdateManyWithoutUserNestedInput = {
     create?: XOR<OutboxEmailCreateWithoutUserInput, OutboxEmailUncheckedCreateWithoutUserInput> | OutboxEmailCreateWithoutUserInput[] | OutboxEmailUncheckedCreateWithoutUserInput[]
     connectOrCreate?: OutboxEmailCreateOrConnectWithoutUserInput | OutboxEmailCreateOrConnectWithoutUserInput[]
@@ -210206,12 +213745,54 @@ export namespace Prisma {
     connect?: UserWhereUniqueInput
   }
 
+  export type EngineerPushDeviceCreateNestedManyWithoutSessionInput = {
+    create?: XOR<EngineerPushDeviceCreateWithoutSessionInput, EngineerPushDeviceUncheckedCreateWithoutSessionInput> | EngineerPushDeviceCreateWithoutSessionInput[] | EngineerPushDeviceUncheckedCreateWithoutSessionInput[]
+    connectOrCreate?: EngineerPushDeviceCreateOrConnectWithoutSessionInput | EngineerPushDeviceCreateOrConnectWithoutSessionInput[]
+    createMany?: EngineerPushDeviceCreateManySessionInputEnvelope
+    connect?: EngineerPushDeviceWhereUniqueInput | EngineerPushDeviceWhereUniqueInput[]
+  }
+
+  export type EngineerPushDeviceUncheckedCreateNestedManyWithoutSessionInput = {
+    create?: XOR<EngineerPushDeviceCreateWithoutSessionInput, EngineerPushDeviceUncheckedCreateWithoutSessionInput> | EngineerPushDeviceCreateWithoutSessionInput[] | EngineerPushDeviceUncheckedCreateWithoutSessionInput[]
+    connectOrCreate?: EngineerPushDeviceCreateOrConnectWithoutSessionInput | EngineerPushDeviceCreateOrConnectWithoutSessionInput[]
+    createMany?: EngineerPushDeviceCreateManySessionInputEnvelope
+    connect?: EngineerPushDeviceWhereUniqueInput | EngineerPushDeviceWhereUniqueInput[]
+  }
+
   export type UserUpdateOneRequiredWithoutSessionsNestedInput = {
     create?: XOR<UserCreateWithoutSessionsInput, UserUncheckedCreateWithoutSessionsInput>
     connectOrCreate?: UserCreateOrConnectWithoutSessionsInput
     upsert?: UserUpsertWithoutSessionsInput
     connect?: UserWhereUniqueInput
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutSessionsInput, UserUpdateWithoutSessionsInput>, UserUncheckedUpdateWithoutSessionsInput>
+  }
+
+  export type EngineerPushDeviceUpdateManyWithoutSessionNestedInput = {
+    create?: XOR<EngineerPushDeviceCreateWithoutSessionInput, EngineerPushDeviceUncheckedCreateWithoutSessionInput> | EngineerPushDeviceCreateWithoutSessionInput[] | EngineerPushDeviceUncheckedCreateWithoutSessionInput[]
+    connectOrCreate?: EngineerPushDeviceCreateOrConnectWithoutSessionInput | EngineerPushDeviceCreateOrConnectWithoutSessionInput[]
+    upsert?: EngineerPushDeviceUpsertWithWhereUniqueWithoutSessionInput | EngineerPushDeviceUpsertWithWhereUniqueWithoutSessionInput[]
+    createMany?: EngineerPushDeviceCreateManySessionInputEnvelope
+    set?: EngineerPushDeviceWhereUniqueInput | EngineerPushDeviceWhereUniqueInput[]
+    disconnect?: EngineerPushDeviceWhereUniqueInput | EngineerPushDeviceWhereUniqueInput[]
+    delete?: EngineerPushDeviceWhereUniqueInput | EngineerPushDeviceWhereUniqueInput[]
+    connect?: EngineerPushDeviceWhereUniqueInput | EngineerPushDeviceWhereUniqueInput[]
+    update?: EngineerPushDeviceUpdateWithWhereUniqueWithoutSessionInput | EngineerPushDeviceUpdateWithWhereUniqueWithoutSessionInput[]
+    updateMany?: EngineerPushDeviceUpdateManyWithWhereWithoutSessionInput | EngineerPushDeviceUpdateManyWithWhereWithoutSessionInput[]
+    deleteMany?: EngineerPushDeviceScalarWhereInput | EngineerPushDeviceScalarWhereInput[]
+  }
+
+  export type EngineerPushDeviceUncheckedUpdateManyWithoutSessionNestedInput = {
+    create?: XOR<EngineerPushDeviceCreateWithoutSessionInput, EngineerPushDeviceUncheckedCreateWithoutSessionInput> | EngineerPushDeviceCreateWithoutSessionInput[] | EngineerPushDeviceUncheckedCreateWithoutSessionInput[]
+    connectOrCreate?: EngineerPushDeviceCreateOrConnectWithoutSessionInput | EngineerPushDeviceCreateOrConnectWithoutSessionInput[]
+    upsert?: EngineerPushDeviceUpsertWithWhereUniqueWithoutSessionInput | EngineerPushDeviceUpsertWithWhereUniqueWithoutSessionInput[]
+    createMany?: EngineerPushDeviceCreateManySessionInputEnvelope
+    set?: EngineerPushDeviceWhereUniqueInput | EngineerPushDeviceWhereUniqueInput[]
+    disconnect?: EngineerPushDeviceWhereUniqueInput | EngineerPushDeviceWhereUniqueInput[]
+    delete?: EngineerPushDeviceWhereUniqueInput | EngineerPushDeviceWhereUniqueInput[]
+    connect?: EngineerPushDeviceWhereUniqueInput | EngineerPushDeviceWhereUniqueInput[]
+    update?: EngineerPushDeviceUpdateWithWhereUniqueWithoutSessionInput | EngineerPushDeviceUpdateWithWhereUniqueWithoutSessionInput[]
+    updateMany?: EngineerPushDeviceUpdateManyWithWhereWithoutSessionInput | EngineerPushDeviceUpdateManyWithWhereWithoutSessionInput[]
+    deleteMany?: EngineerPushDeviceScalarWhereInput | EngineerPushDeviceScalarWhereInput[]
   }
 
   export type usersCreateNestedOneWithoutAudit_logsInput = {
@@ -213270,6 +216851,13 @@ export namespace Prisma {
     connect?: FieldJobEarningWhereUniqueInput | FieldJobEarningWhereUniqueInput[]
   }
 
+  export type FieldJobExpenseCreateNestedManyWithoutProfileInput = {
+    create?: XOR<FieldJobExpenseCreateWithoutProfileInput, FieldJobExpenseUncheckedCreateWithoutProfileInput> | FieldJobExpenseCreateWithoutProfileInput[] | FieldJobExpenseUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: FieldJobExpenseCreateOrConnectWithoutProfileInput | FieldJobExpenseCreateOrConnectWithoutProfileInput[]
+    createMany?: FieldJobExpenseCreateManyProfileInputEnvelope
+    connect?: FieldJobExpenseWhereUniqueInput | FieldJobExpenseWhereUniqueInput[]
+  }
+
   export type EngineerSkillUncheckedCreateNestedManyWithoutProfileInput = {
     create?: XOR<EngineerSkillCreateWithoutProfileInput, EngineerSkillUncheckedCreateWithoutProfileInput> | EngineerSkillCreateWithoutProfileInput[] | EngineerSkillUncheckedCreateWithoutProfileInput[]
     connectOrCreate?: EngineerSkillCreateOrConnectWithoutProfileInput | EngineerSkillCreateOrConnectWithoutProfileInput[]
@@ -213331,6 +216919,13 @@ export namespace Prisma {
     connectOrCreate?: FieldJobEarningCreateOrConnectWithoutProfileInput | FieldJobEarningCreateOrConnectWithoutProfileInput[]
     createMany?: FieldJobEarningCreateManyProfileInputEnvelope
     connect?: FieldJobEarningWhereUniqueInput | FieldJobEarningWhereUniqueInput[]
+  }
+
+  export type FieldJobExpenseUncheckedCreateNestedManyWithoutProfileInput = {
+    create?: XOR<FieldJobExpenseCreateWithoutProfileInput, FieldJobExpenseUncheckedCreateWithoutProfileInput> | FieldJobExpenseCreateWithoutProfileInput[] | FieldJobExpenseUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: FieldJobExpenseCreateOrConnectWithoutProfileInput | FieldJobExpenseCreateOrConnectWithoutProfileInput[]
+    createMany?: FieldJobExpenseCreateManyProfileInputEnvelope
+    connect?: FieldJobExpenseWhereUniqueInput | FieldJobExpenseWhereUniqueInput[]
   }
 
   export type UserUpdateOneRequiredWithoutEngineerProfileNestedInput = {
@@ -213467,6 +217062,20 @@ export namespace Prisma {
     deleteMany?: FieldJobEarningScalarWhereInput | FieldJobEarningScalarWhereInput[]
   }
 
+  export type FieldJobExpenseUpdateManyWithoutProfileNestedInput = {
+    create?: XOR<FieldJobExpenseCreateWithoutProfileInput, FieldJobExpenseUncheckedCreateWithoutProfileInput> | FieldJobExpenseCreateWithoutProfileInput[] | FieldJobExpenseUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: FieldJobExpenseCreateOrConnectWithoutProfileInput | FieldJobExpenseCreateOrConnectWithoutProfileInput[]
+    upsert?: FieldJobExpenseUpsertWithWhereUniqueWithoutProfileInput | FieldJobExpenseUpsertWithWhereUniqueWithoutProfileInput[]
+    createMany?: FieldJobExpenseCreateManyProfileInputEnvelope
+    set?: FieldJobExpenseWhereUniqueInput | FieldJobExpenseWhereUniqueInput[]
+    disconnect?: FieldJobExpenseWhereUniqueInput | FieldJobExpenseWhereUniqueInput[]
+    delete?: FieldJobExpenseWhereUniqueInput | FieldJobExpenseWhereUniqueInput[]
+    connect?: FieldJobExpenseWhereUniqueInput | FieldJobExpenseWhereUniqueInput[]
+    update?: FieldJobExpenseUpdateWithWhereUniqueWithoutProfileInput | FieldJobExpenseUpdateWithWhereUniqueWithoutProfileInput[]
+    updateMany?: FieldJobExpenseUpdateManyWithWhereWithoutProfileInput | FieldJobExpenseUpdateManyWithWhereWithoutProfileInput[]
+    deleteMany?: FieldJobExpenseScalarWhereInput | FieldJobExpenseScalarWhereInput[]
+  }
+
   export type EngineerSkillUncheckedUpdateManyWithoutProfileNestedInput = {
     create?: XOR<EngineerSkillCreateWithoutProfileInput, EngineerSkillUncheckedCreateWithoutProfileInput> | EngineerSkillCreateWithoutProfileInput[] | EngineerSkillUncheckedCreateWithoutProfileInput[]
     connectOrCreate?: EngineerSkillCreateOrConnectWithoutProfileInput | EngineerSkillCreateOrConnectWithoutProfileInput[]
@@ -213593,6 +217202,20 @@ export namespace Prisma {
     deleteMany?: FieldJobEarningScalarWhereInput | FieldJobEarningScalarWhereInput[]
   }
 
+  export type FieldJobExpenseUncheckedUpdateManyWithoutProfileNestedInput = {
+    create?: XOR<FieldJobExpenseCreateWithoutProfileInput, FieldJobExpenseUncheckedCreateWithoutProfileInput> | FieldJobExpenseCreateWithoutProfileInput[] | FieldJobExpenseUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: FieldJobExpenseCreateOrConnectWithoutProfileInput | FieldJobExpenseCreateOrConnectWithoutProfileInput[]
+    upsert?: FieldJobExpenseUpsertWithWhereUniqueWithoutProfileInput | FieldJobExpenseUpsertWithWhereUniqueWithoutProfileInput[]
+    createMany?: FieldJobExpenseCreateManyProfileInputEnvelope
+    set?: FieldJobExpenseWhereUniqueInput | FieldJobExpenseWhereUniqueInput[]
+    disconnect?: FieldJobExpenseWhereUniqueInput | FieldJobExpenseWhereUniqueInput[]
+    delete?: FieldJobExpenseWhereUniqueInput | FieldJobExpenseWhereUniqueInput[]
+    connect?: FieldJobExpenseWhereUniqueInput | FieldJobExpenseWhereUniqueInput[]
+    update?: FieldJobExpenseUpdateWithWhereUniqueWithoutProfileInput | FieldJobExpenseUpdateWithWhereUniqueWithoutProfileInput[]
+    updateMany?: FieldJobExpenseUpdateManyWithWhereWithoutProfileInput | FieldJobExpenseUpdateManyWithWhereWithoutProfileInput[]
+    deleteMany?: FieldJobExpenseScalarWhereInput | FieldJobExpenseScalarWhereInput[]
+  }
+
   export type EngineerProfileCreateNestedOneWithoutSkillInput = {
     create?: XOR<EngineerProfileCreateWithoutSkillInput, EngineerProfileUncheckedCreateWithoutSkillInput>
     connectOrCreate?: EngineerProfileCreateOrConnectWithoutSkillInput
@@ -213711,6 +217334,13 @@ export namespace Prisma {
     connect?: FieldJobPhotoWhereUniqueInput | FieldJobPhotoWhereUniqueInput[]
   }
 
+  export type FieldJobExpenseCreateNestedManyWithoutJobInput = {
+    create?: XOR<FieldJobExpenseCreateWithoutJobInput, FieldJobExpenseUncheckedCreateWithoutJobInput> | FieldJobExpenseCreateWithoutJobInput[] | FieldJobExpenseUncheckedCreateWithoutJobInput[]
+    connectOrCreate?: FieldJobExpenseCreateOrConnectWithoutJobInput | FieldJobExpenseCreateOrConnectWithoutJobInput[]
+    createMany?: FieldJobExpenseCreateManyJobInputEnvelope
+    connect?: FieldJobExpenseWhereUniqueInput | FieldJobExpenseWhereUniqueInput[]
+  }
+
   export type FieldJobSkillUncheckedCreateNestedManyWithoutJobInput = {
     create?: XOR<FieldJobSkillCreateWithoutJobInput, FieldJobSkillUncheckedCreateWithoutJobInput> | FieldJobSkillCreateWithoutJobInput[] | FieldJobSkillUncheckedCreateWithoutJobInput[]
     connectOrCreate?: FieldJobSkillCreateOrConnectWithoutJobInput | FieldJobSkillCreateOrConnectWithoutJobInput[]
@@ -213751,6 +217381,13 @@ export namespace Prisma {
     connectOrCreate?: FieldJobPhotoCreateOrConnectWithoutJobInput | FieldJobPhotoCreateOrConnectWithoutJobInput[]
     createMany?: FieldJobPhotoCreateManyJobInputEnvelope
     connect?: FieldJobPhotoWhereUniqueInput | FieldJobPhotoWhereUniqueInput[]
+  }
+
+  export type FieldJobExpenseUncheckedCreateNestedManyWithoutJobInput = {
+    create?: XOR<FieldJobExpenseCreateWithoutJobInput, FieldJobExpenseUncheckedCreateWithoutJobInput> | FieldJobExpenseCreateWithoutJobInput[] | FieldJobExpenseUncheckedCreateWithoutJobInput[]
+    connectOrCreate?: FieldJobExpenseCreateOrConnectWithoutJobInput | FieldJobExpenseCreateOrConnectWithoutJobInput[]
+    createMany?: FieldJobExpenseCreateManyJobInputEnvelope
+    connect?: FieldJobExpenseWhereUniqueInput | FieldJobExpenseWhereUniqueInput[]
   }
 
   export type EngineerProfileUpdateOneWithoutJobNestedInput = {
@@ -213847,6 +217484,20 @@ export namespace Prisma {
     deleteMany?: FieldJobPhotoScalarWhereInput | FieldJobPhotoScalarWhereInput[]
   }
 
+  export type FieldJobExpenseUpdateManyWithoutJobNestedInput = {
+    create?: XOR<FieldJobExpenseCreateWithoutJobInput, FieldJobExpenseUncheckedCreateWithoutJobInput> | FieldJobExpenseCreateWithoutJobInput[] | FieldJobExpenseUncheckedCreateWithoutJobInput[]
+    connectOrCreate?: FieldJobExpenseCreateOrConnectWithoutJobInput | FieldJobExpenseCreateOrConnectWithoutJobInput[]
+    upsert?: FieldJobExpenseUpsertWithWhereUniqueWithoutJobInput | FieldJobExpenseUpsertWithWhereUniqueWithoutJobInput[]
+    createMany?: FieldJobExpenseCreateManyJobInputEnvelope
+    set?: FieldJobExpenseWhereUniqueInput | FieldJobExpenseWhereUniqueInput[]
+    disconnect?: FieldJobExpenseWhereUniqueInput | FieldJobExpenseWhereUniqueInput[]
+    delete?: FieldJobExpenseWhereUniqueInput | FieldJobExpenseWhereUniqueInput[]
+    connect?: FieldJobExpenseWhereUniqueInput | FieldJobExpenseWhereUniqueInput[]
+    update?: FieldJobExpenseUpdateWithWhereUniqueWithoutJobInput | FieldJobExpenseUpdateWithWhereUniqueWithoutJobInput[]
+    updateMany?: FieldJobExpenseUpdateManyWithWhereWithoutJobInput | FieldJobExpenseUpdateManyWithWhereWithoutJobInput[]
+    deleteMany?: FieldJobExpenseScalarWhereInput | FieldJobExpenseScalarWhereInput[]
+  }
+
   export type FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput = {
     create?: XOR<FieldJobSkillCreateWithoutJobInput, FieldJobSkillUncheckedCreateWithoutJobInput> | FieldJobSkillCreateWithoutJobInput[] | FieldJobSkillUncheckedCreateWithoutJobInput[]
     connectOrCreate?: FieldJobSkillCreateOrConnectWithoutJobInput | FieldJobSkillCreateOrConnectWithoutJobInput[]
@@ -213929,6 +217580,20 @@ export namespace Prisma {
     update?: FieldJobPhotoUpdateWithWhereUniqueWithoutJobInput | FieldJobPhotoUpdateWithWhereUniqueWithoutJobInput[]
     updateMany?: FieldJobPhotoUpdateManyWithWhereWithoutJobInput | FieldJobPhotoUpdateManyWithWhereWithoutJobInput[]
     deleteMany?: FieldJobPhotoScalarWhereInput | FieldJobPhotoScalarWhereInput[]
+  }
+
+  export type FieldJobExpenseUncheckedUpdateManyWithoutJobNestedInput = {
+    create?: XOR<FieldJobExpenseCreateWithoutJobInput, FieldJobExpenseUncheckedCreateWithoutJobInput> | FieldJobExpenseCreateWithoutJobInput[] | FieldJobExpenseUncheckedCreateWithoutJobInput[]
+    connectOrCreate?: FieldJobExpenseCreateOrConnectWithoutJobInput | FieldJobExpenseCreateOrConnectWithoutJobInput[]
+    upsert?: FieldJobExpenseUpsertWithWhereUniqueWithoutJobInput | FieldJobExpenseUpsertWithWhereUniqueWithoutJobInput[]
+    createMany?: FieldJobExpenseCreateManyJobInputEnvelope
+    set?: FieldJobExpenseWhereUniqueInput | FieldJobExpenseWhereUniqueInput[]
+    disconnect?: FieldJobExpenseWhereUniqueInput | FieldJobExpenseWhereUniqueInput[]
+    delete?: FieldJobExpenseWhereUniqueInput | FieldJobExpenseWhereUniqueInput[]
+    connect?: FieldJobExpenseWhereUniqueInput | FieldJobExpenseWhereUniqueInput[]
+    update?: FieldJobExpenseUpdateWithWhereUniqueWithoutJobInput | FieldJobExpenseUpdateWithWhereUniqueWithoutJobInput[]
+    updateMany?: FieldJobExpenseUpdateManyWithWhereWithoutJobInput | FieldJobExpenseUpdateManyWithWhereWithoutJobInput[]
+    deleteMany?: FieldJobExpenseScalarWhereInput | FieldJobExpenseScalarWhereInput[]
   }
 
   export type FieldJobCreateNestedOneWithoutSkillInput = {
@@ -214169,6 +217834,18 @@ export namespace Prisma {
     connect?: EngineerProfileWhereUniqueInput
   }
 
+  export type FieldJobExpenseCreateNestedOneWithoutEarningInput = {
+    create?: XOR<FieldJobExpenseCreateWithoutEarningInput, FieldJobExpenseUncheckedCreateWithoutEarningInput>
+    connectOrCreate?: FieldJobExpenseCreateOrConnectWithoutEarningInput
+    connect?: FieldJobExpenseWhereUniqueInput
+  }
+
+  export type FieldJobExpenseUncheckedCreateNestedOneWithoutEarningInput = {
+    create?: XOR<FieldJobExpenseCreateWithoutEarningInput, FieldJobExpenseUncheckedCreateWithoutEarningInput>
+    connectOrCreate?: FieldJobExpenseCreateOrConnectWithoutEarningInput
+    connect?: FieldJobExpenseWhereUniqueInput
+  }
+
   export type FieldJobUpdateOneRequiredWithoutEarningNestedInput = {
     create?: XOR<FieldJobCreateWithoutEarningInput, FieldJobUncheckedCreateWithoutEarningInput>
     connectOrCreate?: FieldJobCreateOrConnectWithoutEarningInput
@@ -214197,6 +217874,72 @@ export namespace Prisma {
     update?: XOR<XOR<EngineerProfileUpdateToOneWithWhereWithoutEarningInput, EngineerProfileUpdateWithoutEarningInput>, EngineerProfileUncheckedUpdateWithoutEarningInput>
   }
 
+  export type FieldJobExpenseUpdateOneWithoutEarningNestedInput = {
+    create?: XOR<FieldJobExpenseCreateWithoutEarningInput, FieldJobExpenseUncheckedCreateWithoutEarningInput>
+    connectOrCreate?: FieldJobExpenseCreateOrConnectWithoutEarningInput
+    upsert?: FieldJobExpenseUpsertWithoutEarningInput
+    disconnect?: FieldJobExpenseWhereInput | boolean
+    delete?: FieldJobExpenseWhereInput | boolean
+    connect?: FieldJobExpenseWhereUniqueInput
+    update?: XOR<XOR<FieldJobExpenseUpdateToOneWithWhereWithoutEarningInput, FieldJobExpenseUpdateWithoutEarningInput>, FieldJobExpenseUncheckedUpdateWithoutEarningInput>
+  }
+
+  export type FieldJobExpenseUncheckedUpdateOneWithoutEarningNestedInput = {
+    create?: XOR<FieldJobExpenseCreateWithoutEarningInput, FieldJobExpenseUncheckedCreateWithoutEarningInput>
+    connectOrCreate?: FieldJobExpenseCreateOrConnectWithoutEarningInput
+    upsert?: FieldJobExpenseUpsertWithoutEarningInput
+    disconnect?: FieldJobExpenseWhereInput | boolean
+    delete?: FieldJobExpenseWhereInput | boolean
+    connect?: FieldJobExpenseWhereUniqueInput
+    update?: XOR<XOR<FieldJobExpenseUpdateToOneWithWhereWithoutEarningInput, FieldJobExpenseUpdateWithoutEarningInput>, FieldJobExpenseUncheckedUpdateWithoutEarningInput>
+  }
+
+  export type FieldJobCreateNestedOneWithoutExpenseInput = {
+    create?: XOR<FieldJobCreateWithoutExpenseInput, FieldJobUncheckedCreateWithoutExpenseInput>
+    connectOrCreate?: FieldJobCreateOrConnectWithoutExpenseInput
+    connect?: FieldJobWhereUniqueInput
+  }
+
+  export type EngineerProfileCreateNestedOneWithoutExpenseInput = {
+    create?: XOR<EngineerProfileCreateWithoutExpenseInput, EngineerProfileUncheckedCreateWithoutExpenseInput>
+    connectOrCreate?: EngineerProfileCreateOrConnectWithoutExpenseInput
+    connect?: EngineerProfileWhereUniqueInput
+  }
+
+  export type FieldJobEarningCreateNestedOneWithoutExpenseInput = {
+    create?: XOR<FieldJobEarningCreateWithoutExpenseInput, FieldJobEarningUncheckedCreateWithoutExpenseInput>
+    connectOrCreate?: FieldJobEarningCreateOrConnectWithoutExpenseInput
+    connect?: FieldJobEarningWhereUniqueInput
+  }
+
+  export type FieldJobUpdateOneRequiredWithoutExpenseNestedInput = {
+    create?: XOR<FieldJobCreateWithoutExpenseInput, FieldJobUncheckedCreateWithoutExpenseInput>
+    connectOrCreate?: FieldJobCreateOrConnectWithoutExpenseInput
+    upsert?: FieldJobUpsertWithoutExpenseInput
+    connect?: FieldJobWhereUniqueInput
+    update?: XOR<XOR<FieldJobUpdateToOneWithWhereWithoutExpenseInput, FieldJobUpdateWithoutExpenseInput>, FieldJobUncheckedUpdateWithoutExpenseInput>
+  }
+
+  export type EngineerProfileUpdateOneWithoutExpenseNestedInput = {
+    create?: XOR<EngineerProfileCreateWithoutExpenseInput, EngineerProfileUncheckedCreateWithoutExpenseInput>
+    connectOrCreate?: EngineerProfileCreateOrConnectWithoutExpenseInput
+    upsert?: EngineerProfileUpsertWithoutExpenseInput
+    disconnect?: EngineerProfileWhereInput | boolean
+    delete?: EngineerProfileWhereInput | boolean
+    connect?: EngineerProfileWhereUniqueInput
+    update?: XOR<XOR<EngineerProfileUpdateToOneWithWhereWithoutExpenseInput, EngineerProfileUpdateWithoutExpenseInput>, EngineerProfileUncheckedUpdateWithoutExpenseInput>
+  }
+
+  export type FieldJobEarningUpdateOneWithoutExpenseNestedInput = {
+    create?: XOR<FieldJobEarningCreateWithoutExpenseInput, FieldJobEarningUncheckedCreateWithoutExpenseInput>
+    connectOrCreate?: FieldJobEarningCreateOrConnectWithoutExpenseInput
+    upsert?: FieldJobEarningUpsertWithoutExpenseInput
+    disconnect?: FieldJobEarningWhereInput | boolean
+    delete?: FieldJobEarningWhereInput | boolean
+    connect?: FieldJobEarningWhereUniqueInput
+    update?: XOR<XOR<FieldJobEarningUpdateToOneWithWhereWithoutExpenseInput, FieldJobEarningUpdateWithoutExpenseInput>, FieldJobEarningUncheckedUpdateWithoutExpenseInput>
+  }
+
   export type UserCreateNestedOneWithoutOutboxEmailInput = {
     create?: XOR<UserCreateWithoutOutboxEmailInput, UserUncheckedCreateWithoutOutboxEmailInput>
     connectOrCreate?: UserCreateOrConnectWithoutOutboxEmailInput
@@ -214209,6 +217952,34 @@ export namespace Prisma {
     upsert?: UserUpsertWithoutOutboxEmailInput
     connect?: UserWhereUniqueInput
     update?: XOR<XOR<UserUpdateToOneWithWhereWithoutOutboxEmailInput, UserUpdateWithoutOutboxEmailInput>, UserUncheckedUpdateWithoutOutboxEmailInput>
+  }
+
+  export type UserCreateNestedOneWithoutPushDeviceInput = {
+    create?: XOR<UserCreateWithoutPushDeviceInput, UserUncheckedCreateWithoutPushDeviceInput>
+    connectOrCreate?: UserCreateOrConnectWithoutPushDeviceInput
+    connect?: UserWhereUniqueInput
+  }
+
+  export type UserSessionCreateNestedOneWithoutPushDeviceInput = {
+    create?: XOR<UserSessionCreateWithoutPushDeviceInput, UserSessionUncheckedCreateWithoutPushDeviceInput>
+    connectOrCreate?: UserSessionCreateOrConnectWithoutPushDeviceInput
+    connect?: UserSessionWhereUniqueInput
+  }
+
+  export type UserUpdateOneRequiredWithoutPushDeviceNestedInput = {
+    create?: XOR<UserCreateWithoutPushDeviceInput, UserUncheckedCreateWithoutPushDeviceInput>
+    connectOrCreate?: UserCreateOrConnectWithoutPushDeviceInput
+    upsert?: UserUpsertWithoutPushDeviceInput
+    connect?: UserWhereUniqueInput
+    update?: XOR<XOR<UserUpdateToOneWithWhereWithoutPushDeviceInput, UserUpdateWithoutPushDeviceInput>, UserUncheckedUpdateWithoutPushDeviceInput>
+  }
+
+  export type UserSessionUpdateOneRequiredWithoutPushDeviceNestedInput = {
+    create?: XOR<UserSessionCreateWithoutPushDeviceInput, UserSessionUncheckedCreateWithoutPushDeviceInput>
+    connectOrCreate?: UserSessionCreateOrConnectWithoutPushDeviceInput
+    upsert?: UserSessionUpsertWithoutPushDeviceInput
+    connect?: UserSessionWhereUniqueInput
+    update?: XOR<XOR<UserSessionUpdateToOneWithWhereWithoutPushDeviceInput, UserSessionUpdateWithoutPushDeviceInput>, UserSessionUncheckedUpdateWithoutPushDeviceInput>
   }
 
   export type NestedUuidNullableFilter<$PrismaModel = never> = {
@@ -220072,6 +223843,7 @@ export namespace Prisma {
     sessions?: UserSessionCreateNestedManyWithoutUserInput
     passwordResetTokens?: PasswordResetTokenCreateNestedManyWithoutUserInput
     EngineerProfile?: EngineerProfileCreateNestedOneWithoutUserInput
+    PushDevice?: EngineerPushDeviceCreateNestedManyWithoutUserInput
     OutboxEmail?: OutboxEmailCreateNestedManyWithoutUserInput
   }
 
@@ -220094,6 +223866,7 @@ export namespace Prisma {
     sessions?: UserSessionUncheckedCreateNestedManyWithoutUserInput
     passwordResetTokens?: PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
     EngineerProfile?: EngineerProfileUncheckedCreateNestedOneWithoutUserInput
+    PushDevice?: EngineerPushDeviceUncheckedCreateNestedManyWithoutUserInput
     OutboxEmail?: OutboxEmailUncheckedCreateNestedManyWithoutUserInput
   }
 
@@ -222268,6 +226041,7 @@ export namespace Prisma {
     ipAddress?: string | null
     revokedAt?: Date | string | null
     revokedReason?: string | null
+    PushDevice?: EngineerPushDeviceCreateNestedManyWithoutSessionInput
   }
 
   export type UserSessionUncheckedCreateWithoutUserInput = {
@@ -222279,6 +226053,7 @@ export namespace Prisma {
     ipAddress?: string | null
     revokedAt?: Date | string | null
     revokedReason?: string | null
+    PushDevice?: EngineerPushDeviceUncheckedCreateNestedManyWithoutSessionInput
   }
 
   export type UserSessionCreateOrConnectWithoutUserInput = {
@@ -222359,6 +226134,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningCreateNestedManyWithoutProfileInput
+    Expense?: FieldJobExpenseCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileUncheckedCreateWithoutUserInput = {
@@ -222403,11 +226179,40 @@ export namespace Prisma {
     JobReport?: FieldJobReportUncheckedCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoUncheckedCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutProfileInput
+    Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileCreateOrConnectWithoutUserInput = {
     where: EngineerProfileWhereUniqueInput
     create: XOR<EngineerProfileCreateWithoutUserInput, EngineerProfileUncheckedCreateWithoutUserInput>
+  }
+
+  export type EngineerPushDeviceCreateWithoutUserInput = {
+    id: string
+    endpoint: string
+    p256dh: string
+    auth: string
+    createdAt?: Date | string
+    Session: UserSessionCreateNestedOneWithoutPushDeviceInput
+  }
+
+  export type EngineerPushDeviceUncheckedCreateWithoutUserInput = {
+    id: string
+    sessionId: string
+    endpoint: string
+    p256dh: string
+    auth: string
+    createdAt?: Date | string
+  }
+
+  export type EngineerPushDeviceCreateOrConnectWithoutUserInput = {
+    where: EngineerPushDeviceWhereUniqueInput
+    create: XOR<EngineerPushDeviceCreateWithoutUserInput, EngineerPushDeviceUncheckedCreateWithoutUserInput>
+  }
+
+  export type EngineerPushDeviceCreateManyUserInputEnvelope = {
+    data: EngineerPushDeviceCreateManyUserInput | EngineerPushDeviceCreateManyUserInput[]
+    skipDuplicates?: boolean
   }
 
   export type OutboxEmailCreateWithoutUserInput = {
@@ -222609,6 +226414,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutProfileNestedInput
+    Expense?: FieldJobExpenseUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileUncheckedUpdateWithoutUserInput = {
@@ -222653,6 +226459,36 @@ export namespace Prisma {
     JobReport?: FieldJobReportUncheckedUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUncheckedUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutProfileNestedInput
+    Expense?: FieldJobExpenseUncheckedUpdateManyWithoutProfileNestedInput
+  }
+
+  export type EngineerPushDeviceUpsertWithWhereUniqueWithoutUserInput = {
+    where: EngineerPushDeviceWhereUniqueInput
+    update: XOR<EngineerPushDeviceUpdateWithoutUserInput, EngineerPushDeviceUncheckedUpdateWithoutUserInput>
+    create: XOR<EngineerPushDeviceCreateWithoutUserInput, EngineerPushDeviceUncheckedCreateWithoutUserInput>
+  }
+
+  export type EngineerPushDeviceUpdateWithWhereUniqueWithoutUserInput = {
+    where: EngineerPushDeviceWhereUniqueInput
+    data: XOR<EngineerPushDeviceUpdateWithoutUserInput, EngineerPushDeviceUncheckedUpdateWithoutUserInput>
+  }
+
+  export type EngineerPushDeviceUpdateManyWithWhereWithoutUserInput = {
+    where: EngineerPushDeviceScalarWhereInput
+    data: XOR<EngineerPushDeviceUpdateManyMutationInput, EngineerPushDeviceUncheckedUpdateManyWithoutUserInput>
+  }
+
+  export type EngineerPushDeviceScalarWhereInput = {
+    AND?: EngineerPushDeviceScalarWhereInput | EngineerPushDeviceScalarWhereInput[]
+    OR?: EngineerPushDeviceScalarWhereInput[]
+    NOT?: EngineerPushDeviceScalarWhereInput | EngineerPushDeviceScalarWhereInput[]
+    id?: StringFilter<"EngineerPushDevice"> | string
+    userId?: StringFilter<"EngineerPushDevice"> | string
+    sessionId?: StringFilter<"EngineerPushDevice"> | string
+    endpoint?: StringFilter<"EngineerPushDevice"> | string
+    p256dh?: StringFilter<"EngineerPushDevice"> | string
+    auth?: StringFilter<"EngineerPushDevice"> | string
+    createdAt?: DateTimeFilter<"EngineerPushDevice"> | Date | string
   }
 
   export type OutboxEmailUpsertWithWhereUniqueWithoutUserInput = {
@@ -222708,6 +226544,7 @@ export namespace Prisma {
     ClientCompany?: ClientCompanyCreateNestedOneWithoutUserInput
     passwordResetTokens?: PasswordResetTokenCreateNestedManyWithoutUserInput
     EngineerProfile?: EngineerProfileCreateNestedOneWithoutUserInput
+    PushDevice?: EngineerPushDeviceCreateNestedManyWithoutUserInput
     OutboxEmail?: OutboxEmailCreateNestedManyWithoutUserInput
   }
 
@@ -222730,12 +226567,41 @@ export namespace Prisma {
     updatedAt: Date | string
     passwordResetTokens?: PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
     EngineerProfile?: EngineerProfileUncheckedCreateNestedOneWithoutUserInput
+    PushDevice?: EngineerPushDeviceUncheckedCreateNestedManyWithoutUserInput
     OutboxEmail?: OutboxEmailUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutSessionsInput = {
     where: UserWhereUniqueInput
     create: XOR<UserCreateWithoutSessionsInput, UserUncheckedCreateWithoutSessionsInput>
+  }
+
+  export type EngineerPushDeviceCreateWithoutSessionInput = {
+    id: string
+    endpoint: string
+    p256dh: string
+    auth: string
+    createdAt?: Date | string
+    User: UserCreateNestedOneWithoutPushDeviceInput
+  }
+
+  export type EngineerPushDeviceUncheckedCreateWithoutSessionInput = {
+    id: string
+    userId: string
+    endpoint: string
+    p256dh: string
+    auth: string
+    createdAt?: Date | string
+  }
+
+  export type EngineerPushDeviceCreateOrConnectWithoutSessionInput = {
+    where: EngineerPushDeviceWhereUniqueInput
+    create: XOR<EngineerPushDeviceCreateWithoutSessionInput, EngineerPushDeviceUncheckedCreateWithoutSessionInput>
+  }
+
+  export type EngineerPushDeviceCreateManySessionInputEnvelope = {
+    data: EngineerPushDeviceCreateManySessionInput | EngineerPushDeviceCreateManySessionInput[]
+    skipDuplicates?: boolean
   }
 
   export type UserUpsertWithoutSessionsInput = {
@@ -222768,6 +226634,7 @@ export namespace Prisma {
     ClientCompany?: ClientCompanyUpdateOneWithoutUserNestedInput
     passwordResetTokens?: PasswordResetTokenUpdateManyWithoutUserNestedInput
     EngineerProfile?: EngineerProfileUpdateOneWithoutUserNestedInput
+    PushDevice?: EngineerPushDeviceUpdateManyWithoutUserNestedInput
     OutboxEmail?: OutboxEmailUpdateManyWithoutUserNestedInput
   }
 
@@ -222790,7 +226657,24 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     passwordResetTokens?: PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
     EngineerProfile?: EngineerProfileUncheckedUpdateOneWithoutUserNestedInput
+    PushDevice?: EngineerPushDeviceUncheckedUpdateManyWithoutUserNestedInput
     OutboxEmail?: OutboxEmailUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type EngineerPushDeviceUpsertWithWhereUniqueWithoutSessionInput = {
+    where: EngineerPushDeviceWhereUniqueInput
+    update: XOR<EngineerPushDeviceUpdateWithoutSessionInput, EngineerPushDeviceUncheckedUpdateWithoutSessionInput>
+    create: XOR<EngineerPushDeviceCreateWithoutSessionInput, EngineerPushDeviceUncheckedCreateWithoutSessionInput>
+  }
+
+  export type EngineerPushDeviceUpdateWithWhereUniqueWithoutSessionInput = {
+    where: EngineerPushDeviceWhereUniqueInput
+    data: XOR<EngineerPushDeviceUpdateWithoutSessionInput, EngineerPushDeviceUncheckedUpdateWithoutSessionInput>
+  }
+
+  export type EngineerPushDeviceUpdateManyWithWhereWithoutSessionInput = {
+    where: EngineerPushDeviceScalarWhereInput
+    data: XOR<EngineerPushDeviceUpdateManyMutationInput, EngineerPushDeviceUncheckedUpdateManyWithoutSessionInput>
   }
 
   export type usersCreateWithoutAudit_logsInput = {
@@ -228776,6 +232660,7 @@ export namespace Prisma {
     ClientCompany?: ClientCompanyCreateNestedOneWithoutUserInput
     sessions?: UserSessionCreateNestedManyWithoutUserInput
     EngineerProfile?: EngineerProfileCreateNestedOneWithoutUserInput
+    PushDevice?: EngineerPushDeviceCreateNestedManyWithoutUserInput
     OutboxEmail?: OutboxEmailCreateNestedManyWithoutUserInput
   }
 
@@ -228798,6 +232683,7 @@ export namespace Prisma {
     updatedAt: Date | string
     sessions?: UserSessionUncheckedCreateNestedManyWithoutUserInput
     EngineerProfile?: EngineerProfileUncheckedCreateNestedOneWithoutUserInput
+    PushDevice?: EngineerPushDeviceUncheckedCreateNestedManyWithoutUserInput
     OutboxEmail?: OutboxEmailUncheckedCreateNestedManyWithoutUserInput
   }
 
@@ -228836,6 +232722,7 @@ export namespace Prisma {
     ClientCompany?: ClientCompanyUpdateOneWithoutUserNestedInput
     sessions?: UserSessionUpdateManyWithoutUserNestedInput
     EngineerProfile?: EngineerProfileUpdateOneWithoutUserNestedInput
+    PushDevice?: EngineerPushDeviceUpdateManyWithoutUserNestedInput
     OutboxEmail?: OutboxEmailUpdateManyWithoutUserNestedInput
   }
 
@@ -228858,6 +232745,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     sessions?: UserSessionUncheckedUpdateManyWithoutUserNestedInput
     EngineerProfile?: EngineerProfileUncheckedUpdateOneWithoutUserNestedInput
+    PushDevice?: EngineerPushDeviceUncheckedUpdateManyWithoutUserNestedInput
     OutboxEmail?: OutboxEmailUncheckedUpdateManyWithoutUserNestedInput
   }
 
@@ -234352,6 +238240,7 @@ export namespace Prisma {
     ClientCompany?: ClientCompanyCreateNestedOneWithoutUserInput
     sessions?: UserSessionCreateNestedManyWithoutUserInput
     passwordResetTokens?: PasswordResetTokenCreateNestedManyWithoutUserInput
+    PushDevice?: EngineerPushDeviceCreateNestedManyWithoutUserInput
     OutboxEmail?: OutboxEmailCreateNestedManyWithoutUserInput
   }
 
@@ -234374,6 +238263,7 @@ export namespace Prisma {
     updatedAt: Date | string
     sessions?: UserSessionUncheckedCreateNestedManyWithoutUserInput
     passwordResetTokens?: PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+    PushDevice?: EngineerPushDeviceUncheckedCreateNestedManyWithoutUserInput
     OutboxEmail?: OutboxEmailUncheckedCreateNestedManyWithoutUserInput
   }
 
@@ -234554,6 +238444,7 @@ export namespace Prisma {
     Report?: FieldJobReportCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningCreateNestedManyWithoutJobInput
     Photo?: FieldJobPhotoCreateNestedManyWithoutJobInput
+    Expense?: FieldJobExpenseCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateWithoutEngineerInput = {
@@ -234586,6 +238477,7 @@ export namespace Prisma {
     Report?: FieldJobReportUncheckedCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutJobInput
     Photo?: FieldJobPhotoUncheckedCreateNestedManyWithoutJobInput
+    Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobCreateOrConnectWithoutEngineerInput = {
@@ -234748,6 +238640,7 @@ export namespace Prisma {
     createdAt?: Date | string
     Job: FieldJobCreateNestedOneWithoutEarningInput
     Offer?: FieldJobOfferCreateNestedOneWithoutEarningInput
+    Expense?: FieldJobExpenseCreateNestedOneWithoutEarningInput
   }
 
   export type FieldJobEarningUncheckedCreateWithoutProfileInput = {
@@ -234764,6 +238657,7 @@ export namespace Prisma {
     paidById?: string | null
     createdById: string
     createdAt?: Date | string
+    Expense?: FieldJobExpenseUncheckedCreateNestedOneWithoutEarningInput
   }
 
   export type FieldJobEarningCreateOrConnectWithoutProfileInput = {
@@ -234773,6 +238667,60 @@ export namespace Prisma {
 
   export type FieldJobEarningCreateManyProfileInputEnvelope = {
     data: FieldJobEarningCreateManyProfileInput | FieldJobEarningCreateManyProfileInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type FieldJobExpenseCreateWithoutProfileInput = {
+    id: string
+    engineerName: string
+    category: string
+    amountPence: number
+    spentOn: Date | string
+    description: string
+    storagePath?: string | null
+    sha256?: string | null
+    sizeBytes?: number | null
+    width?: number | null
+    height?: number | null
+    noReceipt?: string | null
+    status?: string
+    reviewNote?: string | null
+    reviewedById?: string | null
+    reviewedAt?: Date | string | null
+    createdAt?: Date | string
+    Job: FieldJobCreateNestedOneWithoutExpenseInput
+    Earning?: FieldJobEarningCreateNestedOneWithoutExpenseInput
+  }
+
+  export type FieldJobExpenseUncheckedCreateWithoutProfileInput = {
+    id: string
+    jobId: string
+    engineerName: string
+    category: string
+    amountPence: number
+    spentOn: Date | string
+    description: string
+    storagePath?: string | null
+    sha256?: string | null
+    sizeBytes?: number | null
+    width?: number | null
+    height?: number | null
+    noReceipt?: string | null
+    status?: string
+    reviewNote?: string | null
+    reviewedById?: string | null
+    reviewedAt?: Date | string | null
+    earningId?: string | null
+    createdAt?: Date | string
+  }
+
+  export type FieldJobExpenseCreateOrConnectWithoutProfileInput = {
+    where: FieldJobExpenseWhereUniqueInput
+    create: XOR<FieldJobExpenseCreateWithoutProfileInput, FieldJobExpenseUncheckedCreateWithoutProfileInput>
+  }
+
+  export type FieldJobExpenseCreateManyProfileInputEnvelope = {
+    data: FieldJobExpenseCreateManyProfileInput | FieldJobExpenseCreateManyProfileInput[]
     skipDuplicates?: boolean
   }
 
@@ -234806,6 +238754,7 @@ export namespace Prisma {
     ClientCompany?: ClientCompanyUpdateOneWithoutUserNestedInput
     sessions?: UserSessionUpdateManyWithoutUserNestedInput
     passwordResetTokens?: PasswordResetTokenUpdateManyWithoutUserNestedInput
+    PushDevice?: EngineerPushDeviceUpdateManyWithoutUserNestedInput
     OutboxEmail?: OutboxEmailUpdateManyWithoutUserNestedInput
   }
 
@@ -234828,6 +238777,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     sessions?: UserSessionUncheckedUpdateManyWithoutUserNestedInput
     passwordResetTokens?: PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+    PushDevice?: EngineerPushDeviceUncheckedUpdateManyWithoutUserNestedInput
     OutboxEmail?: OutboxEmailUncheckedUpdateManyWithoutUserNestedInput
   }
 
@@ -235141,6 +239091,48 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"FieldJobEarning"> | Date | string
   }
 
+  export type FieldJobExpenseUpsertWithWhereUniqueWithoutProfileInput = {
+    where: FieldJobExpenseWhereUniqueInput
+    update: XOR<FieldJobExpenseUpdateWithoutProfileInput, FieldJobExpenseUncheckedUpdateWithoutProfileInput>
+    create: XOR<FieldJobExpenseCreateWithoutProfileInput, FieldJobExpenseUncheckedCreateWithoutProfileInput>
+  }
+
+  export type FieldJobExpenseUpdateWithWhereUniqueWithoutProfileInput = {
+    where: FieldJobExpenseWhereUniqueInput
+    data: XOR<FieldJobExpenseUpdateWithoutProfileInput, FieldJobExpenseUncheckedUpdateWithoutProfileInput>
+  }
+
+  export type FieldJobExpenseUpdateManyWithWhereWithoutProfileInput = {
+    where: FieldJobExpenseScalarWhereInput
+    data: XOR<FieldJobExpenseUpdateManyMutationInput, FieldJobExpenseUncheckedUpdateManyWithoutProfileInput>
+  }
+
+  export type FieldJobExpenseScalarWhereInput = {
+    AND?: FieldJobExpenseScalarWhereInput | FieldJobExpenseScalarWhereInput[]
+    OR?: FieldJobExpenseScalarWhereInput[]
+    NOT?: FieldJobExpenseScalarWhereInput | FieldJobExpenseScalarWhereInput[]
+    id?: StringFilter<"FieldJobExpense"> | string
+    jobId?: StringFilter<"FieldJobExpense"> | string
+    profileId?: StringNullableFilter<"FieldJobExpense"> | string | null
+    engineerName?: StringFilter<"FieldJobExpense"> | string
+    category?: StringFilter<"FieldJobExpense"> | string
+    amountPence?: IntFilter<"FieldJobExpense"> | number
+    spentOn?: DateTimeFilter<"FieldJobExpense"> | Date | string
+    description?: StringFilter<"FieldJobExpense"> | string
+    storagePath?: StringNullableFilter<"FieldJobExpense"> | string | null
+    sha256?: StringNullableFilter<"FieldJobExpense"> | string | null
+    sizeBytes?: IntNullableFilter<"FieldJobExpense"> | number | null
+    width?: IntNullableFilter<"FieldJobExpense"> | number | null
+    height?: IntNullableFilter<"FieldJobExpense"> | number | null
+    noReceipt?: StringNullableFilter<"FieldJobExpense"> | string | null
+    status?: StringFilter<"FieldJobExpense"> | string
+    reviewNote?: StringNullableFilter<"FieldJobExpense"> | string | null
+    reviewedById?: StringNullableFilter<"FieldJobExpense"> | string | null
+    reviewedAt?: DateTimeNullableFilter<"FieldJobExpense"> | Date | string | null
+    earningId?: StringNullableFilter<"FieldJobExpense"> | string | null
+    createdAt?: DateTimeFilter<"FieldJobExpense"> | Date | string
+  }
+
   export type EngineerProfileCreateWithoutSkillInput = {
     id: string
     status?: string
@@ -235183,6 +239175,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningCreateNestedManyWithoutProfileInput
+    Expense?: FieldJobExpenseCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileUncheckedCreateWithoutSkillInput = {
@@ -235227,6 +239220,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportUncheckedCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoUncheckedCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutProfileInput
+    Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileCreateOrConnectWithoutSkillInput = {
@@ -235312,6 +239306,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutProfileNestedInput
+    Expense?: FieldJobExpenseUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileUncheckedUpdateWithoutSkillInput = {
@@ -235356,6 +239351,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportUncheckedUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUncheckedUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutProfileNestedInput
+    Expense?: FieldJobExpenseUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type SkillCatalogueItemUpsertWithoutEngineerInput = {
@@ -235431,6 +239427,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningCreateNestedManyWithoutProfileInput
+    Expense?: FieldJobExpenseCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileUncheckedCreateWithoutDocumentInput = {
@@ -235475,6 +239472,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportUncheckedCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoUncheckedCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutProfileInput
+    Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileCreateOrConnectWithoutDocumentInput = {
@@ -235535,6 +239533,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutProfileNestedInput
+    Expense?: FieldJobExpenseUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileUncheckedUpdateWithoutDocumentInput = {
@@ -235579,6 +239578,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportUncheckedUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUncheckedUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutProfileNestedInput
+    Expense?: FieldJobExpenseUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileCreateWithoutCertificationInput = {
@@ -235623,6 +239623,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningCreateNestedManyWithoutProfileInput
+    Expense?: FieldJobExpenseCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileUncheckedCreateWithoutCertificationInput = {
@@ -235667,6 +239668,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportUncheckedCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoUncheckedCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutProfileInput
+    Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileCreateOrConnectWithoutCertificationInput = {
@@ -235727,6 +239729,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutProfileNestedInput
+    Expense?: FieldJobExpenseUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileUncheckedUpdateWithoutCertificationInput = {
@@ -235771,6 +239774,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportUncheckedUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUncheckedUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutProfileNestedInput
+    Expense?: FieldJobExpenseUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileCreateWithoutHistoryInput = {
@@ -235815,6 +239819,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningCreateNestedManyWithoutProfileInput
+    Expense?: FieldJobExpenseCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileUncheckedCreateWithoutHistoryInput = {
@@ -235859,6 +239864,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportUncheckedCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoUncheckedCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutProfileInput
+    Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileCreateOrConnectWithoutHistoryInput = {
@@ -235919,6 +239925,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutProfileNestedInput
+    Expense?: FieldJobExpenseUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileUncheckedUpdateWithoutHistoryInput = {
@@ -235963,6 +239970,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportUncheckedUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUncheckedUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutProfileNestedInput
+    Expense?: FieldJobExpenseUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileCreateWithoutJobInput = {
@@ -236007,6 +240015,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningCreateNestedManyWithoutProfileInput
+    Expense?: FieldJobExpenseCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileUncheckedCreateWithoutJobInput = {
@@ -236051,6 +240060,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportUncheckedCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoUncheckedCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutProfileInput
+    Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileCreateOrConnectWithoutJobInput = {
@@ -236214,6 +240224,7 @@ export namespace Prisma {
     createdAt?: Date | string
     Offer?: FieldJobOfferCreateNestedOneWithoutEarningInput
     Profile?: EngineerProfileCreateNestedOneWithoutEarningInput
+    Expense?: FieldJobExpenseCreateNestedOneWithoutEarningInput
   }
 
   export type FieldJobEarningUncheckedCreateWithoutJobInput = {
@@ -236230,6 +240241,7 @@ export namespace Prisma {
     paidById?: string | null
     createdById: string
     createdAt?: Date | string
+    Expense?: FieldJobExpenseUncheckedCreateNestedOneWithoutEarningInput
   }
 
   export type FieldJobEarningCreateOrConnectWithoutJobInput = {
@@ -236288,6 +240300,60 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type FieldJobExpenseCreateWithoutJobInput = {
+    id: string
+    engineerName: string
+    category: string
+    amountPence: number
+    spentOn: Date | string
+    description: string
+    storagePath?: string | null
+    sha256?: string | null
+    sizeBytes?: number | null
+    width?: number | null
+    height?: number | null
+    noReceipt?: string | null
+    status?: string
+    reviewNote?: string | null
+    reviewedById?: string | null
+    reviewedAt?: Date | string | null
+    createdAt?: Date | string
+    Profile?: EngineerProfileCreateNestedOneWithoutExpenseInput
+    Earning?: FieldJobEarningCreateNestedOneWithoutExpenseInput
+  }
+
+  export type FieldJobExpenseUncheckedCreateWithoutJobInput = {
+    id: string
+    profileId?: string | null
+    engineerName: string
+    category: string
+    amountPence: number
+    spentOn: Date | string
+    description: string
+    storagePath?: string | null
+    sha256?: string | null
+    sizeBytes?: number | null
+    width?: number | null
+    height?: number | null
+    noReceipt?: string | null
+    status?: string
+    reviewNote?: string | null
+    reviewedById?: string | null
+    reviewedAt?: Date | string | null
+    earningId?: string | null
+    createdAt?: Date | string
+  }
+
+  export type FieldJobExpenseCreateOrConnectWithoutJobInput = {
+    where: FieldJobExpenseWhereUniqueInput
+    create: XOR<FieldJobExpenseCreateWithoutJobInput, FieldJobExpenseUncheckedCreateWithoutJobInput>
+  }
+
+  export type FieldJobExpenseCreateManyJobInputEnvelope = {
+    data: FieldJobExpenseCreateManyJobInput | FieldJobExpenseCreateManyJobInput[]
+    skipDuplicates?: boolean
+  }
+
   export type EngineerProfileUpsertWithoutJobInput = {
     update: XOR<EngineerProfileUpdateWithoutJobInput, EngineerProfileUncheckedUpdateWithoutJobInput>
     create: XOR<EngineerProfileCreateWithoutJobInput, EngineerProfileUncheckedCreateWithoutJobInput>
@@ -236341,6 +240407,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutProfileNestedInput
+    Expense?: FieldJobExpenseUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileUncheckedUpdateWithoutJobInput = {
@@ -236385,6 +240452,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportUncheckedUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUncheckedUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutProfileNestedInput
+    Expense?: FieldJobExpenseUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type FieldJobSkillUpsertWithWhereUniqueWithoutJobInput = {
@@ -236499,6 +240567,22 @@ export namespace Prisma {
     data: XOR<FieldJobPhotoUpdateManyMutationInput, FieldJobPhotoUncheckedUpdateManyWithoutJobInput>
   }
 
+  export type FieldJobExpenseUpsertWithWhereUniqueWithoutJobInput = {
+    where: FieldJobExpenseWhereUniqueInput
+    update: XOR<FieldJobExpenseUpdateWithoutJobInput, FieldJobExpenseUncheckedUpdateWithoutJobInput>
+    create: XOR<FieldJobExpenseCreateWithoutJobInput, FieldJobExpenseUncheckedCreateWithoutJobInput>
+  }
+
+  export type FieldJobExpenseUpdateWithWhereUniqueWithoutJobInput = {
+    where: FieldJobExpenseWhereUniqueInput
+    data: XOR<FieldJobExpenseUpdateWithoutJobInput, FieldJobExpenseUncheckedUpdateWithoutJobInput>
+  }
+
+  export type FieldJobExpenseUpdateManyWithWhereWithoutJobInput = {
+    where: FieldJobExpenseScalarWhereInput
+    data: XOR<FieldJobExpenseUpdateManyMutationInput, FieldJobExpenseUncheckedUpdateManyWithoutJobInput>
+  }
+
   export type FieldJobCreateWithoutSkillInput = {
     id: string
     number?: number
@@ -236529,6 +240613,7 @@ export namespace Prisma {
     Report?: FieldJobReportCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningCreateNestedManyWithoutJobInput
     Photo?: FieldJobPhotoCreateNestedManyWithoutJobInput
+    Expense?: FieldJobExpenseCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateWithoutSkillInput = {
@@ -236561,6 +240646,7 @@ export namespace Prisma {
     Report?: FieldJobReportUncheckedCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutJobInput
     Photo?: FieldJobPhotoUncheckedCreateNestedManyWithoutJobInput
+    Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobCreateOrConnectWithoutSkillInput = {
@@ -236633,6 +240719,7 @@ export namespace Prisma {
     Report?: FieldJobReportUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutJobNestedInput
     Photo?: FieldJobPhotoUpdateManyWithoutJobNestedInput
+    Expense?: FieldJobExpenseUpdateManyWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateWithoutSkillInput = {
@@ -236665,6 +240752,7 @@ export namespace Prisma {
     Report?: FieldJobReportUncheckedUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutJobNestedInput
     Photo?: FieldJobPhotoUncheckedUpdateManyWithoutJobNestedInput
+    Expense?: FieldJobExpenseUncheckedUpdateManyWithoutJobNestedInput
   }
 
   export type SkillCatalogueItemUpsertWithoutJobInput = {
@@ -236728,6 +240816,7 @@ export namespace Prisma {
     Report?: FieldJobReportCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningCreateNestedManyWithoutJobInput
     Photo?: FieldJobPhotoCreateNestedManyWithoutJobInput
+    Expense?: FieldJobExpenseCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateWithoutOfferInput = {
@@ -236760,6 +240849,7 @@ export namespace Prisma {
     Report?: FieldJobReportUncheckedCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutJobInput
     Photo?: FieldJobPhotoUncheckedCreateNestedManyWithoutJobInput
+    Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobCreateOrConnectWithoutOfferInput = {
@@ -236809,6 +240899,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningCreateNestedManyWithoutProfileInput
+    Expense?: FieldJobExpenseCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileUncheckedCreateWithoutJobOfferInput = {
@@ -236853,6 +240944,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportUncheckedCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoUncheckedCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutProfileInput
+    Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileCreateOrConnectWithoutJobOfferInput = {
@@ -236874,6 +240966,7 @@ export namespace Prisma {
     createdAt?: Date | string
     Job: FieldJobCreateNestedOneWithoutEarningInput
     Profile?: EngineerProfileCreateNestedOneWithoutEarningInput
+    Expense?: FieldJobExpenseCreateNestedOneWithoutEarningInput
   }
 
   export type FieldJobEarningUncheckedCreateWithoutOfferInput = {
@@ -236890,6 +240983,7 @@ export namespace Prisma {
     paidById?: string | null
     createdById: string
     createdAt?: Date | string
+    Expense?: FieldJobExpenseUncheckedCreateNestedOneWithoutEarningInput
   }
 
   export type FieldJobEarningCreateOrConnectWithoutOfferInput = {
@@ -236937,6 +241031,7 @@ export namespace Prisma {
     Report?: FieldJobReportUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutJobNestedInput
     Photo?: FieldJobPhotoUpdateManyWithoutJobNestedInput
+    Expense?: FieldJobExpenseUpdateManyWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateWithoutOfferInput = {
@@ -236969,6 +241064,7 @@ export namespace Prisma {
     Report?: FieldJobReportUncheckedUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutJobNestedInput
     Photo?: FieldJobPhotoUncheckedUpdateManyWithoutJobNestedInput
+    Expense?: FieldJobExpenseUncheckedUpdateManyWithoutJobNestedInput
   }
 
   export type EngineerProfileUpsertWithoutJobOfferInput = {
@@ -237024,6 +241120,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutProfileNestedInput
+    Expense?: FieldJobExpenseUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileUncheckedUpdateWithoutJobOfferInput = {
@@ -237068,6 +241165,7 @@ export namespace Prisma {
     JobReport?: FieldJobReportUncheckedUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUncheckedUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutProfileNestedInput
+    Expense?: FieldJobExpenseUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type FieldJobEarningUpsertWithoutOfferInput = {
@@ -237095,6 +241193,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Job?: FieldJobUpdateOneRequiredWithoutEarningNestedInput
     Profile?: EngineerProfileUpdateOneWithoutEarningNestedInput
+    Expense?: FieldJobExpenseUpdateOneWithoutEarningNestedInput
   }
 
   export type FieldJobEarningUncheckedUpdateWithoutOfferInput = {
@@ -237111,6 +241210,7 @@ export namespace Prisma {
     paidById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Expense?: FieldJobExpenseUncheckedUpdateOneWithoutEarningNestedInput
   }
 
   export type FieldJobCreateWithoutEventInput = {
@@ -237143,6 +241243,7 @@ export namespace Prisma {
     Report?: FieldJobReportCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningCreateNestedManyWithoutJobInput
     Photo?: FieldJobPhotoCreateNestedManyWithoutJobInput
+    Expense?: FieldJobExpenseCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateWithoutEventInput = {
@@ -237175,6 +241276,7 @@ export namespace Prisma {
     Report?: FieldJobReportUncheckedCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutJobInput
     Photo?: FieldJobPhotoUncheckedCreateNestedManyWithoutJobInput
+    Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobCreateOrConnectWithoutEventInput = {
@@ -237222,6 +241324,7 @@ export namespace Prisma {
     Report?: FieldJobReportUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutJobNestedInput
     Photo?: FieldJobPhotoUpdateManyWithoutJobNestedInput
+    Expense?: FieldJobExpenseUpdateManyWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateWithoutEventInput = {
@@ -237254,6 +241357,7 @@ export namespace Prisma {
     Report?: FieldJobReportUncheckedUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutJobNestedInput
     Photo?: FieldJobPhotoUncheckedUpdateManyWithoutJobNestedInput
+    Expense?: FieldJobExpenseUncheckedUpdateManyWithoutJobNestedInput
   }
 
   export type FieldJobCreateWithoutReportInput = {
@@ -237286,6 +241390,7 @@ export namespace Prisma {
     Event?: FieldJobEventCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningCreateNestedManyWithoutJobInput
     Photo?: FieldJobPhotoCreateNestedManyWithoutJobInput
+    Expense?: FieldJobExpenseCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateWithoutReportInput = {
@@ -237318,6 +241423,7 @@ export namespace Prisma {
     Event?: FieldJobEventUncheckedCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutJobInput
     Photo?: FieldJobPhotoUncheckedCreateNestedManyWithoutJobInput
+    Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobCreateOrConnectWithoutReportInput = {
@@ -237367,6 +241473,7 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningCreateNestedManyWithoutProfileInput
+    Expense?: FieldJobExpenseCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileUncheckedCreateWithoutJobReportInput = {
@@ -237411,6 +241518,7 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUncheckedCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoUncheckedCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutProfileInput
+    Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileCreateOrConnectWithoutJobReportInput = {
@@ -237504,6 +241612,7 @@ export namespace Prisma {
     Event?: FieldJobEventUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutJobNestedInput
     Photo?: FieldJobPhotoUpdateManyWithoutJobNestedInput
+    Expense?: FieldJobExpenseUpdateManyWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateWithoutReportInput = {
@@ -237536,6 +241645,7 @@ export namespace Prisma {
     Event?: FieldJobEventUncheckedUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutJobNestedInput
     Photo?: FieldJobPhotoUncheckedUpdateManyWithoutJobNestedInput
+    Expense?: FieldJobExpenseUncheckedUpdateManyWithoutJobNestedInput
   }
 
   export type EngineerProfileUpsertWithoutJobReportInput = {
@@ -237591,6 +241701,7 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutProfileNestedInput
+    Expense?: FieldJobExpenseUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileUncheckedUpdateWithoutJobReportInput = {
@@ -237635,6 +241746,7 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUncheckedUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUncheckedUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutProfileNestedInput
+    Expense?: FieldJobExpenseUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type FieldJobPhotoUpsertWithWhereUniqueWithoutReportInput = {
@@ -237683,6 +241795,7 @@ export namespace Prisma {
     Event?: FieldJobEventCreateNestedManyWithoutJobInput
     Report?: FieldJobReportCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningCreateNestedManyWithoutJobInput
+    Expense?: FieldJobExpenseCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateWithoutPhotoInput = {
@@ -237715,6 +241828,7 @@ export namespace Prisma {
     Event?: FieldJobEventUncheckedCreateNestedManyWithoutJobInput
     Report?: FieldJobReportUncheckedCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutJobInput
+    Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobCreateOrConnectWithoutPhotoInput = {
@@ -237811,6 +241925,7 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferCreateNestedManyWithoutProfileInput
     JobReport?: FieldJobReportCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningCreateNestedManyWithoutProfileInput
+    Expense?: FieldJobExpenseCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileUncheckedCreateWithoutJobPhotoInput = {
@@ -237855,6 +241970,7 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUncheckedCreateNestedManyWithoutProfileInput
     JobReport?: FieldJobReportUncheckedCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutProfileInput
+    Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileCreateOrConnectWithoutJobPhotoInput = {
@@ -237902,6 +242018,7 @@ export namespace Prisma {
     Event?: FieldJobEventUpdateManyWithoutJobNestedInput
     Report?: FieldJobReportUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutJobNestedInput
+    Expense?: FieldJobExpenseUpdateManyWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateWithoutPhotoInput = {
@@ -237934,6 +242051,7 @@ export namespace Prisma {
     Event?: FieldJobEventUncheckedUpdateManyWithoutJobNestedInput
     Report?: FieldJobReportUncheckedUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutJobNestedInput
+    Expense?: FieldJobExpenseUncheckedUpdateManyWithoutJobNestedInput
   }
 
   export type FieldJobReportUpsertWithoutPhotoInput = {
@@ -238042,6 +242160,7 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUpdateManyWithoutProfileNestedInput
     JobReport?: FieldJobReportUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutProfileNestedInput
+    Expense?: FieldJobExpenseUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileUncheckedUpdateWithoutJobPhotoInput = {
@@ -238086,6 +242205,7 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUncheckedUpdateManyWithoutProfileNestedInput
     JobReport?: FieldJobReportUncheckedUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutProfileNestedInput
+    Expense?: FieldJobExpenseUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type FieldJobCreateWithoutEarningInput = {
@@ -238118,6 +242238,7 @@ export namespace Prisma {
     Event?: FieldJobEventCreateNestedManyWithoutJobInput
     Report?: FieldJobReportCreateNestedManyWithoutJobInput
     Photo?: FieldJobPhotoCreateNestedManyWithoutJobInput
+    Expense?: FieldJobExpenseCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateWithoutEarningInput = {
@@ -238150,6 +242271,7 @@ export namespace Prisma {
     Event?: FieldJobEventUncheckedCreateNestedManyWithoutJobInput
     Report?: FieldJobReportUncheckedCreateNestedManyWithoutJobInput
     Photo?: FieldJobPhotoUncheckedCreateNestedManyWithoutJobInput
+    Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobCreateOrConnectWithoutEarningInput = {
@@ -238232,6 +242354,7 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferCreateNestedManyWithoutProfileInput
     JobReport?: FieldJobReportCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoCreateNestedManyWithoutProfileInput
+    Expense?: FieldJobExpenseCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileUncheckedCreateWithoutEarningInput = {
@@ -238276,11 +242399,61 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUncheckedCreateNestedManyWithoutProfileInput
     JobReport?: FieldJobReportUncheckedCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoUncheckedCreateNestedManyWithoutProfileInput
+    Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileCreateOrConnectWithoutEarningInput = {
     where: EngineerProfileWhereUniqueInput
     create: XOR<EngineerProfileCreateWithoutEarningInput, EngineerProfileUncheckedCreateWithoutEarningInput>
+  }
+
+  export type FieldJobExpenseCreateWithoutEarningInput = {
+    id: string
+    engineerName: string
+    category: string
+    amountPence: number
+    spentOn: Date | string
+    description: string
+    storagePath?: string | null
+    sha256?: string | null
+    sizeBytes?: number | null
+    width?: number | null
+    height?: number | null
+    noReceipt?: string | null
+    status?: string
+    reviewNote?: string | null
+    reviewedById?: string | null
+    reviewedAt?: Date | string | null
+    createdAt?: Date | string
+    Job: FieldJobCreateNestedOneWithoutExpenseInput
+    Profile?: EngineerProfileCreateNestedOneWithoutExpenseInput
+  }
+
+  export type FieldJobExpenseUncheckedCreateWithoutEarningInput = {
+    id: string
+    jobId: string
+    profileId?: string | null
+    engineerName: string
+    category: string
+    amountPence: number
+    spentOn: Date | string
+    description: string
+    storagePath?: string | null
+    sha256?: string | null
+    sizeBytes?: number | null
+    width?: number | null
+    height?: number | null
+    noReceipt?: string | null
+    status?: string
+    reviewNote?: string | null
+    reviewedById?: string | null
+    reviewedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type FieldJobExpenseCreateOrConnectWithoutEarningInput = {
+    where: FieldJobExpenseWhereUniqueInput
+    create: XOR<FieldJobExpenseCreateWithoutEarningInput, FieldJobExpenseUncheckedCreateWithoutEarningInput>
   }
 
   export type FieldJobUpsertWithoutEarningInput = {
@@ -238323,6 +242496,7 @@ export namespace Prisma {
     Event?: FieldJobEventUpdateManyWithoutJobNestedInput
     Report?: FieldJobReportUpdateManyWithoutJobNestedInput
     Photo?: FieldJobPhotoUpdateManyWithoutJobNestedInput
+    Expense?: FieldJobExpenseUpdateManyWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateWithoutEarningInput = {
@@ -238355,6 +242529,7 @@ export namespace Prisma {
     Event?: FieldJobEventUncheckedUpdateManyWithoutJobNestedInput
     Report?: FieldJobReportUncheckedUpdateManyWithoutJobNestedInput
     Photo?: FieldJobPhotoUncheckedUpdateManyWithoutJobNestedInput
+    Expense?: FieldJobExpenseUncheckedUpdateManyWithoutJobNestedInput
   }
 
   export type FieldJobOfferUpsertWithoutEarningInput = {
@@ -238449,6 +242624,7 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUpdateManyWithoutProfileNestedInput
     JobReport?: FieldJobReportUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUpdateManyWithoutProfileNestedInput
+    Expense?: FieldJobExpenseUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileUncheckedUpdateWithoutEarningInput = {
@@ -238493,6 +242669,489 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUncheckedUpdateManyWithoutProfileNestedInput
     JobReport?: FieldJobReportUncheckedUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUncheckedUpdateManyWithoutProfileNestedInput
+    Expense?: FieldJobExpenseUncheckedUpdateManyWithoutProfileNestedInput
+  }
+
+  export type FieldJobExpenseUpsertWithoutEarningInput = {
+    update: XOR<FieldJobExpenseUpdateWithoutEarningInput, FieldJobExpenseUncheckedUpdateWithoutEarningInput>
+    create: XOR<FieldJobExpenseCreateWithoutEarningInput, FieldJobExpenseUncheckedCreateWithoutEarningInput>
+    where?: FieldJobExpenseWhereInput
+  }
+
+  export type FieldJobExpenseUpdateToOneWithWhereWithoutEarningInput = {
+    where?: FieldJobExpenseWhereInput
+    data: XOR<FieldJobExpenseUpdateWithoutEarningInput, FieldJobExpenseUncheckedUpdateWithoutEarningInput>
+  }
+
+  export type FieldJobExpenseUpdateWithoutEarningInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    engineerName?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    amountPence?: IntFieldUpdateOperationsInput | number
+    spentOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    description?: StringFieldUpdateOperationsInput | string
+    storagePath?: NullableStringFieldUpdateOperationsInput | string | null
+    sha256?: NullableStringFieldUpdateOperationsInput | string | null
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    noReceipt?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Job?: FieldJobUpdateOneRequiredWithoutExpenseNestedInput
+    Profile?: EngineerProfileUpdateOneWithoutExpenseNestedInput
+  }
+
+  export type FieldJobExpenseUncheckedUpdateWithoutEarningInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    profileId?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerName?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    amountPence?: IntFieldUpdateOperationsInput | number
+    spentOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    description?: StringFieldUpdateOperationsInput | string
+    storagePath?: NullableStringFieldUpdateOperationsInput | string | null
+    sha256?: NullableStringFieldUpdateOperationsInput | string | null
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    noReceipt?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldJobCreateWithoutExpenseInput = {
+    id: string
+    number?: number
+    status?: string
+    title: string
+    description: string
+    requirements?: string | null
+    terms: string
+    town: string
+    postcodeDistrict: string
+    startsAt: Date | string
+    durationMinutes: number
+    payPence: number
+    travelPence?: number
+    customerName: string
+    siteAddress: string
+    contactName?: string | null
+    contactPhone?: string | null
+    instructions?: string | null
+    internalNote?: string | null
+    engineerName?: string | null
+    createdById: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Engineer?: EngineerProfileCreateNestedOneWithoutJobInput
+    Skill?: FieldJobSkillCreateNestedManyWithoutJobInput
+    Offer?: FieldJobOfferCreateNestedManyWithoutJobInput
+    Event?: FieldJobEventCreateNestedManyWithoutJobInput
+    Report?: FieldJobReportCreateNestedManyWithoutJobInput
+    Earning?: FieldJobEarningCreateNestedManyWithoutJobInput
+    Photo?: FieldJobPhotoCreateNestedManyWithoutJobInput
+  }
+
+  export type FieldJobUncheckedCreateWithoutExpenseInput = {
+    id: string
+    number?: number
+    status?: string
+    title: string
+    description: string
+    requirements?: string | null
+    terms: string
+    town: string
+    postcodeDistrict: string
+    startsAt: Date | string
+    durationMinutes: number
+    payPence: number
+    travelPence?: number
+    customerName: string
+    siteAddress: string
+    contactName?: string | null
+    contactPhone?: string | null
+    instructions?: string | null
+    internalNote?: string | null
+    engineerId?: string | null
+    engineerName?: string | null
+    createdById: string
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Skill?: FieldJobSkillUncheckedCreateNestedManyWithoutJobInput
+    Offer?: FieldJobOfferUncheckedCreateNestedManyWithoutJobInput
+    Event?: FieldJobEventUncheckedCreateNestedManyWithoutJobInput
+    Report?: FieldJobReportUncheckedCreateNestedManyWithoutJobInput
+    Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutJobInput
+    Photo?: FieldJobPhotoUncheckedCreateNestedManyWithoutJobInput
+  }
+
+  export type FieldJobCreateOrConnectWithoutExpenseInput = {
+    where: FieldJobWhereUniqueInput
+    create: XOR<FieldJobCreateWithoutExpenseInput, FieldJobUncheckedCreateWithoutExpenseInput>
+  }
+
+  export type EngineerProfileCreateWithoutExpenseInput = {
+    id: string
+    status?: string
+    statusChangedAt?: Date | string
+    submittedAt?: Date | string | null
+    phone: string
+    country?: string
+    professionalTitle?: string | null
+    yearsExperience?: number | null
+    summary?: string | null
+    town?: string | null
+    postcodeDistrict?: string | null
+    travelRadiusMiles?: number | null
+    ownTransport?: boolean
+    overnightTravel?: boolean
+    availability?: JsonNullValueInput | InputJsonValue
+    engagementPreference?: string | null
+    expectedHourlyPence?: number | null
+    expectedDailyPence?: number | null
+    vatRegistered?: boolean
+    businessName?: string | null
+    companyNumber?: string | null
+    engagementClass?: string | null
+    engagementClassNote?: string | null
+    engagementClassById?: string | null
+    engagementClassAt?: Date | string | null
+    privacyAcceptedAt: Date | string
+    privacyVersionHash: string
+    remindersOff?: boolean
+    appInstalledAt?: Date | string | null
+    appStandaloneSeenAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    User: UserCreateNestedOneWithoutEngineerProfileInput
+    Skill?: EngineerSkillCreateNestedManyWithoutProfileInput
+    Document?: EngineerDocumentCreateNestedManyWithoutProfileInput
+    Certification?: EngineerCertificationCreateNestedManyWithoutProfileInput
+    History?: EngineerStatusHistoryCreateNestedManyWithoutProfileInput
+    Job?: FieldJobCreateNestedManyWithoutEngineerInput
+    JobOffer?: FieldJobOfferCreateNestedManyWithoutProfileInput
+    JobReport?: FieldJobReportCreateNestedManyWithoutProfileInput
+    JobPhoto?: FieldJobPhotoCreateNestedManyWithoutProfileInput
+    Earning?: FieldJobEarningCreateNestedManyWithoutProfileInput
+  }
+
+  export type EngineerProfileUncheckedCreateWithoutExpenseInput = {
+    id: string
+    userId: string
+    status?: string
+    statusChangedAt?: Date | string
+    submittedAt?: Date | string | null
+    phone: string
+    country?: string
+    professionalTitle?: string | null
+    yearsExperience?: number | null
+    summary?: string | null
+    town?: string | null
+    postcodeDistrict?: string | null
+    travelRadiusMiles?: number | null
+    ownTransport?: boolean
+    overnightTravel?: boolean
+    availability?: JsonNullValueInput | InputJsonValue
+    engagementPreference?: string | null
+    expectedHourlyPence?: number | null
+    expectedDailyPence?: number | null
+    vatRegistered?: boolean
+    businessName?: string | null
+    companyNumber?: string | null
+    engagementClass?: string | null
+    engagementClassNote?: string | null
+    engagementClassById?: string | null
+    engagementClassAt?: Date | string | null
+    privacyAcceptedAt: Date | string
+    privacyVersionHash: string
+    remindersOff?: boolean
+    appInstalledAt?: Date | string | null
+    appStandaloneSeenAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Skill?: EngineerSkillUncheckedCreateNestedManyWithoutProfileInput
+    Document?: EngineerDocumentUncheckedCreateNestedManyWithoutProfileInput
+    Certification?: EngineerCertificationUncheckedCreateNestedManyWithoutProfileInput
+    History?: EngineerStatusHistoryUncheckedCreateNestedManyWithoutProfileInput
+    Job?: FieldJobUncheckedCreateNestedManyWithoutEngineerInput
+    JobOffer?: FieldJobOfferUncheckedCreateNestedManyWithoutProfileInput
+    JobReport?: FieldJobReportUncheckedCreateNestedManyWithoutProfileInput
+    JobPhoto?: FieldJobPhotoUncheckedCreateNestedManyWithoutProfileInput
+    Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutProfileInput
+  }
+
+  export type EngineerProfileCreateOrConnectWithoutExpenseInput = {
+    where: EngineerProfileWhereUniqueInput
+    create: XOR<EngineerProfileCreateWithoutExpenseInput, EngineerProfileUncheckedCreateWithoutExpenseInput>
+  }
+
+  export type FieldJobEarningCreateWithoutExpenseInput = {
+    id: string
+    engineerName: string
+    kind: string
+    payPence: number
+    travelPence?: number
+    status?: string
+    paidOn?: Date | string | null
+    paidReference?: string | null
+    paidById?: string | null
+    createdById: string
+    createdAt?: Date | string
+    Job: FieldJobCreateNestedOneWithoutEarningInput
+    Offer?: FieldJobOfferCreateNestedOneWithoutEarningInput
+    Profile?: EngineerProfileCreateNestedOneWithoutEarningInput
+  }
+
+  export type FieldJobEarningUncheckedCreateWithoutExpenseInput = {
+    id: string
+    jobId: string
+    offerId?: string | null
+    profileId?: string | null
+    engineerName: string
+    kind: string
+    payPence: number
+    travelPence?: number
+    status?: string
+    paidOn?: Date | string | null
+    paidReference?: string | null
+    paidById?: string | null
+    createdById: string
+    createdAt?: Date | string
+  }
+
+  export type FieldJobEarningCreateOrConnectWithoutExpenseInput = {
+    where: FieldJobEarningWhereUniqueInput
+    create: XOR<FieldJobEarningCreateWithoutExpenseInput, FieldJobEarningUncheckedCreateWithoutExpenseInput>
+  }
+
+  export type FieldJobUpsertWithoutExpenseInput = {
+    update: XOR<FieldJobUpdateWithoutExpenseInput, FieldJobUncheckedUpdateWithoutExpenseInput>
+    create: XOR<FieldJobCreateWithoutExpenseInput, FieldJobUncheckedCreateWithoutExpenseInput>
+    where?: FieldJobWhereInput
+  }
+
+  export type FieldJobUpdateToOneWithWhereWithoutExpenseInput = {
+    where?: FieldJobWhereInput
+    data: XOR<FieldJobUpdateWithoutExpenseInput, FieldJobUncheckedUpdateWithoutExpenseInput>
+  }
+
+  export type FieldJobUpdateWithoutExpenseInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    requirements?: NullableStringFieldUpdateOperationsInput | string | null
+    terms?: StringFieldUpdateOperationsInput | string
+    town?: StringFieldUpdateOperationsInput | string
+    postcodeDistrict?: StringFieldUpdateOperationsInput | string
+    startsAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    durationMinutes?: IntFieldUpdateOperationsInput | number
+    payPence?: IntFieldUpdateOperationsInput | number
+    travelPence?: IntFieldUpdateOperationsInput | number
+    customerName?: StringFieldUpdateOperationsInput | string
+    siteAddress?: StringFieldUpdateOperationsInput | string
+    contactName?: NullableStringFieldUpdateOperationsInput | string | null
+    contactPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    instructions?: NullableStringFieldUpdateOperationsInput | string | null
+    internalNote?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerName?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Engineer?: EngineerProfileUpdateOneWithoutJobNestedInput
+    Skill?: FieldJobSkillUpdateManyWithoutJobNestedInput
+    Offer?: FieldJobOfferUpdateManyWithoutJobNestedInput
+    Event?: FieldJobEventUpdateManyWithoutJobNestedInput
+    Report?: FieldJobReportUpdateManyWithoutJobNestedInput
+    Earning?: FieldJobEarningUpdateManyWithoutJobNestedInput
+    Photo?: FieldJobPhotoUpdateManyWithoutJobNestedInput
+  }
+
+  export type FieldJobUncheckedUpdateWithoutExpenseInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    number?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    requirements?: NullableStringFieldUpdateOperationsInput | string | null
+    terms?: StringFieldUpdateOperationsInput | string
+    town?: StringFieldUpdateOperationsInput | string
+    postcodeDistrict?: StringFieldUpdateOperationsInput | string
+    startsAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    durationMinutes?: IntFieldUpdateOperationsInput | number
+    payPence?: IntFieldUpdateOperationsInput | number
+    travelPence?: IntFieldUpdateOperationsInput | number
+    customerName?: StringFieldUpdateOperationsInput | string
+    siteAddress?: StringFieldUpdateOperationsInput | string
+    contactName?: NullableStringFieldUpdateOperationsInput | string | null
+    contactPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    instructions?: NullableStringFieldUpdateOperationsInput | string | null
+    internalNote?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerId?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerName?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Skill?: FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput
+    Offer?: FieldJobOfferUncheckedUpdateManyWithoutJobNestedInput
+    Event?: FieldJobEventUncheckedUpdateManyWithoutJobNestedInput
+    Report?: FieldJobReportUncheckedUpdateManyWithoutJobNestedInput
+    Earning?: FieldJobEarningUncheckedUpdateManyWithoutJobNestedInput
+    Photo?: FieldJobPhotoUncheckedUpdateManyWithoutJobNestedInput
+  }
+
+  export type EngineerProfileUpsertWithoutExpenseInput = {
+    update: XOR<EngineerProfileUpdateWithoutExpenseInput, EngineerProfileUncheckedUpdateWithoutExpenseInput>
+    create: XOR<EngineerProfileCreateWithoutExpenseInput, EngineerProfileUncheckedCreateWithoutExpenseInput>
+    where?: EngineerProfileWhereInput
+  }
+
+  export type EngineerProfileUpdateToOneWithWhereWithoutExpenseInput = {
+    where?: EngineerProfileWhereInput
+    data: XOR<EngineerProfileUpdateWithoutExpenseInput, EngineerProfileUncheckedUpdateWithoutExpenseInput>
+  }
+
+  export type EngineerProfileUpdateWithoutExpenseInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    statusChangedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    submittedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    phone?: StringFieldUpdateOperationsInput | string
+    country?: StringFieldUpdateOperationsInput | string
+    professionalTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    yearsExperience?: NullableIntFieldUpdateOperationsInput | number | null
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    town?: NullableStringFieldUpdateOperationsInput | string | null
+    postcodeDistrict?: NullableStringFieldUpdateOperationsInput | string | null
+    travelRadiusMiles?: NullableIntFieldUpdateOperationsInput | number | null
+    ownTransport?: BoolFieldUpdateOperationsInput | boolean
+    overnightTravel?: BoolFieldUpdateOperationsInput | boolean
+    availability?: JsonNullValueInput | InputJsonValue
+    engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
+    expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
+    expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
+    vatRegistered?: BoolFieldUpdateOperationsInput | boolean
+    businessName?: NullableStringFieldUpdateOperationsInput | string | null
+    companyNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClass?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClassNote?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClassById?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClassAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    privacyAcceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    privacyVersionHash?: StringFieldUpdateOperationsInput | string
+    remindersOff?: BoolFieldUpdateOperationsInput | boolean
+    appInstalledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    appStandaloneSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    User?: UserUpdateOneRequiredWithoutEngineerProfileNestedInput
+    Skill?: EngineerSkillUpdateManyWithoutProfileNestedInput
+    Document?: EngineerDocumentUpdateManyWithoutProfileNestedInput
+    Certification?: EngineerCertificationUpdateManyWithoutProfileNestedInput
+    History?: EngineerStatusHistoryUpdateManyWithoutProfileNestedInput
+    Job?: FieldJobUpdateManyWithoutEngineerNestedInput
+    JobOffer?: FieldJobOfferUpdateManyWithoutProfileNestedInput
+    JobReport?: FieldJobReportUpdateManyWithoutProfileNestedInput
+    JobPhoto?: FieldJobPhotoUpdateManyWithoutProfileNestedInput
+    Earning?: FieldJobEarningUpdateManyWithoutProfileNestedInput
+  }
+
+  export type EngineerProfileUncheckedUpdateWithoutExpenseInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    statusChangedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    submittedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    phone?: StringFieldUpdateOperationsInput | string
+    country?: StringFieldUpdateOperationsInput | string
+    professionalTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    yearsExperience?: NullableIntFieldUpdateOperationsInput | number | null
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    town?: NullableStringFieldUpdateOperationsInput | string | null
+    postcodeDistrict?: NullableStringFieldUpdateOperationsInput | string | null
+    travelRadiusMiles?: NullableIntFieldUpdateOperationsInput | number | null
+    ownTransport?: BoolFieldUpdateOperationsInput | boolean
+    overnightTravel?: BoolFieldUpdateOperationsInput | boolean
+    availability?: JsonNullValueInput | InputJsonValue
+    engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
+    expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
+    expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
+    vatRegistered?: BoolFieldUpdateOperationsInput | boolean
+    businessName?: NullableStringFieldUpdateOperationsInput | string | null
+    companyNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClass?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClassNote?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClassById?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClassAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    privacyAcceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    privacyVersionHash?: StringFieldUpdateOperationsInput | string
+    remindersOff?: BoolFieldUpdateOperationsInput | boolean
+    appInstalledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    appStandaloneSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Skill?: EngineerSkillUncheckedUpdateManyWithoutProfileNestedInput
+    Document?: EngineerDocumentUncheckedUpdateManyWithoutProfileNestedInput
+    Certification?: EngineerCertificationUncheckedUpdateManyWithoutProfileNestedInput
+    History?: EngineerStatusHistoryUncheckedUpdateManyWithoutProfileNestedInput
+    Job?: FieldJobUncheckedUpdateManyWithoutEngineerNestedInput
+    JobOffer?: FieldJobOfferUncheckedUpdateManyWithoutProfileNestedInput
+    JobReport?: FieldJobReportUncheckedUpdateManyWithoutProfileNestedInput
+    JobPhoto?: FieldJobPhotoUncheckedUpdateManyWithoutProfileNestedInput
+    Earning?: FieldJobEarningUncheckedUpdateManyWithoutProfileNestedInput
+  }
+
+  export type FieldJobEarningUpsertWithoutExpenseInput = {
+    update: XOR<FieldJobEarningUpdateWithoutExpenseInput, FieldJobEarningUncheckedUpdateWithoutExpenseInput>
+    create: XOR<FieldJobEarningCreateWithoutExpenseInput, FieldJobEarningUncheckedCreateWithoutExpenseInput>
+    where?: FieldJobEarningWhereInput
+  }
+
+  export type FieldJobEarningUpdateToOneWithWhereWithoutExpenseInput = {
+    where?: FieldJobEarningWhereInput
+    data: XOR<FieldJobEarningUpdateWithoutExpenseInput, FieldJobEarningUncheckedUpdateWithoutExpenseInput>
+  }
+
+  export type FieldJobEarningUpdateWithoutExpenseInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    engineerName?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    payPence?: IntFieldUpdateOperationsInput | number
+    travelPence?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    paidOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    paidReference?: NullableStringFieldUpdateOperationsInput | string | null
+    paidById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Job?: FieldJobUpdateOneRequiredWithoutEarningNestedInput
+    Offer?: FieldJobOfferUpdateOneWithoutEarningNestedInput
+    Profile?: EngineerProfileUpdateOneWithoutEarningNestedInput
+  }
+
+  export type FieldJobEarningUncheckedUpdateWithoutExpenseInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    offerId?: NullableStringFieldUpdateOperationsInput | string | null
+    profileId?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerName?: StringFieldUpdateOperationsInput | string
+    kind?: StringFieldUpdateOperationsInput | string
+    payPence?: IntFieldUpdateOperationsInput | number
+    travelPence?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    paidOn?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    paidReference?: NullableStringFieldUpdateOperationsInput | string | null
+    paidById?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type UserCreateWithoutOutboxEmailInput = {
@@ -238515,6 +243174,7 @@ export namespace Prisma {
     sessions?: UserSessionCreateNestedManyWithoutUserInput
     passwordResetTokens?: PasswordResetTokenCreateNestedManyWithoutUserInput
     EngineerProfile?: EngineerProfileCreateNestedOneWithoutUserInput
+    PushDevice?: EngineerPushDeviceCreateNestedManyWithoutUserInput
   }
 
   export type UserUncheckedCreateWithoutOutboxEmailInput = {
@@ -238537,6 +243197,7 @@ export namespace Prisma {
     sessions?: UserSessionUncheckedCreateNestedManyWithoutUserInput
     passwordResetTokens?: PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
     EngineerProfile?: EngineerProfileUncheckedCreateNestedOneWithoutUserInput
+    PushDevice?: EngineerPushDeviceUncheckedCreateNestedManyWithoutUserInput
   }
 
   export type UserCreateOrConnectWithoutOutboxEmailInput = {
@@ -238575,6 +243236,7 @@ export namespace Prisma {
     sessions?: UserSessionUpdateManyWithoutUserNestedInput
     passwordResetTokens?: PasswordResetTokenUpdateManyWithoutUserNestedInput
     EngineerProfile?: EngineerProfileUpdateOneWithoutUserNestedInput
+    PushDevice?: EngineerPushDeviceUpdateManyWithoutUserNestedInput
   }
 
   export type UserUncheckedUpdateWithoutOutboxEmailInput = {
@@ -238597,6 +243259,179 @@ export namespace Prisma {
     sessions?: UserSessionUncheckedUpdateManyWithoutUserNestedInput
     passwordResetTokens?: PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
     EngineerProfile?: EngineerProfileUncheckedUpdateOneWithoutUserNestedInput
+    PushDevice?: EngineerPushDeviceUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserCreateWithoutPushDeviceInput = {
+    id: string
+    email: string
+    name?: string | null
+    passwordHash: string
+    role?: $Enums.UserRole
+    active?: boolean
+    emailVerified?: Date | string | null
+    twoFactorReady?: boolean
+    twoFactorSecret?: string | null
+    twoFactorEnrolledAt?: Date | string | null
+    twoFactorRecoveryCodes?: NullableJsonNullValueInput | InputJsonValue
+    twoFactorLastCounter?: bigint | number | null
+    sessionVersion?: number
+    createdAt?: Date | string
+    updatedAt: Date | string
+    ClientCompany?: ClientCompanyCreateNestedOneWithoutUserInput
+    sessions?: UserSessionCreateNestedManyWithoutUserInput
+    passwordResetTokens?: PasswordResetTokenCreateNestedManyWithoutUserInput
+    EngineerProfile?: EngineerProfileCreateNestedOneWithoutUserInput
+    OutboxEmail?: OutboxEmailCreateNestedManyWithoutUserInput
+  }
+
+  export type UserUncheckedCreateWithoutPushDeviceInput = {
+    id: string
+    email: string
+    name?: string | null
+    passwordHash: string
+    role?: $Enums.UserRole
+    active?: boolean
+    emailVerified?: Date | string | null
+    twoFactorReady?: boolean
+    twoFactorSecret?: string | null
+    twoFactorEnrolledAt?: Date | string | null
+    twoFactorRecoveryCodes?: NullableJsonNullValueInput | InputJsonValue
+    twoFactorLastCounter?: bigint | number | null
+    sessionVersion?: number
+    clientCompanyId?: string | null
+    createdAt?: Date | string
+    updatedAt: Date | string
+    sessions?: UserSessionUncheckedCreateNestedManyWithoutUserInput
+    passwordResetTokens?: PasswordResetTokenUncheckedCreateNestedManyWithoutUserInput
+    EngineerProfile?: EngineerProfileUncheckedCreateNestedOneWithoutUserInput
+    OutboxEmail?: OutboxEmailUncheckedCreateNestedManyWithoutUserInput
+  }
+
+  export type UserCreateOrConnectWithoutPushDeviceInput = {
+    where: UserWhereUniqueInput
+    create: XOR<UserCreateWithoutPushDeviceInput, UserUncheckedCreateWithoutPushDeviceInput>
+  }
+
+  export type UserSessionCreateWithoutPushDeviceInput = {
+    id: string
+    createdAt?: Date | string
+    lastSeenAt?: Date | string
+    expiresAt: Date | string
+    userAgent?: string | null
+    ipAddress?: string | null
+    revokedAt?: Date | string | null
+    revokedReason?: string | null
+    user: UserCreateNestedOneWithoutSessionsInput
+  }
+
+  export type UserSessionUncheckedCreateWithoutPushDeviceInput = {
+    id: string
+    userId: string
+    createdAt?: Date | string
+    lastSeenAt?: Date | string
+    expiresAt: Date | string
+    userAgent?: string | null
+    ipAddress?: string | null
+    revokedAt?: Date | string | null
+    revokedReason?: string | null
+  }
+
+  export type UserSessionCreateOrConnectWithoutPushDeviceInput = {
+    where: UserSessionWhereUniqueInput
+    create: XOR<UserSessionCreateWithoutPushDeviceInput, UserSessionUncheckedCreateWithoutPushDeviceInput>
+  }
+
+  export type UserUpsertWithoutPushDeviceInput = {
+    update: XOR<UserUpdateWithoutPushDeviceInput, UserUncheckedUpdateWithoutPushDeviceInput>
+    create: XOR<UserCreateWithoutPushDeviceInput, UserUncheckedCreateWithoutPushDeviceInput>
+    where?: UserWhereInput
+  }
+
+  export type UserUpdateToOneWithWhereWithoutPushDeviceInput = {
+    where?: UserWhereInput
+    data: XOR<UserUpdateWithoutPushDeviceInput, UserUncheckedUpdateWithoutPushDeviceInput>
+  }
+
+  export type UserUpdateWithoutPushDeviceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+    active?: BoolFieldUpdateOperationsInput | boolean
+    emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    twoFactorReady?: BoolFieldUpdateOperationsInput | boolean
+    twoFactorSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    twoFactorEnrolledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    twoFactorRecoveryCodes?: NullableJsonNullValueInput | InputJsonValue
+    twoFactorLastCounter?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    sessionVersion?: IntFieldUpdateOperationsInput | number
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    ClientCompany?: ClientCompanyUpdateOneWithoutUserNestedInput
+    sessions?: UserSessionUpdateManyWithoutUserNestedInput
+    passwordResetTokens?: PasswordResetTokenUpdateManyWithoutUserNestedInput
+    EngineerProfile?: EngineerProfileUpdateOneWithoutUserNestedInput
+    OutboxEmail?: OutboxEmailUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserUncheckedUpdateWithoutPushDeviceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    email?: StringFieldUpdateOperationsInput | string
+    name?: NullableStringFieldUpdateOperationsInput | string | null
+    passwordHash?: StringFieldUpdateOperationsInput | string
+    role?: EnumUserRoleFieldUpdateOperationsInput | $Enums.UserRole
+    active?: BoolFieldUpdateOperationsInput | boolean
+    emailVerified?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    twoFactorReady?: BoolFieldUpdateOperationsInput | boolean
+    twoFactorSecret?: NullableStringFieldUpdateOperationsInput | string | null
+    twoFactorEnrolledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    twoFactorRecoveryCodes?: NullableJsonNullValueInput | InputJsonValue
+    twoFactorLastCounter?: NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+    sessionVersion?: IntFieldUpdateOperationsInput | number
+    clientCompanyId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    sessions?: UserSessionUncheckedUpdateManyWithoutUserNestedInput
+    passwordResetTokens?: PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
+    EngineerProfile?: EngineerProfileUncheckedUpdateOneWithoutUserNestedInput
+    OutboxEmail?: OutboxEmailUncheckedUpdateManyWithoutUserNestedInput
+  }
+
+  export type UserSessionUpsertWithoutPushDeviceInput = {
+    update: XOR<UserSessionUpdateWithoutPushDeviceInput, UserSessionUncheckedUpdateWithoutPushDeviceInput>
+    create: XOR<UserSessionCreateWithoutPushDeviceInput, UserSessionUncheckedCreateWithoutPushDeviceInput>
+    where?: UserSessionWhereInput
+  }
+
+  export type UserSessionUpdateToOneWithWhereWithoutPushDeviceInput = {
+    where?: UserSessionWhereInput
+    data: XOR<UserSessionUpdateWithoutPushDeviceInput, UserSessionUncheckedUpdateWithoutPushDeviceInput>
+  }
+
+  export type UserSessionUpdateWithoutPushDeviceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastSeenAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    userAgent?: NullableStringFieldUpdateOperationsInput | string | null
+    ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    revokedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    user?: UserUpdateOneRequiredWithoutSessionsNestedInput
+  }
+
+  export type UserSessionUncheckedUpdateWithoutPushDeviceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    lastSeenAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    userAgent?: NullableStringFieldUpdateOperationsInput | string | null
+    ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
+    revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    revokedReason?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type saml_relay_statesCreateManyFlow_stateInput = {
@@ -240477,6 +245312,7 @@ export namespace Prisma {
     sessions?: UserSessionUpdateManyWithoutUserNestedInput
     passwordResetTokens?: PasswordResetTokenUpdateManyWithoutUserNestedInput
     EngineerProfile?: EngineerProfileUpdateOneWithoutUserNestedInput
+    PushDevice?: EngineerPushDeviceUpdateManyWithoutUserNestedInput
     OutboxEmail?: OutboxEmailUpdateManyWithoutUserNestedInput
   }
 
@@ -240499,6 +245335,7 @@ export namespace Prisma {
     sessions?: UserSessionUncheckedUpdateManyWithoutUserNestedInput
     passwordResetTokens?: PasswordResetTokenUncheckedUpdateManyWithoutUserNestedInput
     EngineerProfile?: EngineerProfileUncheckedUpdateOneWithoutUserNestedInput
+    PushDevice?: EngineerPushDeviceUncheckedUpdateManyWithoutUserNestedInput
     OutboxEmail?: OutboxEmailUncheckedUpdateManyWithoutUserNestedInput
   }
 
@@ -241122,6 +245959,15 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type EngineerPushDeviceCreateManyUserInput = {
+    id: string
+    sessionId: string
+    endpoint: string
+    p256dh: string
+    auth: string
+    createdAt?: Date | string
+  }
+
   export type OutboxEmailCreateManyUserInput = {
     id: string
     dedupeKey: string
@@ -241145,6 +245991,7 @@ export namespace Prisma {
     ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
     revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     revokedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    PushDevice?: EngineerPushDeviceUpdateManyWithoutSessionNestedInput
   }
 
   export type UserSessionUncheckedUpdateWithoutUserInput = {
@@ -241156,6 +246003,7 @@ export namespace Prisma {
     ipAddress?: NullableStringFieldUpdateOperationsInput | string | null
     revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     revokedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    PushDevice?: EngineerPushDeviceUncheckedUpdateManyWithoutSessionNestedInput
   }
 
   export type UserSessionUncheckedUpdateManyWithoutUserInput = {
@@ -241190,6 +246038,33 @@ export namespace Prisma {
     tokenHash?: StringFieldUpdateOperationsInput | string
     email?: StringFieldUpdateOperationsInput | string
     expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EngineerPushDeviceUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    endpoint?: StringFieldUpdateOperationsInput | string
+    p256dh?: StringFieldUpdateOperationsInput | string
+    auth?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Session?: UserSessionUpdateOneRequiredWithoutPushDeviceNestedInput
+  }
+
+  export type EngineerPushDeviceUncheckedUpdateWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    sessionId?: StringFieldUpdateOperationsInput | string
+    endpoint?: StringFieldUpdateOperationsInput | string
+    p256dh?: StringFieldUpdateOperationsInput | string
+    auth?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EngineerPushDeviceUncheckedUpdateManyWithoutUserInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    sessionId?: StringFieldUpdateOperationsInput | string
+    endpoint?: StringFieldUpdateOperationsInput | string
+    p256dh?: StringFieldUpdateOperationsInput | string
+    auth?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -241232,6 +246107,42 @@ export namespace Prisma {
     lockedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     sentAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     lastError?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EngineerPushDeviceCreateManySessionInput = {
+    id: string
+    userId: string
+    endpoint: string
+    p256dh: string
+    auth: string
+    createdAt?: Date | string
+  }
+
+  export type EngineerPushDeviceUpdateWithoutSessionInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    endpoint?: StringFieldUpdateOperationsInput | string
+    p256dh?: StringFieldUpdateOperationsInput | string
+    auth?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    User?: UserUpdateOneRequiredWithoutPushDeviceNestedInput
+  }
+
+  export type EngineerPushDeviceUncheckedUpdateWithoutSessionInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    endpoint?: StringFieldUpdateOperationsInput | string
+    p256dh?: StringFieldUpdateOperationsInput | string
+    auth?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EngineerPushDeviceUncheckedUpdateManyWithoutSessionInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    endpoint?: StringFieldUpdateOperationsInput | string
+    p256dh?: StringFieldUpdateOperationsInput | string
+    auth?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -243856,6 +248767,28 @@ export namespace Prisma {
     createdAt?: Date | string
   }
 
+  export type FieldJobExpenseCreateManyProfileInput = {
+    id: string
+    jobId: string
+    engineerName: string
+    category: string
+    amountPence: number
+    spentOn: Date | string
+    description: string
+    storagePath?: string | null
+    sha256?: string | null
+    sizeBytes?: number | null
+    width?: number | null
+    height?: number | null
+    noReceipt?: string | null
+    status?: string
+    reviewNote?: string | null
+    reviewedById?: string | null
+    reviewedAt?: Date | string | null
+    earningId?: string | null
+    createdAt?: Date | string
+  }
+
   export type EngineerSkillUpdateWithoutProfileInput = {
     id?: StringFieldUpdateOperationsInput | string
     level?: StringFieldUpdateOperationsInput | string
@@ -244038,6 +248971,7 @@ export namespace Prisma {
     Report?: FieldJobReportUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutJobNestedInput
     Photo?: FieldJobPhotoUpdateManyWithoutJobNestedInput
+    Expense?: FieldJobExpenseUpdateManyWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateWithoutEngineerInput = {
@@ -244070,6 +249004,7 @@ export namespace Prisma {
     Report?: FieldJobReportUncheckedUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutJobNestedInput
     Photo?: FieldJobPhotoUncheckedUpdateManyWithoutJobNestedInput
+    Expense?: FieldJobExpenseUncheckedUpdateManyWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateManyWithoutEngineerInput = {
@@ -244269,6 +249204,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Job?: FieldJobUpdateOneRequiredWithoutEarningNestedInput
     Offer?: FieldJobOfferUpdateOneWithoutEarningNestedInput
+    Expense?: FieldJobExpenseUpdateOneWithoutEarningNestedInput
   }
 
   export type FieldJobEarningUncheckedUpdateWithoutProfileInput = {
@@ -244285,6 +249221,7 @@ export namespace Prisma {
     paidById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Expense?: FieldJobExpenseUncheckedUpdateOneWithoutEarningNestedInput
   }
 
   export type FieldJobEarningUncheckedUpdateManyWithoutProfileInput = {
@@ -244300,6 +249237,72 @@ export namespace Prisma {
     paidReference?: NullableStringFieldUpdateOperationsInput | string | null
     paidById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldJobExpenseUpdateWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    engineerName?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    amountPence?: IntFieldUpdateOperationsInput | number
+    spentOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    description?: StringFieldUpdateOperationsInput | string
+    storagePath?: NullableStringFieldUpdateOperationsInput | string | null
+    sha256?: NullableStringFieldUpdateOperationsInput | string | null
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    noReceipt?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Job?: FieldJobUpdateOneRequiredWithoutExpenseNestedInput
+    Earning?: FieldJobEarningUpdateOneWithoutExpenseNestedInput
+  }
+
+  export type FieldJobExpenseUncheckedUpdateWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    engineerName?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    amountPence?: IntFieldUpdateOperationsInput | number
+    spentOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    description?: StringFieldUpdateOperationsInput | string
+    storagePath?: NullableStringFieldUpdateOperationsInput | string | null
+    sha256?: NullableStringFieldUpdateOperationsInput | string | null
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    noReceipt?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    earningId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldJobExpenseUncheckedUpdateManyWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    engineerName?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    amountPence?: IntFieldUpdateOperationsInput | number
+    spentOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    description?: StringFieldUpdateOperationsInput | string
+    storagePath?: NullableStringFieldUpdateOperationsInput | string | null
+    sha256?: NullableStringFieldUpdateOperationsInput | string | null
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    noReceipt?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    earningId?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -244384,6 +249387,28 @@ export namespace Prisma {
     removedAt?: Date | string | null
     removedById?: string | null
     removeReason?: string | null
+  }
+
+  export type FieldJobExpenseCreateManyJobInput = {
+    id: string
+    profileId?: string | null
+    engineerName: string
+    category: string
+    amountPence: number
+    spentOn: Date | string
+    description: string
+    storagePath?: string | null
+    sha256?: string | null
+    sizeBytes?: number | null
+    width?: number | null
+    height?: number | null
+    noReceipt?: string | null
+    status?: string
+    reviewNote?: string | null
+    reviewedById?: string | null
+    reviewedAt?: Date | string | null
+    earningId?: string | null
+    createdAt?: Date | string
   }
 
   export type FieldJobSkillUpdateWithoutJobInput = {
@@ -244551,6 +249576,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Offer?: FieldJobOfferUpdateOneWithoutEarningNestedInput
     Profile?: EngineerProfileUpdateOneWithoutEarningNestedInput
+    Expense?: FieldJobExpenseUpdateOneWithoutEarningNestedInput
   }
 
   export type FieldJobEarningUncheckedUpdateWithoutJobInput = {
@@ -244567,6 +249593,7 @@ export namespace Prisma {
     paidById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Expense?: FieldJobExpenseUncheckedUpdateOneWithoutEarningNestedInput
   }
 
   export type FieldJobEarningUncheckedUpdateManyWithoutJobInput = {
@@ -244637,6 +249664,72 @@ export namespace Prisma {
     removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     removedById?: NullableStringFieldUpdateOperationsInput | string | null
     removeReason?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type FieldJobExpenseUpdateWithoutJobInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    engineerName?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    amountPence?: IntFieldUpdateOperationsInput | number
+    spentOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    description?: StringFieldUpdateOperationsInput | string
+    storagePath?: NullableStringFieldUpdateOperationsInput | string | null
+    sha256?: NullableStringFieldUpdateOperationsInput | string | null
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    noReceipt?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Profile?: EngineerProfileUpdateOneWithoutExpenseNestedInput
+    Earning?: FieldJobEarningUpdateOneWithoutExpenseNestedInput
+  }
+
+  export type FieldJobExpenseUncheckedUpdateWithoutJobInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    profileId?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerName?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    amountPence?: IntFieldUpdateOperationsInput | number
+    spentOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    description?: StringFieldUpdateOperationsInput | string
+    storagePath?: NullableStringFieldUpdateOperationsInput | string | null
+    sha256?: NullableStringFieldUpdateOperationsInput | string | null
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    noReceipt?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    earningId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldJobExpenseUncheckedUpdateManyWithoutJobInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    profileId?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerName?: StringFieldUpdateOperationsInput | string
+    category?: StringFieldUpdateOperationsInput | string
+    amountPence?: IntFieldUpdateOperationsInput | number
+    spentOn?: DateTimeFieldUpdateOperationsInput | Date | string
+    description?: StringFieldUpdateOperationsInput | string
+    storagePath?: NullableStringFieldUpdateOperationsInput | string | null
+    sha256?: NullableStringFieldUpdateOperationsInput | string | null
+    sizeBytes?: NullableIntFieldUpdateOperationsInput | number | null
+    width?: NullableIntFieldUpdateOperationsInput | number | null
+    height?: NullableIntFieldUpdateOperationsInput | number | null
+    noReceipt?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    earningId?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type FieldJobPhotoCreateManyReportInput = {

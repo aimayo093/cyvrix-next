@@ -11,6 +11,7 @@ import { ENGINEER_STATUSES, installState, STATUS_LABEL, type EngineerStatus } fr
 import { money } from "@/lib/field-services/jobs-core";
 import { addSkillAction, setSkillActiveAction } from "@/lib/field-services/staff-actions";
 import { recruitmentClosedReason } from "@/lib/field-services/session";
+import { outboxLabel, pushKeys } from "@/lib/field-services/push-core";
 import { fieldServicesEnabled, installRemindersEnabled, privacyNoticeCoversEngineers } from "@/lib/field-services/switch";
 import { malwareScannerConfigured } from "@/lib/document-scan";
 import { prisma } from "@/lib/prisma";
@@ -127,14 +128,14 @@ const APPROVAL = [
   "The founder has recorded how they would be engaged",
 ];
 
-const NOT_BUILT = ["Expense claims and engineers' invoices", "Notifications on the phone (offers go by email)", "Messaging in the app", "Distances and automatic matching", "Customer charges, invoices and partner work orders"];
+const NOT_BUILT = ["Engineers' invoices", "Messaging in the app", "Distances and automatic matching", "Customer charges, invoices and partner work orders"];
 
 async function Overview() {
   const [counts, policy, skills, waitingEmails, jobs] = await Promise.all([
     prisma.engineerProfile.groupBy({ by: ["status"], _count: true }),
     prisma.legalPage.findUnique({ where: { slug: "privacy-policy" }, select: { status: true, body: true } }),
     prisma.skillCatalogueItem.count({ where: { active: true } }),
-    prisma.outboxEmail.count({ where: { status: { in: ["pending", "failed"] } } }),
+    prisma.outboxEmail.count({ where: { status: { in: ["pending", "failed"] }, NOT: { kind: { startsWith: "push_" } } } }),
     jobFigures(),
   ]);
   const count = new Map(counts.map((c) => [c.status, c._count]));
@@ -143,6 +144,7 @@ async function Overview() {
     { label: "Jobs with nobody assigned", value: jobs.unassigned, href: "?tab=jobs&view=unassigned" },
     { label: "Jobs with an engineer", value: jobs.held, href: "?tab=jobs&view=held" },
     { label: "Reports to check", value: jobs.review, href: "?tab=jobs&view=review" },
+    { label: "Expense claims to check", value: jobs.expenses, href: "?tab=earnings" },
     { label: "Owed to engineers", value: money(jobs.owedPence), href: "?tab=earnings" },
     { label: "Registered", value: counts.reduce((n, c) => n + c._count, 0), href: "?tab=engineers" },
     { label: "Waiting to be reviewed", value: sum(["submitted"]), href: "?tab=engineers&view=submitted" },
@@ -162,6 +164,7 @@ async function Overview() {
     { ok: availableTransports().length > 0, title: "Email can be sent", detail: "Needed for confirming addresses and telling engineers about decisions." },
     { ok: storageConfigured(), title: "File storage set up", detail: "Needed for CVs and certificates." },
     { ok: malwareScannerConfigured(), title: "Virus scanner settings added", detail: <>This checks the settings, not that the scanner answers. Without one, files only get basic checks of their type and structure. Set <code>MALWARE_SCAN_URL</code> and <code>MALWARE_SCAN_API_KEY</code>.</> },
+    { ok: pushKeys() !== null, title: "Phone notifications set up", detail: <>Optional: emails go out either way. Set <code>VAPID_PUBLIC_KEY</code> and <code>VAPID_PRIVATE_KEY</code>, as in <code>docs/field-services/02-runbook.md</code>.</> },
     { ok: fieldServicesEnabled(), title: "Switched on", detail: <>Last step. Set <code>FIELD_SERVICES_ENABLED</code> to <code>true</code> in Vercel and redeploy.</> },
   ];
   return (
@@ -389,7 +392,7 @@ async function Emails() {
   return (
     <section className="space-y-4">
       <p className="max-w-3xl text-sm text-slate-600">
-        Every email owed to an engineer, or to one of us about a job. &ldquo;Sent&rdquo; means our mail provider accepted it, not that it was read. Installation reminders are {installRemindersEnabled() ? "on" : "off (FIELD_SERVICES_REMINDERS)"}.{" "}
+        Every email owed to an engineer, or to one of us about a job, and the phone notifications that go with them. &ldquo;Sent&rdquo; means our mail provider, or the phone&apos;s notification service, accepted it, not that it was read. Installation reminders are {installRemindersEnabled() ? "on" : "off (FIELD_SERVICES_REMINDERS)"}.{" "}
         {counts.map((c) => `${EMAIL_STATE[c.status] ?? c.status}: ${c._count}`).join(" · ")}
       </p>
       {availableTransports().length === 0 && (
@@ -417,7 +420,7 @@ async function Emails() {
                   <td className="px-4 py-3">
                     {r.User.EngineerProfile ? <Link href={`/admin/field-services/${r.User.EngineerProfile.id}`} className="font-bold text-[#0f5aab] hover:underline">{r.User.name ?? "No name"}</Link> : (r.User.name ?? "—")}
                   </td>
-                  <td className="px-4 py-3">{r.kind.replace(/_/g, " ")}</td>
+                  <td className="px-4 py-3">{outboxLabel(r.kind)}</td>
                   <td className="px-4 py-3">{EMAIL_STATE[r.status] ?? r.status}{r.attempts > 1 ? ` (${r.attempts} tries)` : ""}</td>
                   <td className="px-4 py-3 text-slate-600">{when(r.sentAt ?? r.dueAt)}</td>
                   <td className="px-4 py-3 text-slate-600">{r.lastError ?? "—"}</td>

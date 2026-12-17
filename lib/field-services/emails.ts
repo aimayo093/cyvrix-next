@@ -139,13 +139,18 @@ const JOB_UPDATE: Record<string, { subject: string; body: string }> = {
   cancelled: { subject: "job cancelled", body: "This job has been cancelled, so please do not attend. The reason is in the app." },
   paid: { subject: "payment recorded", body: "We have recorded a payment to you for this job. The details are under Earnings in the app. If it has not reached you, please tell us." },
   payment_corrected: { subject: "payment record corrected", body: "We recorded a payment to you for this job by mistake, and have put the record right. It shows as owed until we pay you." },
+  expense_approved: { subject: "expense approved", body: "We have approved an expense you claimed for this job. It is now under Earnings in the app, with what we owe you." },
+  expense_refused: { subject: "expense not approved", body: "We could not approve an expense you claimed for this job. The reason is in the app. You can claim again if something was missing." },
 };
+
+/** Also what a phone notification says. Null when that event is not one the engineer is told about. */
+export const emailSubjectFor = (kind: string): string | null => (Object.hasOwn(JOB_UPDATE, kind) ? JOB_UPDATE[kind].subject : null);
 
 /** Null when that event is not one the engineer is emailed about. */
 export function jobUpdateEmail(i: { name: string | null; site: string; jobId: string; reference: string; kind: string; supportEmail: string }): EmailContent | null {
   const words = JOB_UPDATE[i.kind];
   if (!words) return null;
-  const money = ["completed", "paid", "payment_corrected"].includes(i.kind);
+  const money = ["completed", "paid", "payment_corrected", "expense_approved"].includes(i.kind);
   return render(`${i.reference}: ${words.subject}`, [
     { p: `Dear ${firstName(i.name)},` },
     { p: words.body },

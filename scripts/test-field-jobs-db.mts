@@ -1,12 +1,17 @@
 /**
  * Field service jobs against a real Postgres: offering, two engineers accepting
- * at once, progress, reports, what is owed, and who can see what.
+ * at once, progress, reports, expenses, what is owed, phone notifications, and
+ * who can see what.
  *
  * Set up and run as scripts/test-field-services-db.mts, which it follows
  * (npm run test:field-services-db runs both). Refuses any database that is not
  * on this machine. No email is ever sent.
  */
 import crypto from "node:crypto";
+import { EventEmitter } from "node:events";
+import https from "node:https";
+import { createRequire } from "node:module";
+import { generateVAPIDKeys } from "web-push";
 
 const url = process.env.FIELD_SERVICES_TEST_DATABASE_URL ?? "";
 // No query string: "?host=" there would override the host that is checked here.
@@ -17,14 +22,16 @@ if (!target || !/^postgres(ql)?:$/.test(target.protocol) || !["127.0.0.1", "loca
 }
 process.env.DATABASE_URL = url;
 process.env.FIELD_SERVICES_ENABLED = "true";
-for (const key of ["SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "MAIL_HOST", "MAIL_USERNAME", "MAIL_PASSWORD", "MAIL_PORT", "RESEND_API_KEY", "NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY"]) delete process.env[key];
+for (const key of ["SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "MAIL_HOST", "MAIL_USERNAME", "MAIL_PASSWORD", "MAIL_PORT", "RESEND_API_KEY", "NEXT_PUBLIC_SUPABASE_URL", "SUPABASE_SERVICE_ROLE_KEY", "VAPID_PUBLIC_KEY", "VAPID_PRIVATE_KEY"]) delete process.env[key];
 
 const { prisma } = await import("../lib/prisma");
 const jobs = await import("../lib/field-services/jobs");
 const views = await import("../lib/field-services/job-views");
 const photos = await import("../lib/field-services/photos");
+const expenses = await import("../lib/field-services/expenses");
+const push = await import("../lib/field-services/push");
 const service = await import("../lib/field-services/service");
-const { jobReference, MAX_PHOTOS } = await import("../lib/field-services/jobs-core");
+const { jobReference, MAX_OPEN_EXPENSES, MAX_PHOTOS } = await import("../lib/field-services/jobs-core");
 const { drainOutbox } = await import("../lib/field-services/outbox");
 
 let passed = 0;
@@ -371,14 +378,227 @@ const photoJob = await make({ startsAt: new Date(Date.now() + 900 * HOUR) });
   check("once the job is over the engineer sees how many, not the pictures", [done?.view === "mine" && done.photos, done?.view === "mine" && done.reports.map((r) => r._count.Photo), await photos.photoPathFor(asEngineer(ann), left), Boolean(await photos.photoPathFor(admin, left))], [[], [1, 1], null, true]);
 }
 
+console.log("\n  Expenses");
+let bobsClaim = "";
+{
+  const id = await make({ startsAt: new Date(Date.now() + 1200 * HOUR) });
+  const asEngineer = (who: { userId: string }) => ({ id: who.userId, role: "ENGINEER" as const });
+  const claim = (over = {}) => ({ category: "parking" as const, amountPence: 1250, spentOn: today, description: "Car park by the site", noReceipt: null, ...over });
+  const receipt = () => ({ storagePath: `${id}/${crypto.randomUUID()}.jpg`, sha256: crypto.randomUUID(), sizeBytes: 1000, width: 20, height: 10 });
+  const gone: string[] = [];
+  const bin = async (path: string) => Boolean(gone.push(path));
+  const make1 = async (who: { userId: string }, over = {}, paper: ReturnType<typeof receipt> | null = receipt()) => {
+    const claimId = crypto.randomUUID();
+    const r = await expenses.claimExpense(who.userId, id, claimId, claim(over), paper);
+    return { ...r, id: claimId };
+  };
+
+  await jobs.offerJob(admin, id, [ann.id, bob.id], 24);
+  check("an offer alone is not enough to claim", [(await expenses.mayClaimExpense(bob.userId, id)).ok, (await make1(bob)).ok], [false, false]);
+  await jobs.acceptOffer(bob.userId, id);
+  await post();
+  const paper = receipt();
+  const first = await make1(bob, {}, paper);
+  bobsClaim = first.id;
+  check("the engineer on the job can claim, and nobody else", [first.ok, (await make1(ann)).ok, (await make1({ userId: admin.id })).ok], [true, false, false]);
+  check("staff are emailed, without the amount or what it was", (await post()).map((m) => [m.to.split("-")[0], m.subject.split(": ")[1], /12\.50|Car park/.test(m.text)]), [["admin", "Expense claimed", false]]);
+  check("the same claim sent again is one claim", [await expenses.claimExpense(bob.userId, id, first.id, claim(), { ...paper, storagePath: "another" }), await prisma.fieldJobExpense.count({ where: { jobId: id } })], [{ ok: true, duplicate: true }, 1]);
+  check("but not if it was changed in between, or is someone else's", [(await expenses.claimExpense(bob.userId, id, first.id, claim({ amountPence: 9999 }), paper)).ok, (await prisma.fieldJobExpense.findUniqueOrThrow({ where: { id: first.id } })).amountPence, (await expenses.claimExpense(ann.userId, id, first.id, claim(), paper)).ok], [false, 1250, false]);
+  check("no receipt needs a reason", [(await make1(bob, {}, null)).ok, (await make1(bob, { noReceipt: "The machine had no paper" }, null)).ok], [false, true]);
+  check("nothing is owed until someone approves it", await prisma.fieldJobEarning.count({ where: { jobId: id } }), 0);
+
+  const shown = await views.jobForEngineer(bob, id);
+  check("they see their own claims, not where the file is", [shown?.expenses.claims.length, shown?.expenses.open, JSON.stringify(shown?.expenses).includes(paper.storagePath)], [2, true, false]);
+  check("nobody else sees them", (await views.jobForEngineer(ann, id))?.expenses, { open: false, claims: [] });
+  check("only they and an administrator can open the receipt", await Promise.all([asEngineer(bob), admin, asEngineer(ann), support, { id: "client", role: "CLIENT" as const }].map((u) => expenses.receiptPathFor(u, first.id))), [paper.storagePath, paper.storagePath, null, null, null]);
+
+  check("support staff and engineers cannot decide", [(await expenses.decideExpense(support, id, first.id, true, "")).ok, (await expenses.decideExpense(asEngineer(bob), id, first.id, true, "")).ok], [false, false]);
+  check("nor through a different job", (await expenses.decideExpense(admin, j1, first.id, true, "")).ok, false);
+  const twice = await Promise.all([expenses.decideExpense(admin, id, first.id, true, ""), expenses.decideExpense(founder, id, first.id, true, "")]);
+  const owedNow = await prisma.fieldJobEarning.findMany({ where: { jobId: id } });
+  check("approving twice owes it once, in full", [twice.filter((r) => r.ok).length, owedNow.map((e) => [e.kind, e.payPence, e.travelPence, e.status, e.offerId, e.engineerName])], [1, [["expense", 1250, 0, "owed", null, "Bob"]]]);
+  const before = await views.workSummary(bob);
+  check("it is owed, but is not counted as earnings", [(await views.myEarnings(bob)).find((e) => e.kind === "expense")?.Expense, before.monthPence === (await prisma.fieldJobEarning.aggregate({ where: { profileId: bob.id, kind: { not: "expense" } }, _sum: { payPence: true, travelPence: true } }).then((s) => (s._sum.payPence ?? 0) + (s._sum.travelPence ?? 0)))], [{ category: "parking" }, true]);
+
+  const second = await make1(bob, { description: "Patch leads from the trade counter", category: "parts" });
+  check("refusing needs a reason", [(await expenses.decideExpense(admin, id, second.id, false, "no")).ok, (await expenses.decideExpense(admin, id, second.id, false, "The terms say we supply the parts.")).ok], [false, true]);
+  check("the engineer is told, and reads why in the app", [(await post()).filter((m) => m.to.startsWith("Bob")).map((m) => [m.subject.split(": ")[1], /supply the parts|12\.50/.test(m.text)]).sort(), JSON.stringify((await views.jobForEngineer(bob, id))?.expenses).includes("we supply the parts")], [[["expense approved", false], ["expense not approved", false]], true]);
+  check("an answered claim cannot be taken back or answered again", [(await expenses.withdrawExpense(bob.userId, id, second.id, bin)).ok, (await expenses.decideExpense(admin, id, second.id, true, "")).ok, gone.length], [false, false, 0]);
+
+  const third = await make1(bob);
+  check("someone else cannot withdraw it", (await expenses.withdrawExpense(ann.userId, id, third.id, bin)).ok, false);
+  check("a receipt that cannot be deleted keeps the claim", [(await expenses.withdrawExpense(bob.userId, id, third.id, async () => false)).ok, (await prisma.fieldJobExpense.findUniqueOrThrow({ where: { id: third.id } })).status], [false, "claimed"]);
+  const race = await Promise.all([expenses.withdrawExpense(bob.userId, id, third.id, bin), expenses.decideExpense(admin, id, third.id, true, "")]);
+  const settled = await prisma.fieldJobExpense.findUniqueOrThrow({ where: { id: third.id } });
+  check("withdrawn and approved at once: only one happens", [race.filter((r) => r.ok).length, settled.status === "withdrawn" ? gone.length === 1 && !settled.earningId : gone.length === 0 && Boolean(settled.earningId)], [1, true]);
+  const fourth = await make1(bob);
+  await expenses.withdrawExpense(bob.userId, id, fourth.id, bin);
+  check("a withdrawn receipt cannot be opened", await expenses.receiptPathFor(admin, fourth.id), null);
+
+  const had = await prisma.fieldJobExpense.count({ where: { jobId: id, profileId: bob.id, status: "claimed" } });
+  const many = await Promise.all(Array.from({ length: MAX_OPEN_EXPENSES + 2 }, () => make1(bob)));
+  check("no more than the limit waiting, however fast they arrive", many.filter((r) => r.ok).length, MAX_OPEN_EXPENSES - had);
+  for (const m of many.slice(1)) if (m.ok) await expenses.withdrawExpense(bob.userId, id, m.id, bin);
+
+  await jobs.releaseJob(admin, id, "The customer moved the date", 0);
+  check("someone taken off the job can still claim what they spent", [(await views.jobForEngineer(bob, id))?.view, (await views.jobForEngineer(bob, id))?.expenses.open, (await make1(bob, { description: "Train fare already booked", category: "travel" })).ok], ["offer", true, true]);
+  await prisma.engineerProfile.update({ where: { id: bob.id }, data: { status: "suspended" } });
+  check("a suspended engineer cannot claim or open receipts, and still sees the claims", [(await make1(bob)).ok, await expenses.receiptPathFor(asEngineer(bob), first.id), (await views.jobForEngineer({ ...bob, status: "suspended" }, id))?.expenses.open, Boolean((await views.jobForEngineer({ ...bob, status: "suspended" }, id))?.expenses.claims.length)], [false, null, false, true]);
+  await prisma.engineerProfile.update({ where: { id: bob.id }, data: { status: "approved" } });
+  await jobs.cancelJob(admin, id, "Customer no longer needs it", 0);
+  check("and after it is cancelled", (await make1(bob, { description: "Hotel could not be refunded", category: "stay" })).ok, true);
+
+  const left = await prisma.fieldJobExpense.findFirstOrThrow({ where: { jobId: id, status: "claimed" } });
+  const row = { id: crypto.randomUUID(), jobId: id, profileId: bob.id, engineerName: "Bob", category: "other", amountPence: 100, spentOn: new Date(today), description: "Something", noReceipt: "Lost it on the way" };
+  const other = await prisma.fieldJobEarning.findFirstOrThrow({ where: { jobId: id, kind: "expense" } });
+  const answer = { reviewedById: admin.id, reviewedAt: new Date() };
+  check("the database refuses to alter, skip a step or delete one", [
+    await refused(() => prisma.fieldJobExpense.update({ where: { id: left.id }, data: { amountPence: 1 } }), /claim cannot be changed/),
+    await refused(() => prisma.fieldJobExpense.update({ where: { id: first.id }, data: { status: "withdrawn", earningId: null, reviewedById: null, reviewedAt: null } }), /claim cannot be changed/),
+    await refused(() => prisma.fieldJobExpense.update({ where: { id: left.id }, data: { status: "approved", ...answer } }), /FieldJobExpense_earning_check|23514/),
+    await refused(() => prisma.fieldJobExpense.update({ where: { id: left.id }, data: { status: "approved", ...answer, earningId: owed.id } }), /owed in full/),
+    await refused(() => prisma.fieldJobExpense.update({ where: { id: left.id }, data: { status: "approved", reviewedById: admin.id, earningId: other.id } }), /FieldJobExpense_reviewed_check|23514|FieldJobExpense_earningId_key|owed in full/),
+    await refused(() => prisma.fieldJobExpense.update({ where: { id: left.id }, data: { status: "refused", ...answer, reviewNote: " " } }), /FieldJobExpense_refused_check|23514/),
+    await refused(() => prisma.fieldJobExpense.create({ data: { ...row, status: "refused" } }), /starts as a claim/),
+    await refused(() => prisma.fieldJobExpense.create({ data: { ...row, noReceipt: null } }), /FieldJobExpense_receipt_check|23514/),
+    await refused(() => prisma.fieldJobExpense.create({ data: { ...row, amountPence: 0 } }), /FieldJobExpense_amount_check|23514/),
+    await refused(() => prisma.fieldJobExpense.delete({ where: { id: left.id } }), /cannot be deleted/),
+    await refused(() => prisma.fieldJobEarning.create({ data: { id: crypto.randomUUID(), jobId: id, profileId: bob.id, engineerName: "Bob", kind: "expense", payPence: 1, travelPence: 5, createdById: admin.id } }), /FieldJobEarning_kind_check|23514/),
+  ], Array(11).fill(true));
+}
+
+console.log("\n  Phone notifications");
+{
+  await post();
+  const ec = crypto.createECDH("prime256v1");
+  ec.generateKeys();
+  const auth = crypto.randomBytes(16);
+  const phone = (n: string) => ({ endpoint: `https://fcm.googleapis.com/fcm/send/${run}-${n}`, p256dh: ec.getPublicKey("base64url"), auth: auth.toString("base64url") });
+  const session = async (userId: string, over = {}) => (await prisma.userSession.create({ data: { id: crypto.randomUUID(), userId, expiresAt: new Date(Date.now() + HOUR), ...over } })).id;
+  const buzz: { to: string; title: string; body: string; path: string }[] = [];
+  let status = 201;
+  const ring = async (d: { endpoint: string }, m: { title: string; body: string; path: string }) => (buzz.push({ to: d.endpoint.split(`${run}-`)[1], ...m }), status);
+  const go = async () => {
+    buzz.length = 0;
+    inbox = [];
+    await drainOutbox({ send: deliver, push: ring, limit: 200 });
+    return buzz.map((b) => b.to).sort();
+  };
+  const offer = async () => {
+    const id = await make({ startsAt: new Date(Date.now() + (2000 + Math.floor(Math.random() * 5000)) * HOUR) });
+    await jobs.offerJob(admin, id, [ann.id], 24);
+    return id;
+  };
+
+  const s1 = await session(ann.userId);
+  check("cannot be turned on until our keys are set up", (await push.savePushDevice(ann.userId, s1, phone("a1"))).ok, false);
+  const keys = generateVAPIDKeys();
+  process.env.VAPID_PUBLIC_KEY = keys.publicKey;
+  process.env.VAPID_PRIVATE_KEY = keys.privateKey;
+  await offer();
+  check("without a phone there is an email and no notification", [await go(), inbox.length], [[], 1]);
+  check("an address that is not a browser's push service is refused", [(await push.savePushDevice(ann.userId, s1, { ...phone("x"), endpoint: "https://169.254.169.254/latest" })).ok, (await push.savePushDevice(ann.userId, s1, { ...phone("x"), auth: "short" })).ok], [false, false]);
+  check("a phone can be turned on", [(await push.savePushDevice(ann.userId, s1, phone("a1"))).ok, await push.pushOnHere(s1)], [true, true]);
+  const j = await offer();
+  check("an offer goes to the phone and by email", [await go(), inbox.length, buzz[0]?.path], [["a1"], 1, `/engineer-app/jobs/${j}`]);
+  check("with no place, title, customer or pay on the lock screen", /Swansea|SA1|switch|Secret|£|150/i.test(`${buzz[0]?.title} ${buzz[0]?.body}`), false);
+  check("once", await go(), []);
+  await offer();
+  buzz.length = 0;
+  const alone = await drainOutbox({ push: ring });
+  const held = await prisma.outboxEmail.count({ where: { kind: "job_offer", status: "pending", userId: ann.userId } });
+  check("it does not wait for email to be working, and the email is kept", [alone.sent, buzz.length, held], [1, 1, 1]);
+  await offer();
+  inbox = [];
+  await drainOutbox({ send: deliver, push: ring, limit: 1 });
+  check("or behind emails that were due before it", [buzz.length, inbox.length], [2, 0]);
+  await go();
+
+  const s2 = await session(ann.userId);
+  await push.savePushDevice(ann.userId, s2, phone("a2"));
+  await offer();
+  check("every phone they turned on", await go(), ["a1", "a2"]);
+  await push.savePushDevice(ann.userId, s2, phone("a3"));
+  await offer();
+  check("a browser with a new address replaces its old one", await go(), ["a1", "a3"]);
+  await prisma.userSession.update({ where: { id: s2 }, data: { revokedAt: new Date(), revokedReason: "signed_out" } });
+  await offer();
+  check("signing out stops it on that phone only", await go(), ["a1"]);
+  await prisma.userSession.update({ where: { id: s1 }, data: { expiresAt: new Date(Date.now() - HOUR) } });
+  await offer();
+  check("being signed out by time does not", await go(), ["a1"]);
+
+  const late = await offer();
+  await jobs.withdrawOffers(admin, late);
+  check("an offer that has gone is not announced", [await go(), inbox.length], [[], 0]);
+  await offer();
+  await prisma.outboxEmail.updateMany({ where: { kind: "push_job_offer", status: "pending" }, data: { dueAt: new Date(Date.now() - 25 * HOUR) } });
+  check("nor is yesterday's news, though the email goes", [await go(), inbox.length], [[], 1]);
+
+  status = 500;
+  await offer();
+  await go();
+  status = 201;
+  check("a refusal is recorded and not tried again, and the email still goes", [inbox.length, await go(), await prisma.outboxEmail.count({ where: { userId: ann.userId, kind: "push_job_offer", status: "failed" } })], [1, [], 1]);
+  status = 410;
+  await offer();
+  await go();
+  status = 201;
+  check("a phone that turned them off is forgotten", await prisma.engineerPushDevice.count({ where: { endpoint: phone("a1").endpoint } }), 0);
+
+  const s3 = await session(bob.userId);
+  await push.savePushDevice(ann.userId, s1, phone("shared"));
+  await push.savePushDevice(bob.userId, s3, phone("shared"));
+  await offer();
+  check("a shared browser belongs to whoever asked last", await go(), []);
+  await push.removePushDevice(ann.userId, s1, phone("shared").endpoint);
+  check("and only they can turn it off", await push.pushOnHere(s3), true);
+  await push.removePushDevice(bob.userId, s3, null);
+  check("which they can", await push.pushOnHere(s3), false);
+
+  // What really leaves for the phone, with the last step, the internet, left out.
+  await push.savePushDevice(ann.userId, s1, phone("real"));
+  const real = https.request;
+  let answer = 201;
+  let details = { host: "", headers: {} as Record<string, string>, body: Buffer.alloc(0) };
+  https.request = ((options: { hostname: string; headers: Record<string, string> }, reply: (r: EventEmitter) => void) => {
+    const request = Object.assign(new EventEmitter(), {
+      write: (body: Buffer) => void (details = { host: options.hostname, headers: options.headers, body: Buffer.from(body) }),
+      setTimeout: () => {},
+      destroy: () => {},
+      end: () => {
+        const response = Object.assign(new EventEmitter(), { statusCode: answer, headers: {} });
+        reply(response);
+        response.emit("end");
+      },
+    });
+    return request;
+  }) as unknown as typeof https.request;
+  const message = { title: "New job offer", body: "Open the app.", path: "/engineer-app/jobs/1" };
+  check("it goes to the phone's own service", [await push.pushTo(ann.userId, message), details.host], [{ sent: 1, failed: 0 }, "fcm.googleapis.com"]);
+  const ece = createRequire(import.meta.url)("http_ece") as { decrypt: (b: Buffer, o: object) => Buffer };
+  check("only that phone can read it", [details.body.includes("job offer"), JSON.parse(ece.decrypt(details.body, { version: "aes128gcm", privateKey: ec, authSecret: auth.toString("base64url") }).toString())], [false, message]);
+  const [, token, k] = /^vapid t=([^,]+), k=(.+)$/.exec(details.headers.Authorization) ?? [];
+  const [head, claims, signature] = token.split(".");
+  const raw = Buffer.from(keys.publicKey, "base64url");
+  const publicKey = crypto.createPublicKey({ format: "jwk", key: { kty: "EC", crv: "P-256", x: raw.subarray(1, 33).toString("base64url"), y: raw.subarray(33).toString("base64url") } });
+  check("and it is signed with our key, for that service", [k, crypto.verify("sha256", Buffer.from(`${head}.${claims}`), { key: publicKey, dsaEncoding: "ieee-p1363" }, Buffer.from(signature, "base64url")), JSON.parse(Buffer.from(claims, "base64url").toString()).aud], [keys.publicKey, true, "https://fcm.googleapis.com"]);
+  answer = 410;
+  check("a real refusal is understood too", [await push.pushTo(ann.userId, message), await push.pushOnHere(s1)], [{ sent: 0, failed: 0 }, false]);
+  https.request = real;
+  delete process.env.VAPID_PUBLIC_KEY;
+  delete process.env.VAPID_PRIVATE_KEY;
+  await prisma.userSession.delete({ where: { id: s3 } });
+}
+
 console.log("\n  Records");
 check("history cannot be rewritten or deleted", [await refused(() => prisma.fieldJobEvent.updateMany({ where: { jobId: j1 }, data: { note: "x" } }), /history cannot be changed/), await refused(() => prisma.fieldJobEvent.deleteMany({ where: { jobId: j1 } }), /history cannot be changed/)], [true, true]);
 check("a job cannot be deleted", await refused(() => prisma.fieldJob.delete({ where: { id: j1 } }), /never deleted|foreign key|23503|Foreign key/i), true);
-check("the audit log holds no names, sites or reasons", /Hidden|Secret|locked|serial|moved the date|Cabinet|Shows a person|example\.com/.test(JSON.stringify(await prisma.auditLog.findMany({ where: { action: { startsWith: "field_job." } }, select: { metadata: true } }))), false);
+check("the audit log holds no names, sites or reasons", /Hidden|Secret|locked|serial|moved the date|Cabinet|Shows a person|Car park|supply the parts|paper|fcm|example\.com/.test(JSON.stringify(await prisma.auditLog.findMany({ where: { action: { startsWith: "field_job." } }, select: { metadata: true } }))), false);
 {
   const open = await prisma.$queryRaw<{ t: string }[]>`
     SELECT c.relname AS t FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-    WHERE n.nspname = 'public' AND c.relkind = 'r' AND c.relname LIKE 'FieldJob%'
+    WHERE n.nspname = 'public' AND c.relkind = 'r' AND (c.relname LIKE 'FieldJob%' OR c.relname = 'EngineerPushDevice')
       AND (NOT c.relrowsecurity OR has_table_privilege('anon', c.oid, 'SELECT') OR has_table_privilege('authenticated', c.oid, 'SELECT'))`;
   check("no new table can be read through the public API", open, []);
 }
@@ -387,14 +607,17 @@ check("the audit log holds no names, sites or reasons", /Hidden|Secret|locked|se
   await prisma.engineerStatusHistory.create({ data: { id: crypto.randomUUID(), profileId: bob.id, toStatus: "archived", actorKind: "staff" } });
   const later = new Date(Date.now() + 400 * 24 * HOUR);
   const purge = async () => (await service.purgeFinished({ now: later, remove: async () => true })).deleted;
+  check("nor while a claim is waiting for an answer", [await purge(), (await prisma.fieldJobExpense.count({ where: { profileId: bob.id, status: "claimed" } })) > 0], [0, true]);
+  for (const c of await prisma.fieldJobExpense.findMany({ where: { profileId: bob.id, status: "claimed" } })) await expenses.decideExpense(admin, c.jobId, c.id, false, "Closed with the account, as agreed.");
   check("an account we owe money to is not deleted", [await purge(), await refused(() => prisma.user.delete({ where: { id: bob.userId } }), /FieldJobEarning_owed_check|23514/)], [0, true]);
   for (const e of await prisma.fieldJobEarning.findMany({ where: { profileId: bob.id, status: "owed" } })) await jobs.markPaid(founder, e.id, today, "FP-2002");
   check("once paid it is", await purge(), 1);
-  check("the work, the report, the photos and the payment stay, with the name", await Promise.all([
+  check("the work, the report, the photos, the expenses and the payment stay, with the name", await Promise.all([
     prisma.fieldJob.count({ where: { engineerName: "Bob", engineerId: null, status: "completed" } }),
     prisma.fieldJobReport.count({ where: { engineerName: "Bob", profileId: null, status: "approved" } }),
     prisma.fieldJobEarning.count({ where: { engineerName: "Bob", profileId: null, status: "paid" } }),
     prisma.fieldJobPhoto.count({ where: { jobId: photoJob, engineerName: "Bob", profileId: null } }),
+    prisma.fieldJobExpense.count({ where: { id: bobsClaim, engineerName: "Bob", profileId: null, status: "approved" } }),
   ]).then((n) => n.every((x) => x > 0)), true);
 }
 check("an unknown skill cannot be asked for", (await jobs.createJob(admin, input({ skillIds: [other.id, crypto.randomUUID()] }))).ok, false);

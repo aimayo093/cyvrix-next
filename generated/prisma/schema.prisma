@@ -1076,6 +1076,7 @@ model User {
   sessions               UserSession[]
   passwordResetTokens    PasswordResetToken[]
   EngineerProfile        EngineerProfile?
+  PushDevice             EngineerPushDevice[]
   OutboxEmail            OutboxEmail[]
 
   @@schema("public")
@@ -1085,17 +1086,18 @@ model User {
 /// One signed-in device. The session cookie names its row, so a device can be
 /// listed and signed out on its own from the Security Center.
 model UserSession {
-  id            String    @id
+  id            String               @id
   userId        String
-  createdAt     DateTime  @default(now())
-  lastSeenAt    DateTime  @default(now())
+  createdAt     DateTime             @default(now())
+  lastSeenAt    DateTime             @default(now())
   expiresAt     DateTime
   userAgent     String?
   ipAddress     String?
   revokedAt     DateTime?
   /// signed_out, revoked_by_admin, all_sessions_ended
   revokedReason String?
-  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user          User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  PushDevice    EngineerPushDevice[]
 
   @@index([userId, revokedAt])
   @@index([expiresAt])
@@ -2576,6 +2578,7 @@ model EngineerProfile {
   JobReport            FieldJobReport[]
   JobPhoto             FieldJobPhoto[]
   Earning              FieldJobEarning[]
+  Expense              FieldJobExpense[]
 
   @@index([status, statusChangedAt])
   @@schema("public")
@@ -2696,6 +2699,7 @@ model FieldJob {
   Report           FieldJobReport[]
   Earning          FieldJobEarning[]
   Photo            FieldJobPhoto[]
+  Expense          FieldJobExpense[]
 
   @@index([status, startsAt])
   @@index([engineerId, status])
@@ -2837,6 +2841,7 @@ model FieldJobEarning {
   Job           FieldJob         @relation(fields: [jobId], references: [id], onDelete: Restrict)
   Offer         FieldJobOffer?   @relation(fields: [offerId], references: [id], onDelete: SetNull)
   Profile       EngineerProfile? @relation(fields: [profileId], references: [id], onDelete: SetNull)
+  Expense       FieldJobExpense?
 
   @@index([profileId, createdAt])
   @@index([jobId])
@@ -2844,7 +2849,45 @@ model FieldJobEarning {
   @@schema("public")
 }
 
-/// Emails owed, written with the event that owes them. One per dedupeKey, ever.
+/// A cost an engineer claims back on a job. Answered once, never altered
+/// (trigger). Approving it creates the amount owed.
+model FieldJobExpense {
+  /// Made by the engineer's app, so sending it twice makes one claim.
+  id           String           @id
+  jobId        String
+  profileId    String?
+  engineerName String
+  /// parking, travel, parts, hire, stay or other.
+  category     String
+  amountPence  Int
+  spentOn      DateTime         @db.Date
+  description  String
+  storagePath  String?          @unique
+  sha256       String?
+  sizeBytes    Int?
+  width        Int?
+  height       Int?
+  /// Why there is no receipt.
+  noReceipt    String?
+  /// claimed, approved, refused or withdrawn.
+  status       String           @default("claimed")
+  /// Shown to the engineer.
+  reviewNote   String?
+  reviewedById String?
+  reviewedAt   DateTime?
+  earningId    String?          @unique
+  createdAt    DateTime         @default(now())
+  Job          FieldJob         @relation(fields: [jobId], references: [id], onDelete: Restrict)
+  Profile      EngineerProfile? @relation(fields: [profileId], references: [id], onDelete: SetNull)
+  Earning      FieldJobEarning? @relation(fields: [earningId], references: [id], onDelete: Restrict)
+
+  @@index([jobId, createdAt])
+  @@index([profileId])
+  @@index([status, createdAt])
+  @@schema("public")
+}
+
+/// Emails and phone notifications owed, written with the event that owes them. One per dedupeKey, ever.
 model OutboxEmail {
   id        String    @id
   dedupeKey String    @unique
@@ -2862,5 +2905,22 @@ model OutboxEmail {
 
   @@index([status, dueAt])
   @@index([userId])
+  @@schema("public")
+}
+
+/// A phone or browser whose engineer asked for notifications. Not used once its session is ended.
+model EngineerPushDevice {
+  id        String      @id
+  userId    String
+  sessionId String
+  endpoint  String      @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime    @default(now())
+  User      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  Session   UserSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([sessionId])
   @@schema("public")
 }

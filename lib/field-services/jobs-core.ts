@@ -90,6 +90,9 @@ export const OFFER_LABEL: Record<string, string> = {
   released: "Accepted, then ended",
 };
 
+/** Offers that were accepted, whether or not the engineer still has the job. */
+export const TAKEN_STATUSES: readonly string[] = ["accepted", "released"];
+
 /** An offer past its time is over, whether or not anything has marked it yet. */
 export const offerIsOpen = (o: { status: string; expiresAt: Date }, now: Date) => o.status === "open" && o.expiresAt > now;
 
@@ -230,11 +233,44 @@ export function partPaymentProblem(pence: number, agreedPence: number): string |
   return null;
 }
 
+/** Costs an engineer may claim back, when the terms of the job allow them. */
+export const EXPENSE_CATEGORIES = {
+  parking: "Parking and tolls",
+  travel: "Travel",
+  parts: "Parts and materials",
+  hire: "Tool or equipment hire",
+  stay: "Overnight stay",
+  other: "Something else",
+} as const;
+export type ExpenseCategory = keyof typeof EXPENSE_CATEGORIES;
+export const expenseLabel = (category: string) => (Object.hasOwn(EXPENSE_CATEGORIES, category) ? EXPENSE_CATEGORIES[category as ExpenseCategory] : category);
+export const EXPENSE_STATUS_LABEL: Record<string, string> = { claimed: "Being checked", approved: "Approved", refused: "Not approved", withdrawn: "Withdrawn" };
+/** Catches a slipped decimal point. Anything larger is a conversation, not a form. */
+export const MAX_EXPENSE_PENCE = 500_000;
+/** Waiting for an answer on one job. */
+export const MAX_OPEN_EXPENSES = 20;
+
+export type ExpenseInput = { category: ExpenseCategory; amountPence: number; spentOn: string; description: string; noReceipt: string | null };
+
+/** What is wrong with a claim, or null. `today` and `earliest` are dates in London. */
+export function expenseProblem(e: ExpenseInput, hasReceipt: boolean, today: string, earliest: string): string | null {
+  if (!Number.isInteger(e.amountPence) || e.amountPence <= 0) return "Enter what you spent, in pounds.";
+  if (e.amountPence > MAX_EXPENSE_PENCE) return `Claims here go up to ${money(MAX_EXPENSE_PENCE)}. Check the amount, or write to support@cyvrix.co.uk.`;
+  const date = new Date(`${e.spentOn}T00:00:00Z`);
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== e.spentOn) return "Enter the date you spent it.";
+  if (e.spentOn > today) return "That date is in the future.";
+  if (e.spentOn < earliest) return "That date is before this job was arranged. Check it.";
+  if (e.description.trim().length < 5) return "Say what it was for.";
+  if (!hasReceipt && (e.noReceipt ?? "").trim().length < 10) return "Add a photo of the receipt, or say why you do not have one.";
+  return null;
+}
+
 // ── History ────────────────────────────────────────────────────────────────
 
 export type EventKind =
   | "created" | "edited" | "offered" | "declined" | "withdrawn" | "expired" | "accepted" | "progress" | "released"
-  | "site_changed" | "report_submitted" | "report_returned" | "completed" | "cancelled" | "paid" | "payment_corrected";
+  | "site_changed" | "report_submitted" | "report_returned" | "completed" | "cancelled" | "paid" | "payment_corrected"
+  | "expense_claimed" | "expense_withdrawn" | "expense_approved" | "expense_refused";
 
 const EVENT_TEXT: Record<Exclude<EventKind, "progress" | "released">, string> = {
   created: "Job created",
@@ -251,6 +287,10 @@ const EVENT_TEXT: Record<Exclude<EventKind, "progress" | "released">, string> = 
   cancelled: "Cancelled",
   paid: "Payment recorded",
   payment_corrected: "Payment record corrected",
+  expense_claimed: "Expense claimed",
+  expense_withdrawn: "Expense claim withdrawn",
+  expense_approved: "Expense approved",
+  expense_refused: "Expense not approved",
 };
 
 /** One line for a history entry. */
@@ -261,6 +301,6 @@ export function eventText(e: { kind: string; toStatus: string; actorKind: string
 
 /** Who is emailed about what. What someone did themselves is not news to them. */
 export const tellsEngineer = (e: { kind: string; actorKind: ActorKind }) =>
-  e.actorKind === "staff" && ["released", "site_changed", "report_returned", "completed", "cancelled", "paid", "payment_corrected"].includes(e.kind);
+  e.actorKind === "staff" && ["released", "site_changed", "report_returned", "completed", "cancelled", "paid", "payment_corrected", "expense_approved", "expense_refused"].includes(e.kind);
 export const tellsStaff = (e: { kind: string; toStatus: string; actorKind: ActorKind }) =>
-  e.actorKind === "engineer" && (["accepted", "declined", "released", "report_submitted"].includes(e.kind) || (e.kind === "progress" && e.toStatus === "on_hold"));
+  e.actorKind === "engineer" && (["accepted", "declined", "released", "report_submitted", "expense_claimed"].includes(e.kind) || (e.kind === "progress" && e.toStatus === "on_hold"));

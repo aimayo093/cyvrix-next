@@ -5,6 +5,7 @@ import { after } from "next/server";
 import { z } from "zod";
 import { enforceRateLimit, RateLimitError } from "@/lib/rate-limit";
 import type { Verdict } from "./core";
+import { withdrawExpense } from "./expenses";
 import { acceptOffer, declineOffer, giveUpJob, moveJob, submitReport } from "./jobs";
 import { jobStatusLabel, OUTCOMES, type Outcome, type ReportInput } from "./jobs-core";
 import { drainQuietly } from "./outbox";
@@ -60,6 +61,10 @@ export async function moveJobAction(fd: FormData) {
 
 export async function giveUpJobAction(fd: FormData) {
   await onJob(fd, (userId, jobId) => giveUpJob(userId, jobId, text(fd, "reason", 500)), "You are no longer on that job. We will find someone else.", true);
+}
+
+export async function withdrawExpenseAction(fd: FormData) {
+  await onJob(fd, (userId, jobId) => withdrawExpense(userId, jobId, text(fd, "expenseId", 64)), "Claim withdrawn. The receipt has been deleted.");
 }
 
 const REPORT_FIELDS = ["outcome", "workDone", "findings", "equipment", "materials", "testing", "outstanding", "acknowledgedBy"] as const;

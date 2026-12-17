@@ -3,7 +3,7 @@ import Link from "next/link";
 import { AppLoading, cardClass, secondaryClass, Tag } from "@/components/engineer/ui";
 import { canEditApplication, penceToPounds } from "@/lib/field-services/core";
 import { earningTotals, myEarnings, workSummary } from "@/lib/field-services/job-views";
-import { jobReference, money } from "@/lib/field-services/jobs-core";
+import { expenseLabel, jobReference, money } from "@/lib/field-services/jobs-core";
 import { requireEngineer } from "@/lib/field-services/session";
 
 export const metadata = { title: "Earnings" };
@@ -36,8 +36,8 @@ async function Content() {
           <p className="mt-3 text-base leading-relaxed text-slate-300">Nothing yet. What a job pays appears here once we approve your report.</p>
         ) : (
           <>
-            <p className="mt-1 text-sm text-slate-300">From jobs approved this month, before any tax.</p>
-            <h2 className="mt-4 border-t border-white/10 pt-4 text-sm text-slate-300">All your jobs</h2>
+            <p className="mt-1 text-sm text-slate-300">From jobs approved this month, before any tax. Expenses are not counted here.</p>
+            <h2 className="mt-4 border-t border-white/10 pt-4 text-sm text-slate-300">All your jobs, with expenses</h2>
             <dl className="mt-2 grid grid-cols-2 gap-3">
               <div><dt className="text-sm text-slate-300">Owed to you</dt><dd className="mt-1 text-xl font-bold tabular-nums">{money(totals.owedPence)}</dd></div>
               <div><dt className="text-sm text-slate-300">Paid to you</dt><dd className="mt-1 text-xl font-bold tabular-nums">{money(totals.paidPence)}</dd></div>
@@ -61,6 +61,7 @@ async function Content() {
                     {jobReference(e.Job.number)} · {day.format(e.createdAt)}
                     {e.travelPence > 0 && ` · includes ${money(e.travelPence)} travel`}
                     {e.kind === "part" && " · job ended early"}
+                    {e.kind === "expense" && ` · expense${e.Expense ? `: ${expenseLabel(e.Expense.category).toLowerCase()}` : ""}`}
                     {e.status === "paid" && e.paidOn && <span className="block">Paid {day.format(e.paidOn)}, reference {e.paidReference}</span>}
                   </p>
                   <Tag tone={e.status === "paid" ? "good" : "wait"}>{e.status === "paid" ? "Paid" : "Owed"}</Tag>

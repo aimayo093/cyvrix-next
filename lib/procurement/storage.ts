@@ -12,7 +12,9 @@ export const COMPANY_DOCUMENTS_BUCKET = "company-documents";
 export const ENGINEER_DOCUMENTS_BUCKET = "engineer-documents";
 /** Photos of field service work. Private in the same way. */
 export const JOB_PHOTOS_BUCKET = "job-photos";
-export type PrivateBucket = typeof COMPANY_DOCUMENTS_BUCKET | typeof ENGINEER_DOCUMENTS_BUCKET | typeof JOB_PHOTOS_BUCKET;
+/** Receipts for costs engineers claim back. Private in the same way. */
+export const EXPENSE_RECEIPTS_BUCKET = "expense-receipts";
+export type PrivateBucket = typeof COMPANY_DOCUMENTS_BUCKET | typeof ENGINEER_DOCUMENTS_BUCKET | typeof JOB_PHOTOS_BUCKET | typeof EXPENSE_RECEIPTS_BUCKET;
 export const SIGNED_URL_SECONDS = 300;
 
 function serviceClient() {

@@ -16,6 +16,11 @@ CREATE TABLE public."VerificationToken" (
   id TEXT PRIMARY KEY, "userId" TEXT NOT NULL, "tokenHash" TEXT NOT NULL UNIQUE, email TEXT NOT NULL,
   "expiresAt" TIMESTAMP(3) NOT NULL, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
+CREATE TABLE public."UserSession" (
+  id TEXT PRIMARY KEY, "userId" TEXT NOT NULL REFERENCES public."User" (id) ON DELETE CASCADE, "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  "lastSeenAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP, "expiresAt" TIMESTAMP(3) NOT NULL, "userAgent" TEXT, "ipAddress" TEXT,
+  "revokedAt" TIMESTAMP(3), "revokedReason" TEXT
+);
 CREATE TABLE public."AuditLog" (
   id TEXT PRIMARY KEY, "userId" TEXT, action TEXT NOT NULL, "entityType" TEXT, "entityId" TEXT, "ipAddress" TEXT,
   metadata JSONB NOT NULL DEFAULT '{}', "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,

@@ -31,6 +31,7 @@ import {
   reviewDocumentAction,
   verifySkillAction,
 } from "@/lib/field-services/staff-actions";
+import { outboxLabel } from "@/lib/field-services/push-core";
 import { jobReference, jobStatusLabel, jobWhen } from "@/lib/field-services/jobs-core";
 import { prisma } from "@/lib/prisma";
 import { canReviewEngineers } from "@/lib/roles";
@@ -303,19 +304,19 @@ async function Content({ params, searchParams }: Props) {
           </section>
 
           <section className={`${card} space-y-3`}>
-            <h2 className={h2}>Emails</h2>
+            <h2 className={h2}>Emails and notifications</h2>
             <ul className="divide-y divide-slate-100 text-sm">
               {p.User.OutboxEmail.map((e) => (
                 <li key={e.id} className="flex items-center justify-between gap-3 py-2">
                   <span>
-                    {e.kind.replace(/_/g, " ")}
+                    {outboxLabel(e.kind)}
                     <span className="block text-xs text-slate-500">{e.status === "sent" ? `sent ${when(e.sentAt)}` : e.status === "pending" ? `due ${when(e.dueAt)}` : `${e.status === "cancelled" ? "not sent" : e.status}${e.lastError ? `: ${e.lastError}` : ""}`}</span>
                   </span>
                   {(e.status === "sent" || e.status === "failed") && e.kind !== "account_exists" && (
                     <form action={resendEmailAction}>
                       {idField}
                       <input type="hidden" name="outboxId" value={e.id} />
-                      <button type="submit" className="text-xs font-bold text-[#0f5aab] hover:underline">Send again<span className="sr-only">: {e.kind.replace(/_/g, " ")}</span></button>
+                      <button type="submit" className="text-xs font-bold text-[#0f5aab] hover:underline">Send again<span className="sr-only">: {outboxLabel(e.kind)}</span></button>
                     </form>
                   )}
                 </li>

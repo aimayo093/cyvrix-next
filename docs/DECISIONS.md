@@ -1100,6 +1100,16 @@ specification. Full reasoning, coverage and what is missing:
 - **The site records payments to engineers; it never makes them.** An approved
   report creates an amount owed. Only the founder marks it paid, with the date
   and bank reference.
+- **An expense claim is approved whole or refused with a reason** (17 December
+  2026), never cut to another amount: the engineer can claim again. Approving
+  records it as owed beside the pay, kept apart from earnings because it is
+  money back. Claims cannot be edited, so what was approved is what was asked.
+- **Phone notifications add to the emails and never replace them** (17 December
+  2026). They say less than the email, because they show on a locked screen, and
+  are tried once. They need `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY`; without
+  them the app does not offer them. The phone gives us the address we send to,
+  so `push-core.ts` allows only the browser makers' own services. Do not widen
+  that list to make an unknown browser work.
 - **A deleted engineer's work stays**, with their name, as a business record.
   Nobody owed money can be deleted.
 

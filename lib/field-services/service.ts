@@ -194,6 +194,7 @@ export async function purgeFinished(
     where: {
       User: { role: "ENGINEER" },
       Earning: { none: { status: "owed" } },
+      Expense: { none: { status: "claimed" } },
       OR: [
         { status: { in: [...UNFINISHED_STATUSES] }, updatedAt: { lt: before } },
         { status: { in: [...CLOSED_STATUSES] }, History: { some: { toStatus: { in: [...CLOSED_STATUSES] }, createdAt: { lt: before } } } },

@@ -1994,6 +1994,29 @@ exports.Prisma.FieldJobEarningScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.FieldJobExpenseScalarFieldEnum = {
+  id: 'id',
+  jobId: 'jobId',
+  profileId: 'profileId',
+  engineerName: 'engineerName',
+  category: 'category',
+  amountPence: 'amountPence',
+  spentOn: 'spentOn',
+  description: 'description',
+  storagePath: 'storagePath',
+  sha256: 'sha256',
+  sizeBytes: 'sizeBytes',
+  width: 'width',
+  height: 'height',
+  noReceipt: 'noReceipt',
+  status: 'status',
+  reviewNote: 'reviewNote',
+  reviewedById: 'reviewedById',
+  reviewedAt: 'reviewedAt',
+  earningId: 'earningId',
+  createdAt: 'createdAt'
+};
+
 exports.Prisma.OutboxEmailScalarFieldEnum = {
   id: 'id',
   dedupeKey: 'dedupeKey',
@@ -2006,6 +2029,16 @@ exports.Prisma.OutboxEmailScalarFieldEnum = {
   lockedAt: 'lockedAt',
   sentAt: 'sentAt',
   lastError: 'lastError',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.EngineerPushDeviceScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  sessionId: 'sessionId',
+  endpoint: 'endpoint',
+  p256dh: 'p256dh',
+  auth: 'auth',
   createdAt: 'createdAt'
 };
 
@@ -2291,7 +2324,9 @@ exports.Prisma.ModelName = {
   FieldJobReport: 'FieldJobReport',
   FieldJobPhoto: 'FieldJobPhoto',
   FieldJobEarning: 'FieldJobEarning',
-  OutboxEmail: 'OutboxEmail'
+  FieldJobExpense: 'FieldJobExpense',
+  OutboxEmail: 'OutboxEmail',
+  EngineerPushDevice: 'EngineerPushDevice'
 };
 
 /**

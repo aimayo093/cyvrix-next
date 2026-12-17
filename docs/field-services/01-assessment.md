@@ -7,7 +7,7 @@ numbers below are the specification's.
 **Status: Phase 1 and a first version of jobs are built and switched off.**
 Phase 1 covers recruitment, registration, the application, staff review, the
 welcome email and an installable app. Jobs (section 3a) covers creating a job,
-offering it, accepting it, doing it, reporting on it and recording what is owed. Only `/engineer-network`, which explains how joining
+offering it, accepting it, doing it, reporting on it, claiming expenses and recording what is owed. Only `/engineer-network`, which explains how joining
 works, is public until `FIELD_SERVICES_ENABLED=true` is set,
 and registration stays closed until the privacy policy covers engineers. The rest of Phases 2 to 9 is a plan, not a feature. Section 5
 gives the state of each phase.
@@ -32,7 +32,7 @@ gives the state of each phase.
 ## 2. What does not exist
 
 Searched for and not found in this repository: Xero or any accounting
-integration, payments, SMS or WhatsApp sending, web push, routing or maps,
+integration, payments, SMS or WhatsApp sending, routing or maps,
 ServiceNow, ConnectWise, HaloPSA or similar connectors, and any Cyvrix Nexus
 integration. There is a read-only operations feed (`DECISIONS.md` §15) that could
 carry field services figures later. Each of these needs an account, credentials
@@ -121,6 +121,20 @@ job and its pay. Partners and rate cards can fill the same record later.
   owed, because work already done may have to be paid for whatever the customer
   does. Only the founder records a payment, with its date and bank reference.
   The site moves no money and holds no bank details.
+- **Expenses are claimed on the job they belong to** (17 December 2026), by the
+  engineer who holds or held it: someone taken off a job may already have paid
+  for a train. Each needs a receipt, or a reason there is none. Receipts are kept
+  like photos, as our own copy, and can be opened by that engineer and by
+  administrators. An administrator says yes to the whole amount or no with a
+  reason, and the page shows the job's terms above the claims.
+  Nothing checks a claim against those terms automatically. VAT is not recorded.
+- **A claim waiting for an answer holds up the 12-month deletion**, like money owed.
+- **Notifications are per phone and off until the engineer turns them on.** The
+  browser asks for permission only when they press the button, and the first
+  notification proves it works. Signing out stops them on that phone; being signed
+  out by time does not, or they would stop every eight hours. They come back by
+  themselves when the same engineer signs in again on the same phone, and never
+  for a different one. An iPhone needs the app installed first.
 - **Job emails carry no customer, address or amount**, nor the reasons and
   messages people type, which might name one. Those are read in the app. Staff updates go to
   whoever created the job.
@@ -136,8 +150,8 @@ job and its pay. Partners and rate cards can fill the same record later.
 | Install reminders | 24 hours, 72 hours, 7 days | The app is seen installed, reminders are off, or the application is closed |
 | Status changes | Submitted, more information, assessment, conditional, approved, suspended, not accepted | — |
 | Job offer | An offer is made | The offer has ended before it is sent |
-| Job updates to the engineer | Taken off, site changed, report sent back or approved, cancelled, payment recorded | The job has moved on |
-| Job updates to staff | Accepted, declined, given up, on hold, report sent | The person no longer manages jobs |
+| Job updates to the engineer | Taken off, site changed, report sent back or approved, cancelled, expense approved or refused, payment recorded | The job has moved on |
+| Job updates to staff | Accepted, declined, given up, on hold, report sent, expense claimed | The person no longer manages jobs |
 | "You already have an account" | Someone registers with a used address | At most one a day |
 
 Each is a row written with the event that owes it, so a mail outage loses
@@ -145,6 +159,13 @@ nothing and nobody is emailed twice. New ones go straight after the response;
 retries (5 minutes, 30 minutes, 2 hours, 12 hours, then daily, six tries) go when
 the next email is sent or the daily job runs. A run that dies mid-send is marked
 failed, not repeated. "Sent" means the mail provider accepted it.
+
+**Phone notifications** go with three of these: job offers, job updates to the
+engineer and status changes. Each is its own row in the same table, written only
+if the engineer has a phone turned on at that moment. It is tried once, because a
+phone should not buzz about old news and the email carries the same message.
+It goes before any emails waiting, and whether or not email is working.
+"Sent" means the browser maker's service accepted it, not that it was shown.
 
 Installed, standalone use and unknown are recorded separately, and only from
 what the browser reports. A link click is never counted.
@@ -155,12 +176,12 @@ what the browser reports. A link click is never counted.
 | --- | --- | --- |
 | 0 | Assessment, security model, plan | Done: this document |
 | 1 | Recruitment pages, registration, profile, documents, approval, invitation | Built, switched off except the public `/engineer-network` page and the admin. Not built: agreements (stage 9), references, interview scheduling, phone verification, photo uploads |
-| 2 | Engineer app | Part built with Phase 1: identity, install page, home, application, availability, jobs, earnings. Not built: push notifications, calendar exceptions and leave |
+| 2 | Engineer app | Part built with Phase 1: identity, install page, home, application, availability, jobs, earnings, notifications. Not built: calendar exceptions and leave, choosing which notifications to get |
 | 3 | Partner portal | Not started |
 | 4 | Service catalogue, rate cards, quotations, margins | Not started. The skills catalogue exists |
 | 5 | Matching, dispatch, offers, SLA | Part built: eligibility rules, offers by hand, safe acceptance, clash checks. Not built: scoring, maps and distance, automatic offers, several engineers on a job, SLA timers |
 | 6 | On-site work, evidence, reports | Part built: progress, holds with reasons, written reports, photos. Not built: customer signatures, PDF reports, forms per service |
-| 7 | Quality, earnings, expenses, invoicing | Part built: report review and rework, amounts owed, payments recorded by the founder. Not built: expenses, engineers' invoices, disputes, customer invoices, accounting. Needs an accounting decision |
+| 7 | Quality, earnings, expenses, invoicing | Part built: report review and rework, amounts owed, expense claims, payments recorded by the founder. Not built: engineers' invoices, disputes, customer invoices, accounting. Needs an accounting decision |
 | 8 | Nexus and AI agents | Not started. No Nexus contract exists here. Engineer data must not reach the DeepSeek agents (`DECISIONS.md` §20, D4) |
 | 9 | Hardening and launch | Not started |
 
@@ -200,4 +221,5 @@ records the outcomes; it does not make the arrangement compliant.
   engineer needs a second email address; the form tells them so by email.
 - Application and device tests so far are in a desktop browser at phone size. **No
   physical Android phone or iPhone has been used.** Installation, the iPhone
-  steps and file upload from a phone still need checking on real devices.
+  steps, file upload from a phone and notifications arriving on a locked one
+  still need checking on real devices.

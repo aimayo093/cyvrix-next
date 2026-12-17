@@ -18,6 +18,7 @@ import {
   REPORT_STATUSES,
   reportProblems,
   scheduleNotes,
+  TAKEN_STATUSES,
   tellsEngineer,
   tellsStaff,
   VISIT_STATUSES,
@@ -100,7 +101,7 @@ type EventInput = {
 };
 
 /** Writes the history line, the audit entry and any email it owes, all in the caller's transaction. */
-async function record(tx: Tx, job: { id: string; createdById: string }, e: EventInput, metadata: Record<string, string | number> = {}) {
+export async function record(tx: Tx, job: { id: string; createdById: string }, e: EventInput, metadata: Record<string, string | number> = {}) {
   const id = crypto.randomUUID();
   await tx.fieldJobEvent.create({
     data: {
@@ -126,7 +127,7 @@ export async function manage(staff: Staff, jobId: string, change: (tx: Tx, job: 
   });
 }
 
-const holder = (tx: Tx, id: string) => tx.engineerProfile.findUniqueOrThrow({ where: { id }, select: { id: true, userId: true } });
+export const holder = (tx: Tx, id: string) => tx.engineerProfile.findUniqueOrThrow({ where: { id }, select: { id: true, userId: true } });
 
 // ── Staff: the job itself ──────────────────────────────────────────────────
 
@@ -414,16 +415,24 @@ export async function declineOffer(userId: string, jobId: string, reason: string
   });
 }
 
-/** For the engineer who holds the job and is still approved. Anyone else is told it could not be found. */
-export async function onMyJob(userId: string, jobId: string, change: (tx: Tx, job: Job, me: Engineer) => Promise<Verdict>): Promise<Verdict> {
+type OwnChange = (tx: Tx, job: Job, me: Engineer) => Promise<Verdict>;
+
+async function asEngineer(userId: string, jobId: string, theirs: (job: Job, me: Engineer) => boolean, change: OwnChange): Promise<Verdict> {
   return prisma.$transaction(async (tx) => {
     const job = await lockJob(tx, jobId, new Date());
     const me = await lockEngineer(tx, { userId });
-    if (!job || !me || job.engineerId !== me.id) return NO_JOB;
+    if (!job || !me || !theirs(job, me)) return NO_JOB;
     if (me.status !== "approved" || !me.User.active) return no("Your account is not approved for work at the moment. Write to support@cyvrix.co.uk.");
     return change(tx, job, me);
   });
 }
+
+/** For the engineer who holds the job and is still approved. Anyone else is told it could not be found. */
+export const onMyJob = (userId: string, jobId: string, change: OwnChange) => asEngineer(userId, jobId, (job, me) => job.engineerId === me.id, change);
+
+/** Also for one who held it and was taken off: they may have spent money on it. */
+export const onJobIHeld = (userId: string, jobId: string, change: OwnChange) =>
+  asEngineer(userId, jobId, (job, me) => job.Offer.some((o) => o.profileId === me.id && TAKEN_STATUSES.includes(o.status)), change);
 
 export const moveJob = (userId: string, jobId: string, to: string, reason: string) =>
   onMyJob(userId, jobId, async (tx, job, me) => {

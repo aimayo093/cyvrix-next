@@ -9,9 +9,12 @@
  * personal details (docs/field-services/01-assessment.md). Nothing is ever
  * reported as sent or saved by this file.
  *
+ * It also shows notifications, if the engineer turned them on. Their words come
+ * from lib/field-services/push-core.ts and hold nothing private.
+ *
  * Change VERSION when this file or offline.html changes.
  */
-const VERSION = "2026-12-16.2";
+const VERSION = "2026-12-17.1";
 const CACHE = `cyvrix-engineer-${VERSION}`;
 const OFFLINE = "/engineer-app/offline.html";
 const ICON = "/engineer-app/icon-192.png";
@@ -48,4 +51,35 @@ self.addEventListener("fetch", (event) => {
   if (pathname === ICON) {
     event.respondWith(fetch(request).catch(async () => (await caches.match(ICON)) ?? Response.error()));
   }
+});
+
+/** Only ever a page of this app, whatever the message says. */
+const appPath = (path) => (typeof path === "string" && (path === "/engineer-app" || path.startsWith("/engineer-app/")) ? path : "/engineer-app");
+
+self.addEventListener("push", (event) => {
+  let message = {};
+  try {
+    message = event.data?.json() ?? {};
+  } catch {
+    // Unreadable. Something must still be shown, or the browser takes the permission away.
+  }
+  event.waitUntil(
+    self.registration.showNotification(String(message.title || "Cyvrix Engineer"), {
+      body: String(message.body || "There is something new in the app."),
+      icon: ICON,
+      data: { path: appPath(message.path) },
+    })
+  );
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const url = new URL(appPath(event.notification.data?.path), self.location.origin).href;
+  event.waitUntil(
+    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((open) => {
+      // Never moves a page that is already open elsewhere in the app: a report may be half written there.
+      const there = open.find((client) => client.url === url);
+      return there ? there.focus() : self.clients.openWindow(url);
+    })
+  );
 });

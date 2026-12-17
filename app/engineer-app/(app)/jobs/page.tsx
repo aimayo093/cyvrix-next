@@ -2,9 +2,13 @@ import * as React from "react";
 import Link from "next/link";
 import { JobRow, OfferCard } from "@/components/engineer/JobCard";
 import { QueryNotice } from "@/components/engineer/QueryNotice";
-import { AppLoading, cardClass, secondaryClass } from "@/components/engineer/ui";
+import { AppLoading, cardClass, secondaryClass, textLinkClass } from "@/components/engineer/ui";
 import { heldJobs, openOffers, pastJobs } from "@/lib/field-services/job-views";
+import { currentSessionId } from "@/lib/auth";
+import { pushOnHere } from "@/lib/field-services/push";
+import { pushKeys } from "@/lib/field-services/push-core";
 import { requireEngineer } from "@/lib/field-services/session";
+import { serviceWorkerAllowed } from "@/lib/field-services/switch";
 
 export const metadata = { title: "Jobs" };
 
@@ -27,10 +31,16 @@ async function Content() {
   const { profile } = await requireEngineer();
   const [offers, held, past] = await Promise.all([openOffers(profile), heldJobs(profile), pastJobs(profile)]);
   const approved = profile.status === "approved";
+  const offerPush = approved && serviceWorkerAllowed && pushKeys() !== null && !(await pushOnHere(await currentSessionId()));
   return (
     <div className="space-y-4">
       <h1 className="text-2xl font-bold">Jobs</h1>
       <QueryNotice />
+      {offerPush && (
+        <p className="text-base leading-relaxed text-slate-300">
+          Want to hear about offers straight away? <Link href="/engineer-app/profile#notifications" className={textLinkClass}>Turn on notifications</Link>.
+        </p>
+      )}
 
       {offers.length > 0 && (
         <section aria-labelledby="offers" className="space-y-2.5">
