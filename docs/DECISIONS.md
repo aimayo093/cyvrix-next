@@ -1082,6 +1082,16 @@ specification. Full reasoning, coverage and what is missing:
   (founder, 16 December 2026). `/engineer-network` collects nothing, and offers
   Register only when registration is open. At first both were hidden, which
   left the founder with an empty admin page.
+- **The field services marketing page and partner registration are publicly
+  discoverable while the service switch is off** (founder, 17 December 2026).
+  `/field-services` and `/partner-registration` are linked from the home and
+  services Field Engineering card, the service detail page and the site footer;
+  the footer also carries a Staff Sign In link to `/login?next=%2Fadmin%2Ffield-services`.
+  The pages collect nothing while registration is closed, and the partner
+  portal, registration submission, engineer app and emails remain gated by
+  `FIELD_SERVICES_ENABLED` and the published privacy policy. This replaces the
+  earlier choice to hide `/field-services` until the switch was on, because the
+  founder could not find the pages from the public website.
 - **The app's home page follows the founder's design, with true figures.** The
   design has example earnings, jobs and a rating. The page counts them from the
   job records and says "None yet" for the rating, because nobody is rated. Its

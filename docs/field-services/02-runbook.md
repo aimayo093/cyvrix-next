@@ -52,7 +52,7 @@
    another job. Cancel
    the test jobs and refuse the claim rather than approving them, or they are
    recorded as money owed.
-7. Add links to `/field-services`, `/engineer-network` and `/partner-registration` in Admin → Navigation.
+7. Check the public links: the Field Engineering card on the home and services pages and the footer link to `/field-services`, `/partner-registration` and `/engineer-network`; the footer Staff Sign In link opens `/admin/field-services` after staff sign-in. Navigation/Footer CMS can still override or extend these, but the code keeps the routes visible if a cached footer predates them.
 8. Test the partner path: apply at `/partner-registration`, approve the
    application in Admin → Field services → Partners, set the password from the
    emailed link, add a site, create a work order, prepare and send a quotation,

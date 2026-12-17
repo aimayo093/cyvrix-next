@@ -42,7 +42,7 @@ const defaultFooterColumns: FooterColumn[] = [
     links: [
       { key: "managed", label: "Managed Services", url: "/services" },
       { key: "cloudsec", label: "Cloud & Cybersecurity", url: "/services" },
-      { key: "field", label: "Field Engineering", url: "/services" },
+      { key: "field", label: "Field Services", url: "/field-services" },
       { key: "professional", label: "Professional Services", url: "/services" },
       { key: "pricing", label: "Managed IT Plans", url: "/pricing" },
       { key: "assessments", label: "Free Assessments", url: "/assessments" },
@@ -59,6 +59,7 @@ const defaultFooterColumns: FooterColumn[] = [
       { key: "insights", label: "Insights", url: "/blog" },
       { key: "careers", label: "Careers", url: "/careers" },
       { key: "engineer-network", label: "Engineer Network", url: "/engineer-network" },
+      { key: "partner-registration", label: "Partner Registration", url: "/partner-registration" },
       { key: "trust", label: "Trust Centre", url: "/trust" },
     ],
   },
@@ -69,6 +70,7 @@ const defaultFooterColumns: FooterColumn[] = [
     links: [
       { key: "support-desk", label: "Support Desk", url: "/support" },
       { key: "portal", label: "Client Portal", url: "/portal" },
+      { key: "staff-sign-in", label: "Staff Sign In", url: "/login?next=%2Fadmin%2Ffield-services" },
       { key: "book", label: "Book a Free Review", url: "/book-consultation" },
       { key: "quote", label: "Request a Quote", url: "/request-quote" },
       { key: "contact", label: "Contact Us", url: "/contact" },
@@ -141,6 +143,27 @@ function toFooterColumns(sections: FooterSectionWithLinks[]): FooterColumn[] {
         openInNewTab: link.openInNewTab ?? false,
       })),
   }));
+}
+
+/**
+ * Keep the field-services routes visible even if the CMS footer has not yet
+ * been edited or its cached copy predates them. Existing CMS links win; these
+ * are only added when the route is missing.
+ */
+function ensureFooterLink(columns: FooterColumn[], label: string, url: string, preferredTitle: RegExp): FooterColumn[] {
+  if (columns.length === 0 || columns.some((column) => column.links.some((link) => link.url === url))) return columns;
+  const found = columns.findIndex((column) => preferredTitle.test(column.title));
+  const targetIndex = found >= 0 ? found : 0;
+  return columns.map((column, index) =>
+    index === targetIndex ? { ...column, links: [...column.links, { key: `required-${url}`, label, url }] } : column
+  );
+}
+
+function withRequiredFooterLinks(columns: FooterColumn[]): FooterColumn[] {
+  let next = ensureFooterLink(columns, "Field Services", "/field-services", /services/i);
+  next = ensureFooterLink(next, "Partner Registration", "/partner-registration", /company|support/i);
+  next = ensureFooterLink(next, "Staff Sign In", "/login?next=%2Fadmin%2Ffield-services", /support/i);
+  return next;
 }
 
 type FooterNavLinkProps = React.ComponentPropsWithoutRef<typeof Link> & {
@@ -533,7 +556,7 @@ export function Footer({
           {/* Dynamic Footer Columns & Compliance Trust Section */}
           <div className="lg:col-span-8 space-y-12">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
-              {toFooterColumns(footerSections).map((column) => (
+              {withRequiredFooterLinks(toFooterColumns(footerSections)).map((column) => (
                 <div key={column.key} className="space-y-4">
                   <h4 className="font-outfit font-black text-xs uppercase tracking-widest text-white">
                     {column.title}

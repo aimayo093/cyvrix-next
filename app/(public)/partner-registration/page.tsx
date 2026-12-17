@@ -41,7 +41,7 @@ async function RegistrationArea() {
   return (
     <div className="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm leading-relaxed text-amber-900">
       <h2 className="font-outfit text-xl font-black text-[#041635]">Registration is not open yet</h2>
-      <p className="mt-2">Partner registration opens when CYVRIX field services is switched on and the published privacy policy covers partner organisations and their people. You can read how joining works on the <Link href="/engineer-network" className="font-bold underline">engineer network page</Link>, or <Link href="/contact" className="font-bold underline">contact us</Link>.</p>
+      <p className="mt-2">Partner registration opens when CYVRIX field services is switched on and the published privacy policy covers partner organisations and their people. Read more about <Link href="/field-services" className="font-bold underline">field services</Link>, or <Link href="/contact" className="font-bold underline">contact us</Link>.</p>
     </div>
   );
 }

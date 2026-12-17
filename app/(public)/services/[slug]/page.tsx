@@ -201,6 +201,22 @@ async function ServiceDetailContent({ params }: ServicePageProps) {
         </section>
       )}
 
+      {service.slug === "hardware-repair-field-support" && (
+        <section className="border-y border-white/10 bg-[#050F27] py-16 sm:py-20" aria-labelledby="field-services-links">
+          <div className="mx-auto flex max-w-7xl flex-col items-start justify-between gap-8 px-5 md:flex-row md:items-center lg:px-8">
+            <div className="max-w-2xl">
+              <p className="text-xs font-black uppercase tracking-[0.16em] text-sky-300">CYVRIX Field Services</p>
+              <h2 id="field-services-links" className="mt-4 font-outfit text-3xl font-black tracking-tight sm:text-4xl">Need an on-site engineer or a partner account?</h2>
+              <p className="mt-4 text-base leading-8 text-slate-300">Read how field visits work, or apply for a partner account to request engineers and follow service delivery.</p>
+            </div>
+            <div className="flex flex-wrap gap-3">
+              <Link href="/field-services" className="inline-flex min-h-13 items-center justify-center gap-2 rounded-xl border border-white/20 px-6 py-3 text-sm font-black text-white transition-colors hover:border-sky-300/60 hover:bg-white/10">Explore field services</Link>
+              <Link href="/partner-registration" className="inline-flex min-h-13 items-center justify-center gap-2 rounded-xl border border-white/20 px-6 py-3 text-sm font-black text-white transition-colors hover:border-sky-300/60 hover:bg-white/10">Partner registration</Link>
+            </div>
+          </div>
+        </section>
+      )}
+
       {related.length > 0 && (
         <section className="mx-auto max-w-7xl px-5 py-20 lg:px-8">
           <p className="text-xs font-black uppercase tracking-[0.16em] text-sky-300">Related capabilities</p>
