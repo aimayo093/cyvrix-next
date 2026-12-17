@@ -24,13 +24,17 @@ import {
 } from "./core";
 import { forgetPushOnSignOut } from "./push";
 import { drainQuietly } from "./outbox";
+import { londonToUtc } from "./jobs-core";
 import {
   addCertification,
+  addLeave,
   recordAppEvent,
   registerEngineer,
   removeCertification,
+  removeLeave,
   saveCoverage,
   saveProfessional,
+  savePushPrefs,
   saveSkills,
   saveTerms,
   setAccepting,
@@ -236,6 +240,22 @@ export async function saveCoverageAction(fd: FormData) {
   );
 }
 
+export async function addLeaveAction(fd: FormData) {
+  const { user } = await requireEngineer();
+  const fail = (m: string) => go(section("coverage"), "error", m);
+  const from = londonToUtc(text(fd, "leaveFrom"));
+  const to = londonToUtc(text(fd, "leaveTo"));
+  if (!from || !to) return fail("Check the leave start and end date and time.");
+  const note = text(fd, "note").replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, 120) || null;
+  finish("coverage", await addLeave(user.id, { from: from.toISOString(), to: to.toISOString(), note }), "Leave period added.");
+}
+
+export async function removeLeaveAction(fd: FormData) {
+  const { user } = await requireEngineer();
+  const result = await removeLeave(user.id, text(fd, "id"));
+  go(section("coverage"), result.ok ? "success" : "error", result.ok ? "Leave period removed." : result.reason);
+}
+
 export async function setAcceptingAction(fd: FormData) {
   const { user } = await requireEngineer();
   const result = await setAccepting(user.id, text(fd, "accepting") === "yes");
@@ -292,6 +312,13 @@ export async function withdrawApplicationAction(fd: FormData) {
 }
 
 // ── The app itself ─────────────────────────────────────────────────────────
+
+export async function savePushPrefsAction(fd: FormData) {
+  const { user } = await requireEngineer();
+  const categories = fd.getAll("category").filter((value): value is string => typeof value === "string");
+  const result = await savePushPrefs(user.id, categories);
+  go(`${APP}/profile`, result.ok ? "success" : "error", result.ok ? "Notification choices saved." : result.reason);
+}
 
 export async function setRemindersAction(fd: FormData) {
   const { user } = await requireEngineer();

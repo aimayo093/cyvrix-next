@@ -124,14 +124,48 @@ export const ENGAGEMENT_CLASSES = {
 
 export const DAYS = { mon: "Monday", tue: "Tuesday", wed: "Wednesday", thu: "Thursday", fri: "Friday", sat: "Saturday", sun: "Sunday" } as const;
 export type DayKey = keyof typeof DAYS;
-export type Availability = { days: DayKey[]; from: string; to: string; nights: boolean; emergency: boolean; accepting: boolean };
+/** A one-off period the engineer is not available, stored as UTC instants alongside the weekly schedule. */
+export type LeavePeriod = { id: string; from: string; to: string; note: string | null };
+export const MAX_LEAVE_PERIODS = 20;
+export const MAX_LEAVE_DAYS = 60;
+export type Availability = { days: DayKey[]; from: string; to: string; nights: boolean; emergency: boolean; accepting: boolean; leave: LeavePeriod[] };
 
 /** `accepting` is the engineer's own switch on the app's home page. On unless they turned it off. */
 export function readAvailability(value: unknown): Availability {
   const v = (value ?? {}) as Partial<Availability>;
   const days = Array.isArray(v.days) ? v.days.filter((d): d is DayKey => typeof d === "string" && Object.hasOwn(DAYS, d)) : [];
   const time = (t: unknown, fallback: string) => (typeof t === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(t) ? t : fallback);
-  return { days, from: time(v.from, "08:00"), to: time(v.to, "18:00"), nights: v.nights === true, emergency: v.emergency === true, accepting: v.accepting !== false };
+  const leave: LeavePeriod[] = Array.isArray(v.leave)
+    ? v.leave
+        .flatMap((raw): LeavePeriod[] => {
+          if (!raw || typeof raw !== "object") return [];
+          const item = raw as Record<string, unknown>;
+          if (typeof item.id !== "string" || !item.id.trim()) return [];
+          const from = typeof item.from === "string" ? new Date(item.from) : null;
+          const to = typeof item.to === "string" ? new Date(item.to) : null;
+          if (!from || !to || Number.isNaN(from.getTime()) || Number.isNaN(to.getTime()) || to <= from) return [];
+          const note = typeof item.note === "string"
+            ? item.note.replace(/[\u0000-\u001f\u007f]+/g, " ").trim().slice(0, 120) || null
+            : null;
+          return [{ id: item.id.trim().slice(0, 64), from: from.toISOString(), to: to.toISOString(), note }];
+        })
+        .sort((a, b) => a.from.localeCompare(b.from))
+        .slice(0, MAX_LEAVE_PERIODS)
+    : [];
+  return { days, from: time(v.from, "08:00"), to: time(v.to, "18:00"), nights: v.nights === true, emergency: v.emergency === true, accepting: v.accepting !== false, leave };
+}
+
+/** What is wrong with a leave period, or null. */
+export function leaveProblems(fromIso: string, toIso: string, note: string | null, existingCount: number, now: Date = new Date()): string | null {
+  const from = new Date(fromIso);
+  const to = new Date(toIso);
+  if (Number.isNaN(from.getTime()) || Number.isNaN(to.getTime())) return "Enter a valid start and end date and time.";
+  if (to <= from) return "The leave must end after it starts.";
+  if (to <= now) return "The end of leave must be in the future.";
+  if (to.getTime() - from.getTime() > MAX_LEAVE_DAYS * 86_400_000) return `Leave can be up to ${MAX_LEAVE_DAYS} days at a time.`;
+  if (existingCount >= MAX_LEAVE_PERIODS) return `You can record up to ${MAX_LEAVE_PERIODS} leave periods. Remove one first.`;
+  if (note !== null && note.trim().length > 120) return "Keep the leave note to 120 characters.";
+  return null;
 }
 
 // ── Input helpers ──────────────────────────────────────────────────────────

@@ -8,6 +8,31 @@ import { hasUpdateEmail } from "./emails";
 export type PushMessage = { title: string; body: string; /** Inside the app. */ path: string };
 export type PushKeys = { publicKey: string; privateKey: string };
 
+/** Phone notification categories an engineer can switch off independently. Emails are unaffected. */
+export const PUSH_CATEGORIES = {
+  job_offer: "Job offers",
+  job_update: "Changes to your jobs",
+  status_update: "Application updates",
+  message: "Messages from CYVRIX",
+  invoice_update: "Invoice updates",
+} as const;
+export type PushCategory = keyof typeof PUSH_CATEGORIES;
+export type PushPrefs = Record<PushCategory, boolean>;
+
+export function readPushPrefs(value: unknown): PushPrefs {
+  const v = value && typeof value === "object" && !Array.isArray(value) ? (value as Record<string, unknown>) : {};
+  return Object.fromEntries(Object.keys(PUSH_CATEGORIES).map((key) => [key, v[key] !== false])) as PushPrefs;
+}
+
+export function pushPrefsFromEnabled(enabled: string[]): PushPrefs {
+  const set = new Set(enabled);
+  return Object.fromEntries(Object.keys(PUSH_CATEGORIES).map((key) => [key, set.has(key)])) as PushPrefs;
+}
+
+export function pushCategoryFor(kind: string): PushCategory | null {
+  return Object.hasOwn(PUSH_CATEGORIES, kind) ? (kind as PushCategory) : null;
+}
+
 const bytes = (s: string | undefined) => (s && /^[A-Za-z0-9_-]+$/.test(s) ? Buffer.from(s, "base64url") : null);
 const isPoint = (b: Buffer | null) => b?.length === 65 && b[0] === 4;
 
@@ -40,7 +65,7 @@ export type PushDevice = { endpoint: string; p256dh: string; auth: string };
 export const validPushDevice = (d: PushDevice) => pushEndpointAllowed(d.endpoint) && isPoint(bytes(d.p256dh)) && bytes(d.auth)?.length === 16;
 
 /** Emails that also go to the phone. The email always goes too: a notification can be missed or turned off. */
-const PUSHED = ["job_offer", "job_update", "status_update", "message", "invoice_update"];
+const PUSHED = Object.keys(PUSH_CATEGORIES);
 const PREFIX = "push_";
 export const pushKindFor = (kind: string) => (PUSHED.includes(kind) ? `${PREFIX}${kind}` : null);
 /** The email a notification goes with, or null when the row is an email itself. */

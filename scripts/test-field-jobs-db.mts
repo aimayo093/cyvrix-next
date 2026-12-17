@@ -133,6 +133,16 @@ check("an unchecked skill stops it, for everyone chosen", [(await jobs.offerJob(
 await service.setAccepting(bob.userId, false);
 check("so does being unavailable", (await jobs.offerJob(admin, j1, [bob.id], 24)).ok, false);
 await service.setAccepting(bob.userId, true);
+{
+  const row = await prisma.fieldJob.findUniqueOrThrow({ where: { id: j1 }, select: { startsAt: true, durationMinutes: true } });
+  const from = new Date(row.startsAt.getTime() - HOUR).toISOString();
+  const to = new Date(row.startsAt.getTime() + (row.durationMinutes / 60 + 1) * HOUR).toISOString();
+  const added = await service.addLeave(ann.userId, { from, to, note: "Pre-booked leave" });
+  const stored = await prisma.engineerProfile.findUniqueOrThrow({ where: { id: ann.id }, select: { availability: true } });
+  const leaveId = (stored.availability as { leave?: { id: string }[] }).leave?.[0]?.id ?? "";
+  check("recorded leave blocks an offer during it", [added.ok, (await jobs.offerJob(admin, j1, [ann.id], 24)).ok], [true, false]);
+  check("recorded leave can be removed again", [leaveId.length > 0, (await service.removeLeave(ann.userId, leaveId)).ok], [true, true]);
+}
 check("two engineers can hold an offer", reason(await jobs.offerJob(admin, j1, [ann.id, bob.id], 24)), "ok");
 check("nobody is offered the same job twice", (await jobs.offerJob(admin, j1, [ann.id], 24)).ok, false);
 check("the job cannot change while they decide", (await jobs.updateJob(admin, j1, input({ payPence: 100 }))).ok, false);
@@ -526,6 +536,11 @@ console.log("\n  Phone notifications");
   await drainOutbox({ send: deliver, push: ring, limit: 1 });
   check("or behind emails that were due before it", [buzz.length, inbox.length], [2, 0]);
   await go();
+
+  const prefsOff = await service.savePushPrefs(ann.userId, []);
+  await offer();
+  check("turning a notification category off stops the phone notification but not the email", [prefsOff.ok, await go(), inbox.length], [true, [], 1]);
+  await service.savePushPrefs(ann.userId, ["job_offer", "job_update", "status_update", "message", "invoice_update"]);
 
   const s2 = await session(ann.userId);
   await push.savePushDevice(ann.userId, s2, phone("a2"));

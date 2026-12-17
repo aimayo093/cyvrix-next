@@ -6,7 +6,9 @@ import { QueryNotice } from "@/components/engineer/QueryNotice";
 import { AppLoading, cardClass, Check, Field, inputClass, labelClass, hintClass, primaryClass, secondaryClass, Tag, textLinkClass } from "@/components/engineer/ui";
 import {
   addCertificationAction,
+  addLeaveAction,
   removeCertificationAction,
+  removeLeaveAction,
   saveCoverageAction,
   saveProfessionalAction,
   saveSkillsAction,
@@ -41,6 +43,7 @@ type Props = { params: Promise<{ section: string }> };
 export const metadata = { title: "My application" };
 
 const day = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" });
+const leaveTime = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/London" });
 
 export default function SectionPage(props: Props) {
   return (
@@ -186,36 +189,72 @@ async function Skills({ p }: { p: EngineerRecord }) {
 function Coverage({ p }: { p: EngineerRecord }) {
   const a = readAvailability(p.availability);
   return (
-    <form action={saveCoverageAction} className={`${cardClass} space-y-5`}>
-      <Field id="town" label="Town or city you work from">
-        <input id="town" name="town" required maxLength={80} defaultValue={p.town ?? ""} className={inputClass} />
-      </Field>
-      <Field id="postcode" label="Postcode" hint="We keep only the first half (for example SA11). It is enough to match work and does not identify your home.">
-        <input id="postcode" name="postcode" required maxLength={10} autoComplete="postal-code" aria-describedby="postcode-hint" defaultValue={p.postcodeDistrict ?? ""} className={`${inputClass} uppercase`} />
-      </Field>
-      <Field id="travelRadiusMiles" label="How far you will travel, in miles">
-        <input id="travelRadiusMiles" name="travelRadiusMiles" type="number" inputMode="numeric" required min={1} max={500} defaultValue={p.travelRadiusMiles ?? ""} className={inputClass} />
-      </Field>
-      <div className="space-y-3">
-        <Check name="ownTransport" label="I have my own transport" defaultChecked={p.ownTransport} />
-        <Check name="overnightTravel" label="I can stay away overnight" defaultChecked={p.overnightTravel} />
-      </div>
-      <fieldset className="space-y-3">
-        <legend className={labelClass}>Days you usually work</legend>
-        <div className="grid gap-3 sm:grid-cols-2">
-          {Object.entries(DAYS).map(([key, label]) => <Check key={key} name="days" value={key} label={label} defaultChecked={a.days.includes(key as keyof typeof DAYS)} />)}
+    <div className="space-y-6">
+      <form action={saveCoverageAction} className={`${cardClass} space-y-5`}>
+        <Field id="town" label="Town or city you work from">
+          <input id="town" name="town" required maxLength={80} defaultValue={p.town ?? ""} className={inputClass} />
+        </Field>
+        <Field id="postcode" label="Postcode" hint="We keep only the first half (for example SA11). It is enough to match work and does not identify your home.">
+          <input id="postcode" name="postcode" required maxLength={10} autoComplete="postal-code" aria-describedby="postcode-hint" defaultValue={p.postcodeDistrict ?? ""} className={`${inputClass} uppercase`} />
+        </Field>
+        <Field id="travelRadiusMiles" label="How far you will travel, in miles">
+          <input id="travelRadiusMiles" name="travelRadiusMiles" type="number" inputMode="numeric" required min={1} max={500} defaultValue={p.travelRadiusMiles ?? ""} className={inputClass} />
+        </Field>
+        <div className="space-y-3">
+          <Check name="ownTransport" label="I have my own transport" defaultChecked={p.ownTransport} />
+          <Check name="overnightTravel" label="I can stay away overnight" defaultChecked={p.overnightTravel} />
         </div>
-      </fieldset>
-      <div className="grid grid-cols-2 gap-5">
-        <Field id="from" label="From"><input id="from" name="from" type="time" required defaultValue={a.from} className={inputClass} /></Field>
-        <Field id="to" label="To"><input id="to" name="to" type="time" required defaultValue={a.to} className={inputClass} /></Field>
-      </div>
-      <div className="space-y-3">
-        <Check name="nights" label="I can work nights" defaultChecked={a.nights} />
-        <Check name="emergency" label="I can take urgent call-outs" defaultChecked={a.emergency} />
-      </div>
-      <Save />
-    </form>
+        <fieldset className="space-y-3">
+          <legend className={labelClass}>Days you usually work</legend>
+          <div className="grid gap-3 sm:grid-cols-2">
+            {Object.entries(DAYS).map(([key, label]) => <Check key={key} name="days" value={key} label={label} defaultChecked={a.days.includes(key as keyof typeof DAYS)} />)}
+          </div>
+        </fieldset>
+        <div className="grid grid-cols-2 gap-5">
+          <Field id="from" label="From"><input id="from" name="from" type="time" required defaultValue={a.from} className={inputClass} /></Field>
+          <Field id="to" label="To"><input id="to" name="to" type="time" required defaultValue={a.to} className={inputClass} /></Field>
+        </div>
+        <div className="space-y-3">
+          <Check name="nights" label="I can work nights" defaultChecked={a.nights} />
+          <Check name="emergency" label="I can take urgent call-outs" defaultChecked={a.emergency} />
+        </div>
+        <Save />
+      </form>
+
+      <section className={`${cardClass} space-y-4`} aria-labelledby="leave">
+        <div>
+          <h2 id="leave" className="text-lg font-bold">Leave and time off</h2>
+          <p className={hintClass}>Add dates when you cannot take work. We will not offer or accept jobs during these times. For a full day, use 00:00 on the first day to 00:00 the next day.</p>
+        </div>
+        {a.leave.length === 0 ? (
+          <p className={hintClass}>No leave recorded.</p>
+        ) : (
+          <ul className="divide-y divide-white/10">
+            {a.leave.map((period) => (
+              <li key={period.id} className="flex flex-wrap items-start justify-between gap-3 py-3 first:pt-0">
+                <div className="min-w-0">
+                  <p className="text-base font-bold">{leaveTime.format(new Date(period.from))} to {leaveTime.format(new Date(period.to))}</p>
+                  {period.note && <p className={hintClass}>{period.note}</p>}
+                </div>
+                <form action={removeLeaveAction}>
+                  <input type="hidden" name="id" value={period.id} />
+                  <button type="submit" className={`${secondaryClass} disabled:opacity-50`}>Remove leave</button>
+                </form>
+              </li>
+            ))}
+          </ul>
+        )}
+        <form action={addLeaveAction} className="space-y-4 border-t border-white/10 pt-4">
+          <h3 className="text-base font-bold">Add leave</h3>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field id="leaveFrom" label="Starts"><input id="leaveFrom" name="leaveFrom" type="datetime-local" required className={inputClass} /></Field>
+            <Field id="leaveTo" label="Ends"><input id="leaveTo" name="leaveTo" type="datetime-local" required className={inputClass} /></Field>
+          </div>
+          <Field id="leaveNote" label="Note (optional)" hint="A short reminder for you; CYVRIX can see it."><input id="leaveNote" name="note" maxLength={120} className={inputClass} /></Field>
+          <button type="submit" className={`${secondaryClass} disabled:opacity-50`}>Add leave</button>
+        </form>
+      </section>
+    </div>
   );
 }
 
