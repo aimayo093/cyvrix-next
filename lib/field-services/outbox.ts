@@ -7,11 +7,12 @@ import { canReviewEngineers } from "@/lib/roles";
 import { availableTransports, sendEmail, type OutgoingEmail, type SendResult } from "@/lib/send-email";
 import { SITE_URL } from "@/lib/structured-data";
 import { isReminder, MAX_ATTEMPTS, REMINDERS, reminderSkipReason, retryDelayMs, type EngineerStatus } from "./core";
-import { accountExistsEmail, installReminderEmail, jobOfferEmail, jobStaffEmail, jobUpdateEmail, messageEmail, messageStaffEmail, statusEmail, welcomeEmail, type EmailContent } from "./emails";
+import { accountExistsEmail, installReminderEmail, invoiceStaffEmail, invoiceUpdateEmail, jobOfferEmail, jobStaffEmail, jobUpdateEmail, messageEmail, messageStaffEmail, statusEmail, welcomeEmail, type EmailContent } from "./emails";
+import { invoicePath, staffInvoicePath } from "./invoices-core";
 import { durationText, eventText, HELD_STATUSES, jobReference, jobWhen, offerIsOpen } from "./jobs-core";
 import { canDiscuss, staffThreadPath, threadPath } from "./messages-core";
 import { hasPushDevice, pushTo, type PushPost } from "./push";
-import { messagePush, offerPush, PUSH_STALE_MS, pushKeys, pushKindFor, pushOf, statusPush, updatePush, type PushMessage } from "./push-core";
+import { invoicePush, messagePush, offerPush, PUSH_STALE_MS, pushKeys, pushKindFor, pushOf, statusPush, updatePush, type PushMessage } from "./push-core";
 import { fieldServicesEnabled, installRemindersEnabled } from "./switch";
 
 /**
@@ -130,6 +131,24 @@ async function composeJobStaff(row: Claimed, user: { email: string; role: UserRo
 }
 
 /** Skipped once it has been read: opening the app is quicker than the post. */
+/** Read afresh, so an invoice withdrawn or dealt with since is not announced. */
+async function composeInvoice(row: Claimed, user: { email: string; name: string | null; role: UserRole; active: boolean }, profile: { id: string } | null): Promise<Composed> {
+  if (!user.active) return { skip: "The account is closed." };
+  const { invoiceId = "", what = "" } = (row.payload ?? {}) as { invoiceId?: string; what?: string };
+  const invoice = await prisma.engineerInvoice.findUnique({ where: { id: invoiceId }, select: { id: true, number: true, engineerName: true, profileId: true, status: true } });
+  if (!invoice) return { skip: "The invoice could not be found." };
+  if (row.kind === "invoice_staff") {
+    if (!canReviewEngineers(user.role)) return { skip: "This person no longer deals with invoices." };
+    if (invoice.status !== "received") return { skip: "The invoice has already been dealt with." };
+    return { to: user.email, send: invoiceStaffEmail({ site: SITE_URL, path: staffInvoicePath(invoice.id), number: invoice.number, engineer: invoice.engineerName }) };
+  }
+  if (!profile || invoice.profileId !== profile.id) return { skip: "The invoice could not be found." };
+  if (invoice.status !== (what === "payment_corrected" ? "accepted" : what)) return { skip: "The invoice has changed since." };
+  const path = invoicePath(invoice.id);
+  const send = invoiceUpdateEmail({ name: user.name, site: SITE_URL, path, number: invoice.number, what, supportEmail: SUPPORT_EMAIL });
+  return send ? { to: user.email, send, push: invoicePush(path) } : { skip: "No email goes out for this." };
+}
+
 async function composeMessage(row: Claimed, user: { email: string; name: string | null; role: UserRole; active: boolean }, profile: { id: string; status: string } | null): Promise<Composed> {
   if (!user.active) return { skip: "The account is closed." };
   const message = await prisma.engineerMessage.findUnique({
@@ -164,6 +183,7 @@ async function compose(row: Claimed): Promise<Composed> {
   }
   if (row.kind === "job_staff") return composeJobStaff(row, user);
   if (row.kind === "message" || row.kind === "message_staff") return composeMessage(row, user, profile);
+  if (row.kind === "invoice_staff" || row.kind === "invoice_update") return composeInvoice(row, user, profile);
   if (!profile) return { skip: "There is no engineer record for this account." };
 
   if (row.kind === "welcome") {

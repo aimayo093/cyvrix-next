@@ -131,6 +131,7 @@ export const myEarnings = (me: Viewer) =>
       id: true, kind: true, payPence: true, travelPence: true, status: true, paidOn: true, paidReference: true, createdAt: true,
       Job: { select: { number: true, title: true } },
       Expense: { select: { category: true } },
+      InvoiceLine: { where: { live: true }, select: { Invoice: { select: { id: true, number: true } } } },
     },
   });
 

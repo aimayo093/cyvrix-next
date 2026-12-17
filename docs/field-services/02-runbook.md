@@ -4,8 +4,8 @@
 
 1. Apply migrations `20261216120000_field_services_recruitment`,
    `20261216180000_field_services_jobs`, `20261217120000_field_services_photos`,
-   `20261217150000_field_services_expenses`, `20261217160000_field_services_push`
-   and `20261217180000_field_services_messages`
+   `20261217150000_field_services_expenses`, `20261217160000_field_services_push`,
+   `20261217180000_field_services_messages` and `20261217200000_field_services_invoices`
    (dry run first, then apply, with the founder's approval, as for every production
    migration). Apply each **before** deploying the code that uses it, and do not
    promote a branch in Vercel: Admin → Field services and the daily job read the
@@ -18,6 +18,9 @@
    `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` for Production, the private one as
    Sensitive. Never paste the private key anywhere else. Keep the pair: changing
    it stops notifications on each phone until the engineer next opens the app.
+   For invoices (optional), set `FIELD_SERVICES_INVOICE_ADDRESS` to the address
+   engineers should put on an invoice to CYVRIX. Every engineer who can invoice sees
+   it, and it stays on each invoice already sent.
    Then set `FIELD_SERVICES_ENABLED=true` for Production and redeploy.
    It must be a new build: pages built while it was off answer "not found".
 5. Register with an address of your own. Check the welcome email arrives, confirm
@@ -32,7 +35,7 @@
 6. Add links to `/field-services` and `/engineer-network` in Admin → Navigation.
 
 Admin → Field services → Overview checks the privacy policy, the email, storage and
-virus scanner settings, the notification keys and the switch. It cannot check the migration, the advice in
+virus scanner settings, the notification keys, the invoice address and the switch. It cannot check the migration, the advice in
 step 2, the phone tests or the navigation links.
 
 | Variable | Effect | Unset |
@@ -40,6 +43,7 @@ step 2, the phone tests or the navigation links.
 | `FIELD_SERVICES_ENABLED` | `true`, `1` or `on` opens `/field-services`, the app, uploads and emails. Registration also needs the privacy policy section | Off |
 | `FIELD_SERVICES_REMINDERS` | `off` stops install reminders not yet sent | On |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Phone notifications. Both must be set and whole | Not offered; emails go out as usual |
+| `FIELD_SERVICES_INVOICE_ADDRESS` | The address on engineers' invoices, under the company name. At least three parts, with commas or new lines between them | Engineers cannot send invoices. Payments can still be recorded |
 
 It also uses `CRON_SECRET`, the email settings, `NEXT_PUBLIC_SUPABASE_URL`,
 `SUPABASE_SERVICE_ROLE_KEY` and, for virus scanning, `MALWARE_SCAN_URL` and
@@ -81,6 +85,9 @@ the `ENGINEER` role; end their sessions first.
 | An engineer gets no notifications | They may be off, blocked on the phone, or signed out. The emails still go | Field services → Emails shows "phone notification" rows and what happened. Ask them to turn it off and on in Profile |
 | The log shows `push not accepted` with 401 or 403 | The two keys are not a pair, or were changed | Check both in Vercel, then redeploy |
 | A payment was recorded by mistake | — | Field services → Earnings → Paid → Recorded by mistake? |
+| An invoice is wrong | Nobody can change it, not even the engineer | Open it, then Send it back with the reason. They send another, and what is owed stays the same |
+| A payment on an invoice was recorded by mistake | It is undone for the whole invoice, not one job | Open the invoice, then Recorded by mistake? |
+| An engineer charges VAT but was paid for the job without an invoice | A job recorded as paid cannot go on one | Put it back to owed under Earnings → Paid, ask them to invoice, then record the whole payment on the invoice |
 | An account is past 12 months and still there | We owe that engineer money | Pay it and record it; the next daily run deletes the account |
 | Someone asks for their data or its deletion | — | Use the privacy request process. Deleting the `User` row removes the profile, skills, documents' records, history and emails; delete the files in the `engineer-documents` bucket first. Job photos stay with the job's record: remove any that show the person from the job's page |
 

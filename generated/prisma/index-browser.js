@@ -2017,6 +2017,41 @@ exports.Prisma.FieldJobExpenseScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.EngineerInvoiceScalarFieldEnum = {
+  id: 'id',
+  profileId: 'profileId',
+  engineerName: 'engineerName',
+  number: 'number',
+  issuedOn: 'issuedOn',
+  fromName: 'fromName',
+  fromAddress: 'fromAddress',
+  billTo: 'billTo',
+  vatNumber: 'vatNumber',
+  vatRateBp: 'vatRateBp',
+  netPence: 'netPence',
+  vatPence: 'vatPence',
+  totalPence: 'totalPence',
+  status: 'status',
+  reviewNote: 'reviewNote',
+  reviewedById: 'reviewedById',
+  reviewedAt: 'reviewedAt',
+  paidOn: 'paidOn',
+  paidReference: 'paidReference',
+  paidById: 'paidById',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.EngineerInvoiceLineScalarFieldEnum = {
+  id: 'id',
+  invoiceId: 'invoiceId',
+  earningId: 'earningId',
+  description: 'description',
+  suppliedOn: 'suppliedOn',
+  payPence: 'payPence',
+  travelPence: 'travelPence',
+  live: 'live'
+};
+
 exports.Prisma.EngineerConversationScalarFieldEnum = {
   id: 'id',
   profileId: 'profileId',
@@ -2346,6 +2381,8 @@ exports.Prisma.ModelName = {
   FieldJobPhoto: 'FieldJobPhoto',
   FieldJobEarning: 'FieldJobEarning',
   FieldJobExpense: 'FieldJobExpense',
+  EngineerInvoice: 'EngineerInvoice',
+  EngineerInvoiceLine: 'EngineerInvoiceLine',
   EngineerConversation: 'EngineerConversation',
   EngineerMessage: 'EngineerMessage',
   OutboxEmail: 'OutboxEmail',

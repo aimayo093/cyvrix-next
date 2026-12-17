@@ -9,6 +9,7 @@ import { card, field, label, pill, primaryButton, secondaryButton, when } from "
 import { PrivateRouteFallback } from "@/components/shared/PrivateRouteFallback";
 import { requireAdmin } from "@/lib/auth";
 import { ENGINEER_STATUSES, installState, STATUS_LABEL, type EngineerStatus } from "@/lib/field-services/core";
+import { invoiceAddress } from "@/lib/field-services/invoices-core";
 import { money } from "@/lib/field-services/jobs-core";
 import { waitingConversations } from "@/lib/field-services/messages";
 import { addSkillAction, setSkillActiveAction } from "@/lib/field-services/staff-actions";
@@ -23,7 +24,7 @@ import { canReviewEngineers } from "@/lib/roles";
 
 export const metadata = { title: "Field services" };
 
-type Search = { tab?: string; view?: string; q?: string; status?: string; message?: string };
+type Search = { tab?: string; view?: string; show?: string; q?: string; status?: string; message?: string };
 type Props = { searchParams: Promise<Search> };
 
 const TABS = [
@@ -81,7 +82,7 @@ async function Content({ searchParams }: Props) {
       </nav>
       {tab === "overview" && <Overview />}
       {tab === "jobs" && <Jobs view={sp.view} />}
-      {tab === "earnings" && <Earnings view={sp.view} founder={user.role === "SUPER_ADMIN"} />}
+      {tab === "earnings" && <Earnings view={sp.view} show={sp.show} founder={user.role === "SUPER_ADMIN"} />}
       {tab === "engineers" && <Engineers view={sp.view} q={sp.q} />}
       {tab === "messages" && <Messages view={sp.view} q={sp.q} />}
       {tab === "skills" && <Skills />}
@@ -132,7 +133,7 @@ const APPROVAL = [
   "The founder has recorded how they would be engaged",
 ];
 
-const NOT_BUILT = ["Engineers' invoices", "Files in messages, and messages with partners", "Distances and automatic matching", "Customer charges, invoices and partner work orders"];
+const NOT_BUILT = ["Files in messages, and messages with partners", "Distances and automatic matching", "Customer charges, invoices and partner work orders"];
 
 async function Overview() {
   const [counts, policy, skills, waitingEmails, jobs, messages] = await Promise.all([
@@ -150,6 +151,7 @@ async function Overview() {
     { label: "Jobs with an engineer", value: jobs.held, href: "?tab=jobs&view=held" },
     { label: "Reports to check", value: jobs.review, href: "?tab=jobs&view=review" },
     { label: "Expense claims to check", value: jobs.expenses, href: "?tab=earnings" },
+    { label: "Invoices to check or pay", value: jobs.invoices, href: "?tab=earnings&view=invoices" },
     { label: "Messages waiting for a reply", value: messages, href: "?tab=messages" },
     { label: "Owed to engineers", value: money(jobs.owedPence), href: "?tab=earnings" },
     { label: "Registered", value: counts.reduce((n, c) => n + c._count, 0), href: "?tab=engineers" },
@@ -171,6 +173,7 @@ async function Overview() {
     { ok: storageConfigured(), title: "File storage set up", detail: "Needed for CVs and certificates." },
     { ok: malwareScannerConfigured(), title: "Virus scanner settings added", detail: <>This checks the settings, not that the scanner answers. Without one, files only get basic checks of their type and structure. Set <code>MALWARE_SCAN_URL</code> and <code>MALWARE_SCAN_API_KEY</code>.</> },
     { ok: pushKeys() !== null, title: "Phone notifications set up", detail: <>Optional: emails go out either way. Set <code>VAPID_PUBLIC_KEY</code> and <code>VAPID_PRIVATE_KEY</code>, as in <code>docs/field-services/02-runbook.md</code>.</> },
+    { ok: invoiceAddress() !== null, title: "Address for engineers' invoices", detail: <>Optional: without it engineers cannot send invoices, and you can still record what you pay them. Set <code>FIELD_SERVICES_INVOICE_ADDRESS</code> to the address they should put on an invoice to CYVRIX. They will see it.</> },
     { ok: fieldServicesEnabled(), title: "Switched on", detail: <>Last step. Set <code>FIELD_SERVICES_ENABLED</code> to <code>true</code> in Vercel and redeploy.</> },
   ];
   return (

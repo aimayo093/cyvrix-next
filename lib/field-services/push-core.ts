@@ -40,7 +40,7 @@ export type PushDevice = { endpoint: string; p256dh: string; auth: string };
 export const validPushDevice = (d: PushDevice) => pushEndpointAllowed(d.endpoint) && isPoint(bytes(d.p256dh)) && bytes(d.auth)?.length === 16;
 
 /** Emails that also go to the phone. The email always goes too: a notification can be missed or turned off. */
-const PUSHED = ["job_offer", "job_update", "status_update", "message"];
+const PUSHED = ["job_offer", "job_update", "status_update", "message", "invoice_update"];
 const PREFIX = "push_";
 export const pushKindFor = (kind: string) => (PUSHED.includes(kind) ? `${PREFIX}${kind}` : null);
 /** The email a notification goes with, or null when the row is an email itself. */
@@ -59,6 +59,8 @@ export const updatePush = (i: { jobId: string; kind: string }): PushMessage | nu
 
 export const messagePush = (path: string): PushMessage => ({ title: "New message", body: "CYVRIX has sent you a message. Open the app to read it.", path });
 
+export const invoicePush = (path: string): PushMessage => ({ title: "Cyvrix Engineer", body: "There is news about an invoice you sent. Open the app to read it.", path });
+
 /** Whatever the decision was, the lock screen does not say. */
 export const statusPush: PushMessage = { title: "Cyvrix Engineer", body: "There is news about your account. Open the app to read it.", path: "/engineer-app" };
-export const welcomePush: PushMessage = { title: "Notifications are on", body: "We will tell you here about job offers, changes to your jobs and messages.", path: "/engineer-app/profile" };
+export const welcomePush: PushMessage = { title: "Notifications are on", body: "We will tell you here about job offers, changes to your jobs, invoices and messages.", path: "/engineer-app/profile" };
