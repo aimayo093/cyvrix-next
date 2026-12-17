@@ -11,7 +11,8 @@
    `20261218120000_field_services_dispatch_sla`,
    `20261218140000_field_services_report_forms`,
    `20261218160000_field_services_customer_invoices`,
-   `20261218180000_field_services_leave_notification_prefs` and
+   `20261218180000_field_services_leave_notification_prefs`,
+   `20261218190000_field_services_invoice_sequence_access` and
    `20261218200000_field_services_freeagent_photo_minimums`
    (dry run first, then apply, with the founder's approval, as for every production
    migration). Apply each **before** deploying the code that uses it, and do not

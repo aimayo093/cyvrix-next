@@ -3,6 +3,10 @@
 -- (npm run test:field-services-db). Never run against Supabase.
 CREATE ROLE anon NOLOGIN;
 CREATE ROLE authenticated NOLOGIN;
+-- As Supabase does: the API roles get everything new unless a migration takes it away.
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON TABLES TO anon, authenticated;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON SEQUENCES TO anon, authenticated;
+ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT ALL ON FUNCTIONS TO anon, authenticated;
 CREATE SCHEMA storage;
 CREATE TABLE storage.buckets (id TEXT PRIMARY KEY, name TEXT NOT NULL, public BOOLEAN DEFAULT false, file_size_limit BIGINT, allowed_mime_types TEXT[]);
 CREATE TYPE public."UserRole" AS ENUM ('SUPER_ADMIN', 'ADMIN', 'SUPPORT_AGENT', 'SALES_CRM_USER', 'CONTENT_MANAGER', 'FINANCE_VIEWER', 'CLIENT');
