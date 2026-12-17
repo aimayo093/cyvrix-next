@@ -1,13 +1,14 @@
 import * as React from "react";
-import { AppLoading, cardClass, primaryClass, textLinkClass } from "@/components/engineer/ui";
+import Link from "next/link";
+import { AppLoading, cardClass, primaryClass, secondaryClass, textLinkClass } from "@/components/engineer/ui";
 import { requireEngineer } from "@/lib/field-services/session";
 
 export const metadata = { title: "Support" };
 
 const HELP = [
-  { q: "I have a problem on a job", a: <>Once you are on site, open the job and press <strong>I cannot start</strong> or <strong>Pause work</strong> to tell us what is wrong. Before you get there, email us with the job reference. In an emergency, call 999 first.</> },
-  { q: "I can no longer do a job I accepted", a: <>Before you set off, open the job and choose <strong>I can no longer do this job</strong>. After that, email us.</> },
-  { q: "I have not been paid for a job", a: <>Check <a href="/engineer-app/earnings" className={textLinkClass}>Earnings</a> first, then email us with the job reference.</> },
+  { q: "I have a problem on a job", a: <>Once you are on site, open the job and press <strong>I cannot start</strong> or <strong>Pause work</strong> to tell us what is wrong. Before you get there, press <strong>Message us about this job</strong>. In an emergency, call 999 first.</> },
+  { q: "I can no longer do a job I accepted", a: <>Before you set off, open the job and choose <strong>I can no longer do this job</strong>. After that, message us from the job.</> },
+  { q: "I have not been paid for a job", a: <>Check <a href="/engineer-app/earnings" className={textLinkClass}>Earnings</a> first, then open the job and message us from there.</> },
   { q: "I need to change my name, email or phone number", a: <>Use the <a href="/privacy-request" className={textLinkClass}>privacy request form</a> and say what is wrong.</> },
   { q: "I cannot change my application", a: <>It is fixed while we review it and once it is decided. Write to us if something in it is wrong. You can still change where and when you work.</> },
   { q: "I think a decision is wrong", a: <>Write to us and say why. A person will look at it again.</> },
@@ -32,9 +33,12 @@ async function Content() {
       <section className={`${cardClass} space-y-4`}>
         <h2 className="text-lg font-bold">Write to us</h2>
         <p className="text-base leading-relaxed text-slate-300">
-          Use the email address you registered with, so we can find your record. Please do not send identity documents or bank details by email.
+          A person at CYVRIX reads and answers your messages, and we email you when there is a reply. If you would rather write by email, use the address you registered with. Please do not send identity documents or bank details either way.
         </p>
-        <a href="mailto:support@cyvrix.co.uk?subject=Engineer%20Network" className={primaryClass}>Email support@cyvrix.co.uk</a>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <Link href="/engineer-app/messages/general" className={primaryClass}>Send a message</Link>
+          <a href="mailto:support@cyvrix.co.uk?subject=Engineer%20Network" className={secondaryClass}>Email support@cyvrix.co.uk</a>
+        </div>
       </section>
       <section className={cardClass}>
         <h2 className="text-lg font-bold">Common questions</h2>

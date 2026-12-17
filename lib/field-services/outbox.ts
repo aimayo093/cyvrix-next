@@ -7,10 +7,11 @@ import { canReviewEngineers } from "@/lib/roles";
 import { availableTransports, sendEmail, type OutgoingEmail, type SendResult } from "@/lib/send-email";
 import { SITE_URL } from "@/lib/structured-data";
 import { isReminder, MAX_ATTEMPTS, REMINDERS, reminderSkipReason, retryDelayMs, type EngineerStatus } from "./core";
-import { accountExistsEmail, installReminderEmail, jobOfferEmail, jobStaffEmail, jobUpdateEmail, statusEmail, welcomeEmail, type EmailContent } from "./emails";
+import { accountExistsEmail, installReminderEmail, jobOfferEmail, jobStaffEmail, jobUpdateEmail, messageEmail, messageStaffEmail, statusEmail, welcomeEmail, type EmailContent } from "./emails";
 import { durationText, eventText, HELD_STATUSES, jobReference, jobWhen, offerIsOpen } from "./jobs-core";
+import { staffThreadPath, threadPath } from "./messages-core";
 import { hasPushDevice, pushTo, type PushPost } from "./push";
-import { offerPush, PUSH_STALE_MS, pushKeys, pushKindFor, pushOf, statusPush, updatePush, type PushMessage } from "./push-core";
+import { messagePush, offerPush, PUSH_STALE_MS, pushKeys, pushKindFor, pushOf, statusPush, updatePush, type PushMessage } from "./push-core";
 import { fieldServicesEnabled, installRemindersEnabled } from "./switch";
 
 /**
@@ -128,6 +129,27 @@ async function composeJobStaff(row: Claimed, user: { email: string; role: UserRo
   };
 }
 
+/** Skipped once it has been read: opening the app is quicker than the post. */
+async function composeMessage(row: Claimed, user: { email: string; name: string | null; role: UserRole; active: boolean }, profile: { id: string; status: string } | null): Promise<Composed> {
+  if (!user.active) return { skip: "The account is closed." };
+  const message = await prisma.engineerMessage.findUnique({
+    where: { id: (row.payload as { messageId?: string } | null)?.messageId ?? "" },
+    include: { Conversation: { include: { Job: { select: { number: true } }, Profile: { select: { User: { select: { name: true } } } } } } },
+  });
+  if (!message) return { skip: "The message could not be found." };
+  if (message.readAt) return { skip: "It has already been read in the app." };
+  const { profileId, jobId, Job, Profile } = message.Conversation;
+  const reference = Job ? jobReference(Job.number) : null;
+  if (row.kind === "message_staff") {
+    if (!canReviewEngineers(user.role)) return { skip: "This person no longer answers engineers." };
+    return { to: user.email, send: messageStaffEmail({ site: SITE_URL, path: staffThreadPath(profileId, jobId), reference, engineer: Profile.User.name ?? "an engineer", urgent: message.urgent }) };
+  }
+  if (profileId !== profile?.id) return { skip: "The message could not be found." };
+  if (jobId && profile.status !== "approved") return { skip: "The engineer cannot open their jobs at the moment." };
+  const path = threadPath(jobId);
+  return { to: user.email, send: messageEmail({ name: user.name, site: SITE_URL, path, reference }), push: messagePush(path) };
+}
+
 async function compose(row: Claimed): Promise<Composed> {
   const user = await prisma.user.findUnique({
     where: { id: row.userId },
@@ -140,6 +162,7 @@ async function compose(row: Claimed): Promise<Composed> {
     return { to: user.email, send: accountExistsEmail({ name: user.name, site: SITE_URL, engineer: user.role === "ENGINEER" }) };
   }
   if (row.kind === "job_staff") return composeJobStaff(row, user);
+  if (row.kind === "message" || row.kind === "message_staff") return composeMessage(row, user, profile);
   if (!profile) return { skip: "There is no engineer record for this account." };
 
   if (row.kind === "welcome") {

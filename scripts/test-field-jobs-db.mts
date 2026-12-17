@@ -30,6 +30,7 @@ const views = await import("../lib/field-services/job-views");
 const photos = await import("../lib/field-services/photos");
 const expenses = await import("../lib/field-services/expenses");
 const push = await import("../lib/field-services/push");
+const messages = await import("../lib/field-services/messages");
 const service = await import("../lib/field-services/service");
 const { jobReference, MAX_OPEN_EXPENSES, MAX_PHOTOS } = await import("../lib/field-services/jobs-core");
 const { drainOutbox } = await import("../lib/field-services/outbox");
@@ -618,6 +619,105 @@ console.log("\n  Phone notifications");
   await prisma.userSession.delete({ where: { id: s3 } });
 }
 
+console.log("\n  Messages");
+{
+  const say = (body: string, urgent = false) => ({ id: crypto.randomUUID(), body, urgent });
+  const eve = await engineer("Eve");
+  const fay = await engineer("Fay");
+  const job = await make({ startsAt: new Date(Date.now() + 6000 * HOUR) });
+  const convo = (who: { id: string }, jobId: string | null) => prisma.engineerConversation.findFirstOrThrow({ where: { profileId: who.id, jobId } });
+  await post();
+
+  check("nobody can ask about a job they were not offered", [reason(await messages.writeToUs(eve.userId, job, say("Is there parking?"))), await messages.threadForEngineer(eve, job)], ["That job could not be found.", null]);
+  await jobs.offerJob(admin, job, [eve.id, fay.id], 24);
+  await post();
+  const first = say("Is there parking?");
+  check("an engineer can ask before answering an offer", [await messages.writeToUs(eve.userId, job, first), await messages.writeToUs(eve.userId, job, first)], [{ ok: true }, { ok: true }]);
+  check("pressing Send twice makes one message", (await messages.threadForEngineer(eve, job))!.messages.map((m) => [m.body, m.fromStaff]), [["Is there parking?", false]]);
+  check("an id used by someone else is refused", [(await messages.writeToUs(fay.userId, job, { ...first, body: "Mine" })).ok, (await messages.writeToUs(fay.userId, null, first)).ok], [false, false]);
+  check("one email to whoever created the job, without the words", (await post()).map((m) => [m.to === `${admin.id}@example.com`, /parking/i.test(m.subject + m.text), /Eve/.test(m.subject), m.text.includes(`/admin/field-services/messages/${eve.id}?job=${job}`)]), [[true, false, true, true]]);
+  await messages.writeToUs(eve.userId, job, say("And a lift?"));
+  check("no second email while the first is unread", (await post()).length, 0);
+  check("another engineer sees none of it", [(await messages.threadForEngineer(fay, job))!.messages.length, (await messages.myConversations(fay)).length], [0, 0]);
+
+  const staffView = (await messages.threadForStaff(eve.id, job))!;
+  check("it waits for us", [Boolean(staffView.conversation!.waitingSince), await messages.staffHaveRead(admin, staffView.messages[1].id), Boolean((await convo(eve, job)).waitingSince)], [true, 2, true]);
+  check("support staff cannot read or write", [await messages.staffHaveRead(support, staffView.messages[1].id), reason(await messages.writeToEngineer(support, eve.id, job, say("Yes"))), reason(await messages.noReplyNeeded(support, staffView.conversation!.id, staffView.messages[1].id))], [0, "Only an administrator can answer engineers.", "Only an administrator can answer engineers."]);
+  const stale = staffView.messages[1].id;
+  await messages.writeToUs(eve.userId, job, say("Or stairs?"));
+  check("no reply needed is refused when something newer came", (await messages.noReplyNeeded(admin, staffView.conversation!.id, stale)).ok, false);
+  await post();
+
+  const leaky = await Promise.all(["It is for Secret Customer Ltd.", "The address is Unit 9 Hidden Way", "Ask for delyth morgan", "Ring 01792000000"].map((b) => messages.writeToEngineer(admin, eve.id, job, say(b))));
+  check("the customer and site cannot be given away before they accept", leaky.map((r) => r.ok), [false, false, false, false]);
+  const answer = say("Yes, behind the building.");
+  check("we answer", [await messages.writeToEngineer(admin, eve.id, job, answer), (await convo(eve, job)).waitingSince], [{ ok: true }, null]);
+  check("the engineer is emailed without the words or our name", (await post()).map((m) => [m.to.startsWith("Eve-"), /behind/.test(m.subject + m.text), m.text.includes(admin.id), m.text.includes(`/engineer-app/messages/${job}`)]), [[true, false, false, true]]);
+  const mine = (await messages.threadForEngineer(eve, job))!;
+  check("and is not told which of us wrote", JSON.stringify(mine).includes(admin.id), false);
+  check("we are told our own", (await messages.threadForStaff(eve.id, job))!.messages.at(-1)!.author, admin.id);
+  check("unread until they see it, and only they can mark it", [await messages.unreadForEngineer(eve.id, true), await messages.engineerHasRead(fay.userId, answer.id), await messages.engineerHasRead(eve.userId, answer.id), await messages.engineerHasRead(eve.userId, answer.id), await messages.unreadAboutJob(eve, job)], [1, 0, 1, 0, 0]);
+  const quick = say("One more thing.");
+  await messages.writeToEngineer(admin, eve.id, job, quick);
+  await messages.engineerHasRead(eve.userId, quick.id);
+  check("a message already read in the app is not emailed", (await post()).length, 0);
+  const seen = say("Seen one"), later = say("Later one");
+  await messages.writeToEngineer(admin, eve.id, job, seen);
+  await messages.writeToEngineer(admin, eve.id, job, later);
+  await messages.engineerHasRead(eve.userId, seen.id);
+  check("only what was on screen is marked as read", (await prisma.engineerMessage.findUniqueOrThrow({ where: { id: later.id } })).readAt, null);
+  await messages.engineerHasRead(eve.userId, later.id);
+  await post();
+
+  await messages.writeToUs(eve.userId, job, say("Hurry", true));
+  check("only someone with the job can mark a message urgent", (await convo(eve, job)).urgent, false);
+  await jobs.acceptOffer(eve.userId, job);
+  await messages.noReplyNeeded(admin, (await convo(eve, job)).id, (await messages.threadForStaff(eve.id, job))!.messages.at(-1)!.id);
+  check("a thank you can be taken off the list", (await convo(eve, job)).waitingSince, null);
+  await post();
+  check("someone who missed the job can read but not write", [(await messages.threadForEngineer(fay, job))!.open, (await messages.writeToUs(fay.userId, job, say("Still going?"))).ok, (await messages.writeToEngineer(admin, fay.id, job, say("Sorry"))).ok], [false, false, false]);
+  check("once it is theirs the site can be mentioned", (await messages.writeToEngineer(admin, eve.id, job, say("Unit 9 Hidden Way has a side gate."))).ok, true);
+  await post();
+  await messages.writeToUs(eve.userId, job, say("Locked out", true));
+  const admins = await prisma.user.count({ where: { active: true, role: { in: ["ADMIN", "SUPER_ADMIN"] } } });
+  const urgentMail = await post();
+  check("an urgent one tells every administrator", [urgentMail.length === admins, urgentMail.every((m) => m.subject.startsWith("Urgent: ")), (await messages.staffConversations("waiting", ""))[0].jobId === job], [true, true, true]);
+  check("we can find it by name, words and reference", await Promise.all(["eve", "locked OUT", jobReference((await prisma.fieldJob.findUniqueOrThrow({ where: { id: job } })).number), "zzzz"].map(async (q) => (await messages.staffConversations("all", q)).some((c) => c.jobId === job))), [true, true, true, false]);
+
+  // Both first messages at once must share one conversation.
+  const both = await Promise.all([messages.writeToUs(fay.userId, null, say("Hello")), messages.writeToEngineer(founder, fay.id, null, say("Hello to you"))]);
+  check("two first messages at once share one general conversation", [both.map((r) => r.ok), await prisma.engineerConversation.count({ where: { profileId: fay.id, jobId: null } })], [[true, true], 1]);
+  check("the database allows only one", await refused(() => prisma.engineerConversation.create({ data: { id: crypto.randomUUID(), profileId: fay.id } }), /23505|unique/i), true);
+  await post();
+  await messages.staffHaveRead(founder, (await messages.threadForStaff(fay.id, null))!.messages.at(-1)!.id);
+  await messages.writeToUs(fay.userId, null, say("About my insurance"));
+  check("in general, whoever wrote last is told", (await post()).map((m) => m.to), [`${founder.id}@example.com`]);
+
+  await prisma.engineerProfile.update({ where: { id: eve.id }, data: { status: "suspended" } });
+  const out = { ...eve, status: "suspended" };
+  check("a suspended engineer loses the job's messages but can still write in general", [await messages.threadForEngineer(out, job), (await messages.myConversations(out)).length, (await messages.writeToUs(eve.userId, job, say("Why?"))).ok, (await messages.writeToUs(eve.userId, null, say("Why?"))).ok], [null, 0, false, true]);
+  check("and we are told to use the general one", (await messages.writeToEngineer(admin, eve.id, job, say("Hi"))).ok, false);
+  await prisma.engineerProfile.update({ where: { id: eve.id }, data: { status: "approved" } });
+  await prisma.user.update({ where: { id: fay.userId }, data: { active: false } });
+  check("a closed account can neither write nor be written to", [(await messages.writeToUs(fay.userId, null, say("Hi"))).ok, (await messages.writeToEngineer(admin, fay.id, null, say("Hi"))).ok], [false, false]);
+  check("empty and over-long messages are refused", [(await messages.writeToUs(eve.userId, null, say("  "))).ok, (await messages.writeToUs(eve.userId, null, say("x".repeat(2001)))).ok, (await messages.writeToUs(eve.userId, null, say("x".repeat(2000)))).ok], [false, false, true]);
+
+  check("what was said cannot be altered, unread or deleted", [
+    await refused(() => prisma.engineerMessage.update({ where: { id: first.id }, data: { body: "Changed" } }), /cannot be changed/),
+    await refused(() => prisma.engineerMessage.update({ where: { id: answer.id }, data: { readAt: null } }), /cannot be changed/),
+    await refused(() => prisma.engineerMessage.delete({ where: { id: first.id } }), /cannot be deleted/),
+    await refused(() => prisma.engineerConversation.deleteMany({ where: { profileId: eve.id } }), /cannot be deleted/),
+    await refused(() => prisma.engineerConversation.updateMany({ where: { profileId: fay.id }, data: { profileId: eve.id } }), /cannot be moved/),
+  ], [true, true, true, true, true]);
+  await prisma.user.delete({ where: { id: fay.userId } });
+  check("deleting an account takes its messages with it", [await prisma.engineerConversation.count({ where: { profileId: fay.id } }), await prisma.engineerMessage.count({ where: { authorId: fay.userId } })], [0, 0]);
+  check("the audit log says one was sent, not what", [await prisma.auditLog.count({ where: { action: "engineer_message.sent" } }) > 0, /gate|behind|Hello/.test(JSON.stringify(await prisma.auditLog.findMany({ where: { action: { startsWith: "engineer_message." } }, select: { metadata: true } })))], [true, false]);
+  process.env.FIELD_SERVICES_ENABLED = "false";
+  check("switched off, engineers cannot write", (await messages.writeToUs(eve.userId, null, say("Hi"))).ok, false);
+  process.env.FIELD_SERVICES_ENABLED = "true";
+  await post();
+}
+
 console.log("\n  The queue");
 {
   await post();
@@ -638,7 +738,7 @@ check("the audit log holds no names, sites or reasons", /Hidden|Secret|locked|se
 {
   const open = await prisma.$queryRaw<{ t: string }[]>`
     SELECT c.relname AS t FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-    WHERE n.nspname = 'public' AND c.relkind = 'r' AND (c.relname LIKE 'FieldJob%' OR c.relname = 'EngineerPushDevice')
+    WHERE n.nspname = 'public' AND c.relkind = 'r' AND (c.relname LIKE 'FieldJob%' OR c.relname IN ('EngineerPushDevice', 'EngineerConversation', 'EngineerMessage'))
       AND (NOT c.relrowsecurity OR has_table_privilege('anon', c.oid, 'SELECT') OR has_table_privilege('authenticated', c.oid, 'SELECT'))`;
   check("no new table can be read through the public API", open, []);
 }

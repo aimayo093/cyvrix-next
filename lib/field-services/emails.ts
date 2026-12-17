@@ -159,6 +159,27 @@ export function jobUpdateEmail(i: { name: string | null; site: string; jobId: st
   ]);
 }
 
+/** To the engineer. What was written is read in the app. `path` is inside the app. */
+export function messageEmail(i: { name: string | null; site: string; path: string; reference: string | null }): EmailContent {
+  return render(i.reference ? `${i.reference}: new message from CYVRIX` : "New message from CYVRIX", [
+    { p: `Dear ${firstName(i.name)},` },
+    { p: `We have sent you a message${i.reference ? ` about job ${i.reference}` : ""}. Read it and reply in the app.` },
+    { button: { label: "Read the message", url: `${i.site}${i.path}` } },
+    { p: "Please do not reply to this email: we would not see it with the rest of the conversation." },
+    { p: SIGN_OFF },
+  ]);
+}
+
+/** To whoever answers engineers. */
+export function messageStaffEmail(i: { site: string; path: string; reference: string | null; engineer: string; urgent: boolean }): EmailContent {
+  const about = i.reference ? ` about ${i.reference}` : "";
+  return render(`${i.urgent ? "Urgent: message" : "Message"} from ${i.engineer}${about}`, [
+    { p: `${i.engineer} has sent a message${about}.${i.urgent ? " They are on the job and marked it urgent." : ""}` },
+    { button: { label: "Read and reply", url: `${i.site}${i.path}` } },
+    { p: "More messages in the same conversation do not send another email until this one has been read, or 12 hours have passed. Urgent ones do." },
+  ]);
+}
+
 /** To the member of staff who created the job. */
 export function jobStaffEmail(i: { site: string; jobId: string; reference: string; title: string; what: string; engineer: string; hasNote: boolean }): EmailContent {
   return render(`${i.reference}: ${i.what}`, [

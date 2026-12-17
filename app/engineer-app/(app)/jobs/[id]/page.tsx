@@ -9,6 +9,8 @@ import { AppLoading, cardClass, Field, focusClass, inputClass, primaryClass, sec
 import { acceptOfferAction, declineOfferAction, giveUpJobAction, moveJobAction } from "@/lib/field-services/job-actions";
 import { jobForEngineer } from "@/lib/field-services/job-views";
 import { canGiveUp, eventText, jobReference, jobWhen, money, nextSteps, offerEndedReason, OUTCOMES, PHOTO_STATUSES, REPORT_STATUSES, type Outcome } from "@/lib/field-services/jobs-core";
+import { unreadAboutJob } from "@/lib/field-services/messages";
+import { threadPath } from "@/lib/field-services/messages-core";
 import { requireEngineer } from "@/lib/field-services/session";
 
 export const metadata = { title: "Job" };
@@ -30,7 +32,7 @@ async function Content({ params }: Props) {
   const { profile } = await requireEngineer();
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const shown = await jobForEngineer(profile, id);
+  const [shown, unread] = await Promise.all([jobForEngineer(profile, id), unreadAboutJob(profile, id)]);
   if (!shown) notFound();
   const { job, offer } = shown;
 
@@ -97,7 +99,18 @@ async function Content({ params }: Props) {
               <button type="submit" className={secondaryClass}>Decline</button>
             </form>
           </details>
-          <Ask reference={jobReference(job.number)} />
+          <p className="border-t border-white/10 pt-3 text-base leading-relaxed text-slate-300">A question first? <Link href={threadPath(job.id)} className={textLinkClass}>Message us about this job</Link>.</p>
+        </section>
+      )}
+
+      {/* Offered but not taken: the link is beside the answer, above. */}
+      {profile.status === "approved" && (shown.view === "mine" || shown.expenses.open) && (
+        <section className={`${cardClass} space-y-3`} aria-labelledby="messages">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="messages" className="text-lg font-bold">Questions or a problem?</h2>
+            {unread > 0 && <Tag tone="wait">{unread} new</Tag>}
+          </div>
+          <Link href={threadPath(job.id)} className={secondaryClass}>Message us about this job</Link>
         </section>
       )}
 
@@ -107,12 +120,6 @@ async function Content({ params }: Props) {
     </div>
   );
 }
-
-const Ask = ({ reference }: { reference: string }) => (
-  <p className="text-base leading-relaxed text-slate-300">
-    A question first? <a href={`mailto:support@cyvrix.co.uk?subject=${encodeURIComponent(reference)}`} className={textLinkClass}>Email us about {reference}</a>.
-  </p>
-);
 
 function Words({ title, text }: { title: string; text: string | null }) {
   if (!text) return null;
@@ -267,22 +274,18 @@ function After({ shown }: { shown: Mine }) {
         </ol>
       </section>
 
-      {shown.held && (
-        <section className={`${cardClass} space-y-3`}>
-          <h2 className="text-lg font-bold">Something wrong?</h2>
-          <Ask reference={jobReference(job.number)} />
-          {canGiveUp(job.status) && (
-            <details className="border-t border-white/10 pt-2">
-              <summary className={`${textLinkClass} inline-flex min-h-11 cursor-pointer items-center text-base`}>I can no longer do this job</summary>
-              <form action={giveUpJobAction} className="mt-2 space-y-3">
-                <input type="hidden" name="jobId" value={job.id} />
-                <Field id="give-up" label="Why?" hint="You will come off the job straight away, and we will find someone else.">
-                  <textarea id="give-up" name="reason" required minLength={10} maxLength={500} rows={3} className={inputClass} aria-describedby="give-up-hint" />
-                </Field>
-                <button type="submit" className={secondaryClass}>Give up this job</button>
-              </form>
-            </details>
-          )}
+      {shown.held && canGiveUp(job.status) && (
+        <section className={cardClass}>
+          <details>
+            <summary className={`${textLinkClass} inline-flex min-h-11 cursor-pointer items-center text-base`}>I can no longer do this job</summary>
+            <form action={giveUpJobAction} className="mt-2 space-y-3">
+              <input type="hidden" name="jobId" value={job.id} />
+              <Field id="give-up" label="Why?" hint="You will come off the job straight away, and we will find someone else.">
+                <textarea id="give-up" name="reason" required minLength={10} maxLength={500} rows={3} className={inputClass} aria-describedby="give-up-hint" />
+              </Field>
+              <button type="submit" className={secondaryClass}>Give up this job</button>
+            </form>
+          </details>
         </section>
       )}
     </>

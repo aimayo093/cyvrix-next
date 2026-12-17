@@ -4,7 +4,8 @@
 
 1. Apply migrations `20261216120000_field_services_recruitment`,
    `20261216180000_field_services_jobs`, `20261217120000_field_services_photos`,
-   `20261217150000_field_services_expenses` and `20261217160000_field_services_push`
+   `20261217150000_field_services_expenses`, `20261217160000_field_services_push`
+   and `20261217180000_field_services_messages`
    (dry run first, then apply, with the founder's approval, as for every production
    migration). Apply each **before** deploying the code that uses it, and do not
    promote a branch in Vercel: Admin → Field services and the daily job read the

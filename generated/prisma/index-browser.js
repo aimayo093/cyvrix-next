@@ -2017,6 +2017,27 @@ exports.Prisma.FieldJobExpenseScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.EngineerConversationScalarFieldEnum = {
+  id: 'id',
+  profileId: 'profileId',
+  jobId: 'jobId',
+  lastMessageAt: 'lastMessageAt',
+  waitingSince: 'waitingSince',
+  urgent: 'urgent',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.EngineerMessageScalarFieldEnum = {
+  id: 'id',
+  conversationId: 'conversationId',
+  fromStaff: 'fromStaff',
+  authorId: 'authorId',
+  body: 'body',
+  urgent: 'urgent',
+  createdAt: 'createdAt',
+  readAt: 'readAt'
+};
+
 exports.Prisma.OutboxEmailScalarFieldEnum = {
   id: 'id',
   dedupeKey: 'dedupeKey',
@@ -2325,6 +2346,8 @@ exports.Prisma.ModelName = {
   FieldJobPhoto: 'FieldJobPhoto',
   FieldJobEarning: 'FieldJobEarning',
   FieldJobExpense: 'FieldJobExpense',
+  EngineerConversation: 'EngineerConversation',
+  EngineerMessage: 'EngineerMessage',
   OutboxEmail: 'OutboxEmail',
   EngineerPushDevice: 'EngineerPushDevice'
 };

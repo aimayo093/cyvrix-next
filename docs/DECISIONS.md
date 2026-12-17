@@ -1085,8 +1085,8 @@ specification. Full reasoning, coverage and what is missing:
 - **The app's home page follows the founder's design, with true figures.** The
   design has example earnings, jobs and a rating. The page counts them from the
   job records and says "None yet" for the rating, because nobody is rated. Its
-  Evidence, Reports and Chat became Documents, Application and Support:
-  messaging is not built, and reports and their photos are reached from the job.
+  Evidence and Reports became Documents and Application, because reports and
+  their photos are reached from the job. Chat is Messages.
 - **Jobs are offered by a person, at the same pay to everyone offered them**
   (16 December 2026). No customer charge is stored anywhere, the customer and site stay
   hidden until an engineer accepts, and engineers' pages read jobs only through
@@ -1110,6 +1110,14 @@ specification. Full reasoning, coverage and what is missing:
   them the app does not offer them. The phone gives us the address we send to,
   so `push-core.ts` allows only the browser makers' own services. Do not widen
   that list to make an unknown browser work.
+- **Messages with engineers are their own records, not client tickets** (17
+  December 2026). The specification says to reuse the existing messaging, but a
+  ticket belongs to a client company and shows in the client portal. An engineer
+  has one general conversation and one for each job. They never write to another
+  engineer or to a customer.
+- **A conversation waits until someone answers it or says no reply is needed.**
+  Reading does not clear it, so a message opened and forgotten still shows.
+  Messages cannot be altered or deleted (trigger), and go with the account.
 - **A deleted engineer's work stays**, with their name, as a business record.
   Nobody owed money can be deleted.
 

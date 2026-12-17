@@ -45,6 +45,11 @@ export const REPORT_STATUSES: readonly string[] = ["work_done", "rework_required
 export const HELD_STATUSES: readonly string[] = [...VISIT_STATUSES, ...REPORT_STATUSES, "report_submitted"];
 
 export const jobReference = (number: number) => `CYV-FS-${10_000 + number}`;
+/** The job a typed reference means ("CYV-FS-10001" or "10001"), or null. */
+export function jobNumberOf(typed: string): number | null {
+  const digits = /^(?:cyv-fs-)?(\d{5,9})$/i.exec(typed.trim())?.[1];
+  return digits && Number(digits) > 10_000 ? Number(digits) - 10_000 : null;
+}
 
 // ── What the engineer can do on the day ────────────────────────────────────
 
