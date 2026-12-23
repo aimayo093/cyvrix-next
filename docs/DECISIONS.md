@@ -1161,6 +1161,25 @@ specification. Full reasoning, coverage and what is missing:
   founder chooses one engineers may see. Until it is set, none can be sent.
 - **A deleted engineer's work stays**, with their name, as a business record,
   including messages about the job. Nobody owed money can be deleted.
+- **Field Services retention policy is a proposed management policy pending
+  final legal and data protection review** (founder, 23 December 2026). Six
+  years from final job/work-order closure for essential completed-work records
+  (work orders, completion reports, customer acknowledgements, contractual
+  service delivery records and job messages); six years from the end of the
+  relevant financial year for accounting records, or longer where legally
+  required (default financial year end 31 March, configurable); 12 months for
+  non-essential job photographs; 30 days for routine location fields on closed
+  applications. Periods are configurable by administrators in Admin → Field
+  services → Retention. Legal holds (dispute, investigation, insurance claim,
+  litigation, regulatory, outstanding financial, other) plus automatic blockers
+  for open disputes, unpaid issued invoices, owed pay and claimed expenses pause
+  automatic processing. Destructive deletion is off by default and needs a
+  clean dry run after the latest settings change before an administrator can
+  enable it. Expired records are irreversibly anonymised in place because the
+  database never deletes business records; photo/receipt files are removed from
+  storage first and a failed removal leaves the record for retry. Audit rows
+  hold counts and IDs only. Do not describe this policy as legally approved
+  until the adviser's review is recorded (`docs/field-services/03-retention-policy.md`).
 - **Partners and commercial rates have their own records** (18 December 2026,
   Phases 3 and 4). Partner organisations, memberships, sites, work orders,
   quotations and messages are separate from client and engineer tables; a

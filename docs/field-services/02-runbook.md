@@ -15,19 +15,23 @@
    `20261218190000_field_services_invoice_sequence_access`,
    `20261218200000_field_services_freeagent_photo_minimums`,
    `20261219090000_close_public_api_roles`,
-   `20261223120000_field_services_job_message_retention` and
-   `20261223130000_field_services_conversation_engineer_name`
+   `20261223120000_field_services_job_message_retention`,
+   `20261223130000_field_services_conversation_engineer_name`,
+   `20261223160000_field_services_retention_policy` and
+   `20261223170000_field_services_retention_review_fixes`
    (dry run first, then apply, with the founder's approval, as for every production
    migration). Apply each **before** deploying the code that uses it, and do not
    promote a branch in Vercel: Admin → Field services and the daily job read the
    tables even while the service is switched off.
-2. Settle section 6 of `01-assessment.md`.
+2. Settle section 6 of `01-assessment.md`, including the proposed management retention policy in `03-retention-policy.md`.
 3. Publish the privacy policy sections from `privacy-notice-draft.md` (engineers
    who register with us, and partner organisations and their people). Publishing
    emails every account holder. Engineer registration needs the first heading;
-   partner registration needs the second. The work-record retention period is
-   still open pending the adviser's answer; do not publish or open registration
-   until it is settled.
+   partner registration needs the second. The proposed six-year retention periods
+   remain subject to final legal and data protection review; do not describe them
+   as legally approved, and do not publish the policy or open registration until
+   that review is recorded and the published wording matches the configured
+   retention settings.
 4. In Admin → Field services → Services, review the seeded service catalogue and
    add or retire entries. In Rates & margins, set the target and minimum
    contribution margins and create/activate the customer and engineer rate cards
@@ -90,6 +94,18 @@ step 2, the phone tests or the navigation links. Partners, Services and Rates & 
 have their own tabs; rate cards only take effect once a version is active, and the
 database refuses overlapping versions at the same precedence and scope.
 
+Admin → Field services → Retention holds the proposed management retention
+configuration, legal holds, dry-run control and run history. Defaults are six
+years for completed-work records after final job/work-order closure, six years
+from the financial year end (default 31 March) for accounting records, 12 months
+for non-essential job photos and 30 days for routine location fields on closed
+applications. Destructive deletion starts disabled. Save the settings, run a dry
+run, review the counts, then type `ENABLE DESTRUCTIVE RETENTION` to enable; a
+settings change disables destructive deletion again until a fresh clean dry run.
+Place a legal hold before any unresolved dispute, investigation, insurance claim,
+litigation or regulatory matter, or when money is outstanding. The daily job
+still runs a dry run while destructive deletion is off.
+
 | Variable | Effect | Unset |
 | --- | --- | --- |
 | `FIELD_SERVICES_ENABLED` | `true`, `1` or `on` opens `/field-services`, the app, uploads and emails. Registration also needs the privacy policy section | Off |
@@ -131,8 +147,9 @@ the `ENGINEER` role; end their sessions first.
 | A bad app release | The new version waits until each engineer presses Update | Fix `public/engineer-app/sw.js`, change `VERSION`, deploy |
 | The service worker itself is faulty | Pages still come from the network | Deploy a `sw.js` that only calls `self.registration.unregister()` |
 | Engineer loses a phone | Nothing private is stored on it, but they may be signed in | They reset their password, which signs out every device |
-| The daily job reports `retention` | A file or a record could not be deleted. It was kept and will be tried again the next day | If it repeats, look for `retention` in the Vercel logs, then check file storage and the database |
-| A closed application must be kept longer, for example for a dispute | It is deleted 12 months after closing; its page in Admin → Field services shows the date | Reopen it before then: Under review, or back to the engineer if it was never submitted (then it goes 12 months after its last change) |
+| The daily job reports `retention` | A file or a record could not be deleted, or a record was held. It was kept and will be tried again the next day | If it repeats, look for `retention` in the Vercel logs, check file storage and the database, then review Admin → Field services → Retention run history |
+| A closed application must be kept longer, for example for a dispute | It is deleted after the configured application period; its page in Admin → Field services shows the date | Reopen it before then, or place a legal hold in Admin → Field services → Retention if it must be preserved despite closure |
+| Records must be preserved during a dispute, investigation, insurance claim, litigation, regulatory matter or overdue payment | Automatic retention is paused for matching records | Place a legal hold in Admin → Field services → Retention with the category and reason; release it with a reason when resolved. Unpaid issued invoices, open disputes, owed pay and claimed expenses hold automatically |
 | An engineer does not turn up, or is suspended during a job | A suspended engineer cannot see the site or go on | Open the job, then Take the job back, with what they are owed, and offer it again |
 | A job was accepted with the wrong pay or time | Accepted terms are fixed | Take the job back, correct it and offer it again |
 | Two people say they have the same job | Only one can: the job page names them | Tell the other that the offer had gone |
@@ -153,5 +170,6 @@ the `ENGINEER` role; end their sessions first.
 npm run test:field-services          # rules, emails, service worker: no database
 npm run test:field-services-billing  # customer billing rules: no database
 npm run test:field-services-freeagent # FreeAgent mapping/OAuth helpers: no database
+npm run test:field-retention         # retention date calculations and legal-hold matching: no database
 npm run test:field-services-db       # recruitment through FreeAgent; needs a throwaway local Postgres; see the file's header
 ```

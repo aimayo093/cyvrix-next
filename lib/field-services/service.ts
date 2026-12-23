@@ -7,6 +7,7 @@ import { ENGINEER_DOCUMENTS_BUCKET, removeDocument } from "@/lib/procurement/sto
 import { canReviewEngineers } from "@/lib/roles";
 import type { UserRole } from "@/generated/prisma";
 import {
+  APPLICATION_RETENTION_MONTHS,
   approvalProblems,
   canEditApplication,
   canEditAvailability,
@@ -160,21 +161,36 @@ export async function openConfirmedApplication(userId: string): Promise<void> {
 }
 
 /** Deletes registrations nobody confirmed. Returns how many. */
-export async function purgeUnconfirmed(now = new Date()): Promise<number> {
+export async function purgeUnconfirmed(now = new Date(), retentionDays = Math.round(UNCONFIRMED_RETENTION_MS / (24 * 3_600_000))): Promise<number> {
   const unconfirmed = { role: "ENGINEER", emailVerified: null, EngineerProfile: { status: "email_pending" } } as const;
   const stale = await prisma.user.findMany({
-    where: { ...unconfirmed, createdAt: { lt: new Date(now.getTime() - UNCONFIRMED_RETENTION_MS) } },
-    select: { id: true },
+    where: { ...unconfirmed, createdAt: { lt: new Date(now.getTime() - retentionDays * 24 * 3_600_000) } },
+    select: { id: true, EngineerProfile: { select: { id: true } } },
     take: 200,
   });
   if (stale.length === 0) return 0;
-  const ids = stale.map((u) => u.id);
-  const [, deleted] = await prisma.$transaction([
-    prisma.verificationToken.deleteMany({ where: { userId: { in: ids } } }),
+  const profileIds = stale.map((u) => u.EngineerProfile?.id).filter((id): id is string => Boolean(id));
+  return prisma.$transaction(async (tx) => {
+    // Recheck holds under the transaction before deleting anything.
+    const active = await tx.fieldLegalHold.findMany({
+      where: {
+        releasedAt: null,
+        OR: [
+          { scope: "global" },
+          ...(profileIds.length ? [{ scope: "engineer", targetId: { in: profileIds } }] : []),
+        ],
+      },
+      select: { scope: true, targetId: true },
+    });
+    if (active.some((h) => h.scope === "global")) return 0;
+    const held = new Set(active.filter((h) => h.scope === "engineer").map((h) => h.targetId));
+    const ids = stale.filter((u) => !u.EngineerProfile || !held.has(u.EngineerProfile.id)).map((u) => u.id);
+    if (ids.length === 0) return 0;
+    await tx.verificationToken.deleteMany({ where: { userId: { in: ids } } });
     // Checked again in the delete: someone may have confirmed a moment ago.
-    prisma.user.deleteMany({ where: { ...unconfirmed, id: { in: ids } } }),
-  ]);
-  return deleted.count;
+    const deleted = await tx.user.deleteMany({ where: { ...unconfirmed, id: { in: ids } } });
+    return deleted.count;
+  });
 }
 
 /**
@@ -188,13 +204,14 @@ export async function purgeUnconfirmed(now = new Date()): Promise<number> {
  * account through the database trigger.
  */
 export async function purgeFinished(
-  options: { now?: Date; stopAt?: number; remove?: typeof removeDocument } = {}
+  options: { now?: Date; stopAt?: number; remove?: typeof removeDocument; retentionMonths?: number } = {}
 ): Promise<{ deleted: number; failed: number }> {
   const now = options.now ?? new Date();
   const remove = options.remove ?? removeDocument;
+  const retentionMonths = options.retentionMonths ?? APPLICATION_RETENTION_MONTHS;
   const result = { deleted: 0, failed: 0 };
-  // A rough first pass; deletionDue decides. Nothing younger than 11 months can be due.
-  const before = new Date(now.getTime() - 330 * 24 * 3_600_000);
+  // A rough first pass; deletionDue decides. Nothing younger than one month less than the retention period can be due.
+  const before = new Date(now.getTime() - Math.max(0, retentionMonths * 30 - 30) * 24 * 3_600_000);
   const candidates = await prisma.engineerProfile.findMany({
     where: {
       User: { role: "ENGINEER" },
@@ -214,8 +231,13 @@ export async function purgeFinished(
         async (tx) => {
           const p = await lockProfile(tx, { id });
           if (!p) return false;
+          const held = await tx.fieldLegalHold.findFirst({
+            where: { releasedAt: null, OR: [{ scope: "global" }, { scope: "engineer", targetId: id }] },
+            select: { id: true },
+          });
+          if (held) return false;
           const history = await tx.engineerStatusHistory.findMany({ where: { profileId: id }, select: { toStatus: true, createdAt: true } });
-          const due = deletionDue({ ...p, history });
+          const due = deletionDue({ ...p, history }, retentionMonths);
           if (!due || due > now) return false;
           const removed = await Promise.all(p.Document.map((d) => remove(d.storagePath, ENGINEER_DOCUMENTS_BUCKET)));
           if (removed.includes(false)) throw new Error("file not deleted");

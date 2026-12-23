@@ -2,14 +2,18 @@ import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { expireOffers } from "@/lib/field-services/jobs";
 import { drainOutbox, type DrainResult } from "@/lib/field-services/outbox";
+import { getRetentionSettings, runRetention, type RetentionSummary } from "@/lib/field-services/retention";
+import { DEFAULT_RETENTION_SETTINGS } from "@/lib/field-services/retention-core";
 import { purgeFinished, purgeUnconfirmed } from "@/lib/field-services/service";
 import { fieldServicesEnabled } from "@/lib/field-services/switch";
 import { availableTransports } from "@/lib/send-email";
 
 /**
- * Daily: marks job offers that ran out, sends engineer emails that are due (retries and installation
- * reminders), deletes registrations nobody confirmed within 30 days, and
- * deletes applications 12 months after they ended or were abandoned.
+ * Daily: marks job offers that ran out, sends engineer emails that are due
+ * (retries and installation reminders), deletes registrations nobody confirmed
+ * within the configured period, deletes closed or abandoned applications after
+ * the configured period, and runs the work-record retention job (dry-run while
+ * destructive deletion is disabled, apply once a clean dry-run preceded it).
  * New registrations are emailed straight away; this only covers what is left.
  */
 export const maxDuration = 60;
@@ -30,19 +34,44 @@ export async function GET(req: Request) {
   let total: DrainResult = { sent: 0, skipped: 0, retrying: 0, failed: 0 };
   let purged: number | null = null;
   let finished: Awaited<ReturnType<typeof purgeFinished>> | null = null;
+  let retention: RetentionSummary | null = null;
   let offersEnded = 0;
+  let settings = { ...DEFAULT_RETENTION_SETTINGS };
   try {
-    purged = await purgeUnconfirmed();
+    settings = await getRetentionSettings();
+  } catch (error) {
+    problems.push("retention settings");
+    console.error("[cron/field-services] retention settings failed", error instanceof Error ? error.name : "error");
+  }
+  try {
+    purged = await purgeUnconfirmed(new Date(), settings.unconfirmedDays);
   } catch (error) {
     problems.push("purge");
     console.error("[cron/field-services] purge failed", error instanceof Error ? error.name : "error");
   }
   try {
-    finished = await purgeFinished({ stopAt: startedAt + 5_000 });
+    finished = await purgeFinished({ stopAt: startedAt + 5_000, retentionMonths: settings.applicationMonths });
     if (finished.failed) problems.push("retention");
   } catch (error) {
     problems.push("retention");
     console.error("[cron/field-services] retention failed", error instanceof Error ? error.name : "error");
+  }
+  try {
+    const result = await runRetention({
+      mode: settings.destructiveDeletionEnabled ? "apply" : "dry_run",
+      trigger: "cron",
+      stopAt: startedAt + 10_000,
+    });
+    if (!result.ok) {
+      problems.push("retention");
+      console.error("[cron/field-services] work-record retention failed", result.reason);
+    } else {
+      retention = result.summary;
+      if (result.summary.failures > 0) problems.push("retention");
+    }
+  } catch (error) {
+    problems.push("retention");
+    console.error("[cron/field-services] work-record retention failed", error instanceof Error ? error.name : "error");
   }
   try {
     offersEnded = await expireOffers({ stopAt: startedAt + 18_000 });
@@ -54,7 +83,7 @@ export async function GET(req: Request) {
   // whether or not the service is switched on. So does tidying up offers. Nothing else does.
   if (!fieldServicesEnabled()) {
     const ok = problems.length === 0;
-    return NextResponse.json({ ok, switchedOff: true, purged, finished, offersEnded, problems }, { status: ok ? 200 : 500 });
+    return NextResponse.json({ ok, switchedOff: true, purged, finished, retention, offersEnded, problems }, { status: ok ? 200 : 500 });
   }
   if (availableTransports().length === 0) problems.push("no email transport");
   try {
@@ -68,5 +97,5 @@ export async function GET(req: Request) {
   }
   // Counts only: no names or addresses in the cron log. 500 shows a failure in the platform's monitoring.
   const ok = problems.length === 0 && total.failed === 0;
-  return NextResponse.json({ ok, ...total, purged, finished, offersEnded, problems }, { status: ok ? 200 : 500 });
+  return NextResponse.json({ ok, ...total, purged, finished, retention, offersEnded, problems }, { status: ok ? 200 : 500 });
 }

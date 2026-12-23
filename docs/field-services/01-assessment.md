@@ -211,6 +211,14 @@ job and its pay. Partners and rate cards can fill the same record later.
   when it opens. The general conversation goes with the account. Staff can read
   the kept messages on the job page after the account is gone. An account still
   owed money, or holding a job, cannot be deleted (database constraint).
+- **Completed work records now have a proposed six-year retention policy**
+  (founder, 23 December 2026), pending final legal and data protection review:
+  six years from final job/work-order closure for essential work orders,
+  completion reports, customer acknowledgements and contractual delivery records;
+  six years from the relevant financial year end for accounting records, or
+  longer where required; shorter photo and routine-location periods; configurable
+  by administrators with legal holds, dry-run and audit. See
+  `03-retention-policy.md`. No legal approval is recorded.
 
 ## 3b. Decisions made for partners and the commercial engine
 
@@ -449,20 +457,21 @@ what the browser reports. A link click is never counted.
 | 8 | Nexus and AI agents | Not started. No Nexus contract exists here. Engineer data must not reach the DeepSeek agents (`DECISIONS.md` §20, D4) |
 | 9 | Hardening and launch | Not started |
 
-Build order from here: still settle the reviewed agreements and the privacy
-policy sections, configure the transaction pooler (section 7) before live
-dispatch/SLA use, and give the accountant the payment terms, VAT and
-self-billing decisions. Create a FreeAgent developer app, set its environment
-variables and connect it in Customer billing; the manual CSV register remains
-available as a fallback. Phase 8 Nexus reporting/agents remains blocked
-because no Nexus contract exists; keep engineer data away from the DeepSeek
-agents. The remaining gaps are the Phase 2 items (agreements, references,
-interviews, phone verification), Phase 5/6 refinements (maps/routing,
-automatic allocation, multi-engineer jobs, external SLA alerts,
+Build order from here: still settle the reviewed agreements, the proposed
+retention policy and the privacy policy sections with the adviser, configure the
+transaction pooler (section 7) before live dispatch/SLA use, and give the
+accountant the payment terms, VAT and self-billing decisions. Create a FreeAgent
+developer app, set its environment variables and connect it in Customer billing;
+the manual CSV register remains available as a fallback. Phase 8 Nexus
+reporting/agents remains blocked because no Nexus contract exists; keep engineer
+data away from the DeepSeek agents. The remaining gaps are the Phase 2 items
+(agreements, references, interviews, phone verification), Phase 5/6 refinements
+(maps/routing, automatic allocation, multi-engineer jobs, external SLA alerts,
 customer-facing signing), Phase 9 hardening and real-device testing. Phases 3
 to 7 are ready for setup and testing now, but field services and partner
 registration remain switched off until the launch steps in the runbook are
-completed.
+completed, and destructive retention deletion remains off until a reviewed dry
+run is enabled.
 
 ## 6. To settle before switching on
 
@@ -478,9 +487,16 @@ records the outcomes; it does not make the arrangement compliant.
 3. **Insurance.** What CYVRIX's own policies cover when a subcontractor is on a
    client's site, and what each engineer must hold.
 4. **Right to work, and health and safety**, for anyone sent to a site.
-5. **Privacy.** The policy wording in `privacy-notice-draft.md`. Closed and
-   abandoned applications are kept for 12 months (founder, 16 December 2026) and
-   unconfirmed registrations for 30 days; the daily job deletes both.
+5. **Privacy and retention.** The policy wording in `privacy-notice-draft.md`
+   and the proposed management retention policy in `03-retention-policy.md`.
+   Closed and abandoned applications are kept for 12 months (founder, 16 December
+   2026) and unconfirmed registrations for 30 days; the daily job deletes both.
+   The proposed six-year completed-work and accounting retention periods, shorter
+   photo/location periods, configurable admin settings and legal holds were
+   adopted as management policy on 23 December 2026 subject to final legal and
+   data protection review; do not describe them as legally approved. Destructive
+   deletion is off by default and needs a clean dry run after the latest settings
+   change before it can be enabled.
 6. **Virus scanning.** Uploads from the public are now possible. They get the
    site's structural checks; a real scanner runs only if `MALWARE_SCAN_URL` and
    `MALWARE_SCAN_API_KEY` are set. Set one before opening registration.
