@@ -39,7 +39,10 @@ async function lockWho(tx: Tx, where: { id: string } | { userId: string }): Prom
 
 async function conversation(tx: Tx, profileId: string, jobId: string | null) {
   const found = await tx.engineerConversation.findFirst({ where: { profileId, jobId } });
-  return found ?? tx.engineerConversation.create({ data: { id: crypto.randomUUID(), profileId, jobId } });
+  if (found) return found;
+  const profile = await tx.engineerProfile.findUnique({ where: { id: profileId }, select: { User: { select: { name: true, email: true } } } });
+  const engineerName = profile ? (profile.User.name ?? profile.User.email) : "Deleted engineer";
+  return tx.engineerConversation.create({ data: { id: crypto.randomUUID(), profileId, jobId, engineerName } });
 }
 
 /** Null for a message we do not have. Sent again after a lost connection, it is already done; any other use of its id is refused. */
@@ -141,12 +144,12 @@ export async function noReplyNeeded(staff: Staff, conversationId: string, lastSe
   if (!canReviewEngineers(staff.role)) return REFUSED;
   return prisma.$transaction(async (tx): Promise<Verdict> => {
     const found = await tx.engineerConversation.findUnique({ where: { id: conversationId }, select: { profileId: true } });
-    if (!found || !(await lockWho(tx, { id: found.profileId }))) return no("That conversation could not be found.");
+    if (!found?.profileId || !(await lockWho(tx, { id: found.profileId }))) return no("That conversation could not be found.");
     const c = await tx.engineerConversation.findUniqueOrThrow({ where: { id: conversationId }, include: { Message: { orderBy: [{ createdAt: "desc" }, { id: "desc" }], take: 1, select: { id: true } } } });
     if (!c.waitingSince) return OK;
     if (c.Message[0]?.id !== lastSeenId) return no("They have written again since you opened this. Read it first.");
     await tx.engineerConversation.update({ where: { id: c.id }, data: { waitingSince: null, urgent: false } });
-    await audit(tx, staff.id, "engineer_message.no_reply_needed", c.id, { profileId: c.profileId });
+    await audit(tx, staff.id, "engineer_message.no_reply_needed", c.id, { ...(c.profileId ? { profileId: c.profileId } : {}) });
     return OK;
   });
 }
@@ -224,11 +227,11 @@ export function staffConversations(view: "waiting" | "all", q: string) {
   const number = jobNumberOf(q);
   return prisma.engineerConversation.findMany({
     where: {
-      ...(view === "waiting" ? { waitingSince: { not: null } } : {}),
+      ...(view === "waiting" ? { waitingSince: { not: null }, profileId: { not: null } } : {}),
       ...(q
         ? {
             OR: [
-              { Profile: { User: { name: { contains: q, mode: "insensitive" } } } },
+              { Profile: { is: { User: { name: { contains: q, mode: "insensitive" } } } } },
               { Message: { some: { body: { contains: q, mode: "insensitive" } } } },
               { Job: { title: { contains: q, mode: "insensitive" } } },
               ...(number ? [{ Job: { number } }] : []),
@@ -239,14 +242,14 @@ export function staffConversations(view: "waiting" | "all", q: string) {
     orderBy: view === "waiting" ? [{ urgent: "desc" }, { waitingSince: "asc" }] : { lastMessageAt: "desc" },
     take: 200,
     select: {
-      id: true, jobId: true, lastMessageAt: true, waitingSince: true, urgent: true, Job: JOB, Message: LAST,
+      id: true, jobId: true, engineerName: true, lastMessageAt: true, waitingSince: true, urgent: true, Job: JOB, Message: LAST,
       Profile: { select: { id: true, User: { select: { name: true, email: true } } } },
       _count: { select: { Message: { where: { fromStaff: false, readAt: null } } } },
     },
   });
 }
 
-export const waitingConversations = () => prisma.engineerConversation.count({ where: { waitingSince: { not: null } } });
+export const waitingConversations = () => prisma.engineerConversation.count({ where: { waitingSince: { not: null }, profileId: { not: null } } });
 
 /** One conversation for administrators, with who of us wrote what. Null when there is no such engineer, or they were never offered the job. */
 export async function threadForStaff(profileId: string, jobId: string | null, before?: string, now = new Date()) {

@@ -1141,7 +1141,12 @@ specification. Full reasoning, coverage and what is missing:
   engineer or to a customer.
 - **A conversation waits until someone answers it or says no reply is needed.**
   Reading does not clear it, so a message opened and forgotten still shows.
-  Messages cannot be altered or deleted (trigger), and go with the account.
+  Messages cannot be altered or deleted (trigger). The general conversation goes
+  with the account. Messages about a job stay with the job record after the
+  engineer's account is deleted (founder, 23 December 2026); the account is
+  removed, their job conversation keeps its messages with `profileId` null, and
+  staff can read them on the job page. General conversations are deleted by an
+  `EngineerProfile` trigger and by the retention job.
 - **An engineer's invoice asks for what is already owed, and never decides it**
   (17 December 2026). The amounts come from our records, so nobody types a total.
   It is owed with or without an invoice, and sending one back does not change it:
@@ -1154,8 +1159,8 @@ specification. Full reasoning, coverage and what is missing:
 - **The address on engineers' invoices is a setting, `FIELD_SERVICES_INVOICE_ADDRESS`.**
   An invoice has to show the customer's address and ours is withheld (§4), so the
   founder chooses one engineers may see. Until it is set, none can be sent.
-- **A deleted engineer's work stays**, with their name, as a business record.
-  Nobody owed money can be deleted.
+- **A deleted engineer's work stays**, with their name, as a business record,
+  including messages about the job. Nobody owed money can be deleted.
 - **Partners and commercial rates have their own records** (18 December 2026,
   Phases 3 and 4). Partner organisations, memberships, sites, work orders,
   quotations and messages are separate from client and engineer tables; a

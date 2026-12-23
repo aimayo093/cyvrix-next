@@ -12,8 +12,11 @@
    `20261218140000_field_services_report_forms`,
    `20261218160000_field_services_customer_invoices`,
    `20261218180000_field_services_leave_notification_prefs`,
-   `20261218190000_field_services_invoice_sequence_access` and
-   `20261218200000_field_services_freeagent_photo_minimums`
+   `20261218190000_field_services_invoice_sequence_access`,
+   `20261218200000_field_services_freeagent_photo_minimums`,
+   `20261219090000_close_public_api_roles`,
+   `20261223120000_field_services_job_message_retention` and
+   `20261223130000_field_services_conversation_engineer_name`
    (dry run first, then apply, with the founder's approval, as for every production
    migration). Apply each **before** deploying the code that uses it, and do not
    promote a branch in Vercel: Admin → Field services and the daily job read the
@@ -22,7 +25,9 @@
 3. Publish the privacy policy sections from `privacy-notice-draft.md` (engineers
    who register with us, and partner organisations and their people). Publishing
    emails every account holder. Engineer registration needs the first heading;
-   partner registration needs the second.
+   partner registration needs the second. The work-record retention period is
+   still open pending the adviser's answer; do not publish or open registration
+   until it is settled.
 4. In Admin → Field services → Services, review the seeded service catalogue and
    add or retire entries. In Rates & margins, set the target and minimum
    contribution margins and create/activate the customer and engineer rate cards

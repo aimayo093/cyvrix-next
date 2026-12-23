@@ -2960,18 +2960,23 @@ model EngineerInvoiceLine {
 }
 
 /// What an engineer and CYVRIX have said to each other: one general
-/// conversation (no job), and one for each job. Goes with the engineer's account.
-/// A partial unique index keeps the general one single.
+/// conversation (no job), and one for each job. The general conversation goes
+/// with the engineer's account; a job conversation stays with the job after the
+/// account is deleted, with profileId null. A partial unique index keeps the
+/// general one single.
 model EngineerConversation {
   id            String            @id
-  profileId     String
+  /// Null once the engineer's account has been deleted; the job record keeps the conversation.
+  profileId     String?
+  /// The engineer's name when the conversation was opened, kept after the account goes.
+  engineerName  String
   jobId         String?
   lastMessageAt DateTime          @default(now())
   /// Since when the engineer has been waiting for an answer, or null.
   waitingSince  DateTime?
   urgent        Boolean           @default(false)
   createdAt     DateTime          @default(now())
-  Profile       EngineerProfile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  Profile       EngineerProfile?  @relation(fields: [profileId], references: [id], onDelete: SetNull)
   Job           FieldJob?         @relation(fields: [jobId], references: [id], onDelete: Restrict)
   Message       EngineerMessage[]
 

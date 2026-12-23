@@ -161,6 +161,7 @@ async function composeMessage(row: Claimed, user: { email: string; name: string 
   const reference = Job ? jobReference(Job.number) : null;
   if (row.kind === "message_staff") {
     if (!canReviewEngineers(user.role)) return { skip: "This person no longer answers engineers." };
+    if (!profileId || !Profile) return { skip: "The engineer account no longer exists." };
     return { to: user.email, send: messageStaffEmail({ site: SITE_URL, path: staffThreadPath(profileId, jobId), reference, engineer: Profile.User.name ?? "an engineer", urgent: message.urgent }) };
   }
   if (profileId !== profile?.id) return { skip: "The message could not be found." };

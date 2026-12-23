@@ -39,7 +39,13 @@ export async function Messages({ view, q }: { view?: string; q?: string }) {
           {rows.map((c) => (
             <li key={c.id} className="p-5 text-sm">
               <div className="flex flex-wrap items-center gap-2">
-                <Link href={staffThreadPath(c.Profile.id, c.jobId)} className="font-bold text-[#0f5aab] hover:underline">{c.Profile.User.name ?? c.Profile.User.email}</Link>
+                {c.Profile ? (
+                  <Link href={staffThreadPath(c.Profile.id, c.jobId)} className="font-bold text-[#0f5aab] hover:underline">{c.Profile.User.name ?? c.Profile.User.email}</Link>
+                ) : c.jobId ? (
+                  <Link href={`/admin/field-services/jobs/${c.jobId}`} className="font-bold text-[#0f5aab] hover:underline">{c.engineerName} (account deleted)</Link>
+                ) : (
+                  <span className="font-bold text-slate-700">{c.engineerName} (account deleted)</span>
+                )}
                 <span className="text-slate-600">{c.Job ? `${jobReference(c.Job.number)}, ${c.Job.title}` : "General"}</span>
                 {c.urgent && <span className={`${pill} bg-rose-50 text-rose-700`}>Urgent</span>}
                 {c._count.Message > 0 && <span className={`${pill} bg-sky-50 text-sky-800`}>{c._count.Message} unread</span>}
