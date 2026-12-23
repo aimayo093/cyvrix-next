@@ -138,9 +138,10 @@ await prisma.fieldJobEarning.create({
     travelPence: 0, status: "paid", paidOn: oldDate, paidReference: "FP-RET-1", paidById: adminId, createdById: adminId, createdAt: oldDate,
   },
 });
+const outstandingEarningId = crypto.randomUUID();
 await prisma.fieldJobEarning.create({
   data: {
-    id: crypto.randomUUID(), jobId: outstandingJob, profileId: engineerId, engineerName: "Test Engineer", kind: "job", payPence: 1000,
+    id: outstandingEarningId, jobId: outstandingJob, profileId: engineerId, engineerName: "Test Engineer", kind: "job", payPence: 1000,
     travelPence: 0, status: "owed", createdById: adminId, createdAt: oldDate,
   },
 });
@@ -162,6 +163,24 @@ await prisma.customerInvoice.update({
   data: { status: "issued", issuedOn, dueOn, issuerDetails: "CYVRIX LIMITED\n1 Test Road\nNeath" },
 });
 await prisma.customerInvoicePayment.create({ data: { id: crypto.randomUUID(), invoiceId, amountPence: 12000, paidOn: new Date("2022-01-25"), reference: "PAY-RET", recordedById: adminId } });
+
+// An issued invoice with no job (accepted-quotation / work-order-only path).
+const standaloneInvoiceId = crypto.randomUUID();
+await prisma.$transaction(async (tx) => {
+  await tx.customerInvoice.create({
+    data: {
+      id: standaloneInvoiceId, status: "draft", billToName: "Work Order Only Ltd", billToAddress: "2 Standalone Road\nSwansea SA1 2BB",
+      billToEmail: "ap@standalone.example", paymentTermsDays: 30, netPence: 5000, vatRateBp: 2000, vatPence: 1000,
+      totalPence: 6000, createdById: adminId, createdAt: oldDate,
+      Line: { create: { id: crypto.randomUUID(), description: "Standalone quotation line", quantity: 1, unitPence: 5000, totalPence: 5000, sortOrder: 0 } },
+    },
+  });
+});
+await prisma.customerInvoice.update({
+  where: { id: standaloneInvoiceId },
+  data: { status: "issued", issuedOn: new Date("2022-02-01"), dueOn: new Date("2022-03-03"), issuerDetails: "CYVRIX LIMITED\n1 Test Road\nNeath" },
+});
+await prisma.customerInvoicePayment.create({ data: { id: crypto.randomUUID(), invoiceId: standaloneInvoiceId, amountPence: 6000, paidOn: new Date("2022-02-10"), reference: "PAY-STANDALONE", recordedById: adminId } });
 
 const orgId = crypto.randomUUID();
 await prisma.partnerOrganisation.create({ data: { id: orgId, name: "Retention Partner Ltd", registeredAddress: "1 Partner Way\nSwansea SA1 1AA", country: "GB" } });
@@ -232,9 +251,14 @@ console.log("\n  Applying retention");
   const photos = await prisma.fieldJobPhoto.findMany({ where: { jobId: mainJob }, select: { removedAt: true, removeReason: true, note: true, anonymisedAt: true, engineerName: true } });
   check("photo tombstone records removal and is anonymised with the job", [photos[0].removedAt !== null, photos[0].removeReason, photos[0].note, photos[0].anonymisedAt !== null, photos[0].engineerName], [true, "Retention period expired", null, true, "Anonymised engineer"]);
   const conversation = await prisma.engineerConversation.findUniqueOrThrow({ where: { id: conversationId }, include: { Message: { orderBy: { createdAt: "asc" } } } });
-  check("job messages are retained as redacted history", [conversation.anonymisedAt !== null, conversation.Message.map((m) => [m.body, m.authorId, m.anonymisedAt !== null])], [true, [["[redacted]", "retention", true], ["[redacted]", "retention", true]]]);
+  check("job messages and conversation identity are redacted while history is retained", [
+    conversation.anonymisedAt !== null, conversation.profileId, conversation.engineerName, conversation.waitingSince, conversation.urgent,
+    conversation.Message.map((m) => [m.body, m.authorId, m.anonymisedAt !== null]),
+  ], [true, null, "Anonymised engineer", null, false, [["[redacted]", "retention", true], ["[redacted]", "retention", true]]]);
   const invoice = await prisma.customerInvoice.findUniqueOrThrow({ where: { id: invoiceId } });
   check("accounting record is anonymised after six years from financial year end", [invoice.anonymisedAt !== null, invoice.billToName, invoice.billToAddress, invoice.billToEmail, invoice.notes, invoice.totalPence], [true, "[redacted]", "[redacted]", null, null, 12000]);
+  const standalone = await prisma.customerInvoice.findUniqueOrThrow({ where: { id: standaloneInvoiceId } });
+  check("work-order-only invoices are anonymised by the invoice pass", [standalone.anonymisedAt !== null, standalone.billToName, standalone.billToEmail, standalone.totalPence], [true, "[redacted]", null, 6000]);
   const expense = await prisma.fieldJobExpense.findUniqueOrThrow({ where: { id: expenseId } });
   check("expense accounting record keeps amounts but drops personal receipt details", [expense.anonymisedAt !== null, expense.description, expense.storagePath, expense.noReceipt, expense.engineerName, expense.amountPence], [true, "[redacted]", null, "Receipt removed under retention policy", "Anonymised engineer", 500]);
   const earning = await prisma.fieldJobEarning.findUniqueOrThrow({ where: { id: earningId } });
@@ -293,6 +317,23 @@ console.log("\n  Retry, hold release and settings change");
   check("administrator can release the engineer hold", profileHold.ok && (await retention.releaseLegalHold(admin, profileHold.ok ? profileHold.id : "", "Regulator confirmed closed")).ok, true);
   await service.purgeFinished({ now: late, remove: async () => true });
   check("application deletion proceeds after the hold is released", await prisma.user.count({ where: { id: closedUserId } }), 0);
+
+  const pendingUserId = crypto.randomUUID();
+  const pendingProfileId = crypto.randomUUID();
+  await prisma.user.create({ data: { id: pendingUserId, email: `ret-pending-${run}@example.test`, name: "Pending Person", passwordHash: "x", role: "ENGINEER", emailVerified: null, createdAt: new Date("2020-01-01T00:00:00Z"), updatedAt: new Date() } });
+  await prisma.engineerProfile.create({
+    data: { id: pendingProfileId, userId: pendingUserId, phone: "07700900125", privacyAcceptedAt: new Date(), privacyVersionHash: "x", status: "email_pending", availability: {} },
+  });
+  const pendingHold = await retention.placeLegalHold(admin, { scope: "engineer", targetId: pendingProfileId, category: "investigation", reason: "Pending account under review", note: null });
+  check("engineer hold protects an unconfirmed registration from purge", [pendingHold.ok, await service.purgeUnconfirmed(new Date("2026-12-23T00:00:00Z"), 30), await prisma.user.count({ where: { id: pendingUserId } })], [true, 0, 1]);
+  check("releasing the hold allows the unconfirmed registration to purge", [pendingHold.ok && (await retention.releaseLegalHold(admin, pendingHold.ok ? pendingHold.id : "", "Review complete")).ok, await service.purgeUnconfirmed(new Date("2026-12-23T00:00:00Z"), 30), await prisma.user.count({ where: { id: pendingUserId } })], [true, 1, 0]);
+
+  await prisma.fieldJobEarning.update({
+    where: { id: outstandingEarningId },
+    data: { status: "paid", paidOn: oldDate, paidReference: "FP-END", paidById: adminId },
+  });
+  await prisma.user.delete({ where: { id: engineerUserId } });
+  check("engineer account deletion still works after anonymised conversations", [await prisma.engineerProfile.count({ where: { id: engineerId } }), await prisma.engineerConversation.count({ where: { id: conversationId, profileId: null } })], [0, 1]);
 }
 
 console.log(`\n  ${passed} passed, ${failed} failed\n`);

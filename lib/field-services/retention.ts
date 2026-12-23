@@ -46,6 +46,7 @@ export type RetentionSummary = {
   messagesAnonymised: number;
   photosAnonymised: number;
   invoicesDue: number;
+  invoicesHeld: number;
   invoicesAnonymised: number;
   expensesDue: number;
   expensesAnonymised: number;
@@ -253,7 +254,7 @@ function emptySummary(settings: RetentionSettingsFacts, dryRun: boolean, activeL
     jobsExamined: 0, jobsHeld: 0, jobsDue: 0, jobsAnonymised: 0, jobsFailed: 0,
     photosDue: 0, photosRemoved: 0, photosFailed: 0,
     reportsAnonymised: 0, eventsAnonymised: 0, conversationsAnonymised: 0, messagesAnonymised: 0, photosAnonymised: 0,
-    invoicesDue: 0, invoicesAnonymised: 0,
+    invoicesDue: 0, invoicesHeld: 0, invoicesAnonymised: 0,
     expensesDue: 0, expensesAnonymised: 0, expenseReceiptsRemoved: 0,
     earningsDue: 0, earningsAnonymised: 0,
     workOrdersDue: 0, workOrdersHeld: 0, workOrdersAnonymised: 0,
@@ -313,35 +314,39 @@ export async function runRetention(options: {
   };
   const stop = () => Boolean(options.stopAt && Date.now() > options.stopAt!);
   try {
-    const jobs = await prisma.fieldJob.findMany({
-      where: {
-        status: { in: ["completed", "cancelled"] },
-        OR: [
-          { anonymisedAt: null },
-          { Photo: { some: { OR: [{ removedAt: null }, { anonymisedAt: null }] } } },
-          { Expense: { some: { anonymisedAt: null } } },
-          { Earning: { some: { anonymisedAt: null } } },
-          { CustomerInvoice: { some: { anonymisedAt: null, status: { in: ["issued", "void"] } } } },
-        ],
-      },
-      include: {
-        Event: { where: { toStatus: { in: ["completed", "cancelled"] } }, orderBy: { createdAt: "desc" }, take: 1, select: { createdAt: true } },
-        Photo: { select: { id: true, storagePath: true, removedAt: true, anonymisedAt: true } },
-        Expense: { select: { id: true, status: true, storagePath: true, anonymisedAt: true, spentOn: true, createdAt: true } },
-        Earning: { select: { id: true, status: true, anonymisedAt: true, paidOn: true, createdAt: true } },
-        CustomerInvoice: {
-          select: {
-            id: true, status: true, issuedOn: true, createdAt: true, totalPence: true, anonymisedAt: true,
-            Dispute: { where: { status: "open" }, select: { id: true } },
-            Payment: { where: { reversedAt: null }, select: { amountPence: true } },
-          },
+    let jobCursor: string | undefined;
+    while (!stop()) {
+      const jobs = await prisma.fieldJob.findMany({
+        where: {
+          status: { in: ["completed", "cancelled"] },
+          OR: [
+            { anonymisedAt: null },
+            { Photo: { some: { OR: [{ removedAt: null }, { anonymisedAt: null }] } } },
+            { Expense: { some: { anonymisedAt: null } } },
+            { Earning: { some: { anonymisedAt: null } } },
+            { CustomerInvoice: { some: { anonymisedAt: null, status: { in: ["issued", "void"] } } } },
+          ],
         },
-        WorkOrder: { select: { id: true, organisationId: true } },
-      },
-      orderBy: { updatedAt: "asc" },
-      take: 1000,
-    });
-    for (const job of jobs as JobCandidate[]) {
+        include: {
+          Event: { where: { toStatus: { in: ["completed", "cancelled"] } }, orderBy: { createdAt: "desc" }, take: 1, select: { createdAt: true } },
+          Photo: { select: { id: true, storagePath: true, removedAt: true, anonymisedAt: true } },
+          Expense: { select: { id: true, status: true, storagePath: true, anonymisedAt: true, spentOn: true, createdAt: true } },
+          Earning: { select: { id: true, status: true, anonymisedAt: true, paidOn: true, createdAt: true } },
+          CustomerInvoice: {
+            select: {
+              id: true, status: true, issuedOn: true, createdAt: true, totalPence: true, anonymisedAt: true,
+              Dispute: { where: { status: "open" }, select: { id: true } },
+              Payment: { where: { reversedAt: null }, select: { amountPence: true } },
+            },
+          },
+          WorkOrder: { select: { id: true, organisationId: true } },
+        },
+        orderBy: { id: "asc" },
+        take: 200,
+        ...(jobCursor ? { cursor: { id: jobCursor }, skip: 1 } : {}),
+      });
+      if (jobs.length === 0) break;
+      for (const job of jobs as JobCandidate[]) {
       if (stop()) { summary.stoppedEarly = true; break; }
       summary.jobsExamined += 1;
       const closedAt = job.Event[0]?.createdAt ?? job.updatedAt;
@@ -416,7 +421,10 @@ export async function runRetention(options: {
               });
               const conversations = await tx.engineerConversation.updateMany({
                 where: { jobId: job.id, anonymisedAt: null },
-                data: { anonymisedAt: now },
+                data: {
+                  anonymisedAt: now, profileId: null, engineerName: "Anonymised engineer",
+                  waitingSince: null, urgent: false,
+                },
               });
               const messages = await tx.engineerMessage.updateMany({
                 where: { anonymisedAt: null, Conversation: { jobId: job.id } },
@@ -454,25 +462,6 @@ export async function runRetention(options: {
       }
 
       // 3. Accounting records: retained for accountingYears after the end of the relevant financial year.
-      for (const inv of job.CustomerInvoice) {
-        if (!["issued", "void"].includes(inv.status) || inv.anonymisedAt !== null) continue;
-        const due = accountingRetentionDue(inv.issuedOn ?? inv.createdAt, settings);
-        if (due > now) continue;
-        summary.invoicesDue += 1;
-        if (mode !== "apply") continue;
-        try {
-          await prisma.$transaction(async (tx) => {
-            await tx.customerInvoice.update({
-              where: { id: inv.id },
-              data: { anonymisedAt: now, billToName: "[redacted]", billToAddress: "[redacted]", billToEmail: null, purchaseOrderReference: null, notes: null },
-            });
-            await audit(tx, actorId, "field_retention.invoice_anonymised", "CustomerInvoice", inv.id, {});
-          });
-          summary.invoicesAnonymised += 1;
-        } catch (error) {
-          failed(error);
-        }
-      }
       for (const expense of job.Expense) {
         if (expense.anonymisedAt !== null) continue;
         const due = accountingRetentionDue(expense.spentOn ?? expense.createdAt, settings);
@@ -519,25 +508,93 @@ export async function runRetention(options: {
           failed(error);
         }
       }
+      }
+      if (summary.stoppedEarly) break;
+      if (jobs.length < 200) break;
+      jobCursor = jobs[jobs.length - 1]!.id;
+    }
+
+    // 3. Accounting records: every issued or void invoice, including work-order-only invoices.
+    let invoiceCursor: string | undefined;
+    while (!stop()) {
+      const invoices = await prisma.customerInvoice.findMany({
+        where: { status: { in: ["issued", "void"] }, anonymisedAt: null },
+        include: {
+          Dispute: { where: { status: "open" }, select: { id: true } },
+          Payment: { where: { reversedAt: null }, select: { amountPence: true } },
+          Job: {
+            select: {
+              id: true, engineerId: true,
+              Earning: { where: { status: "owed" }, select: { id: true }, take: 1 },
+              Expense: { where: { status: "claimed" }, select: { id: true }, take: 1 },
+              WorkOrder: { select: { id: true, organisationId: true } },
+            },
+          },
+          WorkOrder: { select: { id: true, organisationId: true } },
+        },
+        orderBy: { id: "asc" },
+        take: 200,
+        ...(invoiceCursor ? { cursor: { id: invoiceCursor }, skip: 1 } : {}),
+      });
+      if (invoices.length === 0) break;
+      for (const inv of invoices) {
+        if (stop()) { summary.stoppedEarly = true; break; }
+        const due = accountingRetentionDue(inv.issuedOn ?? inv.createdAt, settings);
+        if (due > now) continue;
+        const autoBlocked =
+          inv.Dispute.length > 0 ||
+          (inv.status === "issued" && invoiceBalance(inv) > 0) ||
+          Boolean(inv.Job?.Earning.length) ||
+          Boolean(inv.Job?.Expense.length);
+        const held = activeLegalHoldMatches(holds, {
+          invoiceIds: [inv.id],
+          jobId: inv.jobId ?? inv.Job?.id,
+          workOrderId: inv.workOrderId ?? inv.WorkOrder?.id ?? inv.Job?.WorkOrder?.id,
+          partnerId: inv.organisationId ?? inv.WorkOrder?.organisationId ?? inv.Job?.WorkOrder?.organisationId,
+          engineerId: inv.Job?.engineerId,
+        });
+        if (autoBlocked || held) { summary.invoicesHeld += 1; continue; }
+        summary.invoicesDue += 1;
+        if (mode !== "apply") continue;
+        try {
+          await prisma.$transaction(async (tx) => {
+            await tx.customerInvoice.update({
+              where: { id: inv.id },
+              data: { anonymisedAt: now, billToName: "[redacted]", billToAddress: "[redacted]", billToEmail: null, purchaseOrderReference: null, notes: null },
+            });
+            await audit(tx, actorId, "field_retention.invoice_anonymised", "CustomerInvoice", inv.id, {});
+          });
+          summary.invoicesAnonymised += 1;
+        } catch (error) {
+          failed(error);
+        }
+      }
+      if (summary.stoppedEarly) break;
+      if (invoices.length < 200) break;
+      invoiceCursor = invoices[invoices.length - 1]!.id;
     }
 
     // 4. Partner work orders: essential contractual records for six years from final closure.
-    const workOrders = await prisma.partnerWorkOrder.findMany({
-      where: { status: { in: ["closed", "cancelled"] }, anonymisedAt: null },
-      include: {
-        Event: { where: { toStatus: { in: ["closed", "cancelled"] } }, orderBy: { createdAt: "desc" }, take: 1, select: { createdAt: true } },
-        CustomerInvoice: {
-          select: {
-            id: true, status: true, issuedOn: true, createdAt: true, totalPence: true, anonymisedAt: true,
-            Dispute: { where: { status: "open" }, select: { id: true } },
-            Payment: { where: { reversedAt: null }, select: { amountPence: true } },
+    let woCursor: string | undefined;
+    while (!stop()) {
+      const workOrders = await prisma.partnerWorkOrder.findMany({
+        where: { status: { in: ["closed", "cancelled"] }, anonymisedAt: null },
+        include: {
+          Event: { where: { toStatus: { in: ["closed", "cancelled"] } }, orderBy: { createdAt: "desc" }, take: 1, select: { createdAt: true } },
+          CustomerInvoice: {
+            select: {
+              id: true, status: true, issuedOn: true, createdAt: true, totalPence: true, anonymisedAt: true,
+              Dispute: { where: { status: "open" }, select: { id: true } },
+              Payment: { where: { reversedAt: null }, select: { amountPence: true } },
+            },
           },
         },
-      },
-      orderBy: { updatedAt: "asc" },
-      take: 1000,
-    });
-    for (const wo of workOrders) {
+        orderBy: { id: "asc" },
+        take: 200,
+        ...(woCursor ? { cursor: { id: woCursor }, skip: 1 } : {}),
+      });
+      if (workOrders.length === 0) break;
+      for (const wo of workOrders) {
       if (stop()) { summary.stoppedEarly = true; break; }
       const closedAt = wo.Event[0]?.createdAt ?? wo.updatedAt;
       const due = workRetentionDue(closedAt, settings);
@@ -568,44 +625,57 @@ export async function runRetention(options: {
       } catch (error) {
         failed(error);
       }
+      }
+      if (summary.stoppedEarly) break;
+      if (workOrders.length < 200) break;
+      woCursor = workOrders[workOrders.length - 1]!.id;
     }
 
     // 5. Routine location fields on closed applications are cleared sooner.
-    const profiles = await prisma.engineerProfile.findMany({
-      where: {
-        status: { in: [...CLOSED_STATUSES] },
-        locationClearedAt: null,
-        OR: [{ town: { not: null } }, { postcodeDistrict: { not: null } }, { travelRadiusMiles: { not: null } }, { overnightTravel: true }],
-      },
-      select: {
-        id: true, updatedAt: true,
-        History: { select: { toStatus: true, createdAt: true } },
-      },
-      take: 1000,
-    });
-    for (const profile of profiles) {
-      if (stop()) { summary.stoppedEarly = true; break; }
-      let closedAt = profile.updatedAt;
-      for (const h of [...profile.History].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())) {
-        if (!CLOSED_STATUSES.includes(h.toStatus)) break;
-        closedAt = h.createdAt;
-      }
-      if (locationRetentionDue(closedAt, settings) > now) continue;
-      if (activeLegalHoldMatches(holds, { engineerId: profile.id })) continue;
-      summary.locationsDue += 1;
-      if (mode !== "apply") continue;
-      try {
-        await prisma.$transaction(async (tx) => {
-          await tx.engineerProfile.update({
-            where: { id: profile.id },
-            data: { town: null, postcodeDistrict: null, travelRadiusMiles: null, overnightTravel: false, locationClearedAt: now },
+    let profileCursor: string | undefined;
+    while (!stop()) {
+      const profiles = await prisma.engineerProfile.findMany({
+        where: {
+          status: { in: [...CLOSED_STATUSES] },
+          locationClearedAt: null,
+          OR: [{ town: { not: null } }, { postcodeDistrict: { not: null } }, { travelRadiusMiles: { not: null } }, { overnightTravel: true }],
+        },
+        select: {
+          id: true, updatedAt: true,
+          History: { select: { toStatus: true, createdAt: true } },
+        },
+        orderBy: { id: "asc" },
+        take: 200,
+        ...(profileCursor ? { cursor: { id: profileCursor }, skip: 1 } : {}),
+      });
+      if (profiles.length === 0) break;
+      for (const profile of profiles) {
+        if (stop()) { summary.stoppedEarly = true; break; }
+        let closedAt = profile.updatedAt;
+        for (const h of [...profile.History].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())) {
+          if (!CLOSED_STATUSES.includes(h.toStatus)) break;
+          closedAt = h.createdAt;
+        }
+        if (locationRetentionDue(closedAt, settings) > now) continue;
+        if (activeLegalHoldMatches(holds, { engineerId: profile.id })) continue;
+        summary.locationsDue += 1;
+        if (mode !== "apply") continue;
+        try {
+          await prisma.$transaction(async (tx) => {
+            await tx.engineerProfile.update({
+              where: { id: profile.id },
+              data: { town: null, postcodeDistrict: null, travelRadiusMiles: null, overnightTravel: false, locationClearedAt: now },
+            });
+            await audit(tx, actorId, "field_retention.location_cleared", "EngineerProfile", profile.id, {});
           });
-          await audit(tx, actorId, "field_retention.location_cleared", "EngineerProfile", profile.id, {});
-        });
-        summary.locationsCleared += 1;
-      } catch (error) {
-        failed(error);
+          summary.locationsCleared += 1;
+        } catch (error) {
+          failed(error);
+        }
       }
+      if (summary.stoppedEarly) break;
+      if (profiles.length < 200) break;
+      profileCursor = profiles[profiles.length - 1]!.id;
     }
 
     const status = summary.failures > 0 ? "failed" : "completed";
