@@ -41,7 +41,8 @@
     "test:field-services-reports": "tsx scripts/test-field-services-reports.mts",
     "test:field-services-billing": "tsx scripts/test-field-services-billing.mts",
     "test:field-services-freeagent": "tsx scripts/test-field-services-freeagent.mts",
-    "test:field-services-db": "node --conditions=react-server --import tsx scripts/test-field-services-db.mts && node --conditions=react-server --import tsx scripts/test-field-jobs-db.mts && node --conditions=react-server --import tsx scripts/test-field-partners-db.mts && node --conditions=react-server --import tsx scripts/test-field-dispatch-db.mts && node --conditions=react-server --import tsx scripts/test-field-report-db.mts && node --conditions=react-server --import tsx scripts/test-field-billing-db.mts && node --conditions=react-server --import tsx scripts/test-field-freeagent-db.mts",
+    "test:field-retention": "tsx scripts/test-field-retention.mts",
+    "test:field-services-db": "node --conditions=react-server --import tsx scripts/test-field-services-db.mts && node --conditions=react-server --import tsx scripts/test-field-jobs-db.mts && node --conditions=react-server --import tsx scripts/test-field-partners-db.mts && node --conditions=react-server --import tsx scripts/test-field-dispatch-db.mts && node --conditions=react-server --import tsx scripts/test-field-report-db.mts && node --conditions=react-server --import tsx scripts/test-field-billing-db.mts && node --conditions=react-server --import tsx scripts/test-field-freeagent-db.mts && node --conditions=react-server --import tsx scripts/test-field-retention-db.mts",
     "scan:deps": "tsx scripts/dependency-holds.mts",
     "audit:gate": "tsx scripts/audit-gate.mts",
     "test:audit-gate": "tsx scripts/test-audit-gate.mts"

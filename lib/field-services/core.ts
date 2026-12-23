@@ -345,7 +345,10 @@ export const UNFINISHED_STATUSES: readonly string[] = ["draft", "info_requested"
  * start the clock again; reopening it does. An unfinished one counts from its
  * last change.
  */
-export function deletionDue(p: { status: string; updatedAt: Date; history: { toStatus: string; createdAt: Date }[] }): Date | null {
+export function deletionDue(
+  p: { status: string; updatedAt: Date; history: { toStatus: string; createdAt: Date }[] },
+  months = APPLICATION_RETENTION_MONTHS
+): Date | null {
   let from: Date | null = null;
   if (UNFINISHED_STATUSES.includes(p.status)) from = p.updatedAt;
   else if (CLOSED_STATUSES.includes(p.status)) {
@@ -356,7 +359,7 @@ export function deletionDue(p: { status: string; updatedAt: Date; history: { toS
   }
   if (!from) return null;
   const due = new Date(from);
-  due.setUTCMonth(due.getUTCMonth() + APPLICATION_RETENTION_MONTHS);
+  due.setUTCMonth(due.getUTCMonth() + months);
   // 29 February has no anniversary most years: the 28th, not 1 March.
   if (due.getUTCDate() !== from.getUTCDate()) due.setUTCDate(0);
   return due;

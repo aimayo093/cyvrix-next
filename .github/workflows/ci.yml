@@ -69,6 +69,7 @@ jobs:
           npm run test:field-services-reports
           npm run test:field-services-billing
           npm run test:field-services-freeagent
+          npm run test:field-retention
       - name: Production build
         # No database in CI; the build falls back as it does locally.
         env:

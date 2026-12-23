@@ -1805,6 +1805,7 @@ exports.Prisma.EngineerProfileScalarFieldEnum = {
   overnightTravel: 'overnightTravel',
   availability: 'availability',
   pushPrefs: 'pushPrefs',
+  locationClearedAt: 'locationClearedAt',
   engagementPreference: 'engagementPreference',
   expectedHourlyPence: 'expectedHourlyPence',
   expectedDailyPence: 'expectedDailyPence',
@@ -1902,6 +1903,7 @@ exports.Prisma.FieldJobScalarFieldEnum = {
   engineerId: 'engineerId',
   engineerName: 'engineerName',
   createdById: 'createdById',
+  anonymisedAt: 'anonymisedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -1935,6 +1937,7 @@ exports.Prisma.FieldJobEventScalarFieldEnum = {
   internalNote: 'internalNote',
   actorId: 'actorId',
   actorKind: 'actorKind',
+  anonymisedAt: 'anonymisedAt',
   createdAt: 'createdAt'
 };
 
@@ -1958,6 +1961,7 @@ exports.Prisma.FieldJobReportScalarFieldEnum = {
   reviewNote: 'reviewNote',
   reviewedById: 'reviewedById',
   reviewedAt: 'reviewedAt',
+  anonymisedAt: 'anonymisedAt',
   createdAt: 'createdAt'
 };
 
@@ -1977,7 +1981,8 @@ exports.Prisma.FieldJobPhotoScalarFieldEnum = {
   createdAt: 'createdAt',
   removedAt: 'removedAt',
   removedById: 'removedById',
-  removeReason: 'removeReason'
+  removeReason: 'removeReason',
+  anonymisedAt: 'anonymisedAt'
 };
 
 exports.Prisma.FieldJobEarningScalarFieldEnum = {
@@ -1994,6 +1999,7 @@ exports.Prisma.FieldJobEarningScalarFieldEnum = {
   paidReference: 'paidReference',
   paidById: 'paidById',
   createdById: 'createdById',
+  anonymisedAt: 'anonymisedAt',
   createdAt: 'createdAt'
 };
 
@@ -2017,6 +2023,7 @@ exports.Prisma.FieldJobExpenseScalarFieldEnum = {
   reviewedById: 'reviewedById',
   reviewedAt: 'reviewedAt',
   earningId: 'earningId',
+  anonymisedAt: 'anonymisedAt',
   createdAt: 'createdAt'
 };
 
@@ -2063,6 +2070,7 @@ exports.Prisma.EngineerConversationScalarFieldEnum = {
   lastMessageAt: 'lastMessageAt',
   waitingSince: 'waitingSince',
   urgent: 'urgent',
+  anonymisedAt: 'anonymisedAt',
   createdAt: 'createdAt'
 };
 
@@ -2073,6 +2081,7 @@ exports.Prisma.EngineerMessageScalarFieldEnum = {
   authorId: 'authorId',
   body: 'body',
   urgent: 'urgent',
+  anonymisedAt: 'anonymisedAt',
   createdAt: 'createdAt',
   readAt: 'readAt'
 };
@@ -2202,6 +2211,7 @@ exports.Prisma.PartnerWorkOrderScalarFieldEnum = {
   status: 'status',
   cancelledReason: 'cancelledReason',
   jobId: 'jobId',
+  anonymisedAt: 'anonymisedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -2215,6 +2225,7 @@ exports.Prisma.PartnerWorkOrderEventScalarFieldEnum = {
   note: 'note',
   actorId: 'actorId',
   actorKind: 'actorKind',
+  anonymisedAt: 'anonymisedAt',
   createdAt: 'createdAt'
 };
 
@@ -2463,6 +2474,7 @@ exports.Prisma.CustomerInvoiceScalarFieldEnum = {
   voidReason: 'voidReason',
   voidedById: 'voidedById',
   createdById: 'createdById',
+  anonymisedAt: 'anonymisedAt',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };
@@ -2543,6 +2555,49 @@ exports.Prisma.FreeAgentSyncClaimScalarFieldEnum = {
   invoiceId: 'invoiceId',
   claimedById: 'claimedById',
   claimedAt: 'claimedAt'
+};
+
+exports.Prisma.FieldRetentionSettingScalarFieldEnum = {
+  id: 'id',
+  workRecordsYears: 'workRecordsYears',
+  accountingYears: 'accountingYears',
+  accountingYearEndMonth: 'accountingYearEndMonth',
+  accountingYearEndDay: 'accountingYearEndDay',
+  photoMonths: 'photoMonths',
+  locationDays: 'locationDays',
+  applicationMonths: 'applicationMonths',
+  unconfirmedDays: 'unconfirmedDays',
+  destructiveDeletionEnabled: 'destructiveDeletionEnabled',
+  settingsRevision: 'settingsRevision',
+  updatedById: 'updatedById',
+  updatedAt: 'updatedAt'
+};
+
+exports.Prisma.FieldLegalHoldScalarFieldEnum = {
+  id: 'id',
+  scope: 'scope',
+  targetId: 'targetId',
+  category: 'category',
+  reason: 'reason',
+  note: 'note',
+  placedById: 'placedById',
+  placedAt: 'placedAt',
+  releasedById: 'releasedById',
+  releasedAt: 'releasedAt',
+  releaseReason: 'releaseReason'
+};
+
+exports.Prisma.FieldRetentionRunScalarFieldEnum = {
+  id: 'id',
+  startedAt: 'startedAt',
+  finishedAt: 'finishedAt',
+  mode: 'mode',
+  trigger: 'trigger',
+  actorId: 'actorId',
+  settingsRevision: 'settingsRevision',
+  status: 'status',
+  summary: 'summary',
+  errorSummary: 'errorSummary'
 };
 
 exports.Prisma.SortOrder = {
@@ -2861,7 +2916,10 @@ exports.Prisma.ModelName = {
   CustomerInvoiceEvent: 'CustomerInvoiceEvent',
   FreeAgentConnection: 'FreeAgentConnection',
   FreeAgentInvoiceLink: 'FreeAgentInvoiceLink',
-  FreeAgentSyncClaim: 'FreeAgentSyncClaim'
+  FreeAgentSyncClaim: 'FreeAgentSyncClaim',
+  FieldRetentionSetting: 'FieldRetentionSetting',
+  FieldLegalHold: 'FieldLegalHold',
+  FieldRetentionRun: 'FieldRetentionRun'
 };
 
 /**

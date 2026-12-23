@@ -2554,6 +2554,8 @@ model EngineerProfile {
   availability         Json                    @default("{}")
   /// Per-category phone notification choices; missing categories default to on.
   pushPrefs            Json                    @default("{}")
+  /// Set when location-related registration fields are cleared under the shorter location retention period.
+  locationClearedAt    DateTime?
   engagementPreference String?
   expectedHourlyPence  Int?
   expectedDailyPence   Int?
@@ -2696,6 +2698,8 @@ model FieldJob {
   engineerId       String?
   engineerName     String?
   createdById      String
+  /// Set once the essential work record has been irreversibly anonymised under the retention policy.
+  anonymisedAt     DateTime?
   createdAt        DateTime               @default(now())
   updatedAt        DateTime               @default(now()) @updatedAt
   Engineer         EngineerProfile?       @relation(fields: [engineerId], references: [id], onDelete: SetNull)
@@ -2753,7 +2757,7 @@ model FieldJobOffer {
 
 /// Written once, never edited (trigger).
 model FieldJobEvent {
-  id           String   @id
+  id           String    @id
   jobId        String
   kind         String
   toStatus     String
@@ -2765,8 +2769,9 @@ model FieldJobEvent {
   internalNote String?
   actorId      String?
   actorKind    String
-  createdAt    DateTime @default(now())
-  Job          FieldJob @relation(fields: [jobId], references: [id], onDelete: Restrict)
+  anonymisedAt DateTime?
+  createdAt    DateTime  @default(now())
+  Job          FieldJob  @relation(fields: [jobId], references: [id], onDelete: Restrict)
 
   @@index([jobId, createdAt])
   @@schema("public")
@@ -2796,6 +2801,7 @@ model FieldJobReport {
   reviewNote     String?
   reviewedById   String?
   reviewedAt     DateTime?
+  anonymisedAt   DateTime?
   createdAt      DateTime         @default(now())
   Job            FieldJob         @relation(fields: [jobId], references: [id], onDelete: Restrict)
   Profile        EngineerProfile? @relation(fields: [profileId], references: [id], onDelete: SetNull)
@@ -2826,6 +2832,8 @@ model FieldJobPhoto {
   removedAt    DateTime?
   removedById  String?
   removeReason String?
+  /// Set when the photo tombstone's remaining personal fields are anonymised.
+  anonymisedAt DateTime?
   Job          FieldJob         @relation(fields: [jobId], references: [id], onDelete: Restrict)
   Report       FieldJobReport?  @relation(fields: [reportId], references: [id], onDelete: Restrict)
   Profile      EngineerProfile? @relation(fields: [profileId], references: [id], onDelete: SetNull)
@@ -2852,6 +2860,7 @@ model FieldJobEarning {
   paidReference String?
   paidById      String?
   createdById   String
+  anonymisedAt  DateTime?
   createdAt     DateTime              @default(now())
   Job           FieldJob              @relation(fields: [jobId], references: [id], onDelete: Restrict)
   Offer         FieldJobOffer?        @relation(fields: [offerId], references: [id], onDelete: SetNull)
@@ -2892,6 +2901,7 @@ model FieldJobExpense {
   reviewedById String?
   reviewedAt   DateTime?
   earningId    String?          @unique
+  anonymisedAt DateTime?
   createdAt    DateTime         @default(now())
   Job          FieldJob         @relation(fields: [jobId], references: [id], onDelete: Restrict)
   Profile      EngineerProfile? @relation(fields: [profileId], references: [id], onDelete: SetNull)
@@ -2975,6 +2985,7 @@ model EngineerConversation {
   /// Since when the engineer has been waiting for an answer, or null.
   waitingSince  DateTime?
   urgent        Boolean           @default(false)
+  anonymisedAt  DateTime?
   createdAt     DateTime          @default(now())
   Profile       EngineerProfile?  @relation(fields: [profileId], references: [id], onDelete: SetNull)
   Job           FieldJob?         @relation(fields: [jobId], references: [id], onDelete: Restrict)
@@ -2996,6 +3007,7 @@ model EngineerMessage {
   authorId       String
   body           String
   urgent         Boolean              @default(false)
+  anonymisedAt   DateTime?
   createdAt      DateTime             @default(now())
   /// When the other side first had it on screen.
   readAt         DateTime?
@@ -3188,6 +3200,7 @@ model PartnerWorkOrder {
   status                 String                  @default("submitted")
   cancelledReason        String?
   jobId                  String?                 @unique
+  anonymisedAt           DateTime?
   createdAt              DateTime                @default(now())
   updatedAt              DateTime                @default(now()) @updatedAt
   Organisation           PartnerOrganisation     @relation(fields: [organisationId], references: [id], onDelete: Restrict)
@@ -3207,17 +3220,18 @@ model PartnerWorkOrder {
 
 /// Append-only history of a partner work order.
 model PartnerWorkOrderEvent {
-  id          String           @id
-  workOrderId String
-  kind        String
-  fromStatus  String?
-  toStatus    String
-  note        String?
-  actorId     String?
+  id           String           @id
+  workOrderId  String
+  kind         String
+  fromStatus   String?
+  toStatus     String
+  note         String?
+  actorId      String?
   /// partner, staff or system
-  actorKind   String
-  createdAt   DateTime         @default(now())
-  WorkOrder   PartnerWorkOrder @relation(fields: [workOrderId], references: [id], onDelete: Restrict)
+  actorKind    String
+  anonymisedAt DateTime?
+  createdAt    DateTime         @default(now())
+  WorkOrder    PartnerWorkOrder @relation(fields: [workOrderId], references: [id], onDelete: Restrict)
 
   @@index([workOrderId, createdAt])
   @@schema("public")
@@ -3583,6 +3597,7 @@ model CustomerInvoice {
   voidReason             String?
   voidedById             String?
   createdById            String
+  anonymisedAt           DateTime?
   createdAt              DateTime                 @default(now())
   updatedAt              DateTime                 @default(now()) @updatedAt
   Organisation           PartnerOrganisation?     @relation(fields: [organisationId], references: [id], onDelete: Restrict)
@@ -3715,5 +3730,70 @@ model FreeAgentSyncClaim {
   claimedAt   DateTime        @default(now())
   Invoice     CustomerInvoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
 
+  @@schema("public")
+}
+
+// ── Phase 7/9: retention policy, legal holds and run audit ─────────────────
+
+/// Proposed management retention settings, editable by authorised administrators.
+/// destructiveDeletionEnabled starts false and needs a successful dry-run after
+/// the last settings change before it can be switched on.
+model FieldRetentionSetting {
+  id                         String   @id @default("default")
+  workRecordsYears           Int      @default(6)
+  accountingYears            Int      @default(6)
+  accountingYearEndMonth     Int      @default(3)
+  accountingYearEndDay       Int      @default(31)
+  photoMonths                Int      @default(12)
+  locationDays               Int      @default(30)
+  applicationMonths          Int      @default(12)
+  unconfirmedDays            Int      @default(30)
+  destructiveDeletionEnabled Boolean  @default(false)
+  /// Incremented when period settings change; a dry run must match this revision before enabling deletion.
+  settingsRevision           Int      @default(1)
+  updatedById                String?
+  updatedAt                  DateTime @default(now()) @updatedAt
+
+  @@schema("public")
+}
+
+/// A legal hold stops automatic retention deletion or anonymisation of records
+/// in scope until it is released by an authorised administrator.
+model FieldLegalHold {
+  id            String    @id
+  /// global, job, work_order, invoice, partner or engineer.
+  scope         String
+  targetId      String?
+  /// dispute, investigation, insurance_claim, litigation, regulatory, outstanding_financial or other.
+  category      String
+  reason        String
+  note          String?
+  placedById    String
+  placedAt      DateTime  @default(now())
+  releasedById  String?
+  releasedAt    DateTime?
+  releaseReason String?
+
+  @@index([scope, targetId, releasedAt])
+  @@index([releasedAt])
+  @@schema("public")
+}
+
+/// One retention job run (dry-run or destructive) with counts only, no personal data.
+model FieldRetentionRun {
+  id               String    @id
+  startedAt        DateTime  @default(now())
+  finishedAt       DateTime?
+  /// dry_run or apply.
+  mode             String
+  /// cron or admin.
+  trigger          String    @default("cron")
+  actorId          String?
+  settingsRevision Int?
+  status           String    @default("running")
+  summary          Json      @default("{}")
+  errorSummary     String?
+
+  @@index([startedAt])
   @@schema("public")
 }

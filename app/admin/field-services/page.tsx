@@ -9,6 +9,7 @@ import { Messages } from "@/components/admin/field-services/MessagesTab";
 import { DispatchTab } from "@/components/admin/field-services/DispatchTab";
 import { PartnersTab } from "@/components/admin/field-services/PartnersTab";
 import { RatesTab } from "@/components/admin/field-services/RatesTab";
+import { RetentionTab } from "@/components/admin/field-services/RetentionTab";
 import { ServicesTab } from "@/components/admin/field-services/ServicesTab";
 import { card, field, label, pill, primaryButton, secondaryButton, when } from "@/components/admin/procurement/ui";
 import { PrivateRouteFallback } from "@/components/shared/PrivateRouteFallback";
@@ -44,6 +45,7 @@ const TABS = [
   { key: "partners", label: "Partners" },
   { key: "services", label: "Services" },
   { key: "rates", label: "Rates & margins" },
+  { key: "retention", label: "Retention" },
   { key: "skills", label: "Skills catalogue" },
   { key: "emails", label: "Emails" },
 ] as const;
@@ -101,6 +103,7 @@ async function Content({ searchParams }: Props) {
       {tab === "partners" && <PartnersTab />}
       {tab === "services" && <ServicesTab />}
       {tab === "rates" && <RatesTab />}
+      {tab === "retention" && <RetentionTab staff={{ id: user.id, role: user.role }} />}
       {tab === "skills" && <Skills />}
       {tab === "emails" && <Emails />}
     </div>

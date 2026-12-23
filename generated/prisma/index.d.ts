@@ -902,6 +902,24 @@ export type FreeAgentInvoiceLink = $Result.DefaultSelection<Prisma.$FreeAgentInv
  * Short-lived reservation preventing two concurrent syncs creating duplicate FreeAgent drafts.
  */
 export type FreeAgentSyncClaim = $Result.DefaultSelection<Prisma.$FreeAgentSyncClaimPayload>
+/**
+ * Model FieldRetentionSetting
+ * Proposed management retention settings, editable by authorised administrators.
+ * destructiveDeletionEnabled starts false and needs a successful dry-run after
+ * the last settings change before it can be switched on.
+ */
+export type FieldRetentionSetting = $Result.DefaultSelection<Prisma.$FieldRetentionSettingPayload>
+/**
+ * Model FieldLegalHold
+ * A legal hold stops automatic retention deletion or anonymisation of records
+ * in scope until it is released by an authorised administrator.
+ */
+export type FieldLegalHold = $Result.DefaultSelection<Prisma.$FieldLegalHoldPayload>
+/**
+ * Model FieldRetentionRun
+ * One retention job run (dry-run or destructive) with counts only, no personal data.
+ */
+export type FieldRetentionRun = $Result.DefaultSelection<Prisma.$FieldRetentionRunPayload>
 
 /**
  * Enums
@@ -2930,6 +2948,36 @@ export class PrismaClient<
     * ```
     */
   get freeAgentSyncClaim(): Prisma.FreeAgentSyncClaimDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.fieldRetentionSetting`: Exposes CRUD operations for the **FieldRetentionSetting** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more FieldRetentionSettings
+    * const fieldRetentionSettings = await prisma.fieldRetentionSetting.findMany()
+    * ```
+    */
+  get fieldRetentionSetting(): Prisma.FieldRetentionSettingDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.fieldLegalHold`: Exposes CRUD operations for the **FieldLegalHold** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more FieldLegalHolds
+    * const fieldLegalHolds = await prisma.fieldLegalHold.findMany()
+    * ```
+    */
+  get fieldLegalHold(): Prisma.FieldLegalHoldDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.fieldRetentionRun`: Exposes CRUD operations for the **FieldRetentionRun** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more FieldRetentionRuns
+    * const fieldRetentionRuns = await prisma.fieldRetentionRun.findMany()
+    * ```
+    */
+  get fieldRetentionRun(): Prisma.FieldRetentionRunDelegate<ExtArgs, ClientOptions>;
 }
 
 export namespace Prisma {
@@ -3543,7 +3591,10 @@ export namespace Prisma {
     CustomerInvoiceEvent: 'CustomerInvoiceEvent',
     FreeAgentConnection: 'FreeAgentConnection',
     FreeAgentInvoiceLink: 'FreeAgentInvoiceLink',
-    FreeAgentSyncClaim: 'FreeAgentSyncClaim'
+    FreeAgentSyncClaim: 'FreeAgentSyncClaim',
+    FieldRetentionSetting: 'FieldRetentionSetting',
+    FieldLegalHold: 'FieldLegalHold',
+    FieldRetentionRun: 'FieldRetentionRun'
   };
 
   export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -3559,7 +3610,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "audit_log_entries" | "custom_oauth_providers" | "flow_state" | "identities" | "instances" | "mfa_amr_claims" | "mfa_challenges" | "mfa_factors" | "oauth_authorizations" | "oauth_client_states" | "oauth_clients" | "oauth_consents" | "one_time_tokens" | "refresh_tokens" | "saml_providers" | "saml_relay_states" | "schema_migrations" | "sessions" | "sso_domains" | "sso_providers" | "users" | "webauthn_challenges" | "webauthn_credentials" | "auditLog" | "blogPost" | "careerJob" | "caseStudy" | "clientCompany" | "clientDocument" | "cmsPage" | "contact" | "contentBlock" | "fAQ" | "industry" | "jobApplication" | "knowledgeBaseArticle" | "landingPage" | "lead" | "leadNote" | "legalPage" | "mediaAsset" | "navigationItem" | "newsletterSubscriber" | "notification" | "proposal" | "proposalItem" | "quoteRequest" | "service" | "servicePackage" | "siteSetting" | "testimonial" | "ticket" | "ticketAttachment" | "ticketMessage" | "user" | "userSession" | "rateLimitBucket" | "verificationToken" | "websiteSection" | "audit_logs" | "blog_categories" | "blog_posts" | "career_applications" | "career_jobs" | "case_studies" | "client_companies" | "client_company_users" | "client_documents" | "leads" | "media_assets" | "navigation_items" | "notifications" | "pages" | "profiles" | "quote_requests" | "service_faqs" | "services" | "site_settings" | "support_tickets" | "ticket_messages" | "brandAsset" | "menu" | "menuItem" | "footerSection" | "footerLink" | "pageSection" | "partnerLogo" | "trustedBusinessLogo" | "complianceCard" | "socialLink" | "surveySetting" | "surveyRequest" | "surveyResponse" | "workOrder" | "agentDraft" | "passwordResetToken" | "emailMessage" | "organisation" | "opportunitySource" | "ingestionRun" | "procurementNotice" | "opportunity" | "opportunityEvidence" | "companyDocument" | "companyDocumentVersion" | "companyFact" | "package" | "packageItem" | "approvalRequest" | "approvalDecision" | "executionRecord" | "receipt" | "costEntry" | "supplierPortal" | "supplierAccount" | "partnershipProgramme" | "bidAssessment" | "tenderDocument" | "tenderRequirement" | "skillCatalogueItem" | "engineerProfile" | "engineerSkill" | "engineerDocument" | "engineerCertification" | "engineerStatusHistory" | "fieldJob" | "fieldJobSkill" | "fieldJobOffer" | "fieldJobEvent" | "fieldJobReport" | "fieldJobPhoto" | "fieldJobEarning" | "fieldJobExpense" | "engineerInvoice" | "engineerInvoiceLine" | "engineerConversation" | "engineerMessage" | "outboxEmail" | "engineerPushDevice" | "partnerApplication" | "partnerOrganisation" | "partnerMembership" | "partnerSite" | "partnerWorkOrder" | "partnerWorkOrderEvent" | "workOrderQuotation" | "workOrderQuotationItem" | "partnerMessage" | "serviceCatalogueItem" | "serviceCatalogueSkill" | "rateCard" | "rateCardVersion" | "rateCardEntry" | "fieldJobCommercial" | "fieldCommercialSetting" | "fieldMatchingSetting" | "fieldSlaPolicy" | "reportFormField" | "fieldJobSla" | "customerInvoice" | "customerInvoiceLine" | "customerInvoicePayment" | "customerInvoiceDispute" | "customerInvoiceEvent" | "freeAgentConnection" | "freeAgentInvoiceLink" | "freeAgentSyncClaim"
+      modelProps: "audit_log_entries" | "custom_oauth_providers" | "flow_state" | "identities" | "instances" | "mfa_amr_claims" | "mfa_challenges" | "mfa_factors" | "oauth_authorizations" | "oauth_client_states" | "oauth_clients" | "oauth_consents" | "one_time_tokens" | "refresh_tokens" | "saml_providers" | "saml_relay_states" | "schema_migrations" | "sessions" | "sso_domains" | "sso_providers" | "users" | "webauthn_challenges" | "webauthn_credentials" | "auditLog" | "blogPost" | "careerJob" | "caseStudy" | "clientCompany" | "clientDocument" | "cmsPage" | "contact" | "contentBlock" | "fAQ" | "industry" | "jobApplication" | "knowledgeBaseArticle" | "landingPage" | "lead" | "leadNote" | "legalPage" | "mediaAsset" | "navigationItem" | "newsletterSubscriber" | "notification" | "proposal" | "proposalItem" | "quoteRequest" | "service" | "servicePackage" | "siteSetting" | "testimonial" | "ticket" | "ticketAttachment" | "ticketMessage" | "user" | "userSession" | "rateLimitBucket" | "verificationToken" | "websiteSection" | "audit_logs" | "blog_categories" | "blog_posts" | "career_applications" | "career_jobs" | "case_studies" | "client_companies" | "client_company_users" | "client_documents" | "leads" | "media_assets" | "navigation_items" | "notifications" | "pages" | "profiles" | "quote_requests" | "service_faqs" | "services" | "site_settings" | "support_tickets" | "ticket_messages" | "brandAsset" | "menu" | "menuItem" | "footerSection" | "footerLink" | "pageSection" | "partnerLogo" | "trustedBusinessLogo" | "complianceCard" | "socialLink" | "surveySetting" | "surveyRequest" | "surveyResponse" | "workOrder" | "agentDraft" | "passwordResetToken" | "emailMessage" | "organisation" | "opportunitySource" | "ingestionRun" | "procurementNotice" | "opportunity" | "opportunityEvidence" | "companyDocument" | "companyDocumentVersion" | "companyFact" | "package" | "packageItem" | "approvalRequest" | "approvalDecision" | "executionRecord" | "receipt" | "costEntry" | "supplierPortal" | "supplierAccount" | "partnershipProgramme" | "bidAssessment" | "tenderDocument" | "tenderRequirement" | "skillCatalogueItem" | "engineerProfile" | "engineerSkill" | "engineerDocument" | "engineerCertification" | "engineerStatusHistory" | "fieldJob" | "fieldJobSkill" | "fieldJobOffer" | "fieldJobEvent" | "fieldJobReport" | "fieldJobPhoto" | "fieldJobEarning" | "fieldJobExpense" | "engineerInvoice" | "engineerInvoiceLine" | "engineerConversation" | "engineerMessage" | "outboxEmail" | "engineerPushDevice" | "partnerApplication" | "partnerOrganisation" | "partnerMembership" | "partnerSite" | "partnerWorkOrder" | "partnerWorkOrderEvent" | "workOrderQuotation" | "workOrderQuotationItem" | "partnerMessage" | "serviceCatalogueItem" | "serviceCatalogueSkill" | "rateCard" | "rateCardVersion" | "rateCardEntry" | "fieldJobCommercial" | "fieldCommercialSetting" | "fieldMatchingSetting" | "fieldSlaPolicy" | "reportFormField" | "fieldJobSla" | "customerInvoice" | "customerInvoiceLine" | "customerInvoicePayment" | "customerInvoiceDispute" | "customerInvoiceEvent" | "freeAgentConnection" | "freeAgentInvoiceLink" | "freeAgentSyncClaim" | "fieldRetentionSetting" | "fieldLegalHold" | "fieldRetentionRun"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -15921,6 +15972,228 @@ export namespace Prisma {
           }
         }
       }
+      FieldRetentionSetting: {
+        payload: Prisma.$FieldRetentionSettingPayload<ExtArgs>
+        fields: Prisma.FieldRetentionSettingFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.FieldRetentionSettingFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldRetentionSettingPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.FieldRetentionSettingFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldRetentionSettingPayload>
+          }
+          findFirst: {
+            args: Prisma.FieldRetentionSettingFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldRetentionSettingPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.FieldRetentionSettingFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldRetentionSettingPayload>
+          }
+          findMany: {
+            args: Prisma.FieldRetentionSettingFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldRetentionSettingPayload>[]
+          }
+          create: {
+            args: Prisma.FieldRetentionSettingCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldRetentionSettingPayload>
+          }
+          createMany: {
+            args: Prisma.FieldRetentionSettingCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.FieldRetentionSettingCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldRetentionSettingPayload>[]
+          }
+          delete: {
+            args: Prisma.FieldRetentionSettingDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldRetentionSettingPayload>
+          }
+          update: {
+            args: Prisma.FieldRetentionSettingUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldRetentionSettingPayload>
+          }
+          deleteMany: {
+            args: Prisma.FieldRetentionSettingDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.FieldRetentionSettingUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.FieldRetentionSettingUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldRetentionSettingPayload>[]
+          }
+          upsert: {
+            args: Prisma.FieldRetentionSettingUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldRetentionSettingPayload>
+          }
+          aggregate: {
+            args: Prisma.FieldRetentionSettingAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateFieldRetentionSetting>
+          }
+          groupBy: {
+            args: Prisma.FieldRetentionSettingGroupByArgs<ExtArgs>
+            result: $Utils.Optional<FieldRetentionSettingGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.FieldRetentionSettingCountArgs<ExtArgs>
+            result: $Utils.Optional<FieldRetentionSettingCountAggregateOutputType> | number
+          }
+        }
+      }
+      FieldLegalHold: {
+        payload: Prisma.$FieldLegalHoldPayload<ExtArgs>
+        fields: Prisma.FieldLegalHoldFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.FieldLegalHoldFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldLegalHoldPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.FieldLegalHoldFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldLegalHoldPayload>
+          }
+          findFirst: {
+            args: Prisma.FieldLegalHoldFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldLegalHoldPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.FieldLegalHoldFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldLegalHoldPayload>
+          }
+          findMany: {
+            args: Prisma.FieldLegalHoldFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldLegalHoldPayload>[]
+          }
+          create: {
+            args: Prisma.FieldLegalHoldCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldLegalHoldPayload>
+          }
+          createMany: {
+            args: Prisma.FieldLegalHoldCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.FieldLegalHoldCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldLegalHoldPayload>[]
+          }
+          delete: {
+            args: Prisma.FieldLegalHoldDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldLegalHoldPayload>
+          }
+          update: {
+            args: Prisma.FieldLegalHoldUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldLegalHoldPayload>
+          }
+          deleteMany: {
+            args: Prisma.FieldLegalHoldDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.FieldLegalHoldUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.FieldLegalHoldUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldLegalHoldPayload>[]
+          }
+          upsert: {
+            args: Prisma.FieldLegalHoldUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldLegalHoldPayload>
+          }
+          aggregate: {
+            args: Prisma.FieldLegalHoldAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateFieldLegalHold>
+          }
+          groupBy: {
+            args: Prisma.FieldLegalHoldGroupByArgs<ExtArgs>
+            result: $Utils.Optional<FieldLegalHoldGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.FieldLegalHoldCountArgs<ExtArgs>
+            result: $Utils.Optional<FieldLegalHoldCountAggregateOutputType> | number
+          }
+        }
+      }
+      FieldRetentionRun: {
+        payload: Prisma.$FieldRetentionRunPayload<ExtArgs>
+        fields: Prisma.FieldRetentionRunFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.FieldRetentionRunFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldRetentionRunPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.FieldRetentionRunFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldRetentionRunPayload>
+          }
+          findFirst: {
+            args: Prisma.FieldRetentionRunFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldRetentionRunPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.FieldRetentionRunFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldRetentionRunPayload>
+          }
+          findMany: {
+            args: Prisma.FieldRetentionRunFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldRetentionRunPayload>[]
+          }
+          create: {
+            args: Prisma.FieldRetentionRunCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldRetentionRunPayload>
+          }
+          createMany: {
+            args: Prisma.FieldRetentionRunCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.FieldRetentionRunCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldRetentionRunPayload>[]
+          }
+          delete: {
+            args: Prisma.FieldRetentionRunDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldRetentionRunPayload>
+          }
+          update: {
+            args: Prisma.FieldRetentionRunUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldRetentionRunPayload>
+          }
+          deleteMany: {
+            args: Prisma.FieldRetentionRunDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.FieldRetentionRunUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.FieldRetentionRunUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldRetentionRunPayload>[]
+          }
+          upsert: {
+            args: Prisma.FieldRetentionRunUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldRetentionRunPayload>
+          }
+          aggregate: {
+            args: Prisma.FieldRetentionRunAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateFieldRetentionRun>
+          }
+          groupBy: {
+            args: Prisma.FieldRetentionRunGroupByArgs<ExtArgs>
+            result: $Utils.Optional<FieldRetentionRunGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.FieldRetentionRunCountArgs<ExtArgs>
+            result: $Utils.Optional<FieldRetentionRunCountAggregateOutputType> | number
+          }
+        }
+      }
     }
   } & {
     other: {
@@ -16211,6 +16484,9 @@ export namespace Prisma {
     freeAgentConnection?: FreeAgentConnectionOmit
     freeAgentInvoiceLink?: FreeAgentInvoiceLinkOmit
     freeAgentSyncClaim?: FreeAgentSyncClaimOmit
+    fieldRetentionSetting?: FieldRetentionSettingOmit
+    fieldLegalHold?: FieldLegalHoldOmit
+    fieldRetentionRun?: FieldRetentionRunOmit
   }
 
   /* Types for Logging */
@@ -158807,6 +159083,7 @@ export namespace Prisma {
     travelRadiusMiles: number | null
     ownTransport: boolean | null
     overnightTravel: boolean | null
+    locationClearedAt: Date | null
     engagementPreference: string | null
     expectedHourlyPence: number | null
     expectedDailyPence: number | null
@@ -158842,6 +159119,7 @@ export namespace Prisma {
     travelRadiusMiles: number | null
     ownTransport: boolean | null
     overnightTravel: boolean | null
+    locationClearedAt: Date | null
     engagementPreference: string | null
     expectedHourlyPence: number | null
     expectedDailyPence: number | null
@@ -158879,6 +159157,7 @@ export namespace Prisma {
     overnightTravel: number
     availability: number
     pushPrefs: number
+    locationClearedAt: number
     engagementPreference: number
     expectedHourlyPence: number
     expectedDailyPence: number
@@ -158930,6 +159209,7 @@ export namespace Prisma {
     travelRadiusMiles?: true
     ownTransport?: true
     overnightTravel?: true
+    locationClearedAt?: true
     engagementPreference?: true
     expectedHourlyPence?: true
     expectedDailyPence?: true
@@ -158965,6 +159245,7 @@ export namespace Prisma {
     travelRadiusMiles?: true
     ownTransport?: true
     overnightTravel?: true
+    locationClearedAt?: true
     engagementPreference?: true
     expectedHourlyPence?: true
     expectedDailyPence?: true
@@ -159002,6 +159283,7 @@ export namespace Prisma {
     overnightTravel?: true
     availability?: true
     pushPrefs?: true
+    locationClearedAt?: true
     engagementPreference?: true
     expectedHourlyPence?: true
     expectedDailyPence?: true
@@ -159126,6 +159408,7 @@ export namespace Prisma {
     overnightTravel: boolean
     availability: JsonValue
     pushPrefs: JsonValue
+    locationClearedAt: Date | null
     engagementPreference: string | null
     expectedHourlyPence: number | null
     expectedDailyPence: number | null
@@ -159182,6 +159465,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: boolean
     pushPrefs?: boolean
+    locationClearedAt?: boolean
     engagementPreference?: boolean
     expectedHourlyPence?: boolean
     expectedDailyPence?: boolean
@@ -159233,6 +159517,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: boolean
     pushPrefs?: boolean
+    locationClearedAt?: boolean
     engagementPreference?: boolean
     expectedHourlyPence?: boolean
     expectedDailyPence?: boolean
@@ -159271,6 +159556,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: boolean
     pushPrefs?: boolean
+    locationClearedAt?: boolean
     engagementPreference?: boolean
     expectedHourlyPence?: boolean
     expectedDailyPence?: boolean
@@ -159309,6 +159595,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: boolean
     pushPrefs?: boolean
+    locationClearedAt?: boolean
     engagementPreference?: boolean
     expectedHourlyPence?: boolean
     expectedDailyPence?: boolean
@@ -159328,7 +159615,7 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type EngineerProfileOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "status" | "statusChangedAt" | "submittedAt" | "phone" | "country" | "professionalTitle" | "yearsExperience" | "summary" | "town" | "postcodeDistrict" | "travelRadiusMiles" | "ownTransport" | "overnightTravel" | "availability" | "pushPrefs" | "engagementPreference" | "expectedHourlyPence" | "expectedDailyPence" | "vatRegistered" | "businessName" | "companyNumber" | "engagementClass" | "engagementClassNote" | "engagementClassById" | "engagementClassAt" | "privacyAcceptedAt" | "privacyVersionHash" | "remindersOff" | "appInstalledAt" | "appStandaloneSeenAt" | "createdAt" | "updatedAt", ExtArgs["result"]["engineerProfile"]>
+  export type EngineerProfileOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "userId" | "status" | "statusChangedAt" | "submittedAt" | "phone" | "country" | "professionalTitle" | "yearsExperience" | "summary" | "town" | "postcodeDistrict" | "travelRadiusMiles" | "ownTransport" | "overnightTravel" | "availability" | "pushPrefs" | "locationClearedAt" | "engagementPreference" | "expectedHourlyPence" | "expectedDailyPence" | "vatRegistered" | "businessName" | "companyNumber" | "engagementClass" | "engagementClassNote" | "engagementClassById" | "engagementClassAt" | "privacyAcceptedAt" | "privacyVersionHash" | "remindersOff" | "appInstalledAt" | "appStandaloneSeenAt" | "createdAt" | "updatedAt", ExtArgs["result"]["engineerProfile"]>
   export type EngineerProfileInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     User?: boolean | UserDefaultArgs<ExtArgs>
     Skill?: boolean | EngineerProfile$SkillArgs<ExtArgs>
@@ -159393,6 +159680,10 @@ export namespace Prisma {
        * Per-category phone notification choices; missing categories default to on.
        */
       pushPrefs: Prisma.JsonValue
+      /**
+       * Set when location-related registration fields are cleared under the shorter location retention period.
+       */
+      locationClearedAt: Date | null
       engagementPreference: string | null
       expectedHourlyPence: number | null
       expectedDailyPence: number | null
@@ -159866,6 +160157,7 @@ export namespace Prisma {
     readonly overnightTravel: FieldRef<"EngineerProfile", 'Boolean'>
     readonly availability: FieldRef<"EngineerProfile", 'Json'>
     readonly pushPrefs: FieldRef<"EngineerProfile", 'Json'>
+    readonly locationClearedAt: FieldRef<"EngineerProfile", 'DateTime'>
     readonly engagementPreference: FieldRef<"EngineerProfile", 'String'>
     readonly expectedHourlyPence: FieldRef<"EngineerProfile", 'Int'>
     readonly expectedDailyPence: FieldRef<"EngineerProfile", 'Int'>
@@ -165234,6 +165526,7 @@ export namespace Prisma {
     engineerId: string | null
     engineerName: string | null
     createdById: string | null
+    anonymisedAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -165261,6 +165554,7 @@ export namespace Prisma {
     engineerId: string | null
     engineerName: string | null
     createdById: string | null
+    anonymisedAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -165288,6 +165582,7 @@ export namespace Prisma {
     engineerId: number
     engineerName: number
     createdById: number
+    anonymisedAt: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -165331,6 +165626,7 @@ export namespace Prisma {
     engineerId?: true
     engineerName?: true
     createdById?: true
+    anonymisedAt?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -165358,6 +165654,7 @@ export namespace Prisma {
     engineerId?: true
     engineerName?: true
     createdById?: true
+    anonymisedAt?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -165385,6 +165682,7 @@ export namespace Prisma {
     engineerId?: true
     engineerName?: true
     createdById?: true
+    anonymisedAt?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -165499,6 +165797,7 @@ export namespace Prisma {
     engineerId: string | null
     engineerName: string | null
     createdById: string
+    anonymisedAt: Date | null
     createdAt: Date
     updatedAt: Date
     _count: FieldJobCountAggregateOutputType | null
@@ -165545,6 +165844,7 @@ export namespace Prisma {
     engineerId?: boolean
     engineerName?: boolean
     createdById?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     Engineer?: boolean | FieldJob$EngineerArgs<ExtArgs>
@@ -165586,6 +165886,7 @@ export namespace Prisma {
     engineerId?: boolean
     engineerName?: boolean
     createdById?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     Engineer?: boolean | FieldJob$EngineerArgs<ExtArgs>
@@ -165614,6 +165915,7 @@ export namespace Prisma {
     engineerId?: boolean
     engineerName?: boolean
     createdById?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     Engineer?: boolean | FieldJob$EngineerArgs<ExtArgs>
@@ -165642,11 +165944,12 @@ export namespace Prisma {
     engineerId?: boolean
     engineerName?: boolean
     createdById?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type FieldJobOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "number" | "status" | "title" | "description" | "requirements" | "terms" | "town" | "postcodeDistrict" | "startsAt" | "durationMinutes" | "payPence" | "travelPence" | "customerName" | "siteAddress" | "contactName" | "contactPhone" | "instructions" | "internalNote" | "engineerId" | "engineerName" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["fieldJob"]>
+  export type FieldJobOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "number" | "status" | "title" | "description" | "requirements" | "terms" | "town" | "postcodeDistrict" | "startsAt" | "durationMinutes" | "payPence" | "travelPence" | "customerName" | "siteAddress" | "contactName" | "contactPhone" | "instructions" | "internalNote" | "engineerId" | "engineerName" | "createdById" | "anonymisedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["fieldJob"]>
   export type FieldJobInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     Engineer?: boolean | FieldJob$EngineerArgs<ExtArgs>
     Skill?: boolean | FieldJob$SkillArgs<ExtArgs>
@@ -165719,6 +166022,10 @@ export namespace Prisma {
       engineerId: string | null
       engineerName: string | null
       createdById: string
+      /**
+       * Set once the essential work record has been irreversibly anonymised under the retention policy.
+       */
+      anonymisedAt: Date | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["fieldJob"]>
@@ -166179,6 +166486,7 @@ export namespace Prisma {
     readonly engineerId: FieldRef<"FieldJob", 'String'>
     readonly engineerName: FieldRef<"FieldJob", 'String'>
     readonly createdById: FieldRef<"FieldJob", 'String'>
+    readonly anonymisedAt: FieldRef<"FieldJob", 'DateTime'>
     readonly createdAt: FieldRef<"FieldJob", 'DateTime'>
     readonly updatedAt: FieldRef<"FieldJob", 'DateTime'>
   }
@@ -169154,6 +169462,7 @@ export namespace Prisma {
     internalNote: string | null
     actorId: string | null
     actorKind: string | null
+    anonymisedAt: Date | null
     createdAt: Date | null
   }
 
@@ -169167,6 +169476,7 @@ export namespace Prisma {
     internalNote: string | null
     actorId: string | null
     actorKind: string | null
+    anonymisedAt: Date | null
     createdAt: Date | null
   }
 
@@ -169180,6 +169490,7 @@ export namespace Prisma {
     internalNote: number
     actorId: number
     actorKind: number
+    anonymisedAt: number
     createdAt: number
     _all: number
   }
@@ -169195,6 +169506,7 @@ export namespace Prisma {
     internalNote?: true
     actorId?: true
     actorKind?: true
+    anonymisedAt?: true
     createdAt?: true
   }
 
@@ -169208,6 +169520,7 @@ export namespace Prisma {
     internalNote?: true
     actorId?: true
     actorKind?: true
+    anonymisedAt?: true
     createdAt?: true
   }
 
@@ -169221,6 +169534,7 @@ export namespace Prisma {
     internalNote?: true
     actorId?: true
     actorKind?: true
+    anonymisedAt?: true
     createdAt?: true
     _all?: true
   }
@@ -169307,6 +169621,7 @@ export namespace Prisma {
     internalNote: string | null
     actorId: string | null
     actorKind: string
+    anonymisedAt: Date | null
     createdAt: Date
     _count: FieldJobEventCountAggregateOutputType | null
     _min: FieldJobEventMinAggregateOutputType | null
@@ -169337,6 +169652,7 @@ export namespace Prisma {
     internalNote?: boolean
     actorId?: boolean
     actorKind?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["fieldJobEvent"]>
@@ -169351,6 +169667,7 @@ export namespace Prisma {
     internalNote?: boolean
     actorId?: boolean
     actorKind?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["fieldJobEvent"]>
@@ -169365,6 +169682,7 @@ export namespace Prisma {
     internalNote?: boolean
     actorId?: boolean
     actorKind?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["fieldJobEvent"]>
@@ -169379,10 +169697,11 @@ export namespace Prisma {
     internalNote?: boolean
     actorId?: boolean
     actorKind?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
   }
 
-  export type FieldJobEventOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "jobId" | "kind" | "toStatus" | "profileId" | "note" | "internalNote" | "actorId" | "actorKind" | "createdAt", ExtArgs["result"]["fieldJobEvent"]>
+  export type FieldJobEventOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "jobId" | "kind" | "toStatus" | "profileId" | "note" | "internalNote" | "actorId" | "actorKind" | "anonymisedAt" | "createdAt", ExtArgs["result"]["fieldJobEvent"]>
   export type FieldJobEventInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
   }
@@ -169417,6 +169736,7 @@ export namespace Prisma {
       internalNote: string | null
       actorId: string | null
       actorKind: string
+      anonymisedAt: Date | null
       createdAt: Date
     }, ExtArgs["result"]["fieldJobEvent"]>
     composites: {}
@@ -169851,6 +170171,7 @@ export namespace Prisma {
     readonly internalNote: FieldRef<"FieldJobEvent", 'String'>
     readonly actorId: FieldRef<"FieldJobEvent", 'String'>
     readonly actorKind: FieldRef<"FieldJobEvent", 'String'>
+    readonly anonymisedAt: FieldRef<"FieldJobEvent", 'DateTime'>
     readonly createdAt: FieldRef<"FieldJobEvent", 'DateTime'>
   }
     
@@ -170310,6 +170631,7 @@ export namespace Prisma {
     reviewNote: string | null
     reviewedById: string | null
     reviewedAt: Date | null
+    anonymisedAt: Date | null
     createdAt: Date | null
   }
 
@@ -170332,6 +170654,7 @@ export namespace Prisma {
     reviewNote: string | null
     reviewedById: string | null
     reviewedAt: Date | null
+    anonymisedAt: Date | null
     createdAt: Date | null
   }
 
@@ -170355,6 +170678,7 @@ export namespace Prisma {
     reviewNote: number
     reviewedById: number
     reviewedAt: number
+    anonymisedAt: number
     createdAt: number
     _all: number
   }
@@ -170387,6 +170711,7 @@ export namespace Prisma {
     reviewNote?: true
     reviewedById?: true
     reviewedAt?: true
+    anonymisedAt?: true
     createdAt?: true
   }
 
@@ -170409,6 +170734,7 @@ export namespace Prisma {
     reviewNote?: true
     reviewedById?: true
     reviewedAt?: true
+    anonymisedAt?: true
     createdAt?: true
   }
 
@@ -170432,6 +170758,7 @@ export namespace Prisma {
     reviewNote?: true
     reviewedById?: true
     reviewedAt?: true
+    anonymisedAt?: true
     createdAt?: true
     _all?: true
   }
@@ -170542,6 +170869,7 @@ export namespace Prisma {
     reviewNote: string | null
     reviewedById: string | null
     reviewedAt: Date | null
+    anonymisedAt: Date | null
     createdAt: Date
     _count: FieldJobReportCountAggregateOutputType | null
     _avg: FieldJobReportAvgAggregateOutputType | null
@@ -170584,6 +170912,7 @@ export namespace Prisma {
     reviewNote?: boolean
     reviewedById?: boolean
     reviewedAt?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
     Profile?: boolean | FieldJobReport$ProfileArgs<ExtArgs>
@@ -170611,6 +170940,7 @@ export namespace Prisma {
     reviewNote?: boolean
     reviewedById?: boolean
     reviewedAt?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
     Profile?: boolean | FieldJobReport$ProfileArgs<ExtArgs>
@@ -170636,6 +170966,7 @@ export namespace Prisma {
     reviewNote?: boolean
     reviewedById?: boolean
     reviewedAt?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
     Profile?: boolean | FieldJobReport$ProfileArgs<ExtArgs>
@@ -170661,10 +170992,11 @@ export namespace Prisma {
     reviewNote?: boolean
     reviewedById?: boolean
     reviewedAt?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
   }
 
-  export type FieldJobReportOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "jobId" | "version" | "profileId" | "engineerName" | "outcome" | "workDone" | "findings" | "equipment" | "materials" | "testing" | "outstanding" | "acknowledgedBy" | "signaturePng" | "answers" | "status" | "reviewNote" | "reviewedById" | "reviewedAt" | "createdAt", ExtArgs["result"]["fieldJobReport"]>
+  export type FieldJobReportOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "jobId" | "version" | "profileId" | "engineerName" | "outcome" | "workDone" | "findings" | "equipment" | "materials" | "testing" | "outstanding" | "acknowledgedBy" | "signaturePng" | "answers" | "status" | "reviewNote" | "reviewedById" | "reviewedAt" | "anonymisedAt" | "createdAt", ExtArgs["result"]["fieldJobReport"]>
   export type FieldJobReportInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
     Profile?: boolean | FieldJobReport$ProfileArgs<ExtArgs>
@@ -170716,6 +171048,7 @@ export namespace Prisma {
       reviewNote: string | null
       reviewedById: string | null
       reviewedAt: Date | null
+      anonymisedAt: Date | null
       createdAt: Date
     }, ExtArgs["result"]["fieldJobReport"]>
     composites: {}
@@ -171162,6 +171495,7 @@ export namespace Prisma {
     readonly reviewNote: FieldRef<"FieldJobReport", 'String'>
     readonly reviewedById: FieldRef<"FieldJobReport", 'String'>
     readonly reviewedAt: FieldRef<"FieldJobReport", 'DateTime'>
+    readonly anonymisedAt: FieldRef<"FieldJobReport", 'DateTime'>
     readonly createdAt: FieldRef<"FieldJobReport", 'DateTime'>
   }
     
@@ -171666,6 +172000,7 @@ export namespace Prisma {
     removedAt: Date | null
     removedById: string | null
     removeReason: string | null
+    anonymisedAt: Date | null
   }
 
   export type FieldJobPhotoMaxAggregateOutputType = {
@@ -171685,6 +172020,7 @@ export namespace Prisma {
     removedAt: Date | null
     removedById: string | null
     removeReason: string | null
+    anonymisedAt: Date | null
   }
 
   export type FieldJobPhotoCountAggregateOutputType = {
@@ -171704,6 +172040,7 @@ export namespace Prisma {
     removedAt: number
     removedById: number
     removeReason: number
+    anonymisedAt: number
     _all: number
   }
 
@@ -171737,6 +172074,7 @@ export namespace Prisma {
     removedAt?: true
     removedById?: true
     removeReason?: true
+    anonymisedAt?: true
   }
 
   export type FieldJobPhotoMaxAggregateInputType = {
@@ -171756,6 +172094,7 @@ export namespace Prisma {
     removedAt?: true
     removedById?: true
     removeReason?: true
+    anonymisedAt?: true
   }
 
   export type FieldJobPhotoCountAggregateInputType = {
@@ -171775,6 +172114,7 @@ export namespace Prisma {
     removedAt?: true
     removedById?: true
     removeReason?: true
+    anonymisedAt?: true
     _all?: true
   }
 
@@ -171881,6 +172221,7 @@ export namespace Prisma {
     removedAt: Date | null
     removedById: string | null
     removeReason: string | null
+    anonymisedAt: Date | null
     _count: FieldJobPhotoCountAggregateOutputType | null
     _avg: FieldJobPhotoAvgAggregateOutputType | null
     _sum: FieldJobPhotoSumAggregateOutputType | null
@@ -171919,6 +172260,7 @@ export namespace Prisma {
     removedAt?: boolean
     removedById?: boolean
     removeReason?: boolean
+    anonymisedAt?: boolean
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
     Report?: boolean | FieldJobPhoto$ReportArgs<ExtArgs>
     Profile?: boolean | FieldJobPhoto$ProfileArgs<ExtArgs>
@@ -171941,6 +172283,7 @@ export namespace Prisma {
     removedAt?: boolean
     removedById?: boolean
     removeReason?: boolean
+    anonymisedAt?: boolean
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
     Report?: boolean | FieldJobPhoto$ReportArgs<ExtArgs>
     Profile?: boolean | FieldJobPhoto$ProfileArgs<ExtArgs>
@@ -171963,6 +172306,7 @@ export namespace Prisma {
     removedAt?: boolean
     removedById?: boolean
     removeReason?: boolean
+    anonymisedAt?: boolean
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
     Report?: boolean | FieldJobPhoto$ReportArgs<ExtArgs>
     Profile?: boolean | FieldJobPhoto$ProfileArgs<ExtArgs>
@@ -171985,9 +172329,10 @@ export namespace Prisma {
     removedAt?: boolean
     removedById?: boolean
     removeReason?: boolean
+    anonymisedAt?: boolean
   }
 
-  export type FieldJobPhotoOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "jobId" | "reportId" | "profileId" | "engineerName" | "stage" | "note" | "storagePath" | "sha256" | "sizeBytes" | "width" | "height" | "createdAt" | "removedAt" | "removedById" | "removeReason", ExtArgs["result"]["fieldJobPhoto"]>
+  export type FieldJobPhotoOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "jobId" | "reportId" | "profileId" | "engineerName" | "stage" | "note" | "storagePath" | "sha256" | "sizeBytes" | "width" | "height" | "createdAt" | "removedAt" | "removedById" | "removeReason" | "anonymisedAt", ExtArgs["result"]["fieldJobPhoto"]>
   export type FieldJobPhotoInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
     Report?: boolean | FieldJobPhoto$ReportArgs<ExtArgs>
@@ -172034,6 +172379,10 @@ export namespace Prisma {
       removedAt: Date | null
       removedById: string | null
       removeReason: string | null
+      /**
+       * Set when the photo tombstone's remaining personal fields are anonymised.
+       */
+      anonymisedAt: Date | null
     }, ExtArgs["result"]["fieldJobPhoto"]>
     composites: {}
   }
@@ -172476,6 +172825,7 @@ export namespace Prisma {
     readonly removedAt: FieldRef<"FieldJobPhoto", 'DateTime'>
     readonly removedById: FieldRef<"FieldJobPhoto", 'String'>
     readonly removeReason: FieldRef<"FieldJobPhoto", 'String'>
+    readonly anonymisedAt: FieldRef<"FieldJobPhoto", 'DateTime'>
   }
     
 
@@ -172969,6 +173319,7 @@ export namespace Prisma {
     paidReference: string | null
     paidById: string | null
     createdById: string | null
+    anonymisedAt: Date | null
     createdAt: Date | null
   }
 
@@ -172986,6 +173337,7 @@ export namespace Prisma {
     paidReference: string | null
     paidById: string | null
     createdById: string | null
+    anonymisedAt: Date | null
     createdAt: Date | null
   }
 
@@ -173003,6 +173355,7 @@ export namespace Prisma {
     paidReference: number
     paidById: number
     createdById: number
+    anonymisedAt: number
     createdAt: number
     _all: number
   }
@@ -173032,6 +173385,7 @@ export namespace Prisma {
     paidReference?: true
     paidById?: true
     createdById?: true
+    anonymisedAt?: true
     createdAt?: true
   }
 
@@ -173049,6 +173403,7 @@ export namespace Prisma {
     paidReference?: true
     paidById?: true
     createdById?: true
+    anonymisedAt?: true
     createdAt?: true
   }
 
@@ -173066,6 +173421,7 @@ export namespace Prisma {
     paidReference?: true
     paidById?: true
     createdById?: true
+    anonymisedAt?: true
     createdAt?: true
     _all?: true
   }
@@ -173170,6 +173526,7 @@ export namespace Prisma {
     paidReference: string | null
     paidById: string | null
     createdById: string
+    anonymisedAt: Date | null
     createdAt: Date
     _count: FieldJobEarningCountAggregateOutputType | null
     _avg: FieldJobEarningAvgAggregateOutputType | null
@@ -173206,6 +173563,7 @@ export namespace Prisma {
     paidReference?: boolean
     paidById?: boolean
     createdById?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
     Offer?: boolean | FieldJobEarning$OfferArgs<ExtArgs>
@@ -173229,6 +173587,7 @@ export namespace Prisma {
     paidReference?: boolean
     paidById?: boolean
     createdById?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
     Offer?: boolean | FieldJobEarning$OfferArgs<ExtArgs>
@@ -173249,6 +173608,7 @@ export namespace Prisma {
     paidReference?: boolean
     paidById?: boolean
     createdById?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
     Offer?: boolean | FieldJobEarning$OfferArgs<ExtArgs>
@@ -173269,10 +173629,11 @@ export namespace Prisma {
     paidReference?: boolean
     paidById?: boolean
     createdById?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
   }
 
-  export type FieldJobEarningOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "jobId" | "offerId" | "profileId" | "engineerName" | "kind" | "payPence" | "travelPence" | "status" | "paidOn" | "paidReference" | "paidById" | "createdById" | "createdAt", ExtArgs["result"]["fieldJobEarning"]>
+  export type FieldJobEarningOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "jobId" | "offerId" | "profileId" | "engineerName" | "kind" | "payPence" | "travelPence" | "status" | "paidOn" | "paidReference" | "paidById" | "createdById" | "anonymisedAt" | "createdAt", ExtArgs["result"]["fieldJobEarning"]>
   export type FieldJobEarningInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
     Offer?: boolean | FieldJobEarning$OfferArgs<ExtArgs>
@@ -173315,6 +173676,7 @@ export namespace Prisma {
       paidReference: string | null
       paidById: string | null
       createdById: string
+      anonymisedAt: Date | null
       createdAt: Date
     }, ExtArgs["result"]["fieldJobEarning"]>
     composites: {}
@@ -173757,6 +174119,7 @@ export namespace Prisma {
     readonly paidReference: FieldRef<"FieldJobEarning", 'String'>
     readonly paidById: FieldRef<"FieldJobEarning", 'String'>
     readonly createdById: FieldRef<"FieldJobEarning", 'String'>
+    readonly anonymisedAt: FieldRef<"FieldJobEarning", 'DateTime'>
     readonly createdAt: FieldRef<"FieldJobEarning", 'DateTime'>
   }
     
@@ -174304,6 +174667,7 @@ export namespace Prisma {
     reviewedById: string | null
     reviewedAt: Date | null
     earningId: string | null
+    anonymisedAt: Date | null
     createdAt: Date | null
   }
 
@@ -174327,6 +174691,7 @@ export namespace Prisma {
     reviewedById: string | null
     reviewedAt: Date | null
     earningId: string | null
+    anonymisedAt: Date | null
     createdAt: Date | null
   }
 
@@ -174350,6 +174715,7 @@ export namespace Prisma {
     reviewedById: number
     reviewedAt: number
     earningId: number
+    anonymisedAt: number
     createdAt: number
     _all: number
   }
@@ -174389,6 +174755,7 @@ export namespace Prisma {
     reviewedById?: true
     reviewedAt?: true
     earningId?: true
+    anonymisedAt?: true
     createdAt?: true
   }
 
@@ -174412,6 +174779,7 @@ export namespace Prisma {
     reviewedById?: true
     reviewedAt?: true
     earningId?: true
+    anonymisedAt?: true
     createdAt?: true
   }
 
@@ -174435,6 +174803,7 @@ export namespace Prisma {
     reviewedById?: true
     reviewedAt?: true
     earningId?: true
+    anonymisedAt?: true
     createdAt?: true
     _all?: true
   }
@@ -174545,6 +174914,7 @@ export namespace Prisma {
     reviewedById: string | null
     reviewedAt: Date | null
     earningId: string | null
+    anonymisedAt: Date | null
     createdAt: Date
     _count: FieldJobExpenseCountAggregateOutputType | null
     _avg: FieldJobExpenseAvgAggregateOutputType | null
@@ -174587,6 +174957,7 @@ export namespace Prisma {
     reviewedById?: boolean
     reviewedAt?: boolean
     earningId?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
     Profile?: boolean | FieldJobExpense$ProfileArgs<ExtArgs>
@@ -174613,6 +174984,7 @@ export namespace Prisma {
     reviewedById?: boolean
     reviewedAt?: boolean
     earningId?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
     Profile?: boolean | FieldJobExpense$ProfileArgs<ExtArgs>
@@ -174639,6 +175011,7 @@ export namespace Prisma {
     reviewedById?: boolean
     reviewedAt?: boolean
     earningId?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
     Profile?: boolean | FieldJobExpense$ProfileArgs<ExtArgs>
@@ -174665,10 +175038,11 @@ export namespace Prisma {
     reviewedById?: boolean
     reviewedAt?: boolean
     earningId?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
   }
 
-  export type FieldJobExpenseOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "jobId" | "profileId" | "engineerName" | "category" | "amountPence" | "spentOn" | "description" | "storagePath" | "sha256" | "sizeBytes" | "width" | "height" | "noReceipt" | "status" | "reviewNote" | "reviewedById" | "reviewedAt" | "earningId" | "createdAt", ExtArgs["result"]["fieldJobExpense"]>
+  export type FieldJobExpenseOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "jobId" | "profileId" | "engineerName" | "category" | "amountPence" | "spentOn" | "description" | "storagePath" | "sha256" | "sizeBytes" | "width" | "height" | "noReceipt" | "status" | "reviewNote" | "reviewedById" | "reviewedAt" | "earningId" | "anonymisedAt" | "createdAt", ExtArgs["result"]["fieldJobExpense"]>
   export type FieldJobExpenseInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
     Profile?: boolean | FieldJobExpense$ProfileArgs<ExtArgs>
@@ -174727,6 +175101,7 @@ export namespace Prisma {
       reviewedById: string | null
       reviewedAt: Date | null
       earningId: string | null
+      anonymisedAt: Date | null
       createdAt: Date
     }, ExtArgs["result"]["fieldJobExpense"]>
     composites: {}
@@ -175173,6 +175548,7 @@ export namespace Prisma {
     readonly reviewedById: FieldRef<"FieldJobExpense", 'String'>
     readonly reviewedAt: FieldRef<"FieldJobExpense", 'DateTime'>
     readonly earningId: FieldRef<"FieldJobExpense", 'String'>
+    readonly anonymisedAt: FieldRef<"FieldJobExpense", 'DateTime'>
     readonly createdAt: FieldRef<"FieldJobExpense", 'DateTime'>
   }
     
@@ -178178,6 +178554,7 @@ export namespace Prisma {
     lastMessageAt: Date | null
     waitingSince: Date | null
     urgent: boolean | null
+    anonymisedAt: Date | null
     createdAt: Date | null
   }
 
@@ -178189,6 +178566,7 @@ export namespace Prisma {
     lastMessageAt: Date | null
     waitingSince: Date | null
     urgent: boolean | null
+    anonymisedAt: Date | null
     createdAt: Date | null
   }
 
@@ -178200,6 +178578,7 @@ export namespace Prisma {
     lastMessageAt: number
     waitingSince: number
     urgent: number
+    anonymisedAt: number
     createdAt: number
     _all: number
   }
@@ -178213,6 +178592,7 @@ export namespace Prisma {
     lastMessageAt?: true
     waitingSince?: true
     urgent?: true
+    anonymisedAt?: true
     createdAt?: true
   }
 
@@ -178224,6 +178604,7 @@ export namespace Prisma {
     lastMessageAt?: true
     waitingSince?: true
     urgent?: true
+    anonymisedAt?: true
     createdAt?: true
   }
 
@@ -178235,6 +178616,7 @@ export namespace Prisma {
     lastMessageAt?: true
     waitingSince?: true
     urgent?: true
+    anonymisedAt?: true
     createdAt?: true
     _all?: true
   }
@@ -178319,6 +178701,7 @@ export namespace Prisma {
     lastMessageAt: Date
     waitingSince: Date | null
     urgent: boolean
+    anonymisedAt: Date | null
     createdAt: Date
     _count: EngineerConversationCountAggregateOutputType | null
     _min: EngineerConversationMinAggregateOutputType | null
@@ -178347,6 +178730,7 @@ export namespace Prisma {
     lastMessageAt?: boolean
     waitingSince?: boolean
     urgent?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     Profile?: boolean | EngineerConversation$ProfileArgs<ExtArgs>
     Job?: boolean | EngineerConversation$JobArgs<ExtArgs>
@@ -178362,6 +178746,7 @@ export namespace Prisma {
     lastMessageAt?: boolean
     waitingSince?: boolean
     urgent?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     Profile?: boolean | EngineerConversation$ProfileArgs<ExtArgs>
     Job?: boolean | EngineerConversation$JobArgs<ExtArgs>
@@ -178375,6 +178760,7 @@ export namespace Prisma {
     lastMessageAt?: boolean
     waitingSince?: boolean
     urgent?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     Profile?: boolean | EngineerConversation$ProfileArgs<ExtArgs>
     Job?: boolean | EngineerConversation$JobArgs<ExtArgs>
@@ -178388,10 +178774,11 @@ export namespace Prisma {
     lastMessageAt?: boolean
     waitingSince?: boolean
     urgent?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
   }
 
-  export type EngineerConversationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "profileId" | "engineerName" | "jobId" | "lastMessageAt" | "waitingSince" | "urgent" | "createdAt", ExtArgs["result"]["engineerConversation"]>
+  export type EngineerConversationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "profileId" | "engineerName" | "jobId" | "lastMessageAt" | "waitingSince" | "urgent" | "anonymisedAt" | "createdAt", ExtArgs["result"]["engineerConversation"]>
   export type EngineerConversationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     Profile?: boolean | EngineerConversation$ProfileArgs<ExtArgs>
     Job?: boolean | EngineerConversation$JobArgs<ExtArgs>
@@ -178431,6 +178818,7 @@ export namespace Prisma {
        */
       waitingSince: Date | null
       urgent: boolean
+      anonymisedAt: Date | null
       createdAt: Date
     }, ExtArgs["result"]["engineerConversation"]>
     composites: {}
@@ -178865,6 +179253,7 @@ export namespace Prisma {
     readonly lastMessageAt: FieldRef<"EngineerConversation", 'DateTime'>
     readonly waitingSince: FieldRef<"EngineerConversation", 'DateTime'>
     readonly urgent: FieldRef<"EngineerConversation", 'Boolean'>
+    readonly anonymisedAt: FieldRef<"EngineerConversation", 'DateTime'>
     readonly createdAt: FieldRef<"EngineerConversation", 'DateTime'>
   }
     
@@ -179364,6 +179753,7 @@ export namespace Prisma {
     authorId: string | null
     body: string | null
     urgent: boolean | null
+    anonymisedAt: Date | null
     createdAt: Date | null
     readAt: Date | null
   }
@@ -179375,6 +179765,7 @@ export namespace Prisma {
     authorId: string | null
     body: string | null
     urgent: boolean | null
+    anonymisedAt: Date | null
     createdAt: Date | null
     readAt: Date | null
   }
@@ -179386,6 +179777,7 @@ export namespace Prisma {
     authorId: number
     body: number
     urgent: number
+    anonymisedAt: number
     createdAt: number
     readAt: number
     _all: number
@@ -179399,6 +179791,7 @@ export namespace Prisma {
     authorId?: true
     body?: true
     urgent?: true
+    anonymisedAt?: true
     createdAt?: true
     readAt?: true
   }
@@ -179410,6 +179803,7 @@ export namespace Prisma {
     authorId?: true
     body?: true
     urgent?: true
+    anonymisedAt?: true
     createdAt?: true
     readAt?: true
   }
@@ -179421,6 +179815,7 @@ export namespace Prisma {
     authorId?: true
     body?: true
     urgent?: true
+    anonymisedAt?: true
     createdAt?: true
     readAt?: true
     _all?: true
@@ -179505,6 +179900,7 @@ export namespace Prisma {
     authorId: string
     body: string
     urgent: boolean
+    anonymisedAt: Date | null
     createdAt: Date
     readAt: Date | null
     _count: EngineerMessageCountAggregateOutputType | null
@@ -179533,6 +179929,7 @@ export namespace Prisma {
     authorId?: boolean
     body?: boolean
     urgent?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     readAt?: boolean
     Conversation?: boolean | EngineerConversationDefaultArgs<ExtArgs>
@@ -179545,6 +179942,7 @@ export namespace Prisma {
     authorId?: boolean
     body?: boolean
     urgent?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     readAt?: boolean
     Conversation?: boolean | EngineerConversationDefaultArgs<ExtArgs>
@@ -179557,6 +179955,7 @@ export namespace Prisma {
     authorId?: boolean
     body?: boolean
     urgent?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     readAt?: boolean
     Conversation?: boolean | EngineerConversationDefaultArgs<ExtArgs>
@@ -179569,11 +179968,12 @@ export namespace Prisma {
     authorId?: boolean
     body?: boolean
     urgent?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     readAt?: boolean
   }
 
-  export type EngineerMessageOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "conversationId" | "fromStaff" | "authorId" | "body" | "urgent" | "createdAt" | "readAt", ExtArgs["result"]["engineerMessage"]>
+  export type EngineerMessageOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "conversationId" | "fromStaff" | "authorId" | "body" | "urgent" | "anonymisedAt" | "createdAt" | "readAt", ExtArgs["result"]["engineerMessage"]>
   export type EngineerMessageInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     Conversation?: boolean | EngineerConversationDefaultArgs<ExtArgs>
   }
@@ -179599,6 +179999,7 @@ export namespace Prisma {
       authorId: string
       body: string
       urgent: boolean
+      anonymisedAt: Date | null
       createdAt: Date
       /**
        * When the other side first had it on screen.
@@ -180034,6 +180435,7 @@ export namespace Prisma {
     readonly authorId: FieldRef<"EngineerMessage", 'String'>
     readonly body: FieldRef<"EngineerMessage", 'String'>
     readonly urgent: FieldRef<"EngineerMessage", 'Boolean'>
+    readonly anonymisedAt: FieldRef<"EngineerMessage", 'DateTime'>
     readonly createdAt: FieldRef<"EngineerMessage", 'DateTime'>
     readonly readAt: FieldRef<"EngineerMessage", 'DateTime'>
   }
@@ -187947,6 +188349,7 @@ export namespace Prisma {
     status: string | null
     cancelledReason: string | null
     jobId: string | null
+    anonymisedAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -187975,6 +188378,7 @@ export namespace Prisma {
     status: string | null
     cancelledReason: string | null
     jobId: string | null
+    anonymisedAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -188003,6 +188407,7 @@ export namespace Prisma {
     status: number
     cancelledReason: number
     jobId: number
+    anonymisedAt: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -188043,6 +188448,7 @@ export namespace Prisma {
     status?: true
     cancelledReason?: true
     jobId?: true
+    anonymisedAt?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -188071,6 +188477,7 @@ export namespace Prisma {
     status?: true
     cancelledReason?: true
     jobId?: true
+    anonymisedAt?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -188099,6 +188506,7 @@ export namespace Prisma {
     status?: true
     cancelledReason?: true
     jobId?: true
+    anonymisedAt?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -188214,6 +188622,7 @@ export namespace Prisma {
     status: string
     cancelledReason: string | null
     jobId: string | null
+    anonymisedAt: Date | null
     createdAt: Date
     updatedAt: Date
     _count: PartnerWorkOrderCountAggregateOutputType | null
@@ -188261,6 +188670,7 @@ export namespace Prisma {
     status?: boolean
     cancelledReason?: boolean
     jobId?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     Organisation?: boolean | PartnerOrganisationDefaultArgs<ExtArgs>
@@ -188298,6 +188708,7 @@ export namespace Prisma {
     status?: boolean
     cancelledReason?: boolean
     jobId?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     Organisation?: boolean | PartnerOrganisationDefaultArgs<ExtArgs>
@@ -188330,6 +188741,7 @@ export namespace Prisma {
     status?: boolean
     cancelledReason?: boolean
     jobId?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     Organisation?: boolean | PartnerOrganisationDefaultArgs<ExtArgs>
@@ -188362,11 +188774,12 @@ export namespace Prisma {
     status?: boolean
     cancelledReason?: boolean
     jobId?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type PartnerWorkOrderOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "number" | "organisationId" | "siteId" | "createdById" | "createdByName" | "title" | "description" | "externalReference" | "endCustomerReference" | "serviceId" | "requirements" | "requiredCertifications" | "requiredTools" | "equipmentDetails" | "requestedStart" | "durationMinutes" | "priority" | "serviceLevel" | "purchaseOrderReference" | "status" | "cancelledReason" | "jobId" | "createdAt" | "updatedAt", ExtArgs["result"]["partnerWorkOrder"]>
+  export type PartnerWorkOrderOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "number" | "organisationId" | "siteId" | "createdById" | "createdByName" | "title" | "description" | "externalReference" | "endCustomerReference" | "serviceId" | "requirements" | "requiredCertifications" | "requiredTools" | "equipmentDetails" | "requestedStart" | "durationMinutes" | "priority" | "serviceLevel" | "purchaseOrderReference" | "status" | "cancelledReason" | "jobId" | "anonymisedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["partnerWorkOrder"]>
   export type PartnerWorkOrderInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     Organisation?: boolean | PartnerOrganisationDefaultArgs<ExtArgs>
     Site?: boolean | PartnerWorkOrder$SiteArgs<ExtArgs>
@@ -188436,6 +188849,7 @@ export namespace Prisma {
       status: string
       cancelledReason: string | null
       jobId: string | null
+      anonymisedAt: Date | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["partnerWorkOrder"]>
@@ -188892,6 +189306,7 @@ export namespace Prisma {
     readonly status: FieldRef<"PartnerWorkOrder", 'String'>
     readonly cancelledReason: FieldRef<"PartnerWorkOrder", 'String'>
     readonly jobId: FieldRef<"PartnerWorkOrder", 'String'>
+    readonly anonymisedAt: FieldRef<"PartnerWorkOrder", 'DateTime'>
     readonly createdAt: FieldRef<"PartnerWorkOrder", 'DateTime'>
     readonly updatedAt: FieldRef<"PartnerWorkOrder", 'DateTime'>
   }
@@ -189485,6 +189900,7 @@ export namespace Prisma {
     note: string | null
     actorId: string | null
     actorKind: string | null
+    anonymisedAt: Date | null
     createdAt: Date | null
   }
 
@@ -189497,6 +189913,7 @@ export namespace Prisma {
     note: string | null
     actorId: string | null
     actorKind: string | null
+    anonymisedAt: Date | null
     createdAt: Date | null
   }
 
@@ -189509,6 +189926,7 @@ export namespace Prisma {
     note: number
     actorId: number
     actorKind: number
+    anonymisedAt: number
     createdAt: number
     _all: number
   }
@@ -189523,6 +189941,7 @@ export namespace Prisma {
     note?: true
     actorId?: true
     actorKind?: true
+    anonymisedAt?: true
     createdAt?: true
   }
 
@@ -189535,6 +189954,7 @@ export namespace Prisma {
     note?: true
     actorId?: true
     actorKind?: true
+    anonymisedAt?: true
     createdAt?: true
   }
 
@@ -189547,6 +189967,7 @@ export namespace Prisma {
     note?: true
     actorId?: true
     actorKind?: true
+    anonymisedAt?: true
     createdAt?: true
     _all?: true
   }
@@ -189632,6 +190053,7 @@ export namespace Prisma {
     note: string | null
     actorId: string | null
     actorKind: string
+    anonymisedAt: Date | null
     createdAt: Date
     _count: PartnerWorkOrderEventCountAggregateOutputType | null
     _min: PartnerWorkOrderEventMinAggregateOutputType | null
@@ -189661,6 +190083,7 @@ export namespace Prisma {
     note?: boolean
     actorId?: boolean
     actorKind?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     WorkOrder?: boolean | PartnerWorkOrderDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["partnerWorkOrderEvent"]>
@@ -189674,6 +190097,7 @@ export namespace Prisma {
     note?: boolean
     actorId?: boolean
     actorKind?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     WorkOrder?: boolean | PartnerWorkOrderDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["partnerWorkOrderEvent"]>
@@ -189687,6 +190111,7 @@ export namespace Prisma {
     note?: boolean
     actorId?: boolean
     actorKind?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     WorkOrder?: boolean | PartnerWorkOrderDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["partnerWorkOrderEvent"]>
@@ -189700,10 +190125,11 @@ export namespace Prisma {
     note?: boolean
     actorId?: boolean
     actorKind?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
   }
 
-  export type PartnerWorkOrderEventOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "workOrderId" | "kind" | "fromStatus" | "toStatus" | "note" | "actorId" | "actorKind" | "createdAt", ExtArgs["result"]["partnerWorkOrderEvent"]>
+  export type PartnerWorkOrderEventOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "workOrderId" | "kind" | "fromStatus" | "toStatus" | "note" | "actorId" | "actorKind" | "anonymisedAt" | "createdAt", ExtArgs["result"]["partnerWorkOrderEvent"]>
   export type PartnerWorkOrderEventInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     WorkOrder?: boolean | PartnerWorkOrderDefaultArgs<ExtArgs>
   }
@@ -189731,6 +190157,7 @@ export namespace Prisma {
        * partner, staff or system
        */
       actorKind: string
+      anonymisedAt: Date | null
       createdAt: Date
     }, ExtArgs["result"]["partnerWorkOrderEvent"]>
     composites: {}
@@ -190164,6 +190591,7 @@ export namespace Prisma {
     readonly note: FieldRef<"PartnerWorkOrderEvent", 'String'>
     readonly actorId: FieldRef<"PartnerWorkOrderEvent", 'String'>
     readonly actorKind: FieldRef<"PartnerWorkOrderEvent", 'String'>
+    readonly anonymisedAt: FieldRef<"PartnerWorkOrderEvent", 'DateTime'>
     readonly createdAt: FieldRef<"PartnerWorkOrderEvent", 'DateTime'>
   }
     
@@ -207832,6 +208260,7 @@ export namespace Prisma {
     voidReason: string | null
     voidedById: string | null
     createdById: string | null
+    anonymisedAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -207863,6 +208292,7 @@ export namespace Prisma {
     voidReason: string | null
     voidedById: string | null
     createdById: string | null
+    anonymisedAt: Date | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -207894,6 +208324,7 @@ export namespace Prisma {
     voidReason: number
     voidedById: number
     createdById: number
+    anonymisedAt: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -207945,6 +208376,7 @@ export namespace Prisma {
     voidReason?: true
     voidedById?: true
     createdById?: true
+    anonymisedAt?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -207976,6 +208408,7 @@ export namespace Prisma {
     voidReason?: true
     voidedById?: true
     createdById?: true
+    anonymisedAt?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -208007,6 +208440,7 @@ export namespace Prisma {
     voidReason?: true
     voidedById?: true
     createdById?: true
+    anonymisedAt?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -208125,6 +208559,7 @@ export namespace Prisma {
     voidReason: string | null
     voidedById: string | null
     createdById: string
+    anonymisedAt: Date | null
     createdAt: Date
     updatedAt: Date
     _count: CustomerInvoiceCountAggregateOutputType | null
@@ -208175,6 +208610,7 @@ export namespace Prisma {
     voidReason?: boolean
     voidedById?: boolean
     createdById?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     Organisation?: boolean | CustomerInvoice$OrganisationArgs<ExtArgs>
@@ -208217,6 +208653,7 @@ export namespace Prisma {
     voidReason?: boolean
     voidedById?: boolean
     createdById?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     Organisation?: boolean | CustomerInvoice$OrganisationArgs<ExtArgs>
@@ -208252,6 +208689,7 @@ export namespace Prisma {
     voidReason?: boolean
     voidedById?: boolean
     createdById?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     Organisation?: boolean | CustomerInvoice$OrganisationArgs<ExtArgs>
@@ -208287,11 +208725,12 @@ export namespace Prisma {
     voidReason?: boolean
     voidedById?: boolean
     createdById?: boolean
+    anonymisedAt?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type CustomerInvoiceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "number" | "organisationId" | "workOrderId" | "jobId" | "quotationId" | "status" | "currency" | "billToName" | "billToAddress" | "billToEmail" | "purchaseOrderReference" | "notes" | "paymentTermsDays" | "netPence" | "vatRateBp" | "vatPence" | "totalPence" | "issuerDetails" | "paymentDetails" | "issuedOn" | "dueOn" | "voidedAt" | "voidReason" | "voidedById" | "createdById" | "createdAt" | "updatedAt", ExtArgs["result"]["customerInvoice"]>
+  export type CustomerInvoiceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "number" | "organisationId" | "workOrderId" | "jobId" | "quotationId" | "status" | "currency" | "billToName" | "billToAddress" | "billToEmail" | "purchaseOrderReference" | "notes" | "paymentTermsDays" | "netPence" | "vatRateBp" | "vatPence" | "totalPence" | "issuerDetails" | "paymentDetails" | "issuedOn" | "dueOn" | "voidedAt" | "voidReason" | "voidedById" | "createdById" | "anonymisedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["customerInvoice"]>
   export type CustomerInvoiceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     Organisation?: boolean | CustomerInvoice$OrganisationArgs<ExtArgs>
     WorkOrder?: boolean | CustomerInvoice$WorkOrderArgs<ExtArgs>
@@ -208365,6 +208804,7 @@ export namespace Prisma {
       voidReason: string | null
       voidedById: string | null
       createdById: string
+      anonymisedAt: Date | null
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["customerInvoice"]>
@@ -208826,6 +209266,7 @@ export namespace Prisma {
     readonly voidReason: FieldRef<"CustomerInvoice", 'String'>
     readonly voidedById: FieldRef<"CustomerInvoice", 'String'>
     readonly createdById: FieldRef<"CustomerInvoice", 'String'>
+    readonly anonymisedAt: FieldRef<"CustomerInvoice", 'DateTime'>
     readonly createdAt: FieldRef<"CustomerInvoice", 'DateTime'>
     readonly updatedAt: FieldRef<"CustomerInvoice", 'DateTime'>
   }
@@ -217208,6 +217649,3364 @@ export namespace Prisma {
 
 
   /**
+   * Model FieldRetentionSetting
+   */
+
+  export type AggregateFieldRetentionSetting = {
+    _count: FieldRetentionSettingCountAggregateOutputType | null
+    _avg: FieldRetentionSettingAvgAggregateOutputType | null
+    _sum: FieldRetentionSettingSumAggregateOutputType | null
+    _min: FieldRetentionSettingMinAggregateOutputType | null
+    _max: FieldRetentionSettingMaxAggregateOutputType | null
+  }
+
+  export type FieldRetentionSettingAvgAggregateOutputType = {
+    workRecordsYears: number | null
+    accountingYears: number | null
+    accountingYearEndMonth: number | null
+    accountingYearEndDay: number | null
+    photoMonths: number | null
+    locationDays: number | null
+    applicationMonths: number | null
+    unconfirmedDays: number | null
+    settingsRevision: number | null
+  }
+
+  export type FieldRetentionSettingSumAggregateOutputType = {
+    workRecordsYears: number | null
+    accountingYears: number | null
+    accountingYearEndMonth: number | null
+    accountingYearEndDay: number | null
+    photoMonths: number | null
+    locationDays: number | null
+    applicationMonths: number | null
+    unconfirmedDays: number | null
+    settingsRevision: number | null
+  }
+
+  export type FieldRetentionSettingMinAggregateOutputType = {
+    id: string | null
+    workRecordsYears: number | null
+    accountingYears: number | null
+    accountingYearEndMonth: number | null
+    accountingYearEndDay: number | null
+    photoMonths: number | null
+    locationDays: number | null
+    applicationMonths: number | null
+    unconfirmedDays: number | null
+    destructiveDeletionEnabled: boolean | null
+    settingsRevision: number | null
+    updatedById: string | null
+    updatedAt: Date | null
+  }
+
+  export type FieldRetentionSettingMaxAggregateOutputType = {
+    id: string | null
+    workRecordsYears: number | null
+    accountingYears: number | null
+    accountingYearEndMonth: number | null
+    accountingYearEndDay: number | null
+    photoMonths: number | null
+    locationDays: number | null
+    applicationMonths: number | null
+    unconfirmedDays: number | null
+    destructiveDeletionEnabled: boolean | null
+    settingsRevision: number | null
+    updatedById: string | null
+    updatedAt: Date | null
+  }
+
+  export type FieldRetentionSettingCountAggregateOutputType = {
+    id: number
+    workRecordsYears: number
+    accountingYears: number
+    accountingYearEndMonth: number
+    accountingYearEndDay: number
+    photoMonths: number
+    locationDays: number
+    applicationMonths: number
+    unconfirmedDays: number
+    destructiveDeletionEnabled: number
+    settingsRevision: number
+    updatedById: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type FieldRetentionSettingAvgAggregateInputType = {
+    workRecordsYears?: true
+    accountingYears?: true
+    accountingYearEndMonth?: true
+    accountingYearEndDay?: true
+    photoMonths?: true
+    locationDays?: true
+    applicationMonths?: true
+    unconfirmedDays?: true
+    settingsRevision?: true
+  }
+
+  export type FieldRetentionSettingSumAggregateInputType = {
+    workRecordsYears?: true
+    accountingYears?: true
+    accountingYearEndMonth?: true
+    accountingYearEndDay?: true
+    photoMonths?: true
+    locationDays?: true
+    applicationMonths?: true
+    unconfirmedDays?: true
+    settingsRevision?: true
+  }
+
+  export type FieldRetentionSettingMinAggregateInputType = {
+    id?: true
+    workRecordsYears?: true
+    accountingYears?: true
+    accountingYearEndMonth?: true
+    accountingYearEndDay?: true
+    photoMonths?: true
+    locationDays?: true
+    applicationMonths?: true
+    unconfirmedDays?: true
+    destructiveDeletionEnabled?: true
+    settingsRevision?: true
+    updatedById?: true
+    updatedAt?: true
+  }
+
+  export type FieldRetentionSettingMaxAggregateInputType = {
+    id?: true
+    workRecordsYears?: true
+    accountingYears?: true
+    accountingYearEndMonth?: true
+    accountingYearEndDay?: true
+    photoMonths?: true
+    locationDays?: true
+    applicationMonths?: true
+    unconfirmedDays?: true
+    destructiveDeletionEnabled?: true
+    settingsRevision?: true
+    updatedById?: true
+    updatedAt?: true
+  }
+
+  export type FieldRetentionSettingCountAggregateInputType = {
+    id?: true
+    workRecordsYears?: true
+    accountingYears?: true
+    accountingYearEndMonth?: true
+    accountingYearEndDay?: true
+    photoMonths?: true
+    locationDays?: true
+    applicationMonths?: true
+    unconfirmedDays?: true
+    destructiveDeletionEnabled?: true
+    settingsRevision?: true
+    updatedById?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type FieldRetentionSettingAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FieldRetentionSetting to aggregate.
+     */
+    where?: FieldRetentionSettingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldRetentionSettings to fetch.
+     */
+    orderBy?: FieldRetentionSettingOrderByWithRelationInput | FieldRetentionSettingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: FieldRetentionSettingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldRetentionSettings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldRetentionSettings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned FieldRetentionSettings
+    **/
+    _count?: true | FieldRetentionSettingCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: FieldRetentionSettingAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: FieldRetentionSettingSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: FieldRetentionSettingMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: FieldRetentionSettingMaxAggregateInputType
+  }
+
+  export type GetFieldRetentionSettingAggregateType<T extends FieldRetentionSettingAggregateArgs> = {
+        [P in keyof T & keyof AggregateFieldRetentionSetting]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateFieldRetentionSetting[P]>
+      : GetScalarType<T[P], AggregateFieldRetentionSetting[P]>
+  }
+
+
+
+
+  export type FieldRetentionSettingGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FieldRetentionSettingWhereInput
+    orderBy?: FieldRetentionSettingOrderByWithAggregationInput | FieldRetentionSettingOrderByWithAggregationInput[]
+    by: FieldRetentionSettingScalarFieldEnum[] | FieldRetentionSettingScalarFieldEnum
+    having?: FieldRetentionSettingScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: FieldRetentionSettingCountAggregateInputType | true
+    _avg?: FieldRetentionSettingAvgAggregateInputType
+    _sum?: FieldRetentionSettingSumAggregateInputType
+    _min?: FieldRetentionSettingMinAggregateInputType
+    _max?: FieldRetentionSettingMaxAggregateInputType
+  }
+
+  export type FieldRetentionSettingGroupByOutputType = {
+    id: string
+    workRecordsYears: number
+    accountingYears: number
+    accountingYearEndMonth: number
+    accountingYearEndDay: number
+    photoMonths: number
+    locationDays: number
+    applicationMonths: number
+    unconfirmedDays: number
+    destructiveDeletionEnabled: boolean
+    settingsRevision: number
+    updatedById: string | null
+    updatedAt: Date
+    _count: FieldRetentionSettingCountAggregateOutputType | null
+    _avg: FieldRetentionSettingAvgAggregateOutputType | null
+    _sum: FieldRetentionSettingSumAggregateOutputType | null
+    _min: FieldRetentionSettingMinAggregateOutputType | null
+    _max: FieldRetentionSettingMaxAggregateOutputType | null
+  }
+
+  type GetFieldRetentionSettingGroupByPayload<T extends FieldRetentionSettingGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<FieldRetentionSettingGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof FieldRetentionSettingGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], FieldRetentionSettingGroupByOutputType[P]>
+            : GetScalarType<T[P], FieldRetentionSettingGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type FieldRetentionSettingSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    workRecordsYears?: boolean
+    accountingYears?: boolean
+    accountingYearEndMonth?: boolean
+    accountingYearEndDay?: boolean
+    photoMonths?: boolean
+    locationDays?: boolean
+    applicationMonths?: boolean
+    unconfirmedDays?: boolean
+    destructiveDeletionEnabled?: boolean
+    settingsRevision?: boolean
+    updatedById?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["fieldRetentionSetting"]>
+
+  export type FieldRetentionSettingSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    workRecordsYears?: boolean
+    accountingYears?: boolean
+    accountingYearEndMonth?: boolean
+    accountingYearEndDay?: boolean
+    photoMonths?: boolean
+    locationDays?: boolean
+    applicationMonths?: boolean
+    unconfirmedDays?: boolean
+    destructiveDeletionEnabled?: boolean
+    settingsRevision?: boolean
+    updatedById?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["fieldRetentionSetting"]>
+
+  export type FieldRetentionSettingSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    workRecordsYears?: boolean
+    accountingYears?: boolean
+    accountingYearEndMonth?: boolean
+    accountingYearEndDay?: boolean
+    photoMonths?: boolean
+    locationDays?: boolean
+    applicationMonths?: boolean
+    unconfirmedDays?: boolean
+    destructiveDeletionEnabled?: boolean
+    settingsRevision?: boolean
+    updatedById?: boolean
+    updatedAt?: boolean
+  }, ExtArgs["result"]["fieldRetentionSetting"]>
+
+  export type FieldRetentionSettingSelectScalar = {
+    id?: boolean
+    workRecordsYears?: boolean
+    accountingYears?: boolean
+    accountingYearEndMonth?: boolean
+    accountingYearEndDay?: boolean
+    photoMonths?: boolean
+    locationDays?: boolean
+    applicationMonths?: boolean
+    unconfirmedDays?: boolean
+    destructiveDeletionEnabled?: boolean
+    settingsRevision?: boolean
+    updatedById?: boolean
+    updatedAt?: boolean
+  }
+
+  export type FieldRetentionSettingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "workRecordsYears" | "accountingYears" | "accountingYearEndMonth" | "accountingYearEndDay" | "photoMonths" | "locationDays" | "applicationMonths" | "unconfirmedDays" | "destructiveDeletionEnabled" | "settingsRevision" | "updatedById" | "updatedAt", ExtArgs["result"]["fieldRetentionSetting"]>
+
+  export type $FieldRetentionSettingPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "FieldRetentionSetting"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      workRecordsYears: number
+      accountingYears: number
+      accountingYearEndMonth: number
+      accountingYearEndDay: number
+      photoMonths: number
+      locationDays: number
+      applicationMonths: number
+      unconfirmedDays: number
+      destructiveDeletionEnabled: boolean
+      /**
+       * Incremented when period settings change; a dry run must match this revision before enabling deletion.
+       */
+      settingsRevision: number
+      updatedById: string | null
+      updatedAt: Date
+    }, ExtArgs["result"]["fieldRetentionSetting"]>
+    composites: {}
+  }
+
+  type FieldRetentionSettingGetPayload<S extends boolean | null | undefined | FieldRetentionSettingDefaultArgs> = $Result.GetResult<Prisma.$FieldRetentionSettingPayload, S>
+
+  type FieldRetentionSettingCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<FieldRetentionSettingFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: FieldRetentionSettingCountAggregateInputType | true
+    }
+
+  export interface FieldRetentionSettingDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['FieldRetentionSetting'], meta: { name: 'FieldRetentionSetting' } }
+    /**
+     * Find zero or one FieldRetentionSetting that matches the filter.
+     * @param {FieldRetentionSettingFindUniqueArgs} args - Arguments to find a FieldRetentionSetting
+     * @example
+     * // Get one FieldRetentionSetting
+     * const fieldRetentionSetting = await prisma.fieldRetentionSetting.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends FieldRetentionSettingFindUniqueArgs>(args: SelectSubset<T, FieldRetentionSettingFindUniqueArgs<ExtArgs>>): Prisma__FieldRetentionSettingClient<$Result.GetResult<Prisma.$FieldRetentionSettingPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one FieldRetentionSetting that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {FieldRetentionSettingFindUniqueOrThrowArgs} args - Arguments to find a FieldRetentionSetting
+     * @example
+     * // Get one FieldRetentionSetting
+     * const fieldRetentionSetting = await prisma.fieldRetentionSetting.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends FieldRetentionSettingFindUniqueOrThrowArgs>(args: SelectSubset<T, FieldRetentionSettingFindUniqueOrThrowArgs<ExtArgs>>): Prisma__FieldRetentionSettingClient<$Result.GetResult<Prisma.$FieldRetentionSettingPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FieldRetentionSetting that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldRetentionSettingFindFirstArgs} args - Arguments to find a FieldRetentionSetting
+     * @example
+     * // Get one FieldRetentionSetting
+     * const fieldRetentionSetting = await prisma.fieldRetentionSetting.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends FieldRetentionSettingFindFirstArgs>(args?: SelectSubset<T, FieldRetentionSettingFindFirstArgs<ExtArgs>>): Prisma__FieldRetentionSettingClient<$Result.GetResult<Prisma.$FieldRetentionSettingPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FieldRetentionSetting that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldRetentionSettingFindFirstOrThrowArgs} args - Arguments to find a FieldRetentionSetting
+     * @example
+     * // Get one FieldRetentionSetting
+     * const fieldRetentionSetting = await prisma.fieldRetentionSetting.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends FieldRetentionSettingFindFirstOrThrowArgs>(args?: SelectSubset<T, FieldRetentionSettingFindFirstOrThrowArgs<ExtArgs>>): Prisma__FieldRetentionSettingClient<$Result.GetResult<Prisma.$FieldRetentionSettingPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more FieldRetentionSettings that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldRetentionSettingFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all FieldRetentionSettings
+     * const fieldRetentionSettings = await prisma.fieldRetentionSetting.findMany()
+     * 
+     * // Get first 10 FieldRetentionSettings
+     * const fieldRetentionSettings = await prisma.fieldRetentionSetting.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const fieldRetentionSettingWithIdOnly = await prisma.fieldRetentionSetting.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends FieldRetentionSettingFindManyArgs>(args?: SelectSubset<T, FieldRetentionSettingFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldRetentionSettingPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a FieldRetentionSetting.
+     * @param {FieldRetentionSettingCreateArgs} args - Arguments to create a FieldRetentionSetting.
+     * @example
+     * // Create one FieldRetentionSetting
+     * const FieldRetentionSetting = await prisma.fieldRetentionSetting.create({
+     *   data: {
+     *     // ... data to create a FieldRetentionSetting
+     *   }
+     * })
+     * 
+     */
+    create<T extends FieldRetentionSettingCreateArgs>(args: SelectSubset<T, FieldRetentionSettingCreateArgs<ExtArgs>>): Prisma__FieldRetentionSettingClient<$Result.GetResult<Prisma.$FieldRetentionSettingPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many FieldRetentionSettings.
+     * @param {FieldRetentionSettingCreateManyArgs} args - Arguments to create many FieldRetentionSettings.
+     * @example
+     * // Create many FieldRetentionSettings
+     * const fieldRetentionSetting = await prisma.fieldRetentionSetting.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends FieldRetentionSettingCreateManyArgs>(args?: SelectSubset<T, FieldRetentionSettingCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many FieldRetentionSettings and returns the data saved in the database.
+     * @param {FieldRetentionSettingCreateManyAndReturnArgs} args - Arguments to create many FieldRetentionSettings.
+     * @example
+     * // Create many FieldRetentionSettings
+     * const fieldRetentionSetting = await prisma.fieldRetentionSetting.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many FieldRetentionSettings and only return the `id`
+     * const fieldRetentionSettingWithIdOnly = await prisma.fieldRetentionSetting.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends FieldRetentionSettingCreateManyAndReturnArgs>(args?: SelectSubset<T, FieldRetentionSettingCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldRetentionSettingPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a FieldRetentionSetting.
+     * @param {FieldRetentionSettingDeleteArgs} args - Arguments to delete one FieldRetentionSetting.
+     * @example
+     * // Delete one FieldRetentionSetting
+     * const FieldRetentionSetting = await prisma.fieldRetentionSetting.delete({
+     *   where: {
+     *     // ... filter to delete one FieldRetentionSetting
+     *   }
+     * })
+     * 
+     */
+    delete<T extends FieldRetentionSettingDeleteArgs>(args: SelectSubset<T, FieldRetentionSettingDeleteArgs<ExtArgs>>): Prisma__FieldRetentionSettingClient<$Result.GetResult<Prisma.$FieldRetentionSettingPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one FieldRetentionSetting.
+     * @param {FieldRetentionSettingUpdateArgs} args - Arguments to update one FieldRetentionSetting.
+     * @example
+     * // Update one FieldRetentionSetting
+     * const fieldRetentionSetting = await prisma.fieldRetentionSetting.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends FieldRetentionSettingUpdateArgs>(args: SelectSubset<T, FieldRetentionSettingUpdateArgs<ExtArgs>>): Prisma__FieldRetentionSettingClient<$Result.GetResult<Prisma.$FieldRetentionSettingPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more FieldRetentionSettings.
+     * @param {FieldRetentionSettingDeleteManyArgs} args - Arguments to filter FieldRetentionSettings to delete.
+     * @example
+     * // Delete a few FieldRetentionSettings
+     * const { count } = await prisma.fieldRetentionSetting.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends FieldRetentionSettingDeleteManyArgs>(args?: SelectSubset<T, FieldRetentionSettingDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FieldRetentionSettings.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldRetentionSettingUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many FieldRetentionSettings
+     * const fieldRetentionSetting = await prisma.fieldRetentionSetting.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends FieldRetentionSettingUpdateManyArgs>(args: SelectSubset<T, FieldRetentionSettingUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FieldRetentionSettings and returns the data updated in the database.
+     * @param {FieldRetentionSettingUpdateManyAndReturnArgs} args - Arguments to update many FieldRetentionSettings.
+     * @example
+     * // Update many FieldRetentionSettings
+     * const fieldRetentionSetting = await prisma.fieldRetentionSetting.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more FieldRetentionSettings and only return the `id`
+     * const fieldRetentionSettingWithIdOnly = await prisma.fieldRetentionSetting.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends FieldRetentionSettingUpdateManyAndReturnArgs>(args: SelectSubset<T, FieldRetentionSettingUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldRetentionSettingPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one FieldRetentionSetting.
+     * @param {FieldRetentionSettingUpsertArgs} args - Arguments to update or create a FieldRetentionSetting.
+     * @example
+     * // Update or create a FieldRetentionSetting
+     * const fieldRetentionSetting = await prisma.fieldRetentionSetting.upsert({
+     *   create: {
+     *     // ... data to create a FieldRetentionSetting
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the FieldRetentionSetting we want to update
+     *   }
+     * })
+     */
+    upsert<T extends FieldRetentionSettingUpsertArgs>(args: SelectSubset<T, FieldRetentionSettingUpsertArgs<ExtArgs>>): Prisma__FieldRetentionSettingClient<$Result.GetResult<Prisma.$FieldRetentionSettingPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of FieldRetentionSettings.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldRetentionSettingCountArgs} args - Arguments to filter FieldRetentionSettings to count.
+     * @example
+     * // Count the number of FieldRetentionSettings
+     * const count = await prisma.fieldRetentionSetting.count({
+     *   where: {
+     *     // ... the filter for the FieldRetentionSettings we want to count
+     *   }
+     * })
+    **/
+    count<T extends FieldRetentionSettingCountArgs>(
+      args?: Subset<T, FieldRetentionSettingCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], FieldRetentionSettingCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a FieldRetentionSetting.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldRetentionSettingAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends FieldRetentionSettingAggregateArgs>(args: Subset<T, FieldRetentionSettingAggregateArgs>): Prisma.PrismaPromise<GetFieldRetentionSettingAggregateType<T>>
+
+    /**
+     * Group by FieldRetentionSetting.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldRetentionSettingGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends FieldRetentionSettingGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: FieldRetentionSettingGroupByArgs['orderBy'] }
+        : { orderBy?: FieldRetentionSettingGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, FieldRetentionSettingGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetFieldRetentionSettingGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the FieldRetentionSetting model
+   */
+  readonly fields: FieldRetentionSettingFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for FieldRetentionSetting.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__FieldRetentionSettingClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the FieldRetentionSetting model
+   */
+  interface FieldRetentionSettingFieldRefs {
+    readonly id: FieldRef<"FieldRetentionSetting", 'String'>
+    readonly workRecordsYears: FieldRef<"FieldRetentionSetting", 'Int'>
+    readonly accountingYears: FieldRef<"FieldRetentionSetting", 'Int'>
+    readonly accountingYearEndMonth: FieldRef<"FieldRetentionSetting", 'Int'>
+    readonly accountingYearEndDay: FieldRef<"FieldRetentionSetting", 'Int'>
+    readonly photoMonths: FieldRef<"FieldRetentionSetting", 'Int'>
+    readonly locationDays: FieldRef<"FieldRetentionSetting", 'Int'>
+    readonly applicationMonths: FieldRef<"FieldRetentionSetting", 'Int'>
+    readonly unconfirmedDays: FieldRef<"FieldRetentionSetting", 'Int'>
+    readonly destructiveDeletionEnabled: FieldRef<"FieldRetentionSetting", 'Boolean'>
+    readonly settingsRevision: FieldRef<"FieldRetentionSetting", 'Int'>
+    readonly updatedById: FieldRef<"FieldRetentionSetting", 'String'>
+    readonly updatedAt: FieldRef<"FieldRetentionSetting", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * FieldRetentionSetting findUnique
+   */
+  export type FieldRetentionSettingFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldRetentionSetting
+     */
+    select?: FieldRetentionSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldRetentionSetting
+     */
+    omit?: FieldRetentionSettingOmit<ExtArgs> | null
+    /**
+     * Filter, which FieldRetentionSetting to fetch.
+     */
+    where: FieldRetentionSettingWhereUniqueInput
+  }
+
+  /**
+   * FieldRetentionSetting findUniqueOrThrow
+   */
+  export type FieldRetentionSettingFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldRetentionSetting
+     */
+    select?: FieldRetentionSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldRetentionSetting
+     */
+    omit?: FieldRetentionSettingOmit<ExtArgs> | null
+    /**
+     * Filter, which FieldRetentionSetting to fetch.
+     */
+    where: FieldRetentionSettingWhereUniqueInput
+  }
+
+  /**
+   * FieldRetentionSetting findFirst
+   */
+  export type FieldRetentionSettingFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldRetentionSetting
+     */
+    select?: FieldRetentionSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldRetentionSetting
+     */
+    omit?: FieldRetentionSettingOmit<ExtArgs> | null
+    /**
+     * Filter, which FieldRetentionSetting to fetch.
+     */
+    where?: FieldRetentionSettingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldRetentionSettings to fetch.
+     */
+    orderBy?: FieldRetentionSettingOrderByWithRelationInput | FieldRetentionSettingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FieldRetentionSettings.
+     */
+    cursor?: FieldRetentionSettingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldRetentionSettings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldRetentionSettings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FieldRetentionSettings.
+     */
+    distinct?: FieldRetentionSettingScalarFieldEnum | FieldRetentionSettingScalarFieldEnum[]
+  }
+
+  /**
+   * FieldRetentionSetting findFirstOrThrow
+   */
+  export type FieldRetentionSettingFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldRetentionSetting
+     */
+    select?: FieldRetentionSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldRetentionSetting
+     */
+    omit?: FieldRetentionSettingOmit<ExtArgs> | null
+    /**
+     * Filter, which FieldRetentionSetting to fetch.
+     */
+    where?: FieldRetentionSettingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldRetentionSettings to fetch.
+     */
+    orderBy?: FieldRetentionSettingOrderByWithRelationInput | FieldRetentionSettingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FieldRetentionSettings.
+     */
+    cursor?: FieldRetentionSettingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldRetentionSettings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldRetentionSettings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FieldRetentionSettings.
+     */
+    distinct?: FieldRetentionSettingScalarFieldEnum | FieldRetentionSettingScalarFieldEnum[]
+  }
+
+  /**
+   * FieldRetentionSetting findMany
+   */
+  export type FieldRetentionSettingFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldRetentionSetting
+     */
+    select?: FieldRetentionSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldRetentionSetting
+     */
+    omit?: FieldRetentionSettingOmit<ExtArgs> | null
+    /**
+     * Filter, which FieldRetentionSettings to fetch.
+     */
+    where?: FieldRetentionSettingWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldRetentionSettings to fetch.
+     */
+    orderBy?: FieldRetentionSettingOrderByWithRelationInput | FieldRetentionSettingOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing FieldRetentionSettings.
+     */
+    cursor?: FieldRetentionSettingWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldRetentionSettings from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldRetentionSettings.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FieldRetentionSettings.
+     */
+    distinct?: FieldRetentionSettingScalarFieldEnum | FieldRetentionSettingScalarFieldEnum[]
+  }
+
+  /**
+   * FieldRetentionSetting create
+   */
+  export type FieldRetentionSettingCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldRetentionSetting
+     */
+    select?: FieldRetentionSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldRetentionSetting
+     */
+    omit?: FieldRetentionSettingOmit<ExtArgs> | null
+    /**
+     * The data needed to create a FieldRetentionSetting.
+     */
+    data?: XOR<FieldRetentionSettingCreateInput, FieldRetentionSettingUncheckedCreateInput>
+  }
+
+  /**
+   * FieldRetentionSetting createMany
+   */
+  export type FieldRetentionSettingCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many FieldRetentionSettings.
+     */
+    data: FieldRetentionSettingCreateManyInput | FieldRetentionSettingCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * FieldRetentionSetting createManyAndReturn
+   */
+  export type FieldRetentionSettingCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldRetentionSetting
+     */
+    select?: FieldRetentionSettingSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldRetentionSetting
+     */
+    omit?: FieldRetentionSettingOmit<ExtArgs> | null
+    /**
+     * The data used to create many FieldRetentionSettings.
+     */
+    data: FieldRetentionSettingCreateManyInput | FieldRetentionSettingCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * FieldRetentionSetting update
+   */
+  export type FieldRetentionSettingUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldRetentionSetting
+     */
+    select?: FieldRetentionSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldRetentionSetting
+     */
+    omit?: FieldRetentionSettingOmit<ExtArgs> | null
+    /**
+     * The data needed to update a FieldRetentionSetting.
+     */
+    data: XOR<FieldRetentionSettingUpdateInput, FieldRetentionSettingUncheckedUpdateInput>
+    /**
+     * Choose, which FieldRetentionSetting to update.
+     */
+    where: FieldRetentionSettingWhereUniqueInput
+  }
+
+  /**
+   * FieldRetentionSetting updateMany
+   */
+  export type FieldRetentionSettingUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update FieldRetentionSettings.
+     */
+    data: XOR<FieldRetentionSettingUpdateManyMutationInput, FieldRetentionSettingUncheckedUpdateManyInput>
+    /**
+     * Filter which FieldRetentionSettings to update
+     */
+    where?: FieldRetentionSettingWhereInput
+    /**
+     * Limit how many FieldRetentionSettings to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * FieldRetentionSetting updateManyAndReturn
+   */
+  export type FieldRetentionSettingUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldRetentionSetting
+     */
+    select?: FieldRetentionSettingSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldRetentionSetting
+     */
+    omit?: FieldRetentionSettingOmit<ExtArgs> | null
+    /**
+     * The data used to update FieldRetentionSettings.
+     */
+    data: XOR<FieldRetentionSettingUpdateManyMutationInput, FieldRetentionSettingUncheckedUpdateManyInput>
+    /**
+     * Filter which FieldRetentionSettings to update
+     */
+    where?: FieldRetentionSettingWhereInput
+    /**
+     * Limit how many FieldRetentionSettings to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * FieldRetentionSetting upsert
+   */
+  export type FieldRetentionSettingUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldRetentionSetting
+     */
+    select?: FieldRetentionSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldRetentionSetting
+     */
+    omit?: FieldRetentionSettingOmit<ExtArgs> | null
+    /**
+     * The filter to search for the FieldRetentionSetting to update in case it exists.
+     */
+    where: FieldRetentionSettingWhereUniqueInput
+    /**
+     * In case the FieldRetentionSetting found by the `where` argument doesn't exist, create a new FieldRetentionSetting with this data.
+     */
+    create: XOR<FieldRetentionSettingCreateInput, FieldRetentionSettingUncheckedCreateInput>
+    /**
+     * In case the FieldRetentionSetting was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<FieldRetentionSettingUpdateInput, FieldRetentionSettingUncheckedUpdateInput>
+  }
+
+  /**
+   * FieldRetentionSetting delete
+   */
+  export type FieldRetentionSettingDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldRetentionSetting
+     */
+    select?: FieldRetentionSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldRetentionSetting
+     */
+    omit?: FieldRetentionSettingOmit<ExtArgs> | null
+    /**
+     * Filter which FieldRetentionSetting to delete.
+     */
+    where: FieldRetentionSettingWhereUniqueInput
+  }
+
+  /**
+   * FieldRetentionSetting deleteMany
+   */
+  export type FieldRetentionSettingDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FieldRetentionSettings to delete
+     */
+    where?: FieldRetentionSettingWhereInput
+    /**
+     * Limit how many FieldRetentionSettings to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * FieldRetentionSetting without action
+   */
+  export type FieldRetentionSettingDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldRetentionSetting
+     */
+    select?: FieldRetentionSettingSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldRetentionSetting
+     */
+    omit?: FieldRetentionSettingOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model FieldLegalHold
+   */
+
+  export type AggregateFieldLegalHold = {
+    _count: FieldLegalHoldCountAggregateOutputType | null
+    _min: FieldLegalHoldMinAggregateOutputType | null
+    _max: FieldLegalHoldMaxAggregateOutputType | null
+  }
+
+  export type FieldLegalHoldMinAggregateOutputType = {
+    id: string | null
+    scope: string | null
+    targetId: string | null
+    category: string | null
+    reason: string | null
+    note: string | null
+    placedById: string | null
+    placedAt: Date | null
+    releasedById: string | null
+    releasedAt: Date | null
+    releaseReason: string | null
+  }
+
+  export type FieldLegalHoldMaxAggregateOutputType = {
+    id: string | null
+    scope: string | null
+    targetId: string | null
+    category: string | null
+    reason: string | null
+    note: string | null
+    placedById: string | null
+    placedAt: Date | null
+    releasedById: string | null
+    releasedAt: Date | null
+    releaseReason: string | null
+  }
+
+  export type FieldLegalHoldCountAggregateOutputType = {
+    id: number
+    scope: number
+    targetId: number
+    category: number
+    reason: number
+    note: number
+    placedById: number
+    placedAt: number
+    releasedById: number
+    releasedAt: number
+    releaseReason: number
+    _all: number
+  }
+
+
+  export type FieldLegalHoldMinAggregateInputType = {
+    id?: true
+    scope?: true
+    targetId?: true
+    category?: true
+    reason?: true
+    note?: true
+    placedById?: true
+    placedAt?: true
+    releasedById?: true
+    releasedAt?: true
+    releaseReason?: true
+  }
+
+  export type FieldLegalHoldMaxAggregateInputType = {
+    id?: true
+    scope?: true
+    targetId?: true
+    category?: true
+    reason?: true
+    note?: true
+    placedById?: true
+    placedAt?: true
+    releasedById?: true
+    releasedAt?: true
+    releaseReason?: true
+  }
+
+  export type FieldLegalHoldCountAggregateInputType = {
+    id?: true
+    scope?: true
+    targetId?: true
+    category?: true
+    reason?: true
+    note?: true
+    placedById?: true
+    placedAt?: true
+    releasedById?: true
+    releasedAt?: true
+    releaseReason?: true
+    _all?: true
+  }
+
+  export type FieldLegalHoldAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FieldLegalHold to aggregate.
+     */
+    where?: FieldLegalHoldWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldLegalHolds to fetch.
+     */
+    orderBy?: FieldLegalHoldOrderByWithRelationInput | FieldLegalHoldOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: FieldLegalHoldWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldLegalHolds from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldLegalHolds.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned FieldLegalHolds
+    **/
+    _count?: true | FieldLegalHoldCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: FieldLegalHoldMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: FieldLegalHoldMaxAggregateInputType
+  }
+
+  export type GetFieldLegalHoldAggregateType<T extends FieldLegalHoldAggregateArgs> = {
+        [P in keyof T & keyof AggregateFieldLegalHold]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateFieldLegalHold[P]>
+      : GetScalarType<T[P], AggregateFieldLegalHold[P]>
+  }
+
+
+
+
+  export type FieldLegalHoldGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FieldLegalHoldWhereInput
+    orderBy?: FieldLegalHoldOrderByWithAggregationInput | FieldLegalHoldOrderByWithAggregationInput[]
+    by: FieldLegalHoldScalarFieldEnum[] | FieldLegalHoldScalarFieldEnum
+    having?: FieldLegalHoldScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: FieldLegalHoldCountAggregateInputType | true
+    _min?: FieldLegalHoldMinAggregateInputType
+    _max?: FieldLegalHoldMaxAggregateInputType
+  }
+
+  export type FieldLegalHoldGroupByOutputType = {
+    id: string
+    scope: string
+    targetId: string | null
+    category: string
+    reason: string
+    note: string | null
+    placedById: string
+    placedAt: Date
+    releasedById: string | null
+    releasedAt: Date | null
+    releaseReason: string | null
+    _count: FieldLegalHoldCountAggregateOutputType | null
+    _min: FieldLegalHoldMinAggregateOutputType | null
+    _max: FieldLegalHoldMaxAggregateOutputType | null
+  }
+
+  type GetFieldLegalHoldGroupByPayload<T extends FieldLegalHoldGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<FieldLegalHoldGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof FieldLegalHoldGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], FieldLegalHoldGroupByOutputType[P]>
+            : GetScalarType<T[P], FieldLegalHoldGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type FieldLegalHoldSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    scope?: boolean
+    targetId?: boolean
+    category?: boolean
+    reason?: boolean
+    note?: boolean
+    placedById?: boolean
+    placedAt?: boolean
+    releasedById?: boolean
+    releasedAt?: boolean
+    releaseReason?: boolean
+  }, ExtArgs["result"]["fieldLegalHold"]>
+
+  export type FieldLegalHoldSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    scope?: boolean
+    targetId?: boolean
+    category?: boolean
+    reason?: boolean
+    note?: boolean
+    placedById?: boolean
+    placedAt?: boolean
+    releasedById?: boolean
+    releasedAt?: boolean
+    releaseReason?: boolean
+  }, ExtArgs["result"]["fieldLegalHold"]>
+
+  export type FieldLegalHoldSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    scope?: boolean
+    targetId?: boolean
+    category?: boolean
+    reason?: boolean
+    note?: boolean
+    placedById?: boolean
+    placedAt?: boolean
+    releasedById?: boolean
+    releasedAt?: boolean
+    releaseReason?: boolean
+  }, ExtArgs["result"]["fieldLegalHold"]>
+
+  export type FieldLegalHoldSelectScalar = {
+    id?: boolean
+    scope?: boolean
+    targetId?: boolean
+    category?: boolean
+    reason?: boolean
+    note?: boolean
+    placedById?: boolean
+    placedAt?: boolean
+    releasedById?: boolean
+    releasedAt?: boolean
+    releaseReason?: boolean
+  }
+
+  export type FieldLegalHoldOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "scope" | "targetId" | "category" | "reason" | "note" | "placedById" | "placedAt" | "releasedById" | "releasedAt" | "releaseReason", ExtArgs["result"]["fieldLegalHold"]>
+
+  export type $FieldLegalHoldPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "FieldLegalHold"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      /**
+       * global, job, work_order, invoice, partner or engineer.
+       */
+      scope: string
+      targetId: string | null
+      /**
+       * dispute, investigation, insurance_claim, litigation, regulatory, outstanding_financial or other.
+       */
+      category: string
+      reason: string
+      note: string | null
+      placedById: string
+      placedAt: Date
+      releasedById: string | null
+      releasedAt: Date | null
+      releaseReason: string | null
+    }, ExtArgs["result"]["fieldLegalHold"]>
+    composites: {}
+  }
+
+  type FieldLegalHoldGetPayload<S extends boolean | null | undefined | FieldLegalHoldDefaultArgs> = $Result.GetResult<Prisma.$FieldLegalHoldPayload, S>
+
+  type FieldLegalHoldCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<FieldLegalHoldFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: FieldLegalHoldCountAggregateInputType | true
+    }
+
+  export interface FieldLegalHoldDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['FieldLegalHold'], meta: { name: 'FieldLegalHold' } }
+    /**
+     * Find zero or one FieldLegalHold that matches the filter.
+     * @param {FieldLegalHoldFindUniqueArgs} args - Arguments to find a FieldLegalHold
+     * @example
+     * // Get one FieldLegalHold
+     * const fieldLegalHold = await prisma.fieldLegalHold.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends FieldLegalHoldFindUniqueArgs>(args: SelectSubset<T, FieldLegalHoldFindUniqueArgs<ExtArgs>>): Prisma__FieldLegalHoldClient<$Result.GetResult<Prisma.$FieldLegalHoldPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one FieldLegalHold that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {FieldLegalHoldFindUniqueOrThrowArgs} args - Arguments to find a FieldLegalHold
+     * @example
+     * // Get one FieldLegalHold
+     * const fieldLegalHold = await prisma.fieldLegalHold.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends FieldLegalHoldFindUniqueOrThrowArgs>(args: SelectSubset<T, FieldLegalHoldFindUniqueOrThrowArgs<ExtArgs>>): Prisma__FieldLegalHoldClient<$Result.GetResult<Prisma.$FieldLegalHoldPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FieldLegalHold that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldLegalHoldFindFirstArgs} args - Arguments to find a FieldLegalHold
+     * @example
+     * // Get one FieldLegalHold
+     * const fieldLegalHold = await prisma.fieldLegalHold.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends FieldLegalHoldFindFirstArgs>(args?: SelectSubset<T, FieldLegalHoldFindFirstArgs<ExtArgs>>): Prisma__FieldLegalHoldClient<$Result.GetResult<Prisma.$FieldLegalHoldPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FieldLegalHold that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldLegalHoldFindFirstOrThrowArgs} args - Arguments to find a FieldLegalHold
+     * @example
+     * // Get one FieldLegalHold
+     * const fieldLegalHold = await prisma.fieldLegalHold.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends FieldLegalHoldFindFirstOrThrowArgs>(args?: SelectSubset<T, FieldLegalHoldFindFirstOrThrowArgs<ExtArgs>>): Prisma__FieldLegalHoldClient<$Result.GetResult<Prisma.$FieldLegalHoldPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more FieldLegalHolds that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldLegalHoldFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all FieldLegalHolds
+     * const fieldLegalHolds = await prisma.fieldLegalHold.findMany()
+     * 
+     * // Get first 10 FieldLegalHolds
+     * const fieldLegalHolds = await prisma.fieldLegalHold.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const fieldLegalHoldWithIdOnly = await prisma.fieldLegalHold.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends FieldLegalHoldFindManyArgs>(args?: SelectSubset<T, FieldLegalHoldFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldLegalHoldPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a FieldLegalHold.
+     * @param {FieldLegalHoldCreateArgs} args - Arguments to create a FieldLegalHold.
+     * @example
+     * // Create one FieldLegalHold
+     * const FieldLegalHold = await prisma.fieldLegalHold.create({
+     *   data: {
+     *     // ... data to create a FieldLegalHold
+     *   }
+     * })
+     * 
+     */
+    create<T extends FieldLegalHoldCreateArgs>(args: SelectSubset<T, FieldLegalHoldCreateArgs<ExtArgs>>): Prisma__FieldLegalHoldClient<$Result.GetResult<Prisma.$FieldLegalHoldPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many FieldLegalHolds.
+     * @param {FieldLegalHoldCreateManyArgs} args - Arguments to create many FieldLegalHolds.
+     * @example
+     * // Create many FieldLegalHolds
+     * const fieldLegalHold = await prisma.fieldLegalHold.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends FieldLegalHoldCreateManyArgs>(args?: SelectSubset<T, FieldLegalHoldCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many FieldLegalHolds and returns the data saved in the database.
+     * @param {FieldLegalHoldCreateManyAndReturnArgs} args - Arguments to create many FieldLegalHolds.
+     * @example
+     * // Create many FieldLegalHolds
+     * const fieldLegalHold = await prisma.fieldLegalHold.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many FieldLegalHolds and only return the `id`
+     * const fieldLegalHoldWithIdOnly = await prisma.fieldLegalHold.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends FieldLegalHoldCreateManyAndReturnArgs>(args?: SelectSubset<T, FieldLegalHoldCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldLegalHoldPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a FieldLegalHold.
+     * @param {FieldLegalHoldDeleteArgs} args - Arguments to delete one FieldLegalHold.
+     * @example
+     * // Delete one FieldLegalHold
+     * const FieldLegalHold = await prisma.fieldLegalHold.delete({
+     *   where: {
+     *     // ... filter to delete one FieldLegalHold
+     *   }
+     * })
+     * 
+     */
+    delete<T extends FieldLegalHoldDeleteArgs>(args: SelectSubset<T, FieldLegalHoldDeleteArgs<ExtArgs>>): Prisma__FieldLegalHoldClient<$Result.GetResult<Prisma.$FieldLegalHoldPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one FieldLegalHold.
+     * @param {FieldLegalHoldUpdateArgs} args - Arguments to update one FieldLegalHold.
+     * @example
+     * // Update one FieldLegalHold
+     * const fieldLegalHold = await prisma.fieldLegalHold.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends FieldLegalHoldUpdateArgs>(args: SelectSubset<T, FieldLegalHoldUpdateArgs<ExtArgs>>): Prisma__FieldLegalHoldClient<$Result.GetResult<Prisma.$FieldLegalHoldPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more FieldLegalHolds.
+     * @param {FieldLegalHoldDeleteManyArgs} args - Arguments to filter FieldLegalHolds to delete.
+     * @example
+     * // Delete a few FieldLegalHolds
+     * const { count } = await prisma.fieldLegalHold.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends FieldLegalHoldDeleteManyArgs>(args?: SelectSubset<T, FieldLegalHoldDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FieldLegalHolds.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldLegalHoldUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many FieldLegalHolds
+     * const fieldLegalHold = await prisma.fieldLegalHold.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends FieldLegalHoldUpdateManyArgs>(args: SelectSubset<T, FieldLegalHoldUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FieldLegalHolds and returns the data updated in the database.
+     * @param {FieldLegalHoldUpdateManyAndReturnArgs} args - Arguments to update many FieldLegalHolds.
+     * @example
+     * // Update many FieldLegalHolds
+     * const fieldLegalHold = await prisma.fieldLegalHold.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more FieldLegalHolds and only return the `id`
+     * const fieldLegalHoldWithIdOnly = await prisma.fieldLegalHold.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends FieldLegalHoldUpdateManyAndReturnArgs>(args: SelectSubset<T, FieldLegalHoldUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldLegalHoldPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one FieldLegalHold.
+     * @param {FieldLegalHoldUpsertArgs} args - Arguments to update or create a FieldLegalHold.
+     * @example
+     * // Update or create a FieldLegalHold
+     * const fieldLegalHold = await prisma.fieldLegalHold.upsert({
+     *   create: {
+     *     // ... data to create a FieldLegalHold
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the FieldLegalHold we want to update
+     *   }
+     * })
+     */
+    upsert<T extends FieldLegalHoldUpsertArgs>(args: SelectSubset<T, FieldLegalHoldUpsertArgs<ExtArgs>>): Prisma__FieldLegalHoldClient<$Result.GetResult<Prisma.$FieldLegalHoldPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of FieldLegalHolds.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldLegalHoldCountArgs} args - Arguments to filter FieldLegalHolds to count.
+     * @example
+     * // Count the number of FieldLegalHolds
+     * const count = await prisma.fieldLegalHold.count({
+     *   where: {
+     *     // ... the filter for the FieldLegalHolds we want to count
+     *   }
+     * })
+    **/
+    count<T extends FieldLegalHoldCountArgs>(
+      args?: Subset<T, FieldLegalHoldCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], FieldLegalHoldCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a FieldLegalHold.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldLegalHoldAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends FieldLegalHoldAggregateArgs>(args: Subset<T, FieldLegalHoldAggregateArgs>): Prisma.PrismaPromise<GetFieldLegalHoldAggregateType<T>>
+
+    /**
+     * Group by FieldLegalHold.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldLegalHoldGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends FieldLegalHoldGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: FieldLegalHoldGroupByArgs['orderBy'] }
+        : { orderBy?: FieldLegalHoldGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, FieldLegalHoldGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetFieldLegalHoldGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the FieldLegalHold model
+   */
+  readonly fields: FieldLegalHoldFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for FieldLegalHold.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__FieldLegalHoldClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the FieldLegalHold model
+   */
+  interface FieldLegalHoldFieldRefs {
+    readonly id: FieldRef<"FieldLegalHold", 'String'>
+    readonly scope: FieldRef<"FieldLegalHold", 'String'>
+    readonly targetId: FieldRef<"FieldLegalHold", 'String'>
+    readonly category: FieldRef<"FieldLegalHold", 'String'>
+    readonly reason: FieldRef<"FieldLegalHold", 'String'>
+    readonly note: FieldRef<"FieldLegalHold", 'String'>
+    readonly placedById: FieldRef<"FieldLegalHold", 'String'>
+    readonly placedAt: FieldRef<"FieldLegalHold", 'DateTime'>
+    readonly releasedById: FieldRef<"FieldLegalHold", 'String'>
+    readonly releasedAt: FieldRef<"FieldLegalHold", 'DateTime'>
+    readonly releaseReason: FieldRef<"FieldLegalHold", 'String'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * FieldLegalHold findUnique
+   */
+  export type FieldLegalHoldFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldLegalHold
+     */
+    select?: FieldLegalHoldSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldLegalHold
+     */
+    omit?: FieldLegalHoldOmit<ExtArgs> | null
+    /**
+     * Filter, which FieldLegalHold to fetch.
+     */
+    where: FieldLegalHoldWhereUniqueInput
+  }
+
+  /**
+   * FieldLegalHold findUniqueOrThrow
+   */
+  export type FieldLegalHoldFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldLegalHold
+     */
+    select?: FieldLegalHoldSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldLegalHold
+     */
+    omit?: FieldLegalHoldOmit<ExtArgs> | null
+    /**
+     * Filter, which FieldLegalHold to fetch.
+     */
+    where: FieldLegalHoldWhereUniqueInput
+  }
+
+  /**
+   * FieldLegalHold findFirst
+   */
+  export type FieldLegalHoldFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldLegalHold
+     */
+    select?: FieldLegalHoldSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldLegalHold
+     */
+    omit?: FieldLegalHoldOmit<ExtArgs> | null
+    /**
+     * Filter, which FieldLegalHold to fetch.
+     */
+    where?: FieldLegalHoldWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldLegalHolds to fetch.
+     */
+    orderBy?: FieldLegalHoldOrderByWithRelationInput | FieldLegalHoldOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FieldLegalHolds.
+     */
+    cursor?: FieldLegalHoldWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldLegalHolds from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldLegalHolds.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FieldLegalHolds.
+     */
+    distinct?: FieldLegalHoldScalarFieldEnum | FieldLegalHoldScalarFieldEnum[]
+  }
+
+  /**
+   * FieldLegalHold findFirstOrThrow
+   */
+  export type FieldLegalHoldFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldLegalHold
+     */
+    select?: FieldLegalHoldSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldLegalHold
+     */
+    omit?: FieldLegalHoldOmit<ExtArgs> | null
+    /**
+     * Filter, which FieldLegalHold to fetch.
+     */
+    where?: FieldLegalHoldWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldLegalHolds to fetch.
+     */
+    orderBy?: FieldLegalHoldOrderByWithRelationInput | FieldLegalHoldOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FieldLegalHolds.
+     */
+    cursor?: FieldLegalHoldWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldLegalHolds from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldLegalHolds.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FieldLegalHolds.
+     */
+    distinct?: FieldLegalHoldScalarFieldEnum | FieldLegalHoldScalarFieldEnum[]
+  }
+
+  /**
+   * FieldLegalHold findMany
+   */
+  export type FieldLegalHoldFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldLegalHold
+     */
+    select?: FieldLegalHoldSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldLegalHold
+     */
+    omit?: FieldLegalHoldOmit<ExtArgs> | null
+    /**
+     * Filter, which FieldLegalHolds to fetch.
+     */
+    where?: FieldLegalHoldWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldLegalHolds to fetch.
+     */
+    orderBy?: FieldLegalHoldOrderByWithRelationInput | FieldLegalHoldOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing FieldLegalHolds.
+     */
+    cursor?: FieldLegalHoldWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldLegalHolds from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldLegalHolds.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FieldLegalHolds.
+     */
+    distinct?: FieldLegalHoldScalarFieldEnum | FieldLegalHoldScalarFieldEnum[]
+  }
+
+  /**
+   * FieldLegalHold create
+   */
+  export type FieldLegalHoldCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldLegalHold
+     */
+    select?: FieldLegalHoldSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldLegalHold
+     */
+    omit?: FieldLegalHoldOmit<ExtArgs> | null
+    /**
+     * The data needed to create a FieldLegalHold.
+     */
+    data: XOR<FieldLegalHoldCreateInput, FieldLegalHoldUncheckedCreateInput>
+  }
+
+  /**
+   * FieldLegalHold createMany
+   */
+  export type FieldLegalHoldCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many FieldLegalHolds.
+     */
+    data: FieldLegalHoldCreateManyInput | FieldLegalHoldCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * FieldLegalHold createManyAndReturn
+   */
+  export type FieldLegalHoldCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldLegalHold
+     */
+    select?: FieldLegalHoldSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldLegalHold
+     */
+    omit?: FieldLegalHoldOmit<ExtArgs> | null
+    /**
+     * The data used to create many FieldLegalHolds.
+     */
+    data: FieldLegalHoldCreateManyInput | FieldLegalHoldCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * FieldLegalHold update
+   */
+  export type FieldLegalHoldUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldLegalHold
+     */
+    select?: FieldLegalHoldSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldLegalHold
+     */
+    omit?: FieldLegalHoldOmit<ExtArgs> | null
+    /**
+     * The data needed to update a FieldLegalHold.
+     */
+    data: XOR<FieldLegalHoldUpdateInput, FieldLegalHoldUncheckedUpdateInput>
+    /**
+     * Choose, which FieldLegalHold to update.
+     */
+    where: FieldLegalHoldWhereUniqueInput
+  }
+
+  /**
+   * FieldLegalHold updateMany
+   */
+  export type FieldLegalHoldUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update FieldLegalHolds.
+     */
+    data: XOR<FieldLegalHoldUpdateManyMutationInput, FieldLegalHoldUncheckedUpdateManyInput>
+    /**
+     * Filter which FieldLegalHolds to update
+     */
+    where?: FieldLegalHoldWhereInput
+    /**
+     * Limit how many FieldLegalHolds to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * FieldLegalHold updateManyAndReturn
+   */
+  export type FieldLegalHoldUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldLegalHold
+     */
+    select?: FieldLegalHoldSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldLegalHold
+     */
+    omit?: FieldLegalHoldOmit<ExtArgs> | null
+    /**
+     * The data used to update FieldLegalHolds.
+     */
+    data: XOR<FieldLegalHoldUpdateManyMutationInput, FieldLegalHoldUncheckedUpdateManyInput>
+    /**
+     * Filter which FieldLegalHolds to update
+     */
+    where?: FieldLegalHoldWhereInput
+    /**
+     * Limit how many FieldLegalHolds to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * FieldLegalHold upsert
+   */
+  export type FieldLegalHoldUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldLegalHold
+     */
+    select?: FieldLegalHoldSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldLegalHold
+     */
+    omit?: FieldLegalHoldOmit<ExtArgs> | null
+    /**
+     * The filter to search for the FieldLegalHold to update in case it exists.
+     */
+    where: FieldLegalHoldWhereUniqueInput
+    /**
+     * In case the FieldLegalHold found by the `where` argument doesn't exist, create a new FieldLegalHold with this data.
+     */
+    create: XOR<FieldLegalHoldCreateInput, FieldLegalHoldUncheckedCreateInput>
+    /**
+     * In case the FieldLegalHold was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<FieldLegalHoldUpdateInput, FieldLegalHoldUncheckedUpdateInput>
+  }
+
+  /**
+   * FieldLegalHold delete
+   */
+  export type FieldLegalHoldDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldLegalHold
+     */
+    select?: FieldLegalHoldSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldLegalHold
+     */
+    omit?: FieldLegalHoldOmit<ExtArgs> | null
+    /**
+     * Filter which FieldLegalHold to delete.
+     */
+    where: FieldLegalHoldWhereUniqueInput
+  }
+
+  /**
+   * FieldLegalHold deleteMany
+   */
+  export type FieldLegalHoldDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FieldLegalHolds to delete
+     */
+    where?: FieldLegalHoldWhereInput
+    /**
+     * Limit how many FieldLegalHolds to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * FieldLegalHold without action
+   */
+  export type FieldLegalHoldDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldLegalHold
+     */
+    select?: FieldLegalHoldSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldLegalHold
+     */
+    omit?: FieldLegalHoldOmit<ExtArgs> | null
+  }
+
+
+  /**
+   * Model FieldRetentionRun
+   */
+
+  export type AggregateFieldRetentionRun = {
+    _count: FieldRetentionRunCountAggregateOutputType | null
+    _avg: FieldRetentionRunAvgAggregateOutputType | null
+    _sum: FieldRetentionRunSumAggregateOutputType | null
+    _min: FieldRetentionRunMinAggregateOutputType | null
+    _max: FieldRetentionRunMaxAggregateOutputType | null
+  }
+
+  export type FieldRetentionRunAvgAggregateOutputType = {
+    settingsRevision: number | null
+  }
+
+  export type FieldRetentionRunSumAggregateOutputType = {
+    settingsRevision: number | null
+  }
+
+  export type FieldRetentionRunMinAggregateOutputType = {
+    id: string | null
+    startedAt: Date | null
+    finishedAt: Date | null
+    mode: string | null
+    trigger: string | null
+    actorId: string | null
+    settingsRevision: number | null
+    status: string | null
+    errorSummary: string | null
+  }
+
+  export type FieldRetentionRunMaxAggregateOutputType = {
+    id: string | null
+    startedAt: Date | null
+    finishedAt: Date | null
+    mode: string | null
+    trigger: string | null
+    actorId: string | null
+    settingsRevision: number | null
+    status: string | null
+    errorSummary: string | null
+  }
+
+  export type FieldRetentionRunCountAggregateOutputType = {
+    id: number
+    startedAt: number
+    finishedAt: number
+    mode: number
+    trigger: number
+    actorId: number
+    settingsRevision: number
+    status: number
+    summary: number
+    errorSummary: number
+    _all: number
+  }
+
+
+  export type FieldRetentionRunAvgAggregateInputType = {
+    settingsRevision?: true
+  }
+
+  export type FieldRetentionRunSumAggregateInputType = {
+    settingsRevision?: true
+  }
+
+  export type FieldRetentionRunMinAggregateInputType = {
+    id?: true
+    startedAt?: true
+    finishedAt?: true
+    mode?: true
+    trigger?: true
+    actorId?: true
+    settingsRevision?: true
+    status?: true
+    errorSummary?: true
+  }
+
+  export type FieldRetentionRunMaxAggregateInputType = {
+    id?: true
+    startedAt?: true
+    finishedAt?: true
+    mode?: true
+    trigger?: true
+    actorId?: true
+    settingsRevision?: true
+    status?: true
+    errorSummary?: true
+  }
+
+  export type FieldRetentionRunCountAggregateInputType = {
+    id?: true
+    startedAt?: true
+    finishedAt?: true
+    mode?: true
+    trigger?: true
+    actorId?: true
+    settingsRevision?: true
+    status?: true
+    summary?: true
+    errorSummary?: true
+    _all?: true
+  }
+
+  export type FieldRetentionRunAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FieldRetentionRun to aggregate.
+     */
+    where?: FieldRetentionRunWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldRetentionRuns to fetch.
+     */
+    orderBy?: FieldRetentionRunOrderByWithRelationInput | FieldRetentionRunOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: FieldRetentionRunWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldRetentionRuns from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldRetentionRuns.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned FieldRetentionRuns
+    **/
+    _count?: true | FieldRetentionRunCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: FieldRetentionRunAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: FieldRetentionRunSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: FieldRetentionRunMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: FieldRetentionRunMaxAggregateInputType
+  }
+
+  export type GetFieldRetentionRunAggregateType<T extends FieldRetentionRunAggregateArgs> = {
+        [P in keyof T & keyof AggregateFieldRetentionRun]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateFieldRetentionRun[P]>
+      : GetScalarType<T[P], AggregateFieldRetentionRun[P]>
+  }
+
+
+
+
+  export type FieldRetentionRunGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FieldRetentionRunWhereInput
+    orderBy?: FieldRetentionRunOrderByWithAggregationInput | FieldRetentionRunOrderByWithAggregationInput[]
+    by: FieldRetentionRunScalarFieldEnum[] | FieldRetentionRunScalarFieldEnum
+    having?: FieldRetentionRunScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: FieldRetentionRunCountAggregateInputType | true
+    _avg?: FieldRetentionRunAvgAggregateInputType
+    _sum?: FieldRetentionRunSumAggregateInputType
+    _min?: FieldRetentionRunMinAggregateInputType
+    _max?: FieldRetentionRunMaxAggregateInputType
+  }
+
+  export type FieldRetentionRunGroupByOutputType = {
+    id: string
+    startedAt: Date
+    finishedAt: Date | null
+    mode: string
+    trigger: string
+    actorId: string | null
+    settingsRevision: number | null
+    status: string
+    summary: JsonValue
+    errorSummary: string | null
+    _count: FieldRetentionRunCountAggregateOutputType | null
+    _avg: FieldRetentionRunAvgAggregateOutputType | null
+    _sum: FieldRetentionRunSumAggregateOutputType | null
+    _min: FieldRetentionRunMinAggregateOutputType | null
+    _max: FieldRetentionRunMaxAggregateOutputType | null
+  }
+
+  type GetFieldRetentionRunGroupByPayload<T extends FieldRetentionRunGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<FieldRetentionRunGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof FieldRetentionRunGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], FieldRetentionRunGroupByOutputType[P]>
+            : GetScalarType<T[P], FieldRetentionRunGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type FieldRetentionRunSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    startedAt?: boolean
+    finishedAt?: boolean
+    mode?: boolean
+    trigger?: boolean
+    actorId?: boolean
+    settingsRevision?: boolean
+    status?: boolean
+    summary?: boolean
+    errorSummary?: boolean
+  }, ExtArgs["result"]["fieldRetentionRun"]>
+
+  export type FieldRetentionRunSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    startedAt?: boolean
+    finishedAt?: boolean
+    mode?: boolean
+    trigger?: boolean
+    actorId?: boolean
+    settingsRevision?: boolean
+    status?: boolean
+    summary?: boolean
+    errorSummary?: boolean
+  }, ExtArgs["result"]["fieldRetentionRun"]>
+
+  export type FieldRetentionRunSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    startedAt?: boolean
+    finishedAt?: boolean
+    mode?: boolean
+    trigger?: boolean
+    actorId?: boolean
+    settingsRevision?: boolean
+    status?: boolean
+    summary?: boolean
+    errorSummary?: boolean
+  }, ExtArgs["result"]["fieldRetentionRun"]>
+
+  export type FieldRetentionRunSelectScalar = {
+    id?: boolean
+    startedAt?: boolean
+    finishedAt?: boolean
+    mode?: boolean
+    trigger?: boolean
+    actorId?: boolean
+    settingsRevision?: boolean
+    status?: boolean
+    summary?: boolean
+    errorSummary?: boolean
+  }
+
+  export type FieldRetentionRunOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "startedAt" | "finishedAt" | "mode" | "trigger" | "actorId" | "settingsRevision" | "status" | "summary" | "errorSummary", ExtArgs["result"]["fieldRetentionRun"]>
+
+  export type $FieldRetentionRunPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "FieldRetentionRun"
+    objects: {}
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      startedAt: Date
+      finishedAt: Date | null
+      /**
+       * dry_run or apply.
+       */
+      mode: string
+      /**
+       * cron or admin.
+       */
+      trigger: string
+      actorId: string | null
+      settingsRevision: number | null
+      status: string
+      summary: Prisma.JsonValue
+      errorSummary: string | null
+    }, ExtArgs["result"]["fieldRetentionRun"]>
+    composites: {}
+  }
+
+  type FieldRetentionRunGetPayload<S extends boolean | null | undefined | FieldRetentionRunDefaultArgs> = $Result.GetResult<Prisma.$FieldRetentionRunPayload, S>
+
+  type FieldRetentionRunCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<FieldRetentionRunFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: FieldRetentionRunCountAggregateInputType | true
+    }
+
+  export interface FieldRetentionRunDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['FieldRetentionRun'], meta: { name: 'FieldRetentionRun' } }
+    /**
+     * Find zero or one FieldRetentionRun that matches the filter.
+     * @param {FieldRetentionRunFindUniqueArgs} args - Arguments to find a FieldRetentionRun
+     * @example
+     * // Get one FieldRetentionRun
+     * const fieldRetentionRun = await prisma.fieldRetentionRun.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends FieldRetentionRunFindUniqueArgs>(args: SelectSubset<T, FieldRetentionRunFindUniqueArgs<ExtArgs>>): Prisma__FieldRetentionRunClient<$Result.GetResult<Prisma.$FieldRetentionRunPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one FieldRetentionRun that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {FieldRetentionRunFindUniqueOrThrowArgs} args - Arguments to find a FieldRetentionRun
+     * @example
+     * // Get one FieldRetentionRun
+     * const fieldRetentionRun = await prisma.fieldRetentionRun.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends FieldRetentionRunFindUniqueOrThrowArgs>(args: SelectSubset<T, FieldRetentionRunFindUniqueOrThrowArgs<ExtArgs>>): Prisma__FieldRetentionRunClient<$Result.GetResult<Prisma.$FieldRetentionRunPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FieldRetentionRun that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldRetentionRunFindFirstArgs} args - Arguments to find a FieldRetentionRun
+     * @example
+     * // Get one FieldRetentionRun
+     * const fieldRetentionRun = await prisma.fieldRetentionRun.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends FieldRetentionRunFindFirstArgs>(args?: SelectSubset<T, FieldRetentionRunFindFirstArgs<ExtArgs>>): Prisma__FieldRetentionRunClient<$Result.GetResult<Prisma.$FieldRetentionRunPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FieldRetentionRun that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldRetentionRunFindFirstOrThrowArgs} args - Arguments to find a FieldRetentionRun
+     * @example
+     * // Get one FieldRetentionRun
+     * const fieldRetentionRun = await prisma.fieldRetentionRun.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends FieldRetentionRunFindFirstOrThrowArgs>(args?: SelectSubset<T, FieldRetentionRunFindFirstOrThrowArgs<ExtArgs>>): Prisma__FieldRetentionRunClient<$Result.GetResult<Prisma.$FieldRetentionRunPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more FieldRetentionRuns that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldRetentionRunFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all FieldRetentionRuns
+     * const fieldRetentionRuns = await prisma.fieldRetentionRun.findMany()
+     * 
+     * // Get first 10 FieldRetentionRuns
+     * const fieldRetentionRuns = await prisma.fieldRetentionRun.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const fieldRetentionRunWithIdOnly = await prisma.fieldRetentionRun.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends FieldRetentionRunFindManyArgs>(args?: SelectSubset<T, FieldRetentionRunFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldRetentionRunPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a FieldRetentionRun.
+     * @param {FieldRetentionRunCreateArgs} args - Arguments to create a FieldRetentionRun.
+     * @example
+     * // Create one FieldRetentionRun
+     * const FieldRetentionRun = await prisma.fieldRetentionRun.create({
+     *   data: {
+     *     // ... data to create a FieldRetentionRun
+     *   }
+     * })
+     * 
+     */
+    create<T extends FieldRetentionRunCreateArgs>(args: SelectSubset<T, FieldRetentionRunCreateArgs<ExtArgs>>): Prisma__FieldRetentionRunClient<$Result.GetResult<Prisma.$FieldRetentionRunPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many FieldRetentionRuns.
+     * @param {FieldRetentionRunCreateManyArgs} args - Arguments to create many FieldRetentionRuns.
+     * @example
+     * // Create many FieldRetentionRuns
+     * const fieldRetentionRun = await prisma.fieldRetentionRun.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends FieldRetentionRunCreateManyArgs>(args?: SelectSubset<T, FieldRetentionRunCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many FieldRetentionRuns and returns the data saved in the database.
+     * @param {FieldRetentionRunCreateManyAndReturnArgs} args - Arguments to create many FieldRetentionRuns.
+     * @example
+     * // Create many FieldRetentionRuns
+     * const fieldRetentionRun = await prisma.fieldRetentionRun.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many FieldRetentionRuns and only return the `id`
+     * const fieldRetentionRunWithIdOnly = await prisma.fieldRetentionRun.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends FieldRetentionRunCreateManyAndReturnArgs>(args?: SelectSubset<T, FieldRetentionRunCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldRetentionRunPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a FieldRetentionRun.
+     * @param {FieldRetentionRunDeleteArgs} args - Arguments to delete one FieldRetentionRun.
+     * @example
+     * // Delete one FieldRetentionRun
+     * const FieldRetentionRun = await prisma.fieldRetentionRun.delete({
+     *   where: {
+     *     // ... filter to delete one FieldRetentionRun
+     *   }
+     * })
+     * 
+     */
+    delete<T extends FieldRetentionRunDeleteArgs>(args: SelectSubset<T, FieldRetentionRunDeleteArgs<ExtArgs>>): Prisma__FieldRetentionRunClient<$Result.GetResult<Prisma.$FieldRetentionRunPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one FieldRetentionRun.
+     * @param {FieldRetentionRunUpdateArgs} args - Arguments to update one FieldRetentionRun.
+     * @example
+     * // Update one FieldRetentionRun
+     * const fieldRetentionRun = await prisma.fieldRetentionRun.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends FieldRetentionRunUpdateArgs>(args: SelectSubset<T, FieldRetentionRunUpdateArgs<ExtArgs>>): Prisma__FieldRetentionRunClient<$Result.GetResult<Prisma.$FieldRetentionRunPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more FieldRetentionRuns.
+     * @param {FieldRetentionRunDeleteManyArgs} args - Arguments to filter FieldRetentionRuns to delete.
+     * @example
+     * // Delete a few FieldRetentionRuns
+     * const { count } = await prisma.fieldRetentionRun.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends FieldRetentionRunDeleteManyArgs>(args?: SelectSubset<T, FieldRetentionRunDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FieldRetentionRuns.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldRetentionRunUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many FieldRetentionRuns
+     * const fieldRetentionRun = await prisma.fieldRetentionRun.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends FieldRetentionRunUpdateManyArgs>(args: SelectSubset<T, FieldRetentionRunUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FieldRetentionRuns and returns the data updated in the database.
+     * @param {FieldRetentionRunUpdateManyAndReturnArgs} args - Arguments to update many FieldRetentionRuns.
+     * @example
+     * // Update many FieldRetentionRuns
+     * const fieldRetentionRun = await prisma.fieldRetentionRun.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more FieldRetentionRuns and only return the `id`
+     * const fieldRetentionRunWithIdOnly = await prisma.fieldRetentionRun.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends FieldRetentionRunUpdateManyAndReturnArgs>(args: SelectSubset<T, FieldRetentionRunUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldRetentionRunPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one FieldRetentionRun.
+     * @param {FieldRetentionRunUpsertArgs} args - Arguments to update or create a FieldRetentionRun.
+     * @example
+     * // Update or create a FieldRetentionRun
+     * const fieldRetentionRun = await prisma.fieldRetentionRun.upsert({
+     *   create: {
+     *     // ... data to create a FieldRetentionRun
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the FieldRetentionRun we want to update
+     *   }
+     * })
+     */
+    upsert<T extends FieldRetentionRunUpsertArgs>(args: SelectSubset<T, FieldRetentionRunUpsertArgs<ExtArgs>>): Prisma__FieldRetentionRunClient<$Result.GetResult<Prisma.$FieldRetentionRunPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of FieldRetentionRuns.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldRetentionRunCountArgs} args - Arguments to filter FieldRetentionRuns to count.
+     * @example
+     * // Count the number of FieldRetentionRuns
+     * const count = await prisma.fieldRetentionRun.count({
+     *   where: {
+     *     // ... the filter for the FieldRetentionRuns we want to count
+     *   }
+     * })
+    **/
+    count<T extends FieldRetentionRunCountArgs>(
+      args?: Subset<T, FieldRetentionRunCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], FieldRetentionRunCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a FieldRetentionRun.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldRetentionRunAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends FieldRetentionRunAggregateArgs>(args: Subset<T, FieldRetentionRunAggregateArgs>): Prisma.PrismaPromise<GetFieldRetentionRunAggregateType<T>>
+
+    /**
+     * Group by FieldRetentionRun.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldRetentionRunGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends FieldRetentionRunGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: FieldRetentionRunGroupByArgs['orderBy'] }
+        : { orderBy?: FieldRetentionRunGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, FieldRetentionRunGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetFieldRetentionRunGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the FieldRetentionRun model
+   */
+  readonly fields: FieldRetentionRunFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for FieldRetentionRun.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__FieldRetentionRunClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the FieldRetentionRun model
+   */
+  interface FieldRetentionRunFieldRefs {
+    readonly id: FieldRef<"FieldRetentionRun", 'String'>
+    readonly startedAt: FieldRef<"FieldRetentionRun", 'DateTime'>
+    readonly finishedAt: FieldRef<"FieldRetentionRun", 'DateTime'>
+    readonly mode: FieldRef<"FieldRetentionRun", 'String'>
+    readonly trigger: FieldRef<"FieldRetentionRun", 'String'>
+    readonly actorId: FieldRef<"FieldRetentionRun", 'String'>
+    readonly settingsRevision: FieldRef<"FieldRetentionRun", 'Int'>
+    readonly status: FieldRef<"FieldRetentionRun", 'String'>
+    readonly summary: FieldRef<"FieldRetentionRun", 'Json'>
+    readonly errorSummary: FieldRef<"FieldRetentionRun", 'String'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * FieldRetentionRun findUnique
+   */
+  export type FieldRetentionRunFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldRetentionRun
+     */
+    select?: FieldRetentionRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldRetentionRun
+     */
+    omit?: FieldRetentionRunOmit<ExtArgs> | null
+    /**
+     * Filter, which FieldRetentionRun to fetch.
+     */
+    where: FieldRetentionRunWhereUniqueInput
+  }
+
+  /**
+   * FieldRetentionRun findUniqueOrThrow
+   */
+  export type FieldRetentionRunFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldRetentionRun
+     */
+    select?: FieldRetentionRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldRetentionRun
+     */
+    omit?: FieldRetentionRunOmit<ExtArgs> | null
+    /**
+     * Filter, which FieldRetentionRun to fetch.
+     */
+    where: FieldRetentionRunWhereUniqueInput
+  }
+
+  /**
+   * FieldRetentionRun findFirst
+   */
+  export type FieldRetentionRunFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldRetentionRun
+     */
+    select?: FieldRetentionRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldRetentionRun
+     */
+    omit?: FieldRetentionRunOmit<ExtArgs> | null
+    /**
+     * Filter, which FieldRetentionRun to fetch.
+     */
+    where?: FieldRetentionRunWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldRetentionRuns to fetch.
+     */
+    orderBy?: FieldRetentionRunOrderByWithRelationInput | FieldRetentionRunOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FieldRetentionRuns.
+     */
+    cursor?: FieldRetentionRunWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldRetentionRuns from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldRetentionRuns.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FieldRetentionRuns.
+     */
+    distinct?: FieldRetentionRunScalarFieldEnum | FieldRetentionRunScalarFieldEnum[]
+  }
+
+  /**
+   * FieldRetentionRun findFirstOrThrow
+   */
+  export type FieldRetentionRunFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldRetentionRun
+     */
+    select?: FieldRetentionRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldRetentionRun
+     */
+    omit?: FieldRetentionRunOmit<ExtArgs> | null
+    /**
+     * Filter, which FieldRetentionRun to fetch.
+     */
+    where?: FieldRetentionRunWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldRetentionRuns to fetch.
+     */
+    orderBy?: FieldRetentionRunOrderByWithRelationInput | FieldRetentionRunOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FieldRetentionRuns.
+     */
+    cursor?: FieldRetentionRunWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldRetentionRuns from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldRetentionRuns.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FieldRetentionRuns.
+     */
+    distinct?: FieldRetentionRunScalarFieldEnum | FieldRetentionRunScalarFieldEnum[]
+  }
+
+  /**
+   * FieldRetentionRun findMany
+   */
+  export type FieldRetentionRunFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldRetentionRun
+     */
+    select?: FieldRetentionRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldRetentionRun
+     */
+    omit?: FieldRetentionRunOmit<ExtArgs> | null
+    /**
+     * Filter, which FieldRetentionRuns to fetch.
+     */
+    where?: FieldRetentionRunWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldRetentionRuns to fetch.
+     */
+    orderBy?: FieldRetentionRunOrderByWithRelationInput | FieldRetentionRunOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing FieldRetentionRuns.
+     */
+    cursor?: FieldRetentionRunWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldRetentionRuns from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldRetentionRuns.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FieldRetentionRuns.
+     */
+    distinct?: FieldRetentionRunScalarFieldEnum | FieldRetentionRunScalarFieldEnum[]
+  }
+
+  /**
+   * FieldRetentionRun create
+   */
+  export type FieldRetentionRunCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldRetentionRun
+     */
+    select?: FieldRetentionRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldRetentionRun
+     */
+    omit?: FieldRetentionRunOmit<ExtArgs> | null
+    /**
+     * The data needed to create a FieldRetentionRun.
+     */
+    data: XOR<FieldRetentionRunCreateInput, FieldRetentionRunUncheckedCreateInput>
+  }
+
+  /**
+   * FieldRetentionRun createMany
+   */
+  export type FieldRetentionRunCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many FieldRetentionRuns.
+     */
+    data: FieldRetentionRunCreateManyInput | FieldRetentionRunCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * FieldRetentionRun createManyAndReturn
+   */
+  export type FieldRetentionRunCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldRetentionRun
+     */
+    select?: FieldRetentionRunSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldRetentionRun
+     */
+    omit?: FieldRetentionRunOmit<ExtArgs> | null
+    /**
+     * The data used to create many FieldRetentionRuns.
+     */
+    data: FieldRetentionRunCreateManyInput | FieldRetentionRunCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * FieldRetentionRun update
+   */
+  export type FieldRetentionRunUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldRetentionRun
+     */
+    select?: FieldRetentionRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldRetentionRun
+     */
+    omit?: FieldRetentionRunOmit<ExtArgs> | null
+    /**
+     * The data needed to update a FieldRetentionRun.
+     */
+    data: XOR<FieldRetentionRunUpdateInput, FieldRetentionRunUncheckedUpdateInput>
+    /**
+     * Choose, which FieldRetentionRun to update.
+     */
+    where: FieldRetentionRunWhereUniqueInput
+  }
+
+  /**
+   * FieldRetentionRun updateMany
+   */
+  export type FieldRetentionRunUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update FieldRetentionRuns.
+     */
+    data: XOR<FieldRetentionRunUpdateManyMutationInput, FieldRetentionRunUncheckedUpdateManyInput>
+    /**
+     * Filter which FieldRetentionRuns to update
+     */
+    where?: FieldRetentionRunWhereInput
+    /**
+     * Limit how many FieldRetentionRuns to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * FieldRetentionRun updateManyAndReturn
+   */
+  export type FieldRetentionRunUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldRetentionRun
+     */
+    select?: FieldRetentionRunSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldRetentionRun
+     */
+    omit?: FieldRetentionRunOmit<ExtArgs> | null
+    /**
+     * The data used to update FieldRetentionRuns.
+     */
+    data: XOR<FieldRetentionRunUpdateManyMutationInput, FieldRetentionRunUncheckedUpdateManyInput>
+    /**
+     * Filter which FieldRetentionRuns to update
+     */
+    where?: FieldRetentionRunWhereInput
+    /**
+     * Limit how many FieldRetentionRuns to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * FieldRetentionRun upsert
+   */
+  export type FieldRetentionRunUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldRetentionRun
+     */
+    select?: FieldRetentionRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldRetentionRun
+     */
+    omit?: FieldRetentionRunOmit<ExtArgs> | null
+    /**
+     * The filter to search for the FieldRetentionRun to update in case it exists.
+     */
+    where: FieldRetentionRunWhereUniqueInput
+    /**
+     * In case the FieldRetentionRun found by the `where` argument doesn't exist, create a new FieldRetentionRun with this data.
+     */
+    create: XOR<FieldRetentionRunCreateInput, FieldRetentionRunUncheckedCreateInput>
+    /**
+     * In case the FieldRetentionRun was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<FieldRetentionRunUpdateInput, FieldRetentionRunUncheckedUpdateInput>
+  }
+
+  /**
+   * FieldRetentionRun delete
+   */
+  export type FieldRetentionRunDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldRetentionRun
+     */
+    select?: FieldRetentionRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldRetentionRun
+     */
+    omit?: FieldRetentionRunOmit<ExtArgs> | null
+    /**
+     * Filter which FieldRetentionRun to delete.
+     */
+    where: FieldRetentionRunWhereUniqueInput
+  }
+
+  /**
+   * FieldRetentionRun deleteMany
+   */
+  export type FieldRetentionRunDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FieldRetentionRuns to delete
+     */
+    where?: FieldRetentionRunWhereInput
+    /**
+     * Limit how many FieldRetentionRuns to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * FieldRetentionRun without action
+   */
+  export type FieldRetentionRunDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldRetentionRun
+     */
+    select?: FieldRetentionRunSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldRetentionRun
+     */
+    omit?: FieldRetentionRunOmit<ExtArgs> | null
+  }
+
+
+  /**
    * Enums
    */
 
@@ -219266,6 +223065,7 @@ export namespace Prisma {
     overnightTravel: 'overnightTravel',
     availability: 'availability',
     pushPrefs: 'pushPrefs',
+    locationClearedAt: 'locationClearedAt',
     engagementPreference: 'engagementPreference',
     expectedHourlyPence: 'expectedHourlyPence',
     expectedDailyPence: 'expectedDailyPence',
@@ -219378,6 +223178,7 @@ export namespace Prisma {
     engineerId: 'engineerId',
     engineerName: 'engineerName',
     createdById: 'createdById',
+    anonymisedAt: 'anonymisedAt',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -219420,6 +223221,7 @@ export namespace Prisma {
     internalNote: 'internalNote',
     actorId: 'actorId',
     actorKind: 'actorKind',
+    anonymisedAt: 'anonymisedAt',
     createdAt: 'createdAt'
   };
 
@@ -219446,6 +223248,7 @@ export namespace Prisma {
     reviewNote: 'reviewNote',
     reviewedById: 'reviewedById',
     reviewedAt: 'reviewedAt',
+    anonymisedAt: 'anonymisedAt',
     createdAt: 'createdAt'
   };
 
@@ -219468,7 +223271,8 @@ export namespace Prisma {
     createdAt: 'createdAt',
     removedAt: 'removedAt',
     removedById: 'removedById',
-    removeReason: 'removeReason'
+    removeReason: 'removeReason',
+    anonymisedAt: 'anonymisedAt'
   };
 
   export type FieldJobPhotoScalarFieldEnum = (typeof FieldJobPhotoScalarFieldEnum)[keyof typeof FieldJobPhotoScalarFieldEnum]
@@ -219488,6 +223292,7 @@ export namespace Prisma {
     paidReference: 'paidReference',
     paidById: 'paidById',
     createdById: 'createdById',
+    anonymisedAt: 'anonymisedAt',
     createdAt: 'createdAt'
   };
 
@@ -219514,6 +223319,7 @@ export namespace Prisma {
     reviewedById: 'reviewedById',
     reviewedAt: 'reviewedAt',
     earningId: 'earningId',
+    anonymisedAt: 'anonymisedAt',
     createdAt: 'createdAt'
   };
 
@@ -219569,6 +223375,7 @@ export namespace Prisma {
     lastMessageAt: 'lastMessageAt',
     waitingSince: 'waitingSince',
     urgent: 'urgent',
+    anonymisedAt: 'anonymisedAt',
     createdAt: 'createdAt'
   };
 
@@ -219582,6 +223389,7 @@ export namespace Prisma {
     authorId: 'authorId',
     body: 'body',
     urgent: 'urgent',
+    anonymisedAt: 'anonymisedAt',
     createdAt: 'createdAt',
     readAt: 'readAt'
   };
@@ -219732,6 +223540,7 @@ export namespace Prisma {
     status: 'status',
     cancelledReason: 'cancelledReason',
     jobId: 'jobId',
+    anonymisedAt: 'anonymisedAt',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -219748,6 +223557,7 @@ export namespace Prisma {
     note: 'note',
     actorId: 'actorId',
     actorKind: 'actorKind',
+    anonymisedAt: 'anonymisedAt',
     createdAt: 'createdAt'
   };
 
@@ -220041,6 +223851,7 @@ export namespace Prisma {
     voidReason: 'voidReason',
     voidedById: 'voidedById',
     createdById: 'createdById',
+    anonymisedAt: 'anonymisedAt',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -220145,6 +223956,58 @@ export namespace Prisma {
   };
 
   export type FreeAgentSyncClaimScalarFieldEnum = (typeof FreeAgentSyncClaimScalarFieldEnum)[keyof typeof FreeAgentSyncClaimScalarFieldEnum]
+
+
+  export const FieldRetentionSettingScalarFieldEnum: {
+    id: 'id',
+    workRecordsYears: 'workRecordsYears',
+    accountingYears: 'accountingYears',
+    accountingYearEndMonth: 'accountingYearEndMonth',
+    accountingYearEndDay: 'accountingYearEndDay',
+    photoMonths: 'photoMonths',
+    locationDays: 'locationDays',
+    applicationMonths: 'applicationMonths',
+    unconfirmedDays: 'unconfirmedDays',
+    destructiveDeletionEnabled: 'destructiveDeletionEnabled',
+    settingsRevision: 'settingsRevision',
+    updatedById: 'updatedById',
+    updatedAt: 'updatedAt'
+  };
+
+  export type FieldRetentionSettingScalarFieldEnum = (typeof FieldRetentionSettingScalarFieldEnum)[keyof typeof FieldRetentionSettingScalarFieldEnum]
+
+
+  export const FieldLegalHoldScalarFieldEnum: {
+    id: 'id',
+    scope: 'scope',
+    targetId: 'targetId',
+    category: 'category',
+    reason: 'reason',
+    note: 'note',
+    placedById: 'placedById',
+    placedAt: 'placedAt',
+    releasedById: 'releasedById',
+    releasedAt: 'releasedAt',
+    releaseReason: 'releaseReason'
+  };
+
+  export type FieldLegalHoldScalarFieldEnum = (typeof FieldLegalHoldScalarFieldEnum)[keyof typeof FieldLegalHoldScalarFieldEnum]
+
+
+  export const FieldRetentionRunScalarFieldEnum: {
+    id: 'id',
+    startedAt: 'startedAt',
+    finishedAt: 'finishedAt',
+    mode: 'mode',
+    trigger: 'trigger',
+    actorId: 'actorId',
+    settingsRevision: 'settingsRevision',
+    status: 'status',
+    summary: 'summary',
+    errorSummary: 'errorSummary'
+  };
+
+  export type FieldRetentionRunScalarFieldEnum = (typeof FieldRetentionRunScalarFieldEnum)[keyof typeof FieldRetentionRunScalarFieldEnum]
 
 
   export const SortOrder: {
@@ -231049,6 +234912,7 @@ export namespace Prisma {
     overnightTravel?: BoolFilter<"EngineerProfile"> | boolean
     availability?: JsonFilter<"EngineerProfile">
     pushPrefs?: JsonFilter<"EngineerProfile">
+    locationClearedAt?: DateTimeNullableFilter<"EngineerProfile"> | Date | string | null
     engagementPreference?: StringNullableFilter<"EngineerProfile"> | string | null
     expectedHourlyPence?: IntNullableFilter<"EngineerProfile"> | number | null
     expectedDailyPence?: IntNullableFilter<"EngineerProfile"> | number | null
@@ -231099,6 +234963,7 @@ export namespace Prisma {
     overnightTravel?: SortOrder
     availability?: SortOrder
     pushPrefs?: SortOrder
+    locationClearedAt?: SortOrderInput | SortOrder
     engagementPreference?: SortOrderInput | SortOrder
     expectedHourlyPence?: SortOrderInput | SortOrder
     expectedDailyPence?: SortOrderInput | SortOrder
@@ -231152,6 +235017,7 @@ export namespace Prisma {
     overnightTravel?: BoolFilter<"EngineerProfile"> | boolean
     availability?: JsonFilter<"EngineerProfile">
     pushPrefs?: JsonFilter<"EngineerProfile">
+    locationClearedAt?: DateTimeNullableFilter<"EngineerProfile"> | Date | string | null
     engagementPreference?: StringNullableFilter<"EngineerProfile"> | string | null
     expectedHourlyPence?: IntNullableFilter<"EngineerProfile"> | number | null
     expectedDailyPence?: IntNullableFilter<"EngineerProfile"> | number | null
@@ -231202,6 +235068,7 @@ export namespace Prisma {
     overnightTravel?: SortOrder
     availability?: SortOrder
     pushPrefs?: SortOrder
+    locationClearedAt?: SortOrderInput | SortOrder
     engagementPreference?: SortOrderInput | SortOrder
     expectedHourlyPence?: SortOrderInput | SortOrder
     expectedDailyPence?: SortOrderInput | SortOrder
@@ -231247,6 +235114,7 @@ export namespace Prisma {
     overnightTravel?: BoolWithAggregatesFilter<"EngineerProfile"> | boolean
     availability?: JsonWithAggregatesFilter<"EngineerProfile">
     pushPrefs?: JsonWithAggregatesFilter<"EngineerProfile">
+    locationClearedAt?: DateTimeNullableWithAggregatesFilter<"EngineerProfile"> | Date | string | null
     engagementPreference?: StringNullableWithAggregatesFilter<"EngineerProfile"> | string | null
     expectedHourlyPence?: IntNullableWithAggregatesFilter<"EngineerProfile"> | number | null
     expectedDailyPence?: IntNullableWithAggregatesFilter<"EngineerProfile"> | number | null
@@ -231633,6 +235501,7 @@ export namespace Prisma {
     engineerId?: StringNullableFilter<"FieldJob"> | string | null
     engineerName?: StringNullableFilter<"FieldJob"> | string | null
     createdById?: StringFilter<"FieldJob"> | string
+    anonymisedAt?: DateTimeNullableFilter<"FieldJob"> | Date | string | null
     createdAt?: DateTimeFilter<"FieldJob"> | Date | string
     updatedAt?: DateTimeFilter<"FieldJob"> | Date | string
     Engineer?: XOR<EngineerProfileNullableScalarRelationFilter, EngineerProfileWhereInput> | null
@@ -231673,6 +235542,7 @@ export namespace Prisma {
     engineerId?: SortOrderInput | SortOrder
     engineerName?: SortOrderInput | SortOrder
     createdById?: SortOrder
+    anonymisedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     Engineer?: EngineerProfileOrderByWithRelationInput
@@ -231716,6 +235586,7 @@ export namespace Prisma {
     engineerId?: StringNullableFilter<"FieldJob"> | string | null
     engineerName?: StringNullableFilter<"FieldJob"> | string | null
     createdById?: StringFilter<"FieldJob"> | string
+    anonymisedAt?: DateTimeNullableFilter<"FieldJob"> | Date | string | null
     createdAt?: DateTimeFilter<"FieldJob"> | Date | string
     updatedAt?: DateTimeFilter<"FieldJob"> | Date | string
     Engineer?: XOR<EngineerProfileNullableScalarRelationFilter, EngineerProfileWhereInput> | null
@@ -231756,6 +235627,7 @@ export namespace Prisma {
     engineerId?: SortOrderInput | SortOrder
     engineerName?: SortOrderInput | SortOrder
     createdById?: SortOrder
+    anonymisedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: FieldJobCountOrderByAggregateInput
@@ -231791,6 +235663,7 @@ export namespace Prisma {
     engineerId?: StringNullableWithAggregatesFilter<"FieldJob"> | string | null
     engineerName?: StringNullableWithAggregatesFilter<"FieldJob"> | string | null
     createdById?: StringWithAggregatesFilter<"FieldJob"> | string
+    anonymisedAt?: DateTimeNullableWithAggregatesFilter<"FieldJob"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"FieldJob"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"FieldJob"> | Date | string
   }
@@ -231945,6 +235818,7 @@ export namespace Prisma {
     internalNote?: StringNullableFilter<"FieldJobEvent"> | string | null
     actorId?: StringNullableFilter<"FieldJobEvent"> | string | null
     actorKind?: StringFilter<"FieldJobEvent"> | string
+    anonymisedAt?: DateTimeNullableFilter<"FieldJobEvent"> | Date | string | null
     createdAt?: DateTimeFilter<"FieldJobEvent"> | Date | string
     Job?: XOR<FieldJobScalarRelationFilter, FieldJobWhereInput>
   }
@@ -231959,6 +235833,7 @@ export namespace Prisma {
     internalNote?: SortOrderInput | SortOrder
     actorId?: SortOrderInput | SortOrder
     actorKind?: SortOrder
+    anonymisedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     Job?: FieldJobOrderByWithRelationInput
   }
@@ -231976,6 +235851,7 @@ export namespace Prisma {
     internalNote?: StringNullableFilter<"FieldJobEvent"> | string | null
     actorId?: StringNullableFilter<"FieldJobEvent"> | string | null
     actorKind?: StringFilter<"FieldJobEvent"> | string
+    anonymisedAt?: DateTimeNullableFilter<"FieldJobEvent"> | Date | string | null
     createdAt?: DateTimeFilter<"FieldJobEvent"> | Date | string
     Job?: XOR<FieldJobScalarRelationFilter, FieldJobWhereInput>
   }, "id">
@@ -231990,6 +235866,7 @@ export namespace Prisma {
     internalNote?: SortOrderInput | SortOrder
     actorId?: SortOrderInput | SortOrder
     actorKind?: SortOrder
+    anonymisedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     _count?: FieldJobEventCountOrderByAggregateInput
     _max?: FieldJobEventMaxOrderByAggregateInput
@@ -232009,6 +235886,7 @@ export namespace Prisma {
     internalNote?: StringNullableWithAggregatesFilter<"FieldJobEvent"> | string | null
     actorId?: StringNullableWithAggregatesFilter<"FieldJobEvent"> | string | null
     actorKind?: StringWithAggregatesFilter<"FieldJobEvent"> | string
+    anonymisedAt?: DateTimeNullableWithAggregatesFilter<"FieldJobEvent"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"FieldJobEvent"> | Date | string
   }
 
@@ -232035,6 +235913,7 @@ export namespace Prisma {
     reviewNote?: StringNullableFilter<"FieldJobReport"> | string | null
     reviewedById?: StringNullableFilter<"FieldJobReport"> | string | null
     reviewedAt?: DateTimeNullableFilter<"FieldJobReport"> | Date | string | null
+    anonymisedAt?: DateTimeNullableFilter<"FieldJobReport"> | Date | string | null
     createdAt?: DateTimeFilter<"FieldJobReport"> | Date | string
     Job?: XOR<FieldJobScalarRelationFilter, FieldJobWhereInput>
     Profile?: XOR<EngineerProfileNullableScalarRelationFilter, EngineerProfileWhereInput> | null
@@ -232061,6 +235940,7 @@ export namespace Prisma {
     reviewNote?: SortOrderInput | SortOrder
     reviewedById?: SortOrderInput | SortOrder
     reviewedAt?: SortOrderInput | SortOrder
+    anonymisedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     Job?: FieldJobOrderByWithRelationInput
     Profile?: EngineerProfileOrderByWithRelationInput
@@ -232091,6 +235971,7 @@ export namespace Prisma {
     reviewNote?: StringNullableFilter<"FieldJobReport"> | string | null
     reviewedById?: StringNullableFilter<"FieldJobReport"> | string | null
     reviewedAt?: DateTimeNullableFilter<"FieldJobReport"> | Date | string | null
+    anonymisedAt?: DateTimeNullableFilter<"FieldJobReport"> | Date | string | null
     createdAt?: DateTimeFilter<"FieldJobReport"> | Date | string
     Job?: XOR<FieldJobScalarRelationFilter, FieldJobWhereInput>
     Profile?: XOR<EngineerProfileNullableScalarRelationFilter, EngineerProfileWhereInput> | null
@@ -232117,6 +235998,7 @@ export namespace Prisma {
     reviewNote?: SortOrderInput | SortOrder
     reviewedById?: SortOrderInput | SortOrder
     reviewedAt?: SortOrderInput | SortOrder
+    anonymisedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     _count?: FieldJobReportCountOrderByAggregateInput
     _avg?: FieldJobReportAvgOrderByAggregateInput
@@ -232148,6 +236030,7 @@ export namespace Prisma {
     reviewNote?: StringNullableWithAggregatesFilter<"FieldJobReport"> | string | null
     reviewedById?: StringNullableWithAggregatesFilter<"FieldJobReport"> | string | null
     reviewedAt?: DateTimeNullableWithAggregatesFilter<"FieldJobReport"> | Date | string | null
+    anonymisedAt?: DateTimeNullableWithAggregatesFilter<"FieldJobReport"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"FieldJobReport"> | Date | string
   }
 
@@ -232171,6 +236054,7 @@ export namespace Prisma {
     removedAt?: DateTimeNullableFilter<"FieldJobPhoto"> | Date | string | null
     removedById?: StringNullableFilter<"FieldJobPhoto"> | string | null
     removeReason?: StringNullableFilter<"FieldJobPhoto"> | string | null
+    anonymisedAt?: DateTimeNullableFilter<"FieldJobPhoto"> | Date | string | null
     Job?: XOR<FieldJobScalarRelationFilter, FieldJobWhereInput>
     Report?: XOR<FieldJobReportNullableScalarRelationFilter, FieldJobReportWhereInput> | null
     Profile?: XOR<EngineerProfileNullableScalarRelationFilter, EngineerProfileWhereInput> | null
@@ -232193,6 +236077,7 @@ export namespace Prisma {
     removedAt?: SortOrderInput | SortOrder
     removedById?: SortOrderInput | SortOrder
     removeReason?: SortOrderInput | SortOrder
+    anonymisedAt?: SortOrderInput | SortOrder
     Job?: FieldJobOrderByWithRelationInput
     Report?: FieldJobReportOrderByWithRelationInput
     Profile?: EngineerProfileOrderByWithRelationInput
@@ -232218,6 +236103,7 @@ export namespace Prisma {
     removedAt?: DateTimeNullableFilter<"FieldJobPhoto"> | Date | string | null
     removedById?: StringNullableFilter<"FieldJobPhoto"> | string | null
     removeReason?: StringNullableFilter<"FieldJobPhoto"> | string | null
+    anonymisedAt?: DateTimeNullableFilter<"FieldJobPhoto"> | Date | string | null
     Job?: XOR<FieldJobScalarRelationFilter, FieldJobWhereInput>
     Report?: XOR<FieldJobReportNullableScalarRelationFilter, FieldJobReportWhereInput> | null
     Profile?: XOR<EngineerProfileNullableScalarRelationFilter, EngineerProfileWhereInput> | null
@@ -232240,6 +236126,7 @@ export namespace Prisma {
     removedAt?: SortOrderInput | SortOrder
     removedById?: SortOrderInput | SortOrder
     removeReason?: SortOrderInput | SortOrder
+    anonymisedAt?: SortOrderInput | SortOrder
     _count?: FieldJobPhotoCountOrderByAggregateInput
     _avg?: FieldJobPhotoAvgOrderByAggregateInput
     _max?: FieldJobPhotoMaxOrderByAggregateInput
@@ -232267,6 +236154,7 @@ export namespace Prisma {
     removedAt?: DateTimeNullableWithAggregatesFilter<"FieldJobPhoto"> | Date | string | null
     removedById?: StringNullableWithAggregatesFilter<"FieldJobPhoto"> | string | null
     removeReason?: StringNullableWithAggregatesFilter<"FieldJobPhoto"> | string | null
+    anonymisedAt?: DateTimeNullableWithAggregatesFilter<"FieldJobPhoto"> | Date | string | null
   }
 
   export type FieldJobEarningWhereInput = {
@@ -232286,6 +236174,7 @@ export namespace Prisma {
     paidReference?: StringNullableFilter<"FieldJobEarning"> | string | null
     paidById?: StringNullableFilter<"FieldJobEarning"> | string | null
     createdById?: StringFilter<"FieldJobEarning"> | string
+    anonymisedAt?: DateTimeNullableFilter<"FieldJobEarning"> | Date | string | null
     createdAt?: DateTimeFilter<"FieldJobEarning"> | Date | string
     Job?: XOR<FieldJobScalarRelationFilter, FieldJobWhereInput>
     Offer?: XOR<FieldJobOfferNullableScalarRelationFilter, FieldJobOfferWhereInput> | null
@@ -232308,6 +236197,7 @@ export namespace Prisma {
     paidReference?: SortOrderInput | SortOrder
     paidById?: SortOrderInput | SortOrder
     createdById?: SortOrder
+    anonymisedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     Job?: FieldJobOrderByWithRelationInput
     Offer?: FieldJobOfferOrderByWithRelationInput
@@ -232333,6 +236223,7 @@ export namespace Prisma {
     paidReference?: StringNullableFilter<"FieldJobEarning"> | string | null
     paidById?: StringNullableFilter<"FieldJobEarning"> | string | null
     createdById?: StringFilter<"FieldJobEarning"> | string
+    anonymisedAt?: DateTimeNullableFilter<"FieldJobEarning"> | Date | string | null
     createdAt?: DateTimeFilter<"FieldJobEarning"> | Date | string
     Job?: XOR<FieldJobScalarRelationFilter, FieldJobWhereInput>
     Offer?: XOR<FieldJobOfferNullableScalarRelationFilter, FieldJobOfferWhereInput> | null
@@ -232355,6 +236246,7 @@ export namespace Prisma {
     paidReference?: SortOrderInput | SortOrder
     paidById?: SortOrderInput | SortOrder
     createdById?: SortOrder
+    anonymisedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     _count?: FieldJobEarningCountOrderByAggregateInput
     _avg?: FieldJobEarningAvgOrderByAggregateInput
@@ -232380,6 +236272,7 @@ export namespace Prisma {
     paidReference?: StringNullableWithAggregatesFilter<"FieldJobEarning"> | string | null
     paidById?: StringNullableWithAggregatesFilter<"FieldJobEarning"> | string | null
     createdById?: StringWithAggregatesFilter<"FieldJobEarning"> | string
+    anonymisedAt?: DateTimeNullableWithAggregatesFilter<"FieldJobEarning"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"FieldJobEarning"> | Date | string
   }
 
@@ -232406,6 +236299,7 @@ export namespace Prisma {
     reviewedById?: StringNullableFilter<"FieldJobExpense"> | string | null
     reviewedAt?: DateTimeNullableFilter<"FieldJobExpense"> | Date | string | null
     earningId?: StringNullableFilter<"FieldJobExpense"> | string | null
+    anonymisedAt?: DateTimeNullableFilter<"FieldJobExpense"> | Date | string | null
     createdAt?: DateTimeFilter<"FieldJobExpense"> | Date | string
     Job?: XOR<FieldJobScalarRelationFilter, FieldJobWhereInput>
     Profile?: XOR<EngineerProfileNullableScalarRelationFilter, EngineerProfileWhereInput> | null
@@ -232432,6 +236326,7 @@ export namespace Prisma {
     reviewedById?: SortOrderInput | SortOrder
     reviewedAt?: SortOrderInput | SortOrder
     earningId?: SortOrderInput | SortOrder
+    anonymisedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     Job?: FieldJobOrderByWithRelationInput
     Profile?: EngineerProfileOrderByWithRelationInput
@@ -232461,6 +236356,7 @@ export namespace Prisma {
     reviewNote?: StringNullableFilter<"FieldJobExpense"> | string | null
     reviewedById?: StringNullableFilter<"FieldJobExpense"> | string | null
     reviewedAt?: DateTimeNullableFilter<"FieldJobExpense"> | Date | string | null
+    anonymisedAt?: DateTimeNullableFilter<"FieldJobExpense"> | Date | string | null
     createdAt?: DateTimeFilter<"FieldJobExpense"> | Date | string
     Job?: XOR<FieldJobScalarRelationFilter, FieldJobWhereInput>
     Profile?: XOR<EngineerProfileNullableScalarRelationFilter, EngineerProfileWhereInput> | null
@@ -232487,6 +236383,7 @@ export namespace Prisma {
     reviewedById?: SortOrderInput | SortOrder
     reviewedAt?: SortOrderInput | SortOrder
     earningId?: SortOrderInput | SortOrder
+    anonymisedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     _count?: FieldJobExpenseCountOrderByAggregateInput
     _avg?: FieldJobExpenseAvgOrderByAggregateInput
@@ -232518,6 +236415,7 @@ export namespace Prisma {
     reviewedById?: StringNullableWithAggregatesFilter<"FieldJobExpense"> | string | null
     reviewedAt?: DateTimeNullableWithAggregatesFilter<"FieldJobExpense"> | Date | string | null
     earningId?: StringNullableWithAggregatesFilter<"FieldJobExpense"> | string | null
+    anonymisedAt?: DateTimeNullableWithAggregatesFilter<"FieldJobExpense"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"FieldJobExpense"> | Date | string
   }
 
@@ -232748,6 +236646,7 @@ export namespace Prisma {
     lastMessageAt?: DateTimeFilter<"EngineerConversation"> | Date | string
     waitingSince?: DateTimeNullableFilter<"EngineerConversation"> | Date | string | null
     urgent?: BoolFilter<"EngineerConversation"> | boolean
+    anonymisedAt?: DateTimeNullableFilter<"EngineerConversation"> | Date | string | null
     createdAt?: DateTimeFilter<"EngineerConversation"> | Date | string
     Profile?: XOR<EngineerProfileNullableScalarRelationFilter, EngineerProfileWhereInput> | null
     Job?: XOR<FieldJobNullableScalarRelationFilter, FieldJobWhereInput> | null
@@ -232762,6 +236661,7 @@ export namespace Prisma {
     lastMessageAt?: SortOrder
     waitingSince?: SortOrderInput | SortOrder
     urgent?: SortOrder
+    anonymisedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     Profile?: EngineerProfileOrderByWithRelationInput
     Job?: FieldJobOrderByWithRelationInput
@@ -232780,6 +236680,7 @@ export namespace Prisma {
     lastMessageAt?: DateTimeFilter<"EngineerConversation"> | Date | string
     waitingSince?: DateTimeNullableFilter<"EngineerConversation"> | Date | string | null
     urgent?: BoolFilter<"EngineerConversation"> | boolean
+    anonymisedAt?: DateTimeNullableFilter<"EngineerConversation"> | Date | string | null
     createdAt?: DateTimeFilter<"EngineerConversation"> | Date | string
     Profile?: XOR<EngineerProfileNullableScalarRelationFilter, EngineerProfileWhereInput> | null
     Job?: XOR<FieldJobNullableScalarRelationFilter, FieldJobWhereInput> | null
@@ -232794,6 +236695,7 @@ export namespace Prisma {
     lastMessageAt?: SortOrder
     waitingSince?: SortOrderInput | SortOrder
     urgent?: SortOrder
+    anonymisedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     _count?: EngineerConversationCountOrderByAggregateInput
     _max?: EngineerConversationMaxOrderByAggregateInput
@@ -232811,6 +236713,7 @@ export namespace Prisma {
     lastMessageAt?: DateTimeWithAggregatesFilter<"EngineerConversation"> | Date | string
     waitingSince?: DateTimeNullableWithAggregatesFilter<"EngineerConversation"> | Date | string | null
     urgent?: BoolWithAggregatesFilter<"EngineerConversation"> | boolean
+    anonymisedAt?: DateTimeNullableWithAggregatesFilter<"EngineerConversation"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"EngineerConversation"> | Date | string
   }
 
@@ -232824,6 +236727,7 @@ export namespace Prisma {
     authorId?: StringFilter<"EngineerMessage"> | string
     body?: StringFilter<"EngineerMessage"> | string
     urgent?: BoolFilter<"EngineerMessage"> | boolean
+    anonymisedAt?: DateTimeNullableFilter<"EngineerMessage"> | Date | string | null
     createdAt?: DateTimeFilter<"EngineerMessage"> | Date | string
     readAt?: DateTimeNullableFilter<"EngineerMessage"> | Date | string | null
     Conversation?: XOR<EngineerConversationScalarRelationFilter, EngineerConversationWhereInput>
@@ -232836,6 +236740,7 @@ export namespace Prisma {
     authorId?: SortOrder
     body?: SortOrder
     urgent?: SortOrder
+    anonymisedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     readAt?: SortOrderInput | SortOrder
     Conversation?: EngineerConversationOrderByWithRelationInput
@@ -232851,6 +236756,7 @@ export namespace Prisma {
     authorId?: StringFilter<"EngineerMessage"> | string
     body?: StringFilter<"EngineerMessage"> | string
     urgent?: BoolFilter<"EngineerMessage"> | boolean
+    anonymisedAt?: DateTimeNullableFilter<"EngineerMessage"> | Date | string | null
     createdAt?: DateTimeFilter<"EngineerMessage"> | Date | string
     readAt?: DateTimeNullableFilter<"EngineerMessage"> | Date | string | null
     Conversation?: XOR<EngineerConversationScalarRelationFilter, EngineerConversationWhereInput>
@@ -232863,6 +236769,7 @@ export namespace Prisma {
     authorId?: SortOrder
     body?: SortOrder
     urgent?: SortOrder
+    anonymisedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     readAt?: SortOrderInput | SortOrder
     _count?: EngineerMessageCountOrderByAggregateInput
@@ -232880,6 +236787,7 @@ export namespace Prisma {
     authorId?: StringWithAggregatesFilter<"EngineerMessage"> | string
     body?: StringWithAggregatesFilter<"EngineerMessage"> | string
     urgent?: BoolWithAggregatesFilter<"EngineerMessage"> | boolean
+    anonymisedAt?: DateTimeNullableWithAggregatesFilter<"EngineerMessage"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"EngineerMessage"> | Date | string
     readAt?: DateTimeNullableWithAggregatesFilter<"EngineerMessage"> | Date | string | null
   }
@@ -233544,6 +237452,7 @@ export namespace Prisma {
     status?: StringFilter<"PartnerWorkOrder"> | string
     cancelledReason?: StringNullableFilter<"PartnerWorkOrder"> | string | null
     jobId?: StringNullableFilter<"PartnerWorkOrder"> | string | null
+    anonymisedAt?: DateTimeNullableFilter<"PartnerWorkOrder"> | Date | string | null
     createdAt?: DateTimeFilter<"PartnerWorkOrder"> | Date | string
     updatedAt?: DateTimeFilter<"PartnerWorkOrder"> | Date | string
     Organisation?: XOR<PartnerOrganisationScalarRelationFilter, PartnerOrganisationWhereInput>
@@ -233580,6 +237489,7 @@ export namespace Prisma {
     status?: SortOrder
     cancelledReason?: SortOrderInput | SortOrder
     jobId?: SortOrderInput | SortOrder
+    anonymisedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     Organisation?: PartnerOrganisationOrderByWithRelationInput
@@ -233619,6 +237529,7 @@ export namespace Prisma {
     purchaseOrderReference?: StringNullableFilter<"PartnerWorkOrder"> | string | null
     status?: StringFilter<"PartnerWorkOrder"> | string
     cancelledReason?: StringNullableFilter<"PartnerWorkOrder"> | string | null
+    anonymisedAt?: DateTimeNullableFilter<"PartnerWorkOrder"> | Date | string | null
     createdAt?: DateTimeFilter<"PartnerWorkOrder"> | Date | string
     updatedAt?: DateTimeFilter<"PartnerWorkOrder"> | Date | string
     Organisation?: XOR<PartnerOrganisationScalarRelationFilter, PartnerOrganisationWhereInput>
@@ -233655,6 +237566,7 @@ export namespace Prisma {
     status?: SortOrder
     cancelledReason?: SortOrderInput | SortOrder
     jobId?: SortOrderInput | SortOrder
+    anonymisedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: PartnerWorkOrderCountOrderByAggregateInput
@@ -233691,6 +237603,7 @@ export namespace Prisma {
     status?: StringWithAggregatesFilter<"PartnerWorkOrder"> | string
     cancelledReason?: StringNullableWithAggregatesFilter<"PartnerWorkOrder"> | string | null
     jobId?: StringNullableWithAggregatesFilter<"PartnerWorkOrder"> | string | null
+    anonymisedAt?: DateTimeNullableWithAggregatesFilter<"PartnerWorkOrder"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"PartnerWorkOrder"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"PartnerWorkOrder"> | Date | string
   }
@@ -233707,6 +237620,7 @@ export namespace Prisma {
     note?: StringNullableFilter<"PartnerWorkOrderEvent"> | string | null
     actorId?: StringNullableFilter<"PartnerWorkOrderEvent"> | string | null
     actorKind?: StringFilter<"PartnerWorkOrderEvent"> | string
+    anonymisedAt?: DateTimeNullableFilter<"PartnerWorkOrderEvent"> | Date | string | null
     createdAt?: DateTimeFilter<"PartnerWorkOrderEvent"> | Date | string
     WorkOrder?: XOR<PartnerWorkOrderScalarRelationFilter, PartnerWorkOrderWhereInput>
   }
@@ -233720,6 +237634,7 @@ export namespace Prisma {
     note?: SortOrderInput | SortOrder
     actorId?: SortOrderInput | SortOrder
     actorKind?: SortOrder
+    anonymisedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     WorkOrder?: PartnerWorkOrderOrderByWithRelationInput
   }
@@ -233736,6 +237651,7 @@ export namespace Prisma {
     note?: StringNullableFilter<"PartnerWorkOrderEvent"> | string | null
     actorId?: StringNullableFilter<"PartnerWorkOrderEvent"> | string | null
     actorKind?: StringFilter<"PartnerWorkOrderEvent"> | string
+    anonymisedAt?: DateTimeNullableFilter<"PartnerWorkOrderEvent"> | Date | string | null
     createdAt?: DateTimeFilter<"PartnerWorkOrderEvent"> | Date | string
     WorkOrder?: XOR<PartnerWorkOrderScalarRelationFilter, PartnerWorkOrderWhereInput>
   }, "id">
@@ -233749,6 +237665,7 @@ export namespace Prisma {
     note?: SortOrderInput | SortOrder
     actorId?: SortOrderInput | SortOrder
     actorKind?: SortOrder
+    anonymisedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     _count?: PartnerWorkOrderEventCountOrderByAggregateInput
     _max?: PartnerWorkOrderEventMaxOrderByAggregateInput
@@ -233767,6 +237684,7 @@ export namespace Prisma {
     note?: StringNullableWithAggregatesFilter<"PartnerWorkOrderEvent"> | string | null
     actorId?: StringNullableWithAggregatesFilter<"PartnerWorkOrderEvent"> | string | null
     actorKind?: StringWithAggregatesFilter<"PartnerWorkOrderEvent"> | string
+    anonymisedAt?: DateTimeNullableWithAggregatesFilter<"PartnerWorkOrderEvent"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"PartnerWorkOrderEvent"> | Date | string
   }
 
@@ -235177,6 +239095,7 @@ export namespace Prisma {
     voidReason?: StringNullableFilter<"CustomerInvoice"> | string | null
     voidedById?: StringNullableFilter<"CustomerInvoice"> | string | null
     createdById?: StringFilter<"CustomerInvoice"> | string
+    anonymisedAt?: DateTimeNullableFilter<"CustomerInvoice"> | Date | string | null
     createdAt?: DateTimeFilter<"CustomerInvoice"> | Date | string
     updatedAt?: DateTimeFilter<"CustomerInvoice"> | Date | string
     Organisation?: XOR<PartnerOrganisationNullableScalarRelationFilter, PartnerOrganisationWhereInput> | null
@@ -235218,6 +239137,7 @@ export namespace Prisma {
     voidReason?: SortOrderInput | SortOrder
     voidedById?: SortOrderInput | SortOrder
     createdById?: SortOrder
+    anonymisedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     Organisation?: PartnerOrganisationOrderByWithRelationInput
@@ -235262,6 +239182,7 @@ export namespace Prisma {
     voidReason?: StringNullableFilter<"CustomerInvoice"> | string | null
     voidedById?: StringNullableFilter<"CustomerInvoice"> | string | null
     createdById?: StringFilter<"CustomerInvoice"> | string
+    anonymisedAt?: DateTimeNullableFilter<"CustomerInvoice"> | Date | string | null
     createdAt?: DateTimeFilter<"CustomerInvoice"> | Date | string
     updatedAt?: DateTimeFilter<"CustomerInvoice"> | Date | string
     Organisation?: XOR<PartnerOrganisationNullableScalarRelationFilter, PartnerOrganisationWhereInput> | null
@@ -235303,6 +239224,7 @@ export namespace Prisma {
     voidReason?: SortOrderInput | SortOrder
     voidedById?: SortOrderInput | SortOrder
     createdById?: SortOrder
+    anonymisedAt?: SortOrderInput | SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: CustomerInvoiceCountOrderByAggregateInput
@@ -235342,6 +239264,7 @@ export namespace Prisma {
     voidReason?: StringNullableWithAggregatesFilter<"CustomerInvoice"> | string | null
     voidedById?: StringNullableWithAggregatesFilter<"CustomerInvoice"> | string | null
     createdById?: StringWithAggregatesFilter<"CustomerInvoice"> | string
+    anonymisedAt?: DateTimeNullableWithAggregatesFilter<"CustomerInvoice"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"CustomerInvoice"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"CustomerInvoice"> | Date | string
   }
@@ -235840,6 +239763,261 @@ export namespace Prisma {
     invoiceId?: StringWithAggregatesFilter<"FreeAgentSyncClaim"> | string
     claimedById?: StringWithAggregatesFilter<"FreeAgentSyncClaim"> | string
     claimedAt?: DateTimeWithAggregatesFilter<"FreeAgentSyncClaim"> | Date | string
+  }
+
+  export type FieldRetentionSettingWhereInput = {
+    AND?: FieldRetentionSettingWhereInput | FieldRetentionSettingWhereInput[]
+    OR?: FieldRetentionSettingWhereInput[]
+    NOT?: FieldRetentionSettingWhereInput | FieldRetentionSettingWhereInput[]
+    id?: StringFilter<"FieldRetentionSetting"> | string
+    workRecordsYears?: IntFilter<"FieldRetentionSetting"> | number
+    accountingYears?: IntFilter<"FieldRetentionSetting"> | number
+    accountingYearEndMonth?: IntFilter<"FieldRetentionSetting"> | number
+    accountingYearEndDay?: IntFilter<"FieldRetentionSetting"> | number
+    photoMonths?: IntFilter<"FieldRetentionSetting"> | number
+    locationDays?: IntFilter<"FieldRetentionSetting"> | number
+    applicationMonths?: IntFilter<"FieldRetentionSetting"> | number
+    unconfirmedDays?: IntFilter<"FieldRetentionSetting"> | number
+    destructiveDeletionEnabled?: BoolFilter<"FieldRetentionSetting"> | boolean
+    settingsRevision?: IntFilter<"FieldRetentionSetting"> | number
+    updatedById?: StringNullableFilter<"FieldRetentionSetting"> | string | null
+    updatedAt?: DateTimeFilter<"FieldRetentionSetting"> | Date | string
+  }
+
+  export type FieldRetentionSettingOrderByWithRelationInput = {
+    id?: SortOrder
+    workRecordsYears?: SortOrder
+    accountingYears?: SortOrder
+    accountingYearEndMonth?: SortOrder
+    accountingYearEndDay?: SortOrder
+    photoMonths?: SortOrder
+    locationDays?: SortOrder
+    applicationMonths?: SortOrder
+    unconfirmedDays?: SortOrder
+    destructiveDeletionEnabled?: SortOrder
+    settingsRevision?: SortOrder
+    updatedById?: SortOrderInput | SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FieldRetentionSettingWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: FieldRetentionSettingWhereInput | FieldRetentionSettingWhereInput[]
+    OR?: FieldRetentionSettingWhereInput[]
+    NOT?: FieldRetentionSettingWhereInput | FieldRetentionSettingWhereInput[]
+    workRecordsYears?: IntFilter<"FieldRetentionSetting"> | number
+    accountingYears?: IntFilter<"FieldRetentionSetting"> | number
+    accountingYearEndMonth?: IntFilter<"FieldRetentionSetting"> | number
+    accountingYearEndDay?: IntFilter<"FieldRetentionSetting"> | number
+    photoMonths?: IntFilter<"FieldRetentionSetting"> | number
+    locationDays?: IntFilter<"FieldRetentionSetting"> | number
+    applicationMonths?: IntFilter<"FieldRetentionSetting"> | number
+    unconfirmedDays?: IntFilter<"FieldRetentionSetting"> | number
+    destructiveDeletionEnabled?: BoolFilter<"FieldRetentionSetting"> | boolean
+    settingsRevision?: IntFilter<"FieldRetentionSetting"> | number
+    updatedById?: StringNullableFilter<"FieldRetentionSetting"> | string | null
+    updatedAt?: DateTimeFilter<"FieldRetentionSetting"> | Date | string
+  }, "id">
+
+  export type FieldRetentionSettingOrderByWithAggregationInput = {
+    id?: SortOrder
+    workRecordsYears?: SortOrder
+    accountingYears?: SortOrder
+    accountingYearEndMonth?: SortOrder
+    accountingYearEndDay?: SortOrder
+    photoMonths?: SortOrder
+    locationDays?: SortOrder
+    applicationMonths?: SortOrder
+    unconfirmedDays?: SortOrder
+    destructiveDeletionEnabled?: SortOrder
+    settingsRevision?: SortOrder
+    updatedById?: SortOrderInput | SortOrder
+    updatedAt?: SortOrder
+    _count?: FieldRetentionSettingCountOrderByAggregateInput
+    _avg?: FieldRetentionSettingAvgOrderByAggregateInput
+    _max?: FieldRetentionSettingMaxOrderByAggregateInput
+    _min?: FieldRetentionSettingMinOrderByAggregateInput
+    _sum?: FieldRetentionSettingSumOrderByAggregateInput
+  }
+
+  export type FieldRetentionSettingScalarWhereWithAggregatesInput = {
+    AND?: FieldRetentionSettingScalarWhereWithAggregatesInput | FieldRetentionSettingScalarWhereWithAggregatesInput[]
+    OR?: FieldRetentionSettingScalarWhereWithAggregatesInput[]
+    NOT?: FieldRetentionSettingScalarWhereWithAggregatesInput | FieldRetentionSettingScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"FieldRetentionSetting"> | string
+    workRecordsYears?: IntWithAggregatesFilter<"FieldRetentionSetting"> | number
+    accountingYears?: IntWithAggregatesFilter<"FieldRetentionSetting"> | number
+    accountingYearEndMonth?: IntWithAggregatesFilter<"FieldRetentionSetting"> | number
+    accountingYearEndDay?: IntWithAggregatesFilter<"FieldRetentionSetting"> | number
+    photoMonths?: IntWithAggregatesFilter<"FieldRetentionSetting"> | number
+    locationDays?: IntWithAggregatesFilter<"FieldRetentionSetting"> | number
+    applicationMonths?: IntWithAggregatesFilter<"FieldRetentionSetting"> | number
+    unconfirmedDays?: IntWithAggregatesFilter<"FieldRetentionSetting"> | number
+    destructiveDeletionEnabled?: BoolWithAggregatesFilter<"FieldRetentionSetting"> | boolean
+    settingsRevision?: IntWithAggregatesFilter<"FieldRetentionSetting"> | number
+    updatedById?: StringNullableWithAggregatesFilter<"FieldRetentionSetting"> | string | null
+    updatedAt?: DateTimeWithAggregatesFilter<"FieldRetentionSetting"> | Date | string
+  }
+
+  export type FieldLegalHoldWhereInput = {
+    AND?: FieldLegalHoldWhereInput | FieldLegalHoldWhereInput[]
+    OR?: FieldLegalHoldWhereInput[]
+    NOT?: FieldLegalHoldWhereInput | FieldLegalHoldWhereInput[]
+    id?: StringFilter<"FieldLegalHold"> | string
+    scope?: StringFilter<"FieldLegalHold"> | string
+    targetId?: StringNullableFilter<"FieldLegalHold"> | string | null
+    category?: StringFilter<"FieldLegalHold"> | string
+    reason?: StringFilter<"FieldLegalHold"> | string
+    note?: StringNullableFilter<"FieldLegalHold"> | string | null
+    placedById?: StringFilter<"FieldLegalHold"> | string
+    placedAt?: DateTimeFilter<"FieldLegalHold"> | Date | string
+    releasedById?: StringNullableFilter<"FieldLegalHold"> | string | null
+    releasedAt?: DateTimeNullableFilter<"FieldLegalHold"> | Date | string | null
+    releaseReason?: StringNullableFilter<"FieldLegalHold"> | string | null
+  }
+
+  export type FieldLegalHoldOrderByWithRelationInput = {
+    id?: SortOrder
+    scope?: SortOrder
+    targetId?: SortOrderInput | SortOrder
+    category?: SortOrder
+    reason?: SortOrder
+    note?: SortOrderInput | SortOrder
+    placedById?: SortOrder
+    placedAt?: SortOrder
+    releasedById?: SortOrderInput | SortOrder
+    releasedAt?: SortOrderInput | SortOrder
+    releaseReason?: SortOrderInput | SortOrder
+  }
+
+  export type FieldLegalHoldWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: FieldLegalHoldWhereInput | FieldLegalHoldWhereInput[]
+    OR?: FieldLegalHoldWhereInput[]
+    NOT?: FieldLegalHoldWhereInput | FieldLegalHoldWhereInput[]
+    scope?: StringFilter<"FieldLegalHold"> | string
+    targetId?: StringNullableFilter<"FieldLegalHold"> | string | null
+    category?: StringFilter<"FieldLegalHold"> | string
+    reason?: StringFilter<"FieldLegalHold"> | string
+    note?: StringNullableFilter<"FieldLegalHold"> | string | null
+    placedById?: StringFilter<"FieldLegalHold"> | string
+    placedAt?: DateTimeFilter<"FieldLegalHold"> | Date | string
+    releasedById?: StringNullableFilter<"FieldLegalHold"> | string | null
+    releasedAt?: DateTimeNullableFilter<"FieldLegalHold"> | Date | string | null
+    releaseReason?: StringNullableFilter<"FieldLegalHold"> | string | null
+  }, "id">
+
+  export type FieldLegalHoldOrderByWithAggregationInput = {
+    id?: SortOrder
+    scope?: SortOrder
+    targetId?: SortOrderInput | SortOrder
+    category?: SortOrder
+    reason?: SortOrder
+    note?: SortOrderInput | SortOrder
+    placedById?: SortOrder
+    placedAt?: SortOrder
+    releasedById?: SortOrderInput | SortOrder
+    releasedAt?: SortOrderInput | SortOrder
+    releaseReason?: SortOrderInput | SortOrder
+    _count?: FieldLegalHoldCountOrderByAggregateInput
+    _max?: FieldLegalHoldMaxOrderByAggregateInput
+    _min?: FieldLegalHoldMinOrderByAggregateInput
+  }
+
+  export type FieldLegalHoldScalarWhereWithAggregatesInput = {
+    AND?: FieldLegalHoldScalarWhereWithAggregatesInput | FieldLegalHoldScalarWhereWithAggregatesInput[]
+    OR?: FieldLegalHoldScalarWhereWithAggregatesInput[]
+    NOT?: FieldLegalHoldScalarWhereWithAggregatesInput | FieldLegalHoldScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"FieldLegalHold"> | string
+    scope?: StringWithAggregatesFilter<"FieldLegalHold"> | string
+    targetId?: StringNullableWithAggregatesFilter<"FieldLegalHold"> | string | null
+    category?: StringWithAggregatesFilter<"FieldLegalHold"> | string
+    reason?: StringWithAggregatesFilter<"FieldLegalHold"> | string
+    note?: StringNullableWithAggregatesFilter<"FieldLegalHold"> | string | null
+    placedById?: StringWithAggregatesFilter<"FieldLegalHold"> | string
+    placedAt?: DateTimeWithAggregatesFilter<"FieldLegalHold"> | Date | string
+    releasedById?: StringNullableWithAggregatesFilter<"FieldLegalHold"> | string | null
+    releasedAt?: DateTimeNullableWithAggregatesFilter<"FieldLegalHold"> | Date | string | null
+    releaseReason?: StringNullableWithAggregatesFilter<"FieldLegalHold"> | string | null
+  }
+
+  export type FieldRetentionRunWhereInput = {
+    AND?: FieldRetentionRunWhereInput | FieldRetentionRunWhereInput[]
+    OR?: FieldRetentionRunWhereInput[]
+    NOT?: FieldRetentionRunWhereInput | FieldRetentionRunWhereInput[]
+    id?: StringFilter<"FieldRetentionRun"> | string
+    startedAt?: DateTimeFilter<"FieldRetentionRun"> | Date | string
+    finishedAt?: DateTimeNullableFilter<"FieldRetentionRun"> | Date | string | null
+    mode?: StringFilter<"FieldRetentionRun"> | string
+    trigger?: StringFilter<"FieldRetentionRun"> | string
+    actorId?: StringNullableFilter<"FieldRetentionRun"> | string | null
+    settingsRevision?: IntNullableFilter<"FieldRetentionRun"> | number | null
+    status?: StringFilter<"FieldRetentionRun"> | string
+    summary?: JsonFilter<"FieldRetentionRun">
+    errorSummary?: StringNullableFilter<"FieldRetentionRun"> | string | null
+  }
+
+  export type FieldRetentionRunOrderByWithRelationInput = {
+    id?: SortOrder
+    startedAt?: SortOrder
+    finishedAt?: SortOrderInput | SortOrder
+    mode?: SortOrder
+    trigger?: SortOrder
+    actorId?: SortOrderInput | SortOrder
+    settingsRevision?: SortOrderInput | SortOrder
+    status?: SortOrder
+    summary?: SortOrder
+    errorSummary?: SortOrderInput | SortOrder
+  }
+
+  export type FieldRetentionRunWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: FieldRetentionRunWhereInput | FieldRetentionRunWhereInput[]
+    OR?: FieldRetentionRunWhereInput[]
+    NOT?: FieldRetentionRunWhereInput | FieldRetentionRunWhereInput[]
+    startedAt?: DateTimeFilter<"FieldRetentionRun"> | Date | string
+    finishedAt?: DateTimeNullableFilter<"FieldRetentionRun"> | Date | string | null
+    mode?: StringFilter<"FieldRetentionRun"> | string
+    trigger?: StringFilter<"FieldRetentionRun"> | string
+    actorId?: StringNullableFilter<"FieldRetentionRun"> | string | null
+    settingsRevision?: IntNullableFilter<"FieldRetentionRun"> | number | null
+    status?: StringFilter<"FieldRetentionRun"> | string
+    summary?: JsonFilter<"FieldRetentionRun">
+    errorSummary?: StringNullableFilter<"FieldRetentionRun"> | string | null
+  }, "id">
+
+  export type FieldRetentionRunOrderByWithAggregationInput = {
+    id?: SortOrder
+    startedAt?: SortOrder
+    finishedAt?: SortOrderInput | SortOrder
+    mode?: SortOrder
+    trigger?: SortOrder
+    actorId?: SortOrderInput | SortOrder
+    settingsRevision?: SortOrderInput | SortOrder
+    status?: SortOrder
+    summary?: SortOrder
+    errorSummary?: SortOrderInput | SortOrder
+    _count?: FieldRetentionRunCountOrderByAggregateInput
+    _avg?: FieldRetentionRunAvgOrderByAggregateInput
+    _max?: FieldRetentionRunMaxOrderByAggregateInput
+    _min?: FieldRetentionRunMinOrderByAggregateInput
+    _sum?: FieldRetentionRunSumOrderByAggregateInput
+  }
+
+  export type FieldRetentionRunScalarWhereWithAggregatesInput = {
+    AND?: FieldRetentionRunScalarWhereWithAggregatesInput | FieldRetentionRunScalarWhereWithAggregatesInput[]
+    OR?: FieldRetentionRunScalarWhereWithAggregatesInput[]
+    NOT?: FieldRetentionRunScalarWhereWithAggregatesInput | FieldRetentionRunScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"FieldRetentionRun"> | string
+    startedAt?: DateTimeWithAggregatesFilter<"FieldRetentionRun"> | Date | string
+    finishedAt?: DateTimeNullableWithAggregatesFilter<"FieldRetentionRun"> | Date | string | null
+    mode?: StringWithAggregatesFilter<"FieldRetentionRun"> | string
+    trigger?: StringWithAggregatesFilter<"FieldRetentionRun"> | string
+    actorId?: StringNullableWithAggregatesFilter<"FieldRetentionRun"> | string | null
+    settingsRevision?: IntNullableWithAggregatesFilter<"FieldRetentionRun"> | number | null
+    status?: StringWithAggregatesFilter<"FieldRetentionRun"> | string
+    summary?: JsonWithAggregatesFilter<"FieldRetentionRun">
+    errorSummary?: StringNullableWithAggregatesFilter<"FieldRetentionRun"> | string | null
   }
 
   export type audit_log_entriesCreateInput = {
@@ -247852,6 +252030,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -247902,6 +252081,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -247950,6 +252130,7 @@ export namespace Prisma {
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -248000,6 +252181,7 @@ export namespace Prisma {
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -248049,6 +252231,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -248085,6 +252268,7 @@ export namespace Prisma {
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -248122,6 +252306,7 @@ export namespace Prisma {
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -248543,6 +252728,7 @@ export namespace Prisma {
     internalNote?: string | null
     engineerName?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Engineer?: EngineerProfileCreateNestedOneWithoutJobInput
@@ -248583,6 +252769,7 @@ export namespace Prisma {
     engineerId?: string | null
     engineerName?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Skill?: FieldJobSkillUncheckedCreateNestedManyWithoutJobInput
@@ -248620,6 +252807,7 @@ export namespace Prisma {
     internalNote?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Engineer?: EngineerProfileUpdateOneWithoutJobNestedInput
@@ -248660,6 +252848,7 @@ export namespace Prisma {
     engineerId?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Skill?: FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput
@@ -248699,6 +252888,7 @@ export namespace Prisma {
     engineerId?: string | null
     engineerName?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -248724,6 +252914,7 @@ export namespace Prisma {
     internalNote?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -248751,6 +252942,7 @@ export namespace Prisma {
     engineerId?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -248898,6 +253090,7 @@ export namespace Prisma {
     internalNote?: string | null
     actorId?: string | null
     actorKind: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Job: FieldJobCreateNestedOneWithoutEventInput
   }
@@ -248912,6 +253105,7 @@ export namespace Prisma {
     internalNote?: string | null
     actorId?: string | null
     actorKind: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -248924,6 +253118,7 @@ export namespace Prisma {
     internalNote?: NullableStringFieldUpdateOperationsInput | string | null
     actorId?: NullableStringFieldUpdateOperationsInput | string | null
     actorKind?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Job?: FieldJobUpdateOneRequiredWithoutEventNestedInput
   }
@@ -248938,6 +253133,7 @@ export namespace Prisma {
     internalNote?: NullableStringFieldUpdateOperationsInput | string | null
     actorId?: NullableStringFieldUpdateOperationsInput | string | null
     actorKind?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -248951,6 +253147,7 @@ export namespace Prisma {
     internalNote?: string | null
     actorId?: string | null
     actorKind: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -248963,6 +253160,7 @@ export namespace Prisma {
     internalNote?: NullableStringFieldUpdateOperationsInput | string | null
     actorId?: NullableStringFieldUpdateOperationsInput | string | null
     actorKind?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -248976,6 +253174,7 @@ export namespace Prisma {
     internalNote?: NullableStringFieldUpdateOperationsInput | string | null
     actorId?: NullableStringFieldUpdateOperationsInput | string | null
     actorKind?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -248997,6 +253196,7 @@ export namespace Prisma {
     reviewNote?: string | null
     reviewedById?: string | null
     reviewedAt?: Date | string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Job: FieldJobCreateNestedOneWithoutReportInput
     Profile?: EngineerProfileCreateNestedOneWithoutJobReportInput
@@ -249023,6 +253223,7 @@ export namespace Prisma {
     reviewNote?: string | null
     reviewedById?: string | null
     reviewedAt?: Date | string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Photo?: FieldJobPhotoUncheckedCreateNestedManyWithoutReportInput
   }
@@ -249045,6 +253246,7 @@ export namespace Prisma {
     reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Job?: FieldJobUpdateOneRequiredWithoutReportNestedInput
     Profile?: EngineerProfileUpdateOneWithoutJobReportNestedInput
@@ -249071,6 +253273,7 @@ export namespace Prisma {
     reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Photo?: FieldJobPhotoUncheckedUpdateManyWithoutReportNestedInput
   }
@@ -249095,6 +253298,7 @@ export namespace Prisma {
     reviewNote?: string | null
     reviewedById?: string | null
     reviewedAt?: Date | string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -249116,6 +253320,7 @@ export namespace Prisma {
     reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -249139,6 +253344,7 @@ export namespace Prisma {
     reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -249156,6 +253362,7 @@ export namespace Prisma {
     removedAt?: Date | string | null
     removedById?: string | null
     removeReason?: string | null
+    anonymisedAt?: Date | string | null
     Job: FieldJobCreateNestedOneWithoutPhotoInput
     Report?: FieldJobReportCreateNestedOneWithoutPhotoInput
     Profile?: EngineerProfileCreateNestedOneWithoutJobPhotoInput
@@ -249178,6 +253385,7 @@ export namespace Prisma {
     removedAt?: Date | string | null
     removedById?: string | null
     removeReason?: string | null
+    anonymisedAt?: Date | string | null
   }
 
   export type FieldJobPhotoUpdateInput = {
@@ -249194,6 +253402,7 @@ export namespace Prisma {
     removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     removedById?: NullableStringFieldUpdateOperationsInput | string | null
     removeReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     Job?: FieldJobUpdateOneRequiredWithoutPhotoNestedInput
     Report?: FieldJobReportUpdateOneWithoutPhotoNestedInput
     Profile?: EngineerProfileUpdateOneWithoutJobPhotoNestedInput
@@ -249216,6 +253425,7 @@ export namespace Prisma {
     removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     removedById?: NullableStringFieldUpdateOperationsInput | string | null
     removeReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type FieldJobPhotoCreateManyInput = {
@@ -249235,6 +253445,7 @@ export namespace Prisma {
     removedAt?: Date | string | null
     removedById?: string | null
     removeReason?: string | null
+    anonymisedAt?: Date | string | null
   }
 
   export type FieldJobPhotoUpdateManyMutationInput = {
@@ -249251,6 +253462,7 @@ export namespace Prisma {
     removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     removedById?: NullableStringFieldUpdateOperationsInput | string | null
     removeReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type FieldJobPhotoUncheckedUpdateManyInput = {
@@ -249270,6 +253482,7 @@ export namespace Prisma {
     removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     removedById?: NullableStringFieldUpdateOperationsInput | string | null
     removeReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type FieldJobEarningCreateInput = {
@@ -249283,6 +253496,7 @@ export namespace Prisma {
     paidReference?: string | null
     paidById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Job: FieldJobCreateNestedOneWithoutEarningInput
     Offer?: FieldJobOfferCreateNestedOneWithoutEarningInput
@@ -249305,6 +253519,7 @@ export namespace Prisma {
     paidReference?: string | null
     paidById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Expense?: FieldJobExpenseUncheckedCreateNestedOneWithoutEarningInput
     InvoiceLine?: EngineerInvoiceLineUncheckedCreateNestedManyWithoutEarningInput
@@ -249321,6 +253536,7 @@ export namespace Prisma {
     paidReference?: NullableStringFieldUpdateOperationsInput | string | null
     paidById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Job?: FieldJobUpdateOneRequiredWithoutEarningNestedInput
     Offer?: FieldJobOfferUpdateOneWithoutEarningNestedInput
@@ -249343,6 +253559,7 @@ export namespace Prisma {
     paidReference?: NullableStringFieldUpdateOperationsInput | string | null
     paidById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Expense?: FieldJobExpenseUncheckedUpdateOneWithoutEarningNestedInput
     InvoiceLine?: EngineerInvoiceLineUncheckedUpdateManyWithoutEarningNestedInput
@@ -249362,6 +253579,7 @@ export namespace Prisma {
     paidReference?: string | null
     paidById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -249376,6 +253594,7 @@ export namespace Prisma {
     paidReference?: NullableStringFieldUpdateOperationsInput | string | null
     paidById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -249393,6 +253612,7 @@ export namespace Prisma {
     paidReference?: NullableStringFieldUpdateOperationsInput | string | null
     paidById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -249413,6 +253633,7 @@ export namespace Prisma {
     reviewNote?: string | null
     reviewedById?: string | null
     reviewedAt?: Date | string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Job: FieldJobCreateNestedOneWithoutExpenseInput
     Profile?: EngineerProfileCreateNestedOneWithoutExpenseInput
@@ -249439,6 +253660,7 @@ export namespace Prisma {
     reviewedById?: string | null
     reviewedAt?: Date | string | null
     earningId?: string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -249459,6 +253681,7 @@ export namespace Prisma {
     reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Job?: FieldJobUpdateOneRequiredWithoutExpenseNestedInput
     Profile?: EngineerProfileUpdateOneWithoutExpenseNestedInput
@@ -249485,6 +253708,7 @@ export namespace Prisma {
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     earningId?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -249508,6 +253732,7 @@ export namespace Prisma {
     reviewedById?: string | null
     reviewedAt?: Date | string | null
     earningId?: string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -249528,6 +253753,7 @@ export namespace Prisma {
     reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -249551,6 +253777,7 @@ export namespace Prisma {
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     earningId?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -249806,6 +254033,7 @@ export namespace Prisma {
     lastMessageAt?: Date | string
     waitingSince?: Date | string | null
     urgent?: boolean
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Profile?: EngineerProfileCreateNestedOneWithoutConversationInput
     Job?: FieldJobCreateNestedOneWithoutConversationInput
@@ -249820,6 +254048,7 @@ export namespace Prisma {
     lastMessageAt?: Date | string
     waitingSince?: Date | string | null
     urgent?: boolean
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Message?: EngineerMessageUncheckedCreateNestedManyWithoutConversationInput
   }
@@ -249830,6 +254059,7 @@ export namespace Prisma {
     lastMessageAt?: DateTimeFieldUpdateOperationsInput | Date | string
     waitingSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     urgent?: BoolFieldUpdateOperationsInput | boolean
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Profile?: EngineerProfileUpdateOneWithoutConversationNestedInput
     Job?: FieldJobUpdateOneWithoutConversationNestedInput
@@ -249844,6 +254074,7 @@ export namespace Prisma {
     lastMessageAt?: DateTimeFieldUpdateOperationsInput | Date | string
     waitingSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     urgent?: BoolFieldUpdateOperationsInput | boolean
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Message?: EngineerMessageUncheckedUpdateManyWithoutConversationNestedInput
   }
@@ -249856,6 +254087,7 @@ export namespace Prisma {
     lastMessageAt?: Date | string
     waitingSince?: Date | string | null
     urgent?: boolean
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -249865,6 +254097,7 @@ export namespace Prisma {
     lastMessageAt?: DateTimeFieldUpdateOperationsInput | Date | string
     waitingSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     urgent?: BoolFieldUpdateOperationsInput | boolean
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -249876,6 +254109,7 @@ export namespace Prisma {
     lastMessageAt?: DateTimeFieldUpdateOperationsInput | Date | string
     waitingSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     urgent?: BoolFieldUpdateOperationsInput | boolean
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -249885,6 +254119,7 @@ export namespace Prisma {
     authorId: string
     body: string
     urgent?: boolean
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     readAt?: Date | string | null
     Conversation: EngineerConversationCreateNestedOneWithoutMessageInput
@@ -249897,6 +254132,7 @@ export namespace Prisma {
     authorId: string
     body: string
     urgent?: boolean
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     readAt?: Date | string | null
   }
@@ -249907,6 +254143,7 @@ export namespace Prisma {
     authorId?: StringFieldUpdateOperationsInput | string
     body?: StringFieldUpdateOperationsInput | string
     urgent?: BoolFieldUpdateOperationsInput | boolean
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     Conversation?: EngineerConversationUpdateOneRequiredWithoutMessageNestedInput
@@ -249919,6 +254156,7 @@ export namespace Prisma {
     authorId?: StringFieldUpdateOperationsInput | string
     body?: StringFieldUpdateOperationsInput | string
     urgent?: BoolFieldUpdateOperationsInput | boolean
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -249930,6 +254168,7 @@ export namespace Prisma {
     authorId: string
     body: string
     urgent?: boolean
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     readAt?: Date | string | null
   }
@@ -249940,6 +254179,7 @@ export namespace Prisma {
     authorId?: StringFieldUpdateOperationsInput | string
     body?: StringFieldUpdateOperationsInput | string
     urgent?: BoolFieldUpdateOperationsInput | boolean
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -249951,6 +254191,7 @@ export namespace Prisma {
     authorId?: StringFieldUpdateOperationsInput | string
     body?: StringFieldUpdateOperationsInput | string
     urgent?: BoolFieldUpdateOperationsInput | boolean
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -250715,6 +254956,7 @@ export namespace Prisma {
     purchaseOrderReference?: string | null
     status?: string
     cancelledReason?: string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Organisation: PartnerOrganisationCreateNestedOneWithoutWorkOrderInput
@@ -250751,6 +254993,7 @@ export namespace Prisma {
     status?: string
     cancelledReason?: string | null
     jobId?: string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Quotation?: WorkOrderQuotationUncheckedCreateNestedManyWithoutWorkOrderInput
@@ -250778,6 +255021,7 @@ export namespace Prisma {
     purchaseOrderReference?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Organisation?: PartnerOrganisationUpdateOneRequiredWithoutWorkOrderNestedInput
@@ -250814,6 +255058,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     jobId?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Quotation?: WorkOrderQuotationUncheckedUpdateManyWithoutWorkOrderNestedInput
@@ -250846,6 +255091,7 @@ export namespace Prisma {
     status?: string
     cancelledReason?: string | null
     jobId?: string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -250869,6 +255115,7 @@ export namespace Prisma {
     purchaseOrderReference?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -250897,6 +255144,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     jobId?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -250909,6 +255157,7 @@ export namespace Prisma {
     note?: string | null
     actorId?: string | null
     actorKind: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     WorkOrder: PartnerWorkOrderCreateNestedOneWithoutEventInput
   }
@@ -250922,6 +255171,7 @@ export namespace Prisma {
     note?: string | null
     actorId?: string | null
     actorKind: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -250933,6 +255183,7 @@ export namespace Prisma {
     note?: NullableStringFieldUpdateOperationsInput | string | null
     actorId?: NullableStringFieldUpdateOperationsInput | string | null
     actorKind?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     WorkOrder?: PartnerWorkOrderUpdateOneRequiredWithoutEventNestedInput
   }
@@ -250946,6 +255197,7 @@ export namespace Prisma {
     note?: NullableStringFieldUpdateOperationsInput | string | null
     actorId?: NullableStringFieldUpdateOperationsInput | string | null
     actorKind?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -250958,6 +255210,7 @@ export namespace Prisma {
     note?: string | null
     actorId?: string | null
     actorKind: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -250969,6 +255222,7 @@ export namespace Prisma {
     note?: NullableStringFieldUpdateOperationsInput | string | null
     actorId?: NullableStringFieldUpdateOperationsInput | string | null
     actorKind?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -250981,6 +255235,7 @@ export namespace Prisma {
     note?: NullableStringFieldUpdateOperationsInput | string | null
     actorId?: NullableStringFieldUpdateOperationsInput | string | null
     actorKind?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -252563,6 +256818,7 @@ export namespace Prisma {
     voidReason?: string | null
     voidedById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Organisation?: PartnerOrganisationCreateNestedOneWithoutCustomerInvoiceInput
@@ -252604,6 +256860,7 @@ export namespace Prisma {
     voidReason?: string | null
     voidedById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Line?: CustomerInvoiceLineUncheckedCreateNestedManyWithoutInvoiceInput
@@ -252636,6 +256893,7 @@ export namespace Prisma {
     voidReason?: NullableStringFieldUpdateOperationsInput | string | null
     voidedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Organisation?: PartnerOrganisationUpdateOneWithoutCustomerInvoiceNestedInput
@@ -252677,6 +256935,7 @@ export namespace Prisma {
     voidReason?: NullableStringFieldUpdateOperationsInput | string | null
     voidedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Line?: CustomerInvoiceLineUncheckedUpdateManyWithoutInvoiceNestedInput
@@ -252714,6 +256973,7 @@ export namespace Prisma {
     voidReason?: string | null
     voidedById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -252740,6 +257000,7 @@ export namespace Prisma {
     voidReason?: NullableStringFieldUpdateOperationsInput | string | null
     voidedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -252771,6 +257032,7 @@ export namespace Prisma {
     voidReason?: NullableStringFieldUpdateOperationsInput | string | null
     voidedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -253313,6 +257575,307 @@ export namespace Prisma {
     invoiceId?: StringFieldUpdateOperationsInput | string
     claimedById?: StringFieldUpdateOperationsInput | string
     claimedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldRetentionSettingCreateInput = {
+    id?: string
+    workRecordsYears?: number
+    accountingYears?: number
+    accountingYearEndMonth?: number
+    accountingYearEndDay?: number
+    photoMonths?: number
+    locationDays?: number
+    applicationMonths?: number
+    unconfirmedDays?: number
+    destructiveDeletionEnabled?: boolean
+    settingsRevision?: number
+    updatedById?: string | null
+    updatedAt?: Date | string
+  }
+
+  export type FieldRetentionSettingUncheckedCreateInput = {
+    id?: string
+    workRecordsYears?: number
+    accountingYears?: number
+    accountingYearEndMonth?: number
+    accountingYearEndDay?: number
+    photoMonths?: number
+    locationDays?: number
+    applicationMonths?: number
+    unconfirmedDays?: number
+    destructiveDeletionEnabled?: boolean
+    settingsRevision?: number
+    updatedById?: string | null
+    updatedAt?: Date | string
+  }
+
+  export type FieldRetentionSettingUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    workRecordsYears?: IntFieldUpdateOperationsInput | number
+    accountingYears?: IntFieldUpdateOperationsInput | number
+    accountingYearEndMonth?: IntFieldUpdateOperationsInput | number
+    accountingYearEndDay?: IntFieldUpdateOperationsInput | number
+    photoMonths?: IntFieldUpdateOperationsInput | number
+    locationDays?: IntFieldUpdateOperationsInput | number
+    applicationMonths?: IntFieldUpdateOperationsInput | number
+    unconfirmedDays?: IntFieldUpdateOperationsInput | number
+    destructiveDeletionEnabled?: BoolFieldUpdateOperationsInput | boolean
+    settingsRevision?: IntFieldUpdateOperationsInput | number
+    updatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldRetentionSettingUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    workRecordsYears?: IntFieldUpdateOperationsInput | number
+    accountingYears?: IntFieldUpdateOperationsInput | number
+    accountingYearEndMonth?: IntFieldUpdateOperationsInput | number
+    accountingYearEndDay?: IntFieldUpdateOperationsInput | number
+    photoMonths?: IntFieldUpdateOperationsInput | number
+    locationDays?: IntFieldUpdateOperationsInput | number
+    applicationMonths?: IntFieldUpdateOperationsInput | number
+    unconfirmedDays?: IntFieldUpdateOperationsInput | number
+    destructiveDeletionEnabled?: BoolFieldUpdateOperationsInput | boolean
+    settingsRevision?: IntFieldUpdateOperationsInput | number
+    updatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldRetentionSettingCreateManyInput = {
+    id?: string
+    workRecordsYears?: number
+    accountingYears?: number
+    accountingYearEndMonth?: number
+    accountingYearEndDay?: number
+    photoMonths?: number
+    locationDays?: number
+    applicationMonths?: number
+    unconfirmedDays?: number
+    destructiveDeletionEnabled?: boolean
+    settingsRevision?: number
+    updatedById?: string | null
+    updatedAt?: Date | string
+  }
+
+  export type FieldRetentionSettingUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    workRecordsYears?: IntFieldUpdateOperationsInput | number
+    accountingYears?: IntFieldUpdateOperationsInput | number
+    accountingYearEndMonth?: IntFieldUpdateOperationsInput | number
+    accountingYearEndDay?: IntFieldUpdateOperationsInput | number
+    photoMonths?: IntFieldUpdateOperationsInput | number
+    locationDays?: IntFieldUpdateOperationsInput | number
+    applicationMonths?: IntFieldUpdateOperationsInput | number
+    unconfirmedDays?: IntFieldUpdateOperationsInput | number
+    destructiveDeletionEnabled?: BoolFieldUpdateOperationsInput | boolean
+    settingsRevision?: IntFieldUpdateOperationsInput | number
+    updatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldRetentionSettingUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    workRecordsYears?: IntFieldUpdateOperationsInput | number
+    accountingYears?: IntFieldUpdateOperationsInput | number
+    accountingYearEndMonth?: IntFieldUpdateOperationsInput | number
+    accountingYearEndDay?: IntFieldUpdateOperationsInput | number
+    photoMonths?: IntFieldUpdateOperationsInput | number
+    locationDays?: IntFieldUpdateOperationsInput | number
+    applicationMonths?: IntFieldUpdateOperationsInput | number
+    unconfirmedDays?: IntFieldUpdateOperationsInput | number
+    destructiveDeletionEnabled?: BoolFieldUpdateOperationsInput | boolean
+    settingsRevision?: IntFieldUpdateOperationsInput | number
+    updatedById?: NullableStringFieldUpdateOperationsInput | string | null
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldLegalHoldCreateInput = {
+    id: string
+    scope: string
+    targetId?: string | null
+    category: string
+    reason: string
+    note?: string | null
+    placedById: string
+    placedAt?: Date | string
+    releasedById?: string | null
+    releasedAt?: Date | string | null
+    releaseReason?: string | null
+  }
+
+  export type FieldLegalHoldUncheckedCreateInput = {
+    id: string
+    scope: string
+    targetId?: string | null
+    category: string
+    reason: string
+    note?: string | null
+    placedById: string
+    placedAt?: Date | string
+    releasedById?: string | null
+    releasedAt?: Date | string | null
+    releaseReason?: string | null
+  }
+
+  export type FieldLegalHoldUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    scope?: StringFieldUpdateOperationsInput | string
+    targetId?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: StringFieldUpdateOperationsInput | string
+    reason?: StringFieldUpdateOperationsInput | string
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    placedById?: StringFieldUpdateOperationsInput | string
+    placedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    releasedById?: NullableStringFieldUpdateOperationsInput | string | null
+    releasedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    releaseReason?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type FieldLegalHoldUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    scope?: StringFieldUpdateOperationsInput | string
+    targetId?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: StringFieldUpdateOperationsInput | string
+    reason?: StringFieldUpdateOperationsInput | string
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    placedById?: StringFieldUpdateOperationsInput | string
+    placedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    releasedById?: NullableStringFieldUpdateOperationsInput | string | null
+    releasedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    releaseReason?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type FieldLegalHoldCreateManyInput = {
+    id: string
+    scope: string
+    targetId?: string | null
+    category: string
+    reason: string
+    note?: string | null
+    placedById: string
+    placedAt?: Date | string
+    releasedById?: string | null
+    releasedAt?: Date | string | null
+    releaseReason?: string | null
+  }
+
+  export type FieldLegalHoldUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    scope?: StringFieldUpdateOperationsInput | string
+    targetId?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: StringFieldUpdateOperationsInput | string
+    reason?: StringFieldUpdateOperationsInput | string
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    placedById?: StringFieldUpdateOperationsInput | string
+    placedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    releasedById?: NullableStringFieldUpdateOperationsInput | string | null
+    releasedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    releaseReason?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type FieldLegalHoldUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    scope?: StringFieldUpdateOperationsInput | string
+    targetId?: NullableStringFieldUpdateOperationsInput | string | null
+    category?: StringFieldUpdateOperationsInput | string
+    reason?: StringFieldUpdateOperationsInput | string
+    note?: NullableStringFieldUpdateOperationsInput | string | null
+    placedById?: StringFieldUpdateOperationsInput | string
+    placedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    releasedById?: NullableStringFieldUpdateOperationsInput | string | null
+    releasedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    releaseReason?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type FieldRetentionRunCreateInput = {
+    id: string
+    startedAt?: Date | string
+    finishedAt?: Date | string | null
+    mode: string
+    trigger?: string
+    actorId?: string | null
+    settingsRevision?: number | null
+    status?: string
+    summary?: JsonNullValueInput | InputJsonValue
+    errorSummary?: string | null
+  }
+
+  export type FieldRetentionRunUncheckedCreateInput = {
+    id: string
+    startedAt?: Date | string
+    finishedAt?: Date | string | null
+    mode: string
+    trigger?: string
+    actorId?: string | null
+    settingsRevision?: number | null
+    status?: string
+    summary?: JsonNullValueInput | InputJsonValue
+    errorSummary?: string | null
+  }
+
+  export type FieldRetentionRunUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mode?: StringFieldUpdateOperationsInput | string
+    trigger?: StringFieldUpdateOperationsInput | string
+    actorId?: NullableStringFieldUpdateOperationsInput | string | null
+    settingsRevision?: NullableIntFieldUpdateOperationsInput | number | null
+    status?: StringFieldUpdateOperationsInput | string
+    summary?: JsonNullValueInput | InputJsonValue
+    errorSummary?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type FieldRetentionRunUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mode?: StringFieldUpdateOperationsInput | string
+    trigger?: StringFieldUpdateOperationsInput | string
+    actorId?: NullableStringFieldUpdateOperationsInput | string | null
+    settingsRevision?: NullableIntFieldUpdateOperationsInput | number | null
+    status?: StringFieldUpdateOperationsInput | string
+    summary?: JsonNullValueInput | InputJsonValue
+    errorSummary?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type FieldRetentionRunCreateManyInput = {
+    id: string
+    startedAt?: Date | string
+    finishedAt?: Date | string | null
+    mode: string
+    trigger?: string
+    actorId?: string | null
+    settingsRevision?: number | null
+    status?: string
+    summary?: JsonNullValueInput | InputJsonValue
+    errorSummary?: string | null
+  }
+
+  export type FieldRetentionRunUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mode?: StringFieldUpdateOperationsInput | string
+    trigger?: StringFieldUpdateOperationsInput | string
+    actorId?: NullableStringFieldUpdateOperationsInput | string | null
+    settingsRevision?: NullableIntFieldUpdateOperationsInput | number | null
+    status?: StringFieldUpdateOperationsInput | string
+    summary?: JsonNullValueInput | InputJsonValue
+    errorSummary?: NullableStringFieldUpdateOperationsInput | string | null
+  }
+
+  export type FieldRetentionRunUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    startedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    finishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    mode?: StringFieldUpdateOperationsInput | string
+    trigger?: StringFieldUpdateOperationsInput | string
+    actorId?: NullableStringFieldUpdateOperationsInput | string | null
+    settingsRevision?: NullableIntFieldUpdateOperationsInput | number | null
+    status?: StringFieldUpdateOperationsInput | string
+    summary?: JsonNullValueInput | InputJsonValue
+    errorSummary?: NullableStringFieldUpdateOperationsInput | string | null
   }
 
   export type UuidNullableFilter<$PrismaModel = never> = {
@@ -260520,6 +265083,7 @@ export namespace Prisma {
     overnightTravel?: SortOrder
     availability?: SortOrder
     pushPrefs?: SortOrder
+    locationClearedAt?: SortOrder
     engagementPreference?: SortOrder
     expectedHourlyPence?: SortOrder
     expectedDailyPence?: SortOrder
@@ -260562,6 +265126,7 @@ export namespace Prisma {
     travelRadiusMiles?: SortOrder
     ownTransport?: SortOrder
     overnightTravel?: SortOrder
+    locationClearedAt?: SortOrder
     engagementPreference?: SortOrder
     expectedHourlyPence?: SortOrder
     expectedDailyPence?: SortOrder
@@ -260597,6 +265162,7 @@ export namespace Prisma {
     travelRadiusMiles?: SortOrder
     ownTransport?: SortOrder
     overnightTravel?: SortOrder
+    locationClearedAt?: SortOrder
     engagementPreference?: SortOrder
     expectedHourlyPence?: SortOrder
     expectedDailyPence?: SortOrder
@@ -260867,6 +265433,7 @@ export namespace Prisma {
     engineerId?: SortOrder
     engineerName?: SortOrder
     createdById?: SortOrder
+    anonymisedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -260901,6 +265468,7 @@ export namespace Prisma {
     engineerId?: SortOrder
     engineerName?: SortOrder
     createdById?: SortOrder
+    anonymisedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -260928,6 +265496,7 @@ export namespace Prisma {
     engineerId?: SortOrder
     engineerName?: SortOrder
     createdById?: SortOrder
+    anonymisedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -261031,6 +265600,7 @@ export namespace Prisma {
     internalNote?: SortOrder
     actorId?: SortOrder
     actorKind?: SortOrder
+    anonymisedAt?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -261044,6 +265614,7 @@ export namespace Prisma {
     internalNote?: SortOrder
     actorId?: SortOrder
     actorKind?: SortOrder
+    anonymisedAt?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -261057,6 +265628,7 @@ export namespace Prisma {
     internalNote?: SortOrder
     actorId?: SortOrder
     actorKind?: SortOrder
+    anonymisedAt?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -261085,6 +265657,7 @@ export namespace Prisma {
     reviewNote?: SortOrder
     reviewedById?: SortOrder
     reviewedAt?: SortOrder
+    anonymisedAt?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -261111,6 +265684,7 @@ export namespace Prisma {
     reviewNote?: SortOrder
     reviewedById?: SortOrder
     reviewedAt?: SortOrder
+    anonymisedAt?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -261133,6 +265707,7 @@ export namespace Prisma {
     reviewNote?: SortOrder
     reviewedById?: SortOrder
     reviewedAt?: SortOrder
+    anonymisedAt?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -261162,6 +265737,7 @@ export namespace Prisma {
     removedAt?: SortOrder
     removedById?: SortOrder
     removeReason?: SortOrder
+    anonymisedAt?: SortOrder
   }
 
   export type FieldJobPhotoAvgOrderByAggregateInput = {
@@ -261187,6 +265763,7 @@ export namespace Prisma {
     removedAt?: SortOrder
     removedById?: SortOrder
     removeReason?: SortOrder
+    anonymisedAt?: SortOrder
   }
 
   export type FieldJobPhotoMinOrderByAggregateInput = {
@@ -261206,6 +265783,7 @@ export namespace Prisma {
     removedAt?: SortOrder
     removedById?: SortOrder
     removeReason?: SortOrder
+    anonymisedAt?: SortOrder
   }
 
   export type FieldJobPhotoSumOrderByAggregateInput = {
@@ -261248,6 +265826,7 @@ export namespace Prisma {
     paidReference?: SortOrder
     paidById?: SortOrder
     createdById?: SortOrder
+    anonymisedAt?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -261270,6 +265849,7 @@ export namespace Prisma {
     paidReference?: SortOrder
     paidById?: SortOrder
     createdById?: SortOrder
+    anonymisedAt?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -261287,6 +265867,7 @@ export namespace Prisma {
     paidReference?: SortOrder
     paidById?: SortOrder
     createdById?: SortOrder
+    anonymisedAt?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -261315,6 +265896,7 @@ export namespace Prisma {
     reviewedById?: SortOrder
     reviewedAt?: SortOrder
     earningId?: SortOrder
+    anonymisedAt?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -261345,6 +265927,7 @@ export namespace Prisma {
     reviewedById?: SortOrder
     reviewedAt?: SortOrder
     earningId?: SortOrder
+    anonymisedAt?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -261368,6 +265951,7 @@ export namespace Prisma {
     reviewedById?: SortOrder
     reviewedAt?: SortOrder
     earningId?: SortOrder
+    anonymisedAt?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -261550,6 +266134,7 @@ export namespace Prisma {
     lastMessageAt?: SortOrder
     waitingSince?: SortOrder
     urgent?: SortOrder
+    anonymisedAt?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -261561,6 +266146,7 @@ export namespace Prisma {
     lastMessageAt?: SortOrder
     waitingSince?: SortOrder
     urgent?: SortOrder
+    anonymisedAt?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -261572,6 +266158,7 @@ export namespace Prisma {
     lastMessageAt?: SortOrder
     waitingSince?: SortOrder
     urgent?: SortOrder
+    anonymisedAt?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -261587,6 +266174,7 @@ export namespace Prisma {
     authorId?: SortOrder
     body?: SortOrder
     urgent?: SortOrder
+    anonymisedAt?: SortOrder
     createdAt?: SortOrder
     readAt?: SortOrder
   }
@@ -261598,6 +266186,7 @@ export namespace Prisma {
     authorId?: SortOrder
     body?: SortOrder
     urgent?: SortOrder
+    anonymisedAt?: SortOrder
     createdAt?: SortOrder
     readAt?: SortOrder
   }
@@ -261609,6 +266198,7 @@ export namespace Prisma {
     authorId?: SortOrder
     body?: SortOrder
     urgent?: SortOrder
+    anonymisedAt?: SortOrder
     createdAt?: SortOrder
     readAt?: SortOrder
   }
@@ -262072,6 +266662,7 @@ export namespace Prisma {
     status?: SortOrder
     cancelledReason?: SortOrder
     jobId?: SortOrder
+    anonymisedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -262105,6 +266696,7 @@ export namespace Prisma {
     status?: SortOrder
     cancelledReason?: SortOrder
     jobId?: SortOrder
+    anonymisedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -262133,6 +266725,7 @@ export namespace Prisma {
     status?: SortOrder
     cancelledReason?: SortOrder
     jobId?: SortOrder
+    anonymisedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -262156,6 +266749,7 @@ export namespace Prisma {
     note?: SortOrder
     actorId?: SortOrder
     actorKind?: SortOrder
+    anonymisedAt?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -262168,6 +266762,7 @@ export namespace Prisma {
     note?: SortOrder
     actorId?: SortOrder
     actorKind?: SortOrder
+    anonymisedAt?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -262180,6 +266775,7 @@ export namespace Prisma {
     note?: SortOrder
     actorId?: SortOrder
     actorKind?: SortOrder
+    anonymisedAt?: SortOrder
     createdAt?: SortOrder
   }
 
@@ -263141,6 +267737,7 @@ export namespace Prisma {
     voidReason?: SortOrder
     voidedById?: SortOrder
     createdById?: SortOrder
+    anonymisedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -263181,6 +267778,7 @@ export namespace Prisma {
     voidReason?: SortOrder
     voidedById?: SortOrder
     createdById?: SortOrder
+    anonymisedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -263212,6 +267810,7 @@ export namespace Prisma {
     voidReason?: SortOrder
     voidedById?: SortOrder
     createdById?: SortOrder
+    anonymisedAt?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -263484,6 +268083,165 @@ export namespace Prisma {
     invoiceId?: SortOrder
     claimedById?: SortOrder
     claimedAt?: SortOrder
+  }
+
+  export type FieldRetentionSettingCountOrderByAggregateInput = {
+    id?: SortOrder
+    workRecordsYears?: SortOrder
+    accountingYears?: SortOrder
+    accountingYearEndMonth?: SortOrder
+    accountingYearEndDay?: SortOrder
+    photoMonths?: SortOrder
+    locationDays?: SortOrder
+    applicationMonths?: SortOrder
+    unconfirmedDays?: SortOrder
+    destructiveDeletionEnabled?: SortOrder
+    settingsRevision?: SortOrder
+    updatedById?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FieldRetentionSettingAvgOrderByAggregateInput = {
+    workRecordsYears?: SortOrder
+    accountingYears?: SortOrder
+    accountingYearEndMonth?: SortOrder
+    accountingYearEndDay?: SortOrder
+    photoMonths?: SortOrder
+    locationDays?: SortOrder
+    applicationMonths?: SortOrder
+    unconfirmedDays?: SortOrder
+    settingsRevision?: SortOrder
+  }
+
+  export type FieldRetentionSettingMaxOrderByAggregateInput = {
+    id?: SortOrder
+    workRecordsYears?: SortOrder
+    accountingYears?: SortOrder
+    accountingYearEndMonth?: SortOrder
+    accountingYearEndDay?: SortOrder
+    photoMonths?: SortOrder
+    locationDays?: SortOrder
+    applicationMonths?: SortOrder
+    unconfirmedDays?: SortOrder
+    destructiveDeletionEnabled?: SortOrder
+    settingsRevision?: SortOrder
+    updatedById?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FieldRetentionSettingMinOrderByAggregateInput = {
+    id?: SortOrder
+    workRecordsYears?: SortOrder
+    accountingYears?: SortOrder
+    accountingYearEndMonth?: SortOrder
+    accountingYearEndDay?: SortOrder
+    photoMonths?: SortOrder
+    locationDays?: SortOrder
+    applicationMonths?: SortOrder
+    unconfirmedDays?: SortOrder
+    destructiveDeletionEnabled?: SortOrder
+    settingsRevision?: SortOrder
+    updatedById?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FieldRetentionSettingSumOrderByAggregateInput = {
+    workRecordsYears?: SortOrder
+    accountingYears?: SortOrder
+    accountingYearEndMonth?: SortOrder
+    accountingYearEndDay?: SortOrder
+    photoMonths?: SortOrder
+    locationDays?: SortOrder
+    applicationMonths?: SortOrder
+    unconfirmedDays?: SortOrder
+    settingsRevision?: SortOrder
+  }
+
+  export type FieldLegalHoldCountOrderByAggregateInput = {
+    id?: SortOrder
+    scope?: SortOrder
+    targetId?: SortOrder
+    category?: SortOrder
+    reason?: SortOrder
+    note?: SortOrder
+    placedById?: SortOrder
+    placedAt?: SortOrder
+    releasedById?: SortOrder
+    releasedAt?: SortOrder
+    releaseReason?: SortOrder
+  }
+
+  export type FieldLegalHoldMaxOrderByAggregateInput = {
+    id?: SortOrder
+    scope?: SortOrder
+    targetId?: SortOrder
+    category?: SortOrder
+    reason?: SortOrder
+    note?: SortOrder
+    placedById?: SortOrder
+    placedAt?: SortOrder
+    releasedById?: SortOrder
+    releasedAt?: SortOrder
+    releaseReason?: SortOrder
+  }
+
+  export type FieldLegalHoldMinOrderByAggregateInput = {
+    id?: SortOrder
+    scope?: SortOrder
+    targetId?: SortOrder
+    category?: SortOrder
+    reason?: SortOrder
+    note?: SortOrder
+    placedById?: SortOrder
+    placedAt?: SortOrder
+    releasedById?: SortOrder
+    releasedAt?: SortOrder
+    releaseReason?: SortOrder
+  }
+
+  export type FieldRetentionRunCountOrderByAggregateInput = {
+    id?: SortOrder
+    startedAt?: SortOrder
+    finishedAt?: SortOrder
+    mode?: SortOrder
+    trigger?: SortOrder
+    actorId?: SortOrder
+    settingsRevision?: SortOrder
+    status?: SortOrder
+    summary?: SortOrder
+    errorSummary?: SortOrder
+  }
+
+  export type FieldRetentionRunAvgOrderByAggregateInput = {
+    settingsRevision?: SortOrder
+  }
+
+  export type FieldRetentionRunMaxOrderByAggregateInput = {
+    id?: SortOrder
+    startedAt?: SortOrder
+    finishedAt?: SortOrder
+    mode?: SortOrder
+    trigger?: SortOrder
+    actorId?: SortOrder
+    settingsRevision?: SortOrder
+    status?: SortOrder
+    errorSummary?: SortOrder
+  }
+
+  export type FieldRetentionRunMinOrderByAggregateInput = {
+    id?: SortOrder
+    startedAt?: SortOrder
+    finishedAt?: SortOrder
+    mode?: SortOrder
+    trigger?: SortOrder
+    actorId?: SortOrder
+    settingsRevision?: SortOrder
+    status?: SortOrder
+    errorSummary?: SortOrder
+  }
+
+  export type FieldRetentionRunSumOrderByAggregateInput = {
+    settingsRevision?: SortOrder
   }
 
   export type NullableStringFieldUpdateOperationsInput = {
@@ -281324,6 +286082,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -281372,6 +286131,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -281638,6 +286398,7 @@ export namespace Prisma {
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -281686,6 +286447,7 @@ export namespace Prisma {
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -293772,6 +298534,7 @@ export namespace Prisma {
     internalNote?: string | null
     engineerName?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Skill?: FieldJobSkillCreateNestedManyWithoutJobInput
@@ -293810,6 +298573,7 @@ export namespace Prisma {
     internalNote?: string | null
     engineerName?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Skill?: FieldJobSkillUncheckedCreateNestedManyWithoutJobInput
@@ -293892,6 +298656,7 @@ export namespace Prisma {
     reviewNote?: string | null
     reviewedById?: string | null
     reviewedAt?: Date | string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Job: FieldJobCreateNestedOneWithoutReportInput
     Photo?: FieldJobPhotoCreateNestedManyWithoutReportInput
@@ -293916,6 +298681,7 @@ export namespace Prisma {
     reviewNote?: string | null
     reviewedById?: string | null
     reviewedAt?: Date | string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Photo?: FieldJobPhotoUncheckedCreateNestedManyWithoutReportInput
   }
@@ -293944,6 +298710,7 @@ export namespace Prisma {
     removedAt?: Date | string | null
     removedById?: string | null
     removeReason?: string | null
+    anonymisedAt?: Date | string | null
     Job: FieldJobCreateNestedOneWithoutPhotoInput
     Report?: FieldJobReportCreateNestedOneWithoutPhotoInput
   }
@@ -293964,6 +298731,7 @@ export namespace Prisma {
     removedAt?: Date | string | null
     removedById?: string | null
     removeReason?: string | null
+    anonymisedAt?: Date | string | null
   }
 
   export type FieldJobPhotoCreateOrConnectWithoutProfileInput = {
@@ -293987,6 +298755,7 @@ export namespace Prisma {
     paidReference?: string | null
     paidById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Job: FieldJobCreateNestedOneWithoutEarningInput
     Offer?: FieldJobOfferCreateNestedOneWithoutEarningInput
@@ -294007,6 +298776,7 @@ export namespace Prisma {
     paidReference?: string | null
     paidById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Expense?: FieldJobExpenseUncheckedCreateNestedOneWithoutEarningInput
     InvoiceLine?: EngineerInvoiceLineUncheckedCreateNestedManyWithoutEarningInput
@@ -294039,6 +298809,7 @@ export namespace Prisma {
     reviewNote?: string | null
     reviewedById?: string | null
     reviewedAt?: Date | string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Job: FieldJobCreateNestedOneWithoutExpenseInput
     Earning?: FieldJobEarningCreateNestedOneWithoutExpenseInput
@@ -294063,6 +298834,7 @@ export namespace Prisma {
     reviewedById?: string | null
     reviewedAt?: Date | string | null
     earningId?: string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -294082,6 +298854,7 @@ export namespace Prisma {
     lastMessageAt?: Date | string
     waitingSince?: Date | string | null
     urgent?: boolean
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Job?: FieldJobCreateNestedOneWithoutConversationInput
     Message?: EngineerMessageCreateNestedManyWithoutConversationInput
@@ -294094,6 +298867,7 @@ export namespace Prisma {
     lastMessageAt?: Date | string
     waitingSince?: Date | string | null
     urgent?: boolean
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Message?: EngineerMessageUncheckedCreateNestedManyWithoutConversationInput
   }
@@ -294384,6 +299158,7 @@ export namespace Prisma {
     engineerId?: StringNullableFilter<"FieldJob"> | string | null
     engineerName?: StringNullableFilter<"FieldJob"> | string | null
     createdById?: StringFilter<"FieldJob"> | string
+    anonymisedAt?: DateTimeNullableFilter<"FieldJob"> | Date | string | null
     createdAt?: DateTimeFilter<"FieldJob"> | Date | string
     updatedAt?: DateTimeFilter<"FieldJob"> | Date | string
   }
@@ -294460,6 +299235,7 @@ export namespace Prisma {
     reviewNote?: StringNullableFilter<"FieldJobReport"> | string | null
     reviewedById?: StringNullableFilter<"FieldJobReport"> | string | null
     reviewedAt?: DateTimeNullableFilter<"FieldJobReport"> | Date | string | null
+    anonymisedAt?: DateTimeNullableFilter<"FieldJobReport"> | Date | string | null
     createdAt?: DateTimeFilter<"FieldJobReport"> | Date | string
   }
 
@@ -294499,6 +299275,7 @@ export namespace Prisma {
     removedAt?: DateTimeNullableFilter<"FieldJobPhoto"> | Date | string | null
     removedById?: StringNullableFilter<"FieldJobPhoto"> | string | null
     removeReason?: StringNullableFilter<"FieldJobPhoto"> | string | null
+    anonymisedAt?: DateTimeNullableFilter<"FieldJobPhoto"> | Date | string | null
   }
 
   export type FieldJobEarningUpsertWithWhereUniqueWithoutProfileInput = {
@@ -294534,6 +299311,7 @@ export namespace Prisma {
     paidReference?: StringNullableFilter<"FieldJobEarning"> | string | null
     paidById?: StringNullableFilter<"FieldJobEarning"> | string | null
     createdById?: StringFilter<"FieldJobEarning"> | string
+    anonymisedAt?: DateTimeNullableFilter<"FieldJobEarning"> | Date | string | null
     createdAt?: DateTimeFilter<"FieldJobEarning"> | Date | string
   }
 
@@ -294576,6 +299354,7 @@ export namespace Prisma {
     reviewedById?: StringNullableFilter<"FieldJobExpense"> | string | null
     reviewedAt?: DateTimeNullableFilter<"FieldJobExpense"> | Date | string | null
     earningId?: StringNullableFilter<"FieldJobExpense"> | string | null
+    anonymisedAt?: DateTimeNullableFilter<"FieldJobExpense"> | Date | string | null
     createdAt?: DateTimeFilter<"FieldJobExpense"> | Date | string
   }
 
@@ -294606,6 +299385,7 @@ export namespace Prisma {
     lastMessageAt?: DateTimeFilter<"EngineerConversation"> | Date | string
     waitingSince?: DateTimeNullableFilter<"EngineerConversation"> | Date | string | null
     urgent?: BoolFilter<"EngineerConversation"> | boolean
+    anonymisedAt?: DateTimeNullableFilter<"EngineerConversation"> | Date | string | null
     createdAt?: DateTimeFilter<"EngineerConversation"> | Date | string
   }
 
@@ -294669,6 +299449,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -294718,6 +299499,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -294808,6 +299590,7 @@ export namespace Prisma {
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -294857,6 +299640,7 @@ export namespace Prisma {
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -294937,6 +299721,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -294986,6 +299771,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -295049,6 +299835,7 @@ export namespace Prisma {
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -295098,6 +299885,7 @@ export namespace Prisma {
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -295145,6 +299933,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -295194,6 +299983,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -295257,6 +300047,7 @@ export namespace Prisma {
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -295306,6 +300097,7 @@ export namespace Prisma {
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -295353,6 +300145,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -295402,6 +300195,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -295465,6 +300259,7 @@ export namespace Prisma {
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -295514,6 +300309,7 @@ export namespace Prisma {
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -295561,6 +300357,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -295610,6 +300407,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -295710,6 +300508,7 @@ export namespace Prisma {
     internalNote?: string | null
     actorId?: string | null
     actorKind: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -295722,6 +300521,7 @@ export namespace Prisma {
     internalNote?: string | null
     actorId?: string | null
     actorKind: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -295753,6 +300553,7 @@ export namespace Prisma {
     reviewNote?: string | null
     reviewedById?: string | null
     reviewedAt?: Date | string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Profile?: EngineerProfileCreateNestedOneWithoutJobReportInput
     Photo?: FieldJobPhotoCreateNestedManyWithoutReportInput
@@ -295777,6 +300578,7 @@ export namespace Prisma {
     reviewNote?: string | null
     reviewedById?: string | null
     reviewedAt?: Date | string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Photo?: FieldJobPhotoUncheckedCreateNestedManyWithoutReportInput
   }
@@ -295802,6 +300604,7 @@ export namespace Prisma {
     paidReference?: string | null
     paidById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Offer?: FieldJobOfferCreateNestedOneWithoutEarningInput
     Profile?: EngineerProfileCreateNestedOneWithoutEarningInput
@@ -295822,6 +300625,7 @@ export namespace Prisma {
     paidReference?: string | null
     paidById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Expense?: FieldJobExpenseUncheckedCreateNestedOneWithoutEarningInput
     InvoiceLine?: EngineerInvoiceLineUncheckedCreateNestedManyWithoutEarningInput
@@ -295851,6 +300655,7 @@ export namespace Prisma {
     removedAt?: Date | string | null
     removedById?: string | null
     removeReason?: string | null
+    anonymisedAt?: Date | string | null
     Report?: FieldJobReportCreateNestedOneWithoutPhotoInput
     Profile?: EngineerProfileCreateNestedOneWithoutJobPhotoInput
   }
@@ -295871,6 +300676,7 @@ export namespace Prisma {
     removedAt?: Date | string | null
     removedById?: string | null
     removeReason?: string | null
+    anonymisedAt?: Date | string | null
   }
 
   export type FieldJobPhotoCreateOrConnectWithoutJobInput = {
@@ -295900,6 +300706,7 @@ export namespace Prisma {
     reviewNote?: string | null
     reviewedById?: string | null
     reviewedAt?: Date | string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Profile?: EngineerProfileCreateNestedOneWithoutExpenseInput
     Earning?: FieldJobEarningCreateNestedOneWithoutExpenseInput
@@ -295924,6 +300731,7 @@ export namespace Prisma {
     reviewedById?: string | null
     reviewedAt?: Date | string | null
     earningId?: string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -295943,6 +300751,7 @@ export namespace Prisma {
     lastMessageAt?: Date | string
     waitingSince?: Date | string | null
     urgent?: boolean
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Profile?: EngineerProfileCreateNestedOneWithoutConversationInput
     Message?: EngineerMessageCreateNestedManyWithoutConversationInput
@@ -295955,6 +300764,7 @@ export namespace Prisma {
     lastMessageAt?: Date | string
     waitingSince?: Date | string | null
     urgent?: boolean
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Message?: EngineerMessageUncheckedCreateNestedManyWithoutConversationInput
   }
@@ -295989,6 +300799,7 @@ export namespace Prisma {
     purchaseOrderReference?: string | null
     status?: string
     cancelledReason?: string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Organisation: PartnerOrganisationCreateNestedOneWithoutWorkOrderInput
@@ -296023,6 +300834,7 @@ export namespace Prisma {
     purchaseOrderReference?: string | null
     status?: string
     cancelledReason?: string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Quotation?: WorkOrderQuotationUncheckedCreateNestedManyWithoutWorkOrderInput
@@ -296153,6 +300965,7 @@ export namespace Prisma {
     voidReason?: string | null
     voidedById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Organisation?: PartnerOrganisationCreateNestedOneWithoutCustomerInvoiceInput
@@ -296192,6 +301005,7 @@ export namespace Prisma {
     voidReason?: string | null
     voidedById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Line?: CustomerInvoiceLineUncheckedCreateNestedManyWithoutInvoiceInput
@@ -296240,6 +301054,7 @@ export namespace Prisma {
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -296289,6 +301104,7 @@ export namespace Prisma {
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -296380,6 +301196,7 @@ export namespace Prisma {
     internalNote?: StringNullableFilter<"FieldJobEvent"> | string | null
     actorId?: StringNullableFilter<"FieldJobEvent"> | string | null
     actorKind?: StringFilter<"FieldJobEvent"> | string
+    anonymisedAt?: DateTimeNullableFilter<"FieldJobEvent"> | Date | string | null
     createdAt?: DateTimeFilter<"FieldJobEvent"> | Date | string
   }
 
@@ -296493,6 +301310,7 @@ export namespace Prisma {
     purchaseOrderReference?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Organisation?: PartnerOrganisationUpdateOneRequiredWithoutWorkOrderNestedInput
@@ -296527,6 +301345,7 @@ export namespace Prisma {
     purchaseOrderReference?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Quotation?: WorkOrderQuotationUncheckedUpdateManyWithoutWorkOrderNestedInput
@@ -296687,6 +301506,7 @@ export namespace Prisma {
     voidReason?: StringNullableFilter<"CustomerInvoice"> | string | null
     voidedById?: StringNullableFilter<"CustomerInvoice"> | string | null
     createdById?: StringFilter<"CustomerInvoice"> | string
+    anonymisedAt?: DateTimeNullableFilter<"CustomerInvoice"> | Date | string | null
     createdAt?: DateTimeFilter<"CustomerInvoice"> | Date | string
     updatedAt?: DateTimeFilter<"CustomerInvoice"> | Date | string
   }
@@ -296713,6 +301533,7 @@ export namespace Prisma {
     internalNote?: string | null
     engineerName?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Engineer?: EngineerProfileCreateNestedOneWithoutJobInput
@@ -296752,6 +301573,7 @@ export namespace Prisma {
     engineerId?: string | null
     engineerName?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Offer?: FieldJobOfferUncheckedCreateNestedManyWithoutJobInput
@@ -296831,6 +301653,7 @@ export namespace Prisma {
     internalNote?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Engineer?: EngineerProfileUpdateOneWithoutJobNestedInput
@@ -296870,6 +301693,7 @@ export namespace Prisma {
     engineerId?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Offer?: FieldJobOfferUncheckedUpdateManyWithoutJobNestedInput
@@ -296940,6 +301764,7 @@ export namespace Prisma {
     internalNote?: string | null
     engineerName?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Engineer?: EngineerProfileCreateNestedOneWithoutJobInput
@@ -296979,6 +301804,7 @@ export namespace Prisma {
     engineerId?: string | null
     engineerName?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Skill?: FieldJobSkillUncheckedCreateNestedManyWithoutJobInput
@@ -297016,6 +301842,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -297065,6 +301892,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -297111,6 +301939,7 @@ export namespace Prisma {
     paidReference?: string | null
     paidById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Job: FieldJobCreateNestedOneWithoutEarningInput
     Profile?: EngineerProfileCreateNestedOneWithoutEarningInput
@@ -297131,6 +301960,7 @@ export namespace Prisma {
     paidReference?: string | null
     paidById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Expense?: FieldJobExpenseUncheckedCreateNestedOneWithoutEarningInput
     InvoiceLine?: EngineerInvoiceLineUncheckedCreateNestedManyWithoutEarningInput
@@ -297173,6 +302003,7 @@ export namespace Prisma {
     internalNote?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Engineer?: EngineerProfileUpdateOneWithoutJobNestedInput
@@ -297212,6 +302043,7 @@ export namespace Prisma {
     engineerId?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Skill?: FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput
@@ -297255,6 +302087,7 @@ export namespace Prisma {
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -297304,6 +302137,7 @@ export namespace Prisma {
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -297356,6 +302190,7 @@ export namespace Prisma {
     paidReference?: NullableStringFieldUpdateOperationsInput | string | null
     paidById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Job?: FieldJobUpdateOneRequiredWithoutEarningNestedInput
     Profile?: EngineerProfileUpdateOneWithoutEarningNestedInput
@@ -297376,6 +302211,7 @@ export namespace Prisma {
     paidReference?: NullableStringFieldUpdateOperationsInput | string | null
     paidById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Expense?: FieldJobExpenseUncheckedUpdateOneWithoutEarningNestedInput
     InvoiceLine?: EngineerInvoiceLineUncheckedUpdateManyWithoutEarningNestedInput
@@ -297403,6 +302239,7 @@ export namespace Prisma {
     internalNote?: string | null
     engineerName?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Engineer?: EngineerProfileCreateNestedOneWithoutJobInput
@@ -297442,6 +302279,7 @@ export namespace Prisma {
     engineerId?: string | null
     engineerName?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Skill?: FieldJobSkillUncheckedCreateNestedManyWithoutJobInput
@@ -297494,6 +302332,7 @@ export namespace Prisma {
     internalNote?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Engineer?: EngineerProfileUpdateOneWithoutJobNestedInput
@@ -297533,6 +302372,7 @@ export namespace Prisma {
     engineerId?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Skill?: FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput
@@ -297570,6 +302410,7 @@ export namespace Prisma {
     internalNote?: string | null
     engineerName?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Engineer?: EngineerProfileCreateNestedOneWithoutJobInput
@@ -297609,6 +302450,7 @@ export namespace Prisma {
     engineerId?: string | null
     engineerName?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Skill?: FieldJobSkillUncheckedCreateNestedManyWithoutJobInput
@@ -297646,6 +302488,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -297695,6 +302538,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -297744,6 +302588,7 @@ export namespace Prisma {
     removedAt?: Date | string | null
     removedById?: string | null
     removeReason?: string | null
+    anonymisedAt?: Date | string | null
     Job: FieldJobCreateNestedOneWithoutPhotoInput
     Profile?: EngineerProfileCreateNestedOneWithoutJobPhotoInput
   }
@@ -297764,6 +302609,7 @@ export namespace Prisma {
     removedAt?: Date | string | null
     removedById?: string | null
     removeReason?: string | null
+    anonymisedAt?: Date | string | null
   }
 
   export type FieldJobPhotoCreateOrConnectWithoutReportInput = {
@@ -297808,6 +302654,7 @@ export namespace Prisma {
     internalNote?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Engineer?: EngineerProfileUpdateOneWithoutJobNestedInput
@@ -297847,6 +302694,7 @@ export namespace Prisma {
     engineerId?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Skill?: FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput
@@ -297890,6 +302738,7 @@ export namespace Prisma {
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -297939,6 +302788,7 @@ export namespace Prisma {
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -298007,6 +302857,7 @@ export namespace Prisma {
     internalNote?: string | null
     engineerName?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Engineer?: EngineerProfileCreateNestedOneWithoutJobInput
@@ -298046,6 +302897,7 @@ export namespace Prisma {
     engineerId?: string | null
     engineerName?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Skill?: FieldJobSkillUncheckedCreateNestedManyWithoutJobInput
@@ -298084,6 +302936,7 @@ export namespace Prisma {
     reviewNote?: string | null
     reviewedById?: string | null
     reviewedAt?: Date | string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Job: FieldJobCreateNestedOneWithoutReportInput
     Profile?: EngineerProfileCreateNestedOneWithoutJobReportInput
@@ -298109,6 +302962,7 @@ export namespace Prisma {
     reviewNote?: string | null
     reviewedById?: string | null
     reviewedAt?: Date | string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -298134,6 +302988,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -298183,6 +303038,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -298250,6 +303106,7 @@ export namespace Prisma {
     internalNote?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Engineer?: EngineerProfileUpdateOneWithoutJobNestedInput
@@ -298289,6 +303146,7 @@ export namespace Prisma {
     engineerId?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Skill?: FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput
@@ -298333,6 +303191,7 @@ export namespace Prisma {
     reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Job?: FieldJobUpdateOneRequiredWithoutReportNestedInput
     Profile?: EngineerProfileUpdateOneWithoutJobReportNestedInput
@@ -298358,6 +303217,7 @@ export namespace Prisma {
     reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -298389,6 +303249,7 @@ export namespace Prisma {
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -298438,6 +303299,7 @@ export namespace Prisma {
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -298490,6 +303352,7 @@ export namespace Prisma {
     internalNote?: string | null
     engineerName?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Engineer?: EngineerProfileCreateNestedOneWithoutJobInput
@@ -298529,6 +303392,7 @@ export namespace Prisma {
     engineerId?: string | null
     engineerName?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Skill?: FieldJobSkillUncheckedCreateNestedManyWithoutJobInput
@@ -298599,6 +303463,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -298648,6 +303513,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -298700,6 +303566,7 @@ export namespace Prisma {
     reviewNote?: string | null
     reviewedById?: string | null
     reviewedAt?: Date | string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Job: FieldJobCreateNestedOneWithoutExpenseInput
     Profile?: EngineerProfileCreateNestedOneWithoutExpenseInput
@@ -298724,6 +303591,7 @@ export namespace Prisma {
     reviewNote?: string | null
     reviewedById?: string | null
     reviewedAt?: Date | string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -298794,6 +303662,7 @@ export namespace Prisma {
     internalNote?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Engineer?: EngineerProfileUpdateOneWithoutJobNestedInput
@@ -298833,6 +303702,7 @@ export namespace Prisma {
     engineerId?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Skill?: FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput
@@ -298915,6 +303785,7 @@ export namespace Prisma {
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -298964,6 +303835,7 @@ export namespace Prisma {
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -299022,6 +303894,7 @@ export namespace Prisma {
     reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Job?: FieldJobUpdateOneRequiredWithoutExpenseNestedInput
     Profile?: EngineerProfileUpdateOneWithoutExpenseNestedInput
@@ -299046,6 +303919,7 @@ export namespace Prisma {
     reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -299101,6 +303975,7 @@ export namespace Prisma {
     internalNote?: string | null
     engineerName?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Engineer?: EngineerProfileCreateNestedOneWithoutJobInput
@@ -299140,6 +304015,7 @@ export namespace Prisma {
     engineerId?: string | null
     engineerName?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Skill?: FieldJobSkillUncheckedCreateNestedManyWithoutJobInput
@@ -299177,6 +304053,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -299226,6 +304103,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -299272,6 +304150,7 @@ export namespace Prisma {
     paidReference?: string | null
     paidById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Job: FieldJobCreateNestedOneWithoutEarningInput
     Offer?: FieldJobOfferCreateNestedOneWithoutEarningInput
@@ -299293,6 +304172,7 @@ export namespace Prisma {
     paidReference?: string | null
     paidById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     InvoiceLine?: EngineerInvoiceLineUncheckedCreateNestedManyWithoutEarningInput
   }
@@ -299334,6 +304214,7 @@ export namespace Prisma {
     internalNote?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Engineer?: EngineerProfileUpdateOneWithoutJobNestedInput
@@ -299373,6 +304254,7 @@ export namespace Prisma {
     engineerId?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Skill?: FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput
@@ -299416,6 +304298,7 @@ export namespace Prisma {
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -299465,6 +304348,7 @@ export namespace Prisma {
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -299517,6 +304401,7 @@ export namespace Prisma {
     paidReference?: NullableStringFieldUpdateOperationsInput | string | null
     paidById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Job?: FieldJobUpdateOneRequiredWithoutEarningNestedInput
     Offer?: FieldJobOfferUpdateOneWithoutEarningNestedInput
@@ -299538,6 +304423,7 @@ export namespace Prisma {
     paidReference?: NullableStringFieldUpdateOperationsInput | string | null
     paidById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     InvoiceLine?: EngineerInvoiceLineUncheckedUpdateManyWithoutEarningNestedInput
   }
@@ -299559,6 +304445,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -299608,6 +304495,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -299701,6 +304589,7 @@ export namespace Prisma {
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -299750,6 +304639,7 @@ export namespace Prisma {
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -299860,6 +304750,7 @@ export namespace Prisma {
     paidReference?: string | null
     paidById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Job: FieldJobCreateNestedOneWithoutEarningInput
     Offer?: FieldJobOfferCreateNestedOneWithoutEarningInput
@@ -299881,6 +304772,7 @@ export namespace Prisma {
     paidReference?: string | null
     paidById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Expense?: FieldJobExpenseUncheckedCreateNestedOneWithoutEarningInput
   }
@@ -299971,6 +304863,7 @@ export namespace Prisma {
     paidReference?: NullableStringFieldUpdateOperationsInput | string | null
     paidById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Job?: FieldJobUpdateOneRequiredWithoutEarningNestedInput
     Offer?: FieldJobOfferUpdateOneWithoutEarningNestedInput
@@ -299992,6 +304885,7 @@ export namespace Prisma {
     paidReference?: NullableStringFieldUpdateOperationsInput | string | null
     paidById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Expense?: FieldJobExpenseUncheckedUpdateOneWithoutEarningNestedInput
   }
@@ -300013,6 +304907,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -300062,6 +304957,7 @@ export namespace Prisma {
     overnightTravel?: boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
     engagementPreference?: string | null
     expectedHourlyPence?: number | null
     expectedDailyPence?: number | null
@@ -300119,6 +305015,7 @@ export namespace Prisma {
     internalNote?: string | null
     engineerName?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Engineer?: EngineerProfileCreateNestedOneWithoutJobInput
@@ -300158,6 +305055,7 @@ export namespace Prisma {
     engineerId?: string | null
     engineerName?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Skill?: FieldJobSkillUncheckedCreateNestedManyWithoutJobInput
@@ -300184,6 +305082,7 @@ export namespace Prisma {
     authorId: string
     body: string
     urgent?: boolean
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     readAt?: Date | string | null
   }
@@ -300194,6 +305093,7 @@ export namespace Prisma {
     authorId: string
     body: string
     urgent?: boolean
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     readAt?: Date | string | null
   }
@@ -300236,6 +305136,7 @@ export namespace Prisma {
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -300285,6 +305186,7 @@ export namespace Prisma {
     overnightTravel?: BoolFieldUpdateOperationsInput | boolean
     availability?: JsonNullValueInput | InputJsonValue
     pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
     expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
     expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
@@ -300347,6 +305249,7 @@ export namespace Prisma {
     internalNote?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Engineer?: EngineerProfileUpdateOneWithoutJobNestedInput
@@ -300386,6 +305289,7 @@ export namespace Prisma {
     engineerId?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Skill?: FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput
@@ -300427,6 +305331,7 @@ export namespace Prisma {
     authorId?: StringFilter<"EngineerMessage"> | string
     body?: StringFilter<"EngineerMessage"> | string
     urgent?: BoolFilter<"EngineerMessage"> | boolean
+    anonymisedAt?: DateTimeNullableFilter<"EngineerMessage"> | Date | string | null
     createdAt?: DateTimeFilter<"EngineerMessage"> | Date | string
     readAt?: DateTimeNullableFilter<"EngineerMessage"> | Date | string | null
   }
@@ -300437,6 +305342,7 @@ export namespace Prisma {
     lastMessageAt?: Date | string
     waitingSince?: Date | string | null
     urgent?: boolean
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Profile?: EngineerProfileCreateNestedOneWithoutConversationInput
     Job?: FieldJobCreateNestedOneWithoutConversationInput
@@ -300450,6 +305356,7 @@ export namespace Prisma {
     lastMessageAt?: Date | string
     waitingSince?: Date | string | null
     urgent?: boolean
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -300475,6 +305382,7 @@ export namespace Prisma {
     lastMessageAt?: DateTimeFieldUpdateOperationsInput | Date | string
     waitingSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     urgent?: BoolFieldUpdateOperationsInput | boolean
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Profile?: EngineerProfileUpdateOneWithoutConversationNestedInput
     Job?: FieldJobUpdateOneWithoutConversationNestedInput
@@ -300488,6 +305396,7 @@ export namespace Prisma {
     lastMessageAt?: DateTimeFieldUpdateOperationsInput | Date | string
     waitingSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     urgent?: BoolFieldUpdateOperationsInput | boolean
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -301063,6 +305972,7 @@ export namespace Prisma {
     purchaseOrderReference?: string | null
     status?: string
     cancelledReason?: string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Site?: PartnerSiteCreateNestedOneWithoutWorkOrderInput
@@ -301097,6 +306007,7 @@ export namespace Prisma {
     status?: string
     cancelledReason?: string | null
     jobId?: string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Quotation?: WorkOrderQuotationUncheckedCreateNestedManyWithoutWorkOrderInput
@@ -301342,6 +306253,7 @@ export namespace Prisma {
     voidReason?: string | null
     voidedById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     WorkOrder?: PartnerWorkOrderCreateNestedOneWithoutCustomerInvoiceInput
@@ -301381,6 +306293,7 @@ export namespace Prisma {
     voidReason?: string | null
     voidedById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Line?: CustomerInvoiceLineUncheckedCreateNestedManyWithoutInvoiceInput
@@ -301545,6 +306458,7 @@ export namespace Prisma {
     status?: StringFilter<"PartnerWorkOrder"> | string
     cancelledReason?: StringNullableFilter<"PartnerWorkOrder"> | string | null
     jobId?: StringNullableFilter<"PartnerWorkOrder"> | string | null
+    anonymisedAt?: DateTimeNullableFilter<"PartnerWorkOrder"> | Date | string | null
     createdAt?: DateTimeFilter<"PartnerWorkOrder"> | Date | string
     updatedAt?: DateTimeFilter<"PartnerWorkOrder"> | Date | string
   }
@@ -302038,6 +306952,7 @@ export namespace Prisma {
     purchaseOrderReference?: string | null
     status?: string
     cancelledReason?: string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Organisation: PartnerOrganisationCreateNestedOneWithoutWorkOrderInput
@@ -302072,6 +306987,7 @@ export namespace Prisma {
     status?: string
     cancelledReason?: string | null
     jobId?: string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Quotation?: WorkOrderQuotationUncheckedCreateNestedManyWithoutWorkOrderInput
@@ -302346,6 +307262,7 @@ export namespace Prisma {
     internalNote?: string | null
     engineerName?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Engineer?: EngineerProfileCreateNestedOneWithoutJobInput
@@ -302385,6 +307302,7 @@ export namespace Prisma {
     engineerId?: string | null
     engineerName?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Skill?: FieldJobSkillUncheckedCreateNestedManyWithoutJobInput
@@ -302467,6 +307385,7 @@ export namespace Prisma {
     note?: string | null
     actorId?: string | null
     actorKind: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -302478,6 +307397,7 @@ export namespace Prisma {
     note?: string | null
     actorId?: string | null
     actorKind: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -302546,6 +307466,7 @@ export namespace Prisma {
     voidReason?: string | null
     voidedById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Organisation?: PartnerOrganisationCreateNestedOneWithoutCustomerInvoiceInput
@@ -302585,6 +307506,7 @@ export namespace Prisma {
     voidReason?: string | null
     voidedById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Line?: CustomerInvoiceLineUncheckedCreateNestedManyWithoutInvoiceInput
@@ -302808,6 +307730,7 @@ export namespace Prisma {
     internalNote?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Engineer?: EngineerProfileUpdateOneWithoutJobNestedInput
@@ -302847,6 +307770,7 @@ export namespace Prisma {
     engineerId?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Skill?: FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput
@@ -302930,6 +307854,7 @@ export namespace Prisma {
     note?: StringNullableFilter<"PartnerWorkOrderEvent"> | string | null
     actorId?: StringNullableFilter<"PartnerWorkOrderEvent"> | string | null
     actorKind?: StringFilter<"PartnerWorkOrderEvent"> | string
+    anonymisedAt?: DateTimeNullableFilter<"PartnerWorkOrderEvent"> | Date | string | null
     createdAt?: DateTimeFilter<"PartnerWorkOrderEvent"> | Date | string
   }
 
@@ -302985,6 +307910,7 @@ export namespace Prisma {
     purchaseOrderReference?: string | null
     status?: string
     cancelledReason?: string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Organisation: PartnerOrganisationCreateNestedOneWithoutWorkOrderInput
@@ -303020,6 +307946,7 @@ export namespace Prisma {
     status?: string
     cancelledReason?: string | null
     jobId?: string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Quotation?: WorkOrderQuotationUncheckedCreateNestedManyWithoutWorkOrderInput
@@ -303062,6 +307989,7 @@ export namespace Prisma {
     purchaseOrderReference?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Organisation?: PartnerOrganisationUpdateOneRequiredWithoutWorkOrderNestedInput
@@ -303097,6 +308025,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     jobId?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Quotation?: WorkOrderQuotationUncheckedUpdateManyWithoutWorkOrderNestedInput
@@ -303124,6 +308053,7 @@ export namespace Prisma {
     purchaseOrderReference?: string | null
     status?: string
     cancelledReason?: string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Organisation: PartnerOrganisationCreateNestedOneWithoutWorkOrderInput
@@ -303159,6 +308089,7 @@ export namespace Prisma {
     status?: string
     cancelledReason?: string | null
     jobId?: string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Event?: PartnerWorkOrderEventUncheckedCreateNestedManyWithoutWorkOrderInput
@@ -303220,6 +308151,7 @@ export namespace Prisma {
     voidReason?: string | null
     voidedById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Organisation?: PartnerOrganisationCreateNestedOneWithoutCustomerInvoiceInput
@@ -303259,6 +308191,7 @@ export namespace Prisma {
     voidReason?: string | null
     voidedById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Line?: CustomerInvoiceLineUncheckedCreateNestedManyWithoutInvoiceInput
@@ -303309,6 +308242,7 @@ export namespace Prisma {
     purchaseOrderReference?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Organisation?: PartnerOrganisationUpdateOneRequiredWithoutWorkOrderNestedInput
@@ -303344,6 +308278,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     jobId?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Event?: PartnerWorkOrderEventUncheckedUpdateManyWithoutWorkOrderNestedInput
@@ -303578,6 +308513,7 @@ export namespace Prisma {
     purchaseOrderReference?: string | null
     status?: string
     cancelledReason?: string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Organisation: PartnerOrganisationCreateNestedOneWithoutWorkOrderInput
@@ -303613,6 +308549,7 @@ export namespace Prisma {
     status?: string
     cancelledReason?: string | null
     jobId?: string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Quotation?: WorkOrderQuotationUncheckedCreateNestedManyWithoutWorkOrderInput
@@ -303720,6 +308657,7 @@ export namespace Prisma {
     purchaseOrderReference?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Organisation?: PartnerOrganisationUpdateOneRequiredWithoutWorkOrderNestedInput
@@ -303755,6 +308693,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     jobId?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Quotation?: WorkOrderQuotationUncheckedUpdateManyWithoutWorkOrderNestedInput
@@ -303870,6 +308809,7 @@ export namespace Prisma {
     purchaseOrderReference?: string | null
     status?: string
     cancelledReason?: string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Organisation: PartnerOrganisationCreateNestedOneWithoutWorkOrderInput
@@ -303904,6 +308844,7 @@ export namespace Prisma {
     status?: string
     cancelledReason?: string | null
     jobId?: string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Quotation?: WorkOrderQuotationUncheckedCreateNestedManyWithoutWorkOrderInput
@@ -305010,6 +309951,7 @@ export namespace Prisma {
     internalNote?: string | null
     engineerName?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Engineer?: EngineerProfileCreateNestedOneWithoutJobInput
@@ -305049,6 +309991,7 @@ export namespace Prisma {
     engineerId?: string | null
     engineerName?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Skill?: FieldJobSkillUncheckedCreateNestedManyWithoutJobInput
@@ -305349,6 +310292,7 @@ export namespace Prisma {
     internalNote?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Engineer?: EngineerProfileUpdateOneWithoutJobNestedInput
@@ -305388,6 +310332,7 @@ export namespace Prisma {
     engineerId?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Skill?: FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput
@@ -306098,6 +311043,7 @@ export namespace Prisma {
     internalNote?: string | null
     engineerName?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Engineer?: EngineerProfileCreateNestedOneWithoutJobInput
@@ -306137,6 +311083,7 @@ export namespace Prisma {
     engineerId?: string | null
     engineerName?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Skill?: FieldJobSkillUncheckedCreateNestedManyWithoutJobInput
@@ -306246,6 +311193,7 @@ export namespace Prisma {
     internalNote?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Engineer?: EngineerProfileUpdateOneWithoutJobNestedInput
@@ -306285,6 +311233,7 @@ export namespace Prisma {
     engineerId?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Skill?: FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput
@@ -306379,6 +311328,7 @@ export namespace Prisma {
     purchaseOrderReference?: string | null
     status?: string
     cancelledReason?: string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Organisation: PartnerOrganisationCreateNestedOneWithoutWorkOrderInput
@@ -306414,6 +311364,7 @@ export namespace Prisma {
     status?: string
     cancelledReason?: string | null
     jobId?: string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Quotation?: WorkOrderQuotationUncheckedCreateNestedManyWithoutWorkOrderInput
@@ -306448,6 +311399,7 @@ export namespace Prisma {
     internalNote?: string | null
     engineerName?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Engineer?: EngineerProfileCreateNestedOneWithoutJobInput
@@ -306487,6 +311439,7 @@ export namespace Prisma {
     engineerId?: string | null
     engineerName?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Skill?: FieldJobSkillUncheckedCreateNestedManyWithoutJobInput
@@ -306815,6 +311768,7 @@ export namespace Prisma {
     purchaseOrderReference?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Organisation?: PartnerOrganisationUpdateOneRequiredWithoutWorkOrderNestedInput
@@ -306850,6 +311804,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     jobId?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Quotation?: WorkOrderQuotationUncheckedUpdateManyWithoutWorkOrderNestedInput
@@ -306889,6 +311844,7 @@ export namespace Prisma {
     internalNote?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Engineer?: EngineerProfileUpdateOneWithoutJobNestedInput
@@ -306928,6 +311884,7 @@ export namespace Prisma {
     engineerId?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Skill?: FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput
@@ -307194,6 +312151,7 @@ export namespace Prisma {
     voidReason?: string | null
     voidedById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Organisation?: PartnerOrganisationCreateNestedOneWithoutCustomerInvoiceInput
@@ -307234,6 +312192,7 @@ export namespace Prisma {
     voidReason?: string | null
     voidedById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Payment?: CustomerInvoicePaymentUncheckedCreateNestedManyWithoutInvoiceInput
@@ -307281,6 +312240,7 @@ export namespace Prisma {
     voidReason?: NullableStringFieldUpdateOperationsInput | string | null
     voidedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Organisation?: PartnerOrganisationUpdateOneWithoutCustomerInvoiceNestedInput
@@ -307321,6 +312281,7 @@ export namespace Prisma {
     voidReason?: NullableStringFieldUpdateOperationsInput | string | null
     voidedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Payment?: CustomerInvoicePaymentUncheckedUpdateManyWithoutInvoiceNestedInput
@@ -307353,6 +312314,7 @@ export namespace Prisma {
     voidReason?: string | null
     voidedById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Organisation?: PartnerOrganisationCreateNestedOneWithoutCustomerInvoiceInput
@@ -307393,6 +312355,7 @@ export namespace Prisma {
     voidReason?: string | null
     voidedById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Line?: CustomerInvoiceLineUncheckedCreateNestedManyWithoutInvoiceInput
@@ -307440,6 +312403,7 @@ export namespace Prisma {
     voidReason?: NullableStringFieldUpdateOperationsInput | string | null
     voidedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Organisation?: PartnerOrganisationUpdateOneWithoutCustomerInvoiceNestedInput
@@ -307480,6 +312444,7 @@ export namespace Prisma {
     voidReason?: NullableStringFieldUpdateOperationsInput | string | null
     voidedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Line?: CustomerInvoiceLineUncheckedUpdateManyWithoutInvoiceNestedInput
@@ -307512,6 +312477,7 @@ export namespace Prisma {
     voidReason?: string | null
     voidedById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Organisation?: PartnerOrganisationCreateNestedOneWithoutCustomerInvoiceInput
@@ -307552,6 +312518,7 @@ export namespace Prisma {
     voidReason?: string | null
     voidedById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Line?: CustomerInvoiceLineUncheckedCreateNestedManyWithoutInvoiceInput
@@ -307599,6 +312566,7 @@ export namespace Prisma {
     voidReason?: NullableStringFieldUpdateOperationsInput | string | null
     voidedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Organisation?: PartnerOrganisationUpdateOneWithoutCustomerInvoiceNestedInput
@@ -307639,6 +312607,7 @@ export namespace Prisma {
     voidReason?: NullableStringFieldUpdateOperationsInput | string | null
     voidedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Line?: CustomerInvoiceLineUncheckedUpdateManyWithoutInvoiceNestedInput
@@ -307671,6 +312640,7 @@ export namespace Prisma {
     voidReason?: string | null
     voidedById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Organisation?: PartnerOrganisationCreateNestedOneWithoutCustomerInvoiceInput
@@ -307711,6 +312681,7 @@ export namespace Prisma {
     voidReason?: string | null
     voidedById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Line?: CustomerInvoiceLineUncheckedCreateNestedManyWithoutInvoiceInput
@@ -307758,6 +312729,7 @@ export namespace Prisma {
     voidReason?: NullableStringFieldUpdateOperationsInput | string | null
     voidedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Organisation?: PartnerOrganisationUpdateOneWithoutCustomerInvoiceNestedInput
@@ -307798,6 +312770,7 @@ export namespace Prisma {
     voidReason?: NullableStringFieldUpdateOperationsInput | string | null
     voidedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Line?: CustomerInvoiceLineUncheckedUpdateManyWithoutInvoiceNestedInput
@@ -307830,6 +312803,7 @@ export namespace Prisma {
     voidReason?: string | null
     voidedById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Organisation?: PartnerOrganisationCreateNestedOneWithoutCustomerInvoiceInput
@@ -307870,6 +312844,7 @@ export namespace Prisma {
     voidReason?: string | null
     voidedById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Line?: CustomerInvoiceLineUncheckedCreateNestedManyWithoutInvoiceInput
@@ -307917,6 +312892,7 @@ export namespace Prisma {
     voidReason?: NullableStringFieldUpdateOperationsInput | string | null
     voidedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Organisation?: PartnerOrganisationUpdateOneWithoutCustomerInvoiceNestedInput
@@ -307957,6 +312933,7 @@ export namespace Prisma {
     voidReason?: NullableStringFieldUpdateOperationsInput | string | null
     voidedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Line?: CustomerInvoiceLineUncheckedUpdateManyWithoutInvoiceNestedInput
@@ -307989,6 +312966,7 @@ export namespace Prisma {
     voidReason?: string | null
     voidedById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Organisation?: PartnerOrganisationCreateNestedOneWithoutCustomerInvoiceInput
@@ -308029,6 +313007,7 @@ export namespace Prisma {
     voidReason?: string | null
     voidedById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
     Line?: CustomerInvoiceLineUncheckedCreateNestedManyWithoutInvoiceInput
@@ -308076,6 +313055,7 @@ export namespace Prisma {
     voidReason?: NullableStringFieldUpdateOperationsInput | string | null
     voidedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Organisation?: PartnerOrganisationUpdateOneWithoutCustomerInvoiceNestedInput
@@ -308116,6 +313096,7 @@ export namespace Prisma {
     voidReason?: NullableStringFieldUpdateOperationsInput | string | null
     voidedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Line?: CustomerInvoiceLineUncheckedUpdateManyWithoutInvoiceNestedInput
@@ -313441,6 +318422,7 @@ export namespace Prisma {
     internalNote?: string | null
     engineerName?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -313477,6 +318459,7 @@ export namespace Prisma {
     reviewNote?: string | null
     reviewedById?: string | null
     reviewedAt?: Date | string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -313496,6 +318479,7 @@ export namespace Prisma {
     removedAt?: Date | string | null
     removedById?: string | null
     removeReason?: string | null
+    anonymisedAt?: Date | string | null
   }
 
   export type FieldJobEarningCreateManyProfileInput = {
@@ -313511,6 +318495,7 @@ export namespace Prisma {
     paidReference?: string | null
     paidById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -313533,6 +318518,7 @@ export namespace Prisma {
     reviewedById?: string | null
     reviewedAt?: Date | string | null
     earningId?: string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -313543,6 +318529,7 @@ export namespace Prisma {
     lastMessageAt?: Date | string
     waitingSince?: Date | string | null
     urgent?: boolean
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -313743,6 +318730,7 @@ export namespace Prisma {
     internalNote?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Skill?: FieldJobSkillUpdateManyWithoutJobNestedInput
@@ -313781,6 +318769,7 @@ export namespace Prisma {
     internalNote?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Skill?: FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput
@@ -313819,6 +318808,7 @@ export namespace Prisma {
     internalNote?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -313882,6 +318872,7 @@ export namespace Prisma {
     reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Job?: FieldJobUpdateOneRequiredWithoutReportNestedInput
     Photo?: FieldJobPhotoUpdateManyWithoutReportNestedInput
@@ -313906,6 +318897,7 @@ export namespace Prisma {
     reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Photo?: FieldJobPhotoUncheckedUpdateManyWithoutReportNestedInput
   }
@@ -313929,6 +318921,7 @@ export namespace Prisma {
     reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -313946,6 +318939,7 @@ export namespace Prisma {
     removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     removedById?: NullableStringFieldUpdateOperationsInput | string | null
     removeReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     Job?: FieldJobUpdateOneRequiredWithoutPhotoNestedInput
     Report?: FieldJobReportUpdateOneWithoutPhotoNestedInput
   }
@@ -313966,6 +318960,7 @@ export namespace Prisma {
     removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     removedById?: NullableStringFieldUpdateOperationsInput | string | null
     removeReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type FieldJobPhotoUncheckedUpdateManyWithoutProfileInput = {
@@ -313984,6 +318979,7 @@ export namespace Prisma {
     removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     removedById?: NullableStringFieldUpdateOperationsInput | string | null
     removeReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type FieldJobEarningUpdateWithoutProfileInput = {
@@ -313997,6 +318993,7 @@ export namespace Prisma {
     paidReference?: NullableStringFieldUpdateOperationsInput | string | null
     paidById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Job?: FieldJobUpdateOneRequiredWithoutEarningNestedInput
     Offer?: FieldJobOfferUpdateOneWithoutEarningNestedInput
@@ -314017,6 +319014,7 @@ export namespace Prisma {
     paidReference?: NullableStringFieldUpdateOperationsInput | string | null
     paidById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Expense?: FieldJobExpenseUncheckedUpdateOneWithoutEarningNestedInput
     InvoiceLine?: EngineerInvoiceLineUncheckedUpdateManyWithoutEarningNestedInput
@@ -314035,6 +319033,7 @@ export namespace Prisma {
     paidReference?: NullableStringFieldUpdateOperationsInput | string | null
     paidById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -314055,6 +319054,7 @@ export namespace Prisma {
     reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Job?: FieldJobUpdateOneRequiredWithoutExpenseNestedInput
     Earning?: FieldJobEarningUpdateOneWithoutExpenseNestedInput
@@ -314079,6 +319079,7 @@ export namespace Prisma {
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     earningId?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -314101,6 +319102,7 @@ export namespace Prisma {
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     earningId?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -314110,6 +319112,7 @@ export namespace Prisma {
     lastMessageAt?: DateTimeFieldUpdateOperationsInput | Date | string
     waitingSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     urgent?: BoolFieldUpdateOperationsInput | boolean
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Job?: FieldJobUpdateOneWithoutConversationNestedInput
     Message?: EngineerMessageUpdateManyWithoutConversationNestedInput
@@ -314122,6 +319125,7 @@ export namespace Prisma {
     lastMessageAt?: DateTimeFieldUpdateOperationsInput | Date | string
     waitingSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     urgent?: BoolFieldUpdateOperationsInput | boolean
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Message?: EngineerMessageUncheckedUpdateManyWithoutConversationNestedInput
   }
@@ -314133,6 +319137,7 @@ export namespace Prisma {
     lastMessageAt?: DateTimeFieldUpdateOperationsInput | Date | string
     waitingSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     urgent?: BoolFieldUpdateOperationsInput | boolean
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -314233,6 +319238,7 @@ export namespace Prisma {
     internalNote?: string | null
     actorId?: string | null
     actorKind: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -314255,6 +319261,7 @@ export namespace Prisma {
     reviewNote?: string | null
     reviewedById?: string | null
     reviewedAt?: Date | string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -314271,6 +319278,7 @@ export namespace Prisma {
     paidReference?: string | null
     paidById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -314290,6 +319298,7 @@ export namespace Prisma {
     removedAt?: Date | string | null
     removedById?: string | null
     removeReason?: string | null
+    anonymisedAt?: Date | string | null
   }
 
   export type FieldJobExpenseCreateManyJobInput = {
@@ -314311,6 +319320,7 @@ export namespace Prisma {
     reviewedById?: string | null
     reviewedAt?: Date | string | null
     earningId?: string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -314321,6 +319331,7 @@ export namespace Prisma {
     lastMessageAt?: Date | string
     waitingSince?: Date | string | null
     urgent?: boolean
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -314350,6 +319361,7 @@ export namespace Prisma {
     voidReason?: string | null
     voidedById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -314416,6 +319428,7 @@ export namespace Prisma {
     internalNote?: NullableStringFieldUpdateOperationsInput | string | null
     actorId?: NullableStringFieldUpdateOperationsInput | string | null
     actorKind?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -314428,6 +319441,7 @@ export namespace Prisma {
     internalNote?: NullableStringFieldUpdateOperationsInput | string | null
     actorId?: NullableStringFieldUpdateOperationsInput | string | null
     actorKind?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -314440,6 +319454,7 @@ export namespace Prisma {
     internalNote?: NullableStringFieldUpdateOperationsInput | string | null
     actorId?: NullableStringFieldUpdateOperationsInput | string | null
     actorKind?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -314461,6 +319476,7 @@ export namespace Prisma {
     reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Profile?: EngineerProfileUpdateOneWithoutJobReportNestedInput
     Photo?: FieldJobPhotoUpdateManyWithoutReportNestedInput
@@ -314485,6 +319501,7 @@ export namespace Prisma {
     reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Photo?: FieldJobPhotoUncheckedUpdateManyWithoutReportNestedInput
   }
@@ -314508,6 +319525,7 @@ export namespace Prisma {
     reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -314522,6 +319540,7 @@ export namespace Prisma {
     paidReference?: NullableStringFieldUpdateOperationsInput | string | null
     paidById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Offer?: FieldJobOfferUpdateOneWithoutEarningNestedInput
     Profile?: EngineerProfileUpdateOneWithoutEarningNestedInput
@@ -314542,6 +319561,7 @@ export namespace Prisma {
     paidReference?: NullableStringFieldUpdateOperationsInput | string | null
     paidById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Expense?: FieldJobExpenseUncheckedUpdateOneWithoutEarningNestedInput
     InvoiceLine?: EngineerInvoiceLineUncheckedUpdateManyWithoutEarningNestedInput
@@ -314560,6 +319580,7 @@ export namespace Prisma {
     paidReference?: NullableStringFieldUpdateOperationsInput | string | null
     paidById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -314577,6 +319598,7 @@ export namespace Prisma {
     removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     removedById?: NullableStringFieldUpdateOperationsInput | string | null
     removeReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     Report?: FieldJobReportUpdateOneWithoutPhotoNestedInput
     Profile?: EngineerProfileUpdateOneWithoutJobPhotoNestedInput
   }
@@ -314597,6 +319619,7 @@ export namespace Prisma {
     removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     removedById?: NullableStringFieldUpdateOperationsInput | string | null
     removeReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type FieldJobPhotoUncheckedUpdateManyWithoutJobInput = {
@@ -314615,6 +319638,7 @@ export namespace Prisma {
     removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     removedById?: NullableStringFieldUpdateOperationsInput | string | null
     removeReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type FieldJobExpenseUpdateWithoutJobInput = {
@@ -314634,6 +319658,7 @@ export namespace Prisma {
     reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Profile?: EngineerProfileUpdateOneWithoutExpenseNestedInput
     Earning?: FieldJobEarningUpdateOneWithoutExpenseNestedInput
@@ -314658,6 +319683,7 @@ export namespace Prisma {
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     earningId?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -314680,6 +319706,7 @@ export namespace Prisma {
     reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
     reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     earningId?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -314689,6 +319716,7 @@ export namespace Prisma {
     lastMessageAt?: DateTimeFieldUpdateOperationsInput | Date | string
     waitingSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     urgent?: BoolFieldUpdateOperationsInput | boolean
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Profile?: EngineerProfileUpdateOneWithoutConversationNestedInput
     Message?: EngineerMessageUpdateManyWithoutConversationNestedInput
@@ -314701,6 +319729,7 @@ export namespace Prisma {
     lastMessageAt?: DateTimeFieldUpdateOperationsInput | Date | string
     waitingSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     urgent?: BoolFieldUpdateOperationsInput | boolean
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Message?: EngineerMessageUncheckedUpdateManyWithoutConversationNestedInput
   }
@@ -314712,6 +319741,7 @@ export namespace Prisma {
     lastMessageAt?: DateTimeFieldUpdateOperationsInput | Date | string
     waitingSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     urgent?: BoolFieldUpdateOperationsInput | boolean
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -314737,6 +319767,7 @@ export namespace Prisma {
     voidReason?: NullableStringFieldUpdateOperationsInput | string | null
     voidedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Organisation?: PartnerOrganisationUpdateOneWithoutCustomerInvoiceNestedInput
@@ -314776,6 +319807,7 @@ export namespace Prisma {
     voidReason?: NullableStringFieldUpdateOperationsInput | string | null
     voidedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Line?: CustomerInvoiceLineUncheckedUpdateManyWithoutInvoiceNestedInput
@@ -314812,6 +319844,7 @@ export namespace Prisma {
     voidReason?: NullableStringFieldUpdateOperationsInput | string | null
     voidedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -314832,6 +319865,7 @@ export namespace Prisma {
     removedAt?: Date | string | null
     removedById?: string | null
     removeReason?: string | null
+    anonymisedAt?: Date | string | null
   }
 
   export type FieldJobPhotoUpdateWithoutReportInput = {
@@ -314848,6 +319882,7 @@ export namespace Prisma {
     removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     removedById?: NullableStringFieldUpdateOperationsInput | string | null
     removeReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     Job?: FieldJobUpdateOneRequiredWithoutPhotoNestedInput
     Profile?: EngineerProfileUpdateOneWithoutJobPhotoNestedInput
   }
@@ -314868,6 +319903,7 @@ export namespace Prisma {
     removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     removedById?: NullableStringFieldUpdateOperationsInput | string | null
     removeReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type FieldJobPhotoUncheckedUpdateManyWithoutReportInput = {
@@ -314886,6 +319922,7 @@ export namespace Prisma {
     removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     removedById?: NullableStringFieldUpdateOperationsInput | string | null
     removeReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type EngineerInvoiceLineCreateManyEarningInput = {
@@ -314974,6 +320011,7 @@ export namespace Prisma {
     authorId: string
     body: string
     urgent?: boolean
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     readAt?: Date | string | null
   }
@@ -314984,6 +320022,7 @@ export namespace Prisma {
     authorId?: StringFieldUpdateOperationsInput | string
     body?: StringFieldUpdateOperationsInput | string
     urgent?: BoolFieldUpdateOperationsInput | boolean
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -314994,6 +320033,7 @@ export namespace Prisma {
     authorId?: StringFieldUpdateOperationsInput | string
     body?: StringFieldUpdateOperationsInput | string
     urgent?: BoolFieldUpdateOperationsInput | boolean
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -315004,6 +320044,7 @@ export namespace Prisma {
     authorId?: StringFieldUpdateOperationsInput | string
     body?: StringFieldUpdateOperationsInput | string
     urgent?: BoolFieldUpdateOperationsInput | boolean
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     readAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
@@ -315085,6 +320126,7 @@ export namespace Prisma {
     status?: string
     cancelledReason?: string | null
     jobId?: string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -315193,6 +320235,7 @@ export namespace Prisma {
     voidReason?: string | null
     voidedById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -315380,6 +320423,7 @@ export namespace Prisma {
     purchaseOrderReference?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Site?: PartnerSiteUpdateOneWithoutWorkOrderNestedInput
@@ -315414,6 +320458,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     jobId?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Quotation?: WorkOrderQuotationUncheckedUpdateManyWithoutWorkOrderNestedInput
@@ -315445,6 +320490,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     jobId?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -315713,6 +320759,7 @@ export namespace Prisma {
     voidReason?: NullableStringFieldUpdateOperationsInput | string | null
     voidedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     WorkOrder?: PartnerWorkOrderUpdateOneWithoutCustomerInvoiceNestedInput
@@ -315752,6 +320799,7 @@ export namespace Prisma {
     voidReason?: NullableStringFieldUpdateOperationsInput | string | null
     voidedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Line?: CustomerInvoiceLineUncheckedUpdateManyWithoutInvoiceNestedInput
@@ -315788,6 +320836,7 @@ export namespace Prisma {
     voidReason?: NullableStringFieldUpdateOperationsInput | string | null
     voidedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -315815,6 +320864,7 @@ export namespace Prisma {
     status?: string
     cancelledReason?: string | null
     jobId?: string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -315838,6 +320888,7 @@ export namespace Prisma {
     purchaseOrderReference?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Organisation?: PartnerOrganisationUpdateOneRequiredWithoutWorkOrderNestedInput
@@ -315872,6 +320923,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     jobId?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Quotation?: WorkOrderQuotationUncheckedUpdateManyWithoutWorkOrderNestedInput
@@ -315903,6 +320955,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     jobId?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -315935,6 +320988,7 @@ export namespace Prisma {
     note?: string | null
     actorId?: string | null
     actorKind: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
   }
 
@@ -315975,6 +321029,7 @@ export namespace Prisma {
     voidReason?: string | null
     voidedById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -316051,6 +321106,7 @@ export namespace Prisma {
     note?: NullableStringFieldUpdateOperationsInput | string | null
     actorId?: NullableStringFieldUpdateOperationsInput | string | null
     actorKind?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -316062,6 +321118,7 @@ export namespace Prisma {
     note?: NullableStringFieldUpdateOperationsInput | string | null
     actorId?: NullableStringFieldUpdateOperationsInput | string | null
     actorKind?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -316073,6 +321130,7 @@ export namespace Prisma {
     note?: NullableStringFieldUpdateOperationsInput | string | null
     actorId?: NullableStringFieldUpdateOperationsInput | string | null
     actorKind?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
@@ -316131,6 +321189,7 @@ export namespace Prisma {
     voidReason?: NullableStringFieldUpdateOperationsInput | string | null
     voidedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Organisation?: PartnerOrganisationUpdateOneWithoutCustomerInvoiceNestedInput
@@ -316170,6 +321229,7 @@ export namespace Prisma {
     voidReason?: NullableStringFieldUpdateOperationsInput | string | null
     voidedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Line?: CustomerInvoiceLineUncheckedUpdateManyWithoutInvoiceNestedInput
@@ -316206,6 +321266,7 @@ export namespace Prisma {
     voidReason?: NullableStringFieldUpdateOperationsInput | string | null
     voidedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -316244,6 +321305,7 @@ export namespace Prisma {
     voidReason?: string | null
     voidedById?: string | null
     createdById: string
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -316294,6 +321356,7 @@ export namespace Prisma {
     voidReason?: NullableStringFieldUpdateOperationsInput | string | null
     voidedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Organisation?: PartnerOrganisationUpdateOneWithoutCustomerInvoiceNestedInput
@@ -316333,6 +321396,7 @@ export namespace Prisma {
     voidReason?: NullableStringFieldUpdateOperationsInput | string | null
     voidedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Line?: CustomerInvoiceLineUncheckedUpdateManyWithoutInvoiceNestedInput
@@ -316369,6 +321433,7 @@ export namespace Prisma {
     voidReason?: NullableStringFieldUpdateOperationsInput | string | null
     voidedById?: NullableStringFieldUpdateOperationsInput | string | null
     createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -316427,6 +321492,7 @@ export namespace Prisma {
     status?: string
     cancelledReason?: string | null
     jobId?: string | null
+    anonymisedAt?: Date | string | null
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -316582,6 +321648,7 @@ export namespace Prisma {
     purchaseOrderReference?: NullableStringFieldUpdateOperationsInput | string | null
     status?: StringFieldUpdateOperationsInput | string
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Organisation?: PartnerOrganisationUpdateOneRequiredWithoutWorkOrderNestedInput
@@ -316616,6 +321683,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     jobId?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Quotation?: WorkOrderQuotationUncheckedUpdateManyWithoutWorkOrderNestedInput
@@ -316647,6 +321715,7 @@ export namespace Prisma {
     status?: StringFieldUpdateOperationsInput | string
     cancelledReason?: NullableStringFieldUpdateOperationsInput | string | null
     jobId?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

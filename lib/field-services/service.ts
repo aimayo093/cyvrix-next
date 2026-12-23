@@ -7,6 +7,7 @@ import { ENGINEER_DOCUMENTS_BUCKET, removeDocument } from "@/lib/procurement/sto
 import { canReviewEngineers } from "@/lib/roles";
 import type { UserRole } from "@/generated/prisma";
 import {
+  APPLICATION_RETENTION_MONTHS,
   approvalProblems,
   canEditApplication,
   canEditAvailability,
@@ -160,10 +161,11 @@ export async function openConfirmedApplication(userId: string): Promise<void> {
 }
 
 /** Deletes registrations nobody confirmed. Returns how many. */
-export async function purgeUnconfirmed(now = new Date()): Promise<number> {
+export async function purgeUnconfirmed(now = new Date(), retentionDays = Math.round(UNCONFIRMED_RETENTION_MS / (24 * 3_600_000))): Promise<number> {
+  if (await prisma.fieldLegalHold.findFirst({ where: { releasedAt: null, scope: "global" }, select: { id: true } })) return 0;
   const unconfirmed = { role: "ENGINEER", emailVerified: null, EngineerProfile: { status: "email_pending" } } as const;
   const stale = await prisma.user.findMany({
-    where: { ...unconfirmed, createdAt: { lt: new Date(now.getTime() - UNCONFIRMED_RETENTION_MS) } },
+    where: { ...unconfirmed, createdAt: { lt: new Date(now.getTime() - retentionDays * 24 * 3_600_000) } },
     select: { id: true },
     take: 200,
   });
@@ -188,13 +190,14 @@ export async function purgeUnconfirmed(now = new Date()): Promise<number> {
  * account through the database trigger.
  */
 export async function purgeFinished(
-  options: { now?: Date; stopAt?: number; remove?: typeof removeDocument } = {}
+  options: { now?: Date; stopAt?: number; remove?: typeof removeDocument; retentionMonths?: number } = {}
 ): Promise<{ deleted: number; failed: number }> {
   const now = options.now ?? new Date();
   const remove = options.remove ?? removeDocument;
+  const retentionMonths = options.retentionMonths ?? APPLICATION_RETENTION_MONTHS;
   const result = { deleted: 0, failed: 0 };
-  // A rough first pass; deletionDue decides. Nothing younger than 11 months can be due.
-  const before = new Date(now.getTime() - 330 * 24 * 3_600_000);
+  // A rough first pass; deletionDue decides. Nothing younger than one month less than the retention period can be due.
+  const before = new Date(now.getTime() - Math.max(0, retentionMonths * 30 - 30) * 24 * 3_600_000);
   const candidates = await prisma.engineerProfile.findMany({
     where: {
       User: { role: "ENGINEER" },
@@ -214,8 +217,13 @@ export async function purgeFinished(
         async (tx) => {
           const p = await lockProfile(tx, { id });
           if (!p) return false;
+          const held = await tx.fieldLegalHold.findFirst({
+            where: { releasedAt: null, OR: [{ scope: "global" }, { scope: "engineer", targetId: id }] },
+            select: { id: true },
+          });
+          if (held) return false;
           const history = await tx.engineerStatusHistory.findMany({ where: { profileId: id }, select: { toStatus: true, createdAt: true } });
-          const due = deletionDue({ ...p, history });
+          const due = deletionDue({ ...p, history }, retentionMonths);
           if (!due || due > now) return false;
           const removed = await Promise.all(p.Document.map((d) => remove(d.storagePath, ENGINEER_DOCUMENTS_BUCKET)));
           if (removed.includes(false)) throw new Error("file not deleted");
