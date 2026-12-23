@@ -1,4 +1,47 @@
 {
-  "$comment": "Advisories CI accepts for a limited time, each for named packages only. Read by scripts/audit-gate.mts. Every entry needs a reason a reviewer can check and a reviewBy date; an expired entry fails CI. See docs/DECISIONS.md, 'An advisory with no fix'. Empty: GHSA-fc5q-39xc-vjpf (picomatch) was excepted on 19 November 2026 and removed the same day, when npm audit stopped reporting it.",
-  "exceptions": []
+  "$comment": "Advisories CI accepts for a limited time, each for named packages only. Read by scripts/audit-gate.mts. Every entry needs a reason a reviewer can check and a reviewBy date; an expired entry fails CI. See docs/DECISIONS.md, 'An advisory with no fix'. Approved by the founder on 23 December 2026 for advisories published on 21-22 December 2026 with no compatible fixed release; review by 22 January 2027.",
+  "exceptions": [
+    {
+      "advisory": "GHSA-42h4-gpjh-8xhf",
+      "packages": ["domutils", "html-to-text", "htmlparser2", "mailparser"],
+      "reviewBy": "2027-01-22",
+      "reason": "Published 22 Dec 2026. mailparser 3.15.9 (latest) pins htmlparser2 10.1.0, which depends on domutils ^3.2.2; the fix is in domutils 4.1.0, outside htmlparser2 10's range. No fixed mailparser release exists yet. Founder approved this dated exception on 23 Dec 2026."
+    },
+    {
+      "advisory": "GHSA-qx47-vpjg-465w",
+      "packages": ["domutils", "html-to-text", "htmlparser2", "mailparser"],
+      "reviewBy": "2027-01-22",
+      "reason": "Published 22 Dec 2026. Reached through mailparser 3.15.9 -> htmlparser2 10.1.0 -> domutils 3.2.2. The fix is in domutils 4.1.0, outside htmlparser2 10's dependency range; no fixed mailparser release exists yet. Founder approved on 23 Dec 2026."
+    },
+    {
+      "advisory": "GHSA-f3vc-4w2g-4762",
+      "packages": ["domutils", "html-to-text", "htmlparser2", "mailparser"],
+      "reviewBy": "2027-01-22",
+      "reason": "Published 22 Dec 2026. Reached through mailparser 3.15.9 -> htmlparser2 10.1.0 -> domutils 3.2.2. The fix is in domutils 4.1.0, outside htmlparser2 10's dependency range; no fixed mailparser release exists yet. Founder approved on 23 Dec 2026."
+    },
+    {
+      "advisory": "GHSA-5pwf-qwq7-cwxj",
+      "packages": ["domutils", "html-to-text", "htmlparser2", "mailparser"],
+      "reviewBy": "2027-01-22",
+      "reason": "Published 22 Dec 2026. Reached through mailparser 3.15.9 -> htmlparser2 10.1.0 -> domutils 3.2.2. The fix is in domutils 4.1.0, outside htmlparser2 10's dependency range; no fixed mailparser release exists yet. Founder approved on 23 Dec 2026."
+    },
+    {
+      "advisory": "GHSA-pvqx-4ghw-x6gp",
+      "packages": ["domutils", "html-to-text", "htmlparser2", "mailparser"],
+      "reviewBy": "2027-01-22",
+      "reason": "Published 22 Dec 2026. Reached through mailparser 3.15.9 -> htmlparser2 10.1.0 -> domutils 3.2.2. The fix is in domutils 4.1.0, outside htmlparser2 10's dependency range; no fixed mailparser release exists yet. Founder approved on 23 Dec 2026."
+    },
+    {
+      "advisory": "GHSA-67qx-9g9r-35qr",
+      "packages": ["domutils", "html-to-text", "htmlparser2", "mailparser"],
+      "reviewBy": "2027-01-22",
+      "reason": "Published 22 Dec 2026. Reached through mailparser 3.15.9 -> htmlparser2 10.1.0 -> domutils 3.2.2. The fix is in domutils 4.1.0, outside htmlparser2 10's dependency range; no fixed mailparser release exists yet. Founder approved on 23 Dec 2026."
+    },
+    {
+      "advisory": "GHSA-f763-mv98-7rv9",
+      "packages": ["mysql2", "prisma"],
+      "reviewBy": "2027-01-22",
+      "reason": "Published 21 Dec 2026. mysql2 3.24.4 is pinned by Prisma CLI 7.10.1; the CYVRIX app connects only to PostgreSQL, and the fixed mysql2 release requires a Prisma 8 major upgrade. Founder approved this dated exception on 23 Dec 2026; revisit with the Prisma upgrade."
+    }
+  ]
 }
