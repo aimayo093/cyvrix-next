@@ -205,9 +205,12 @@ job and its pay. Partners and rate cards can fill the same record later.
 - **Job emails carry no customer, address or amount**, nor the reasons and
   messages people type, which might name one. Those are read in the app. Staff updates go to
   whoever created the job.
-- **Deleting an engineer keeps the work.** The 12-month deletion removes the
-  account; the job, report and payment stay with the name on them. An account
-  still owed money, or holding a job, cannot be deleted (database constraint).
+- **Deleting an engineer keeps the work, including job messages.** The 12-month
+  deletion removes the account; the job, report, payment and messages about the
+  job stay with the name on them. The general conversation goes with the account.
+  Staff can read the kept messages on the job page after the account is gone.
+  An account still owed money, or holding a job, cannot be deleted (database
+  constraint).
 
 ## 3b. Decisions made for partners and the commercial engine
 

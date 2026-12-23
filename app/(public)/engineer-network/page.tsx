@@ -254,7 +254,7 @@ export default function EngineerNetworkPage() {
             <h2 className={h2}>Your information</h2>
             <div className={`mt-5 space-y-4 ${body}`}>
               <p>We ask for as little as we need. Your documents are kept in private storage, and only you and the CYVRIX administrators who review applications can open them.</p>
-              <p>If you withdraw, or we say no, your account, details and documents are deleted {APPLICATION_RETENTION_MONTHS} months later. An application you never finish is deleted {APPLICATION_RETENTION_MONTHS} months after you last changed it. You can ask for that sooner. If you have done jobs for us, we keep the business record of that work and what we paid you, with your name. We will say here for how long before registration opens.</p>
+              <p>If you withdraw, or we say no, your account, details and documents are deleted {APPLICATION_RETENTION_MONTHS} months later. An application you never finish is deleted {APPLICATION_RETENTION_MONTHS} months after you last changed it. You can ask for that sooner. If you have done jobs for us, we keep the business record of that work, messages about the job, and what we paid you, with your name. We will say here for how long before registration opens.</p>
               <p>Read our <Link href="/privacy-policy" className={link}>privacy policy</Link>, or use the <Link href="/privacy-request" className={link}>privacy request form</Link>.</p>
             </div>
           </div>

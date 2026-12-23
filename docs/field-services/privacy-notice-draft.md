@@ -1,7 +1,8 @@
 # Privacy notice addition: engineers who register (draft for founder sign-off)
 
-**Status:** draft, 16 December 2026. Not legal advice; have it checked with the
-other items in `01-assessment.md` section 6.
+**Status:** draft, updated 23 December 2026. Not legal advice; have it checked
+with the other items in `01-assessment.md` section 6. One item remains open
+before publishing: how long records of work done are kept.
 
 The published privacy policy is the CMS copy in **Admin → Legal pages**
 (`DECISIONS.md` §3). Registration stays closed until a published policy
@@ -66,11 +67,13 @@ finish your application, we delete it 12 months after it was last changed. While
 accepted to work with us, we keep it. You can ask us to delete it sooner.
 
 If you have done jobs for us, we keep the record of that work after your account
-is deleted: your name, the times you recorded, your reports and photos, your
-expense claims and receipts, your invoices, and what we paid you. We need it to answer
-questions about the work and to keep proper business and tax records. We do not
-delete your account while we still owe you money or have not answered a claim.
-Messages are deleted with your account.
+is deleted: your name, the times you recorded, your reports and photos, the
+messages you and we sent each other about a job, your expense claims and
+receipts, your invoices, and what we paid you. We need it to answer questions
+about the work and to keep proper business and tax records. We do not delete your
+account while we still owe you money or have not answered a claim. Messages in
+your general conversation with us are deleted with your account; messages about a
+job stay with the record of that work.
 
 Your rights: you can ask for a copy of what we hold, ask us to correct or
 delete it, or ask for a decision about you to be looked at again, using the
@@ -106,6 +109,10 @@ with our accounting provider, FreeAgent, when we connect it to issue and track
 customer invoices. We do not pass partner contact details to any AI provider or
 sell them to anyone.
 
+Our engineers may photograph the work they do at a partner's site. They are
+asked to keep people out of those photographs, and an administrator can delete a
+photograph. The photographs form part of the job record.
+
 How long we keep it: we keep partner records while the organisation is approved
 and afterwards only as long as needed for legal, tax, accounting and dispute
 purposes. Invoice, payment, dispute and accounting records may need to be kept
@@ -117,20 +124,25 @@ policy; we may need to keep records we are legally required to retain.
 
 ## Before publishing
 
+Settled on 23 December 2026:
+
 - The 12 months is the founder's decision of 16 December 2026. The daily job does
   the deleting (`APPLICATION_RETENTION_MONTHS` in `lib/field-services/core.ts`):
   change the two together.
-- Photos can show people on a customer's site. Engineers are asked to keep them
-  out, and an administrator can delete a photo. Ask the adviser whether customers
-  should be told that engineers photograph the work.
-- Messages cannot be deleted one at a time, so a request to delete one needs
-  us to change the database by hand. Ask the adviser whether messages about a job
-  should be kept with the record of the work instead of going with the account.
-- The companies that deliver notifications may be outside the UK. Ask the adviser
-  whether the policy's wording on transfers covers them.
-- How long records of work done are kept has no end date in the software yet.
-  Ask the adviser what period to state, then add it here, to the
-  daily job and to `/engineer-network`, which says it will be given before
-  registration opens.
+- Engineers are asked to keep people out of photos, and an administrator can
+  delete a photo. Partner organisations are told that engineers photograph the
+  work in the section above.
+- Messages about a job stay with the record of the work after the engineer's
+  account is deleted; the general conversation is deleted with the account. The
+  database and retention job implement this.
+- The companies that deliver notifications may be outside the UK. The policy's
+  wording on transfers was accepted as covering them.
 - "We do not pass them to any AI provider" is true of what is built. It must be
   changed before any agent is given engineer data.
+
+Still open before publishing:
+
+- How long records of work done are kept has no end date in the software yet.
+  Ask the adviser what period to state, then add it here, to the daily job and to
+  `/engineer-network`, which says it will be given before registration opens.
+  Do not publish the policy or open registration until this is settled.

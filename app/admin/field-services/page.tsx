@@ -149,7 +149,7 @@ const APPROVAL = [
   "The founder has recorded how they would be engaged",
 ];
 
-const NOT_BUILT = ["Distances, maps and automatic routing", "Xero integration and self-billing", "Nexus integration and AI agents", "Multi-engineer jobs and customer-facing signing portal"];
+const NOT_BUILT = ["Distances, maps and automatic routing", "Self-billing and credit notes", "Nexus integration and AI agents", "Multi-engineer jobs and customer-facing signing portal"];
 
 async function Overview() {
   const [counts, policy, skills, waitingEmails, jobs, messages, partnerReviews, partnerOrders, servicesCount] = await Promise.all([

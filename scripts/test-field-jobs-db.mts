@@ -750,12 +750,36 @@ console.log("\n  Messages");
     await refused(() => prisma.engineerConversation.updateMany({ where: { profileId: fay.id }, data: { profileId: eve.id } }), /cannot be moved/),
   ], [true, true, true, true, true]);
   await prisma.user.delete({ where: { id: fay.userId } });
-  check("deleting an account takes its messages with it", [await prisma.engineerConversation.count({ where: { profileId: fay.id } }), await prisma.engineerMessage.count({ where: { authorId: fay.userId } })], [0, 0]);
+  check("deleting an account takes its general messages with it", [await prisma.engineerConversation.count({ where: { profileId: fay.id } }), await prisma.engineerMessage.count({ where: { authorId: fay.userId } })], [0, 0]);
   check("the audit log says one was sent, not what", [await prisma.auditLog.count({ where: { action: "engineer_message.sent" } }) > 0, /gate|behind|Hello/.test(JSON.stringify(await prisma.auditLog.findMany({ where: { action: { startsWith: "engineer_message." } }, select: { metadata: true } })))], [true, false]);
   process.env.FIELD_SERVICES_ENABLED = "false";
   check("switched off, engineers cannot write", (await messages.writeToUs(eve.userId, null, say("Hi"))).ok, false);
   process.env.FIELD_SERVICES_ENABLED = "true";
   await post();
+
+  const gus = await engineer("Gus");
+  const gusJob = await make({ startsAt: new Date(Date.now() + 6200 * HOUR) });
+  await jobs.offerJob(admin, gusJob, [gus.id], 24);
+  await messages.writeToUs(gus.userId, gusJob, say("Gus has a question"));
+  await messages.writeToEngineer(admin, gus.id, gusJob, say("Gus answer"));
+  await messages.writeToUs(gus.userId, gusJob, say("Gus waits for a reply"));
+  await messages.writeToUs(gus.userId, null, say("Gus general"));
+  const keptThread = await convo(gus, gusJob);
+  const heldJobMessages = await prisma.engineerMessage.count({ where: { conversationId: keptThread.id } });
+  const heldGusJobMessages = await prisma.engineerMessage.count({ where: { authorId: gus.userId, Conversation: { jobId: { not: null } } } });
+  const generalThreads = (await prisma.engineerConversation.findMany({ where: { profileId: gus.id, jobId: null }, select: { id: true } })).map((c) => c.id);
+  await prisma.user.delete({ where: { id: gus.userId } });
+  const keptRow = await prisma.engineerConversation.findUniqueOrThrow({ where: { id: keptThread.id } });
+  check("deleting an account keeps job messages with the job record and drops the general conversation", [
+    keptRow.profileId, keptRow.waitingSince, keptRow.urgent,
+    await prisma.engineerMessage.count({ where: { conversationId: keptThread.id } }),
+    await prisma.engineerMessage.count({ where: { authorId: gus.userId } }),
+    await prisma.engineerConversation.count({ where: { id: { in: generalThreads } } }),
+    await prisma.engineerConversation.count({ where: { profileId: null, jobId: null } }),
+  ], [null, null, false, heldJobMessages, heldGusJobMessages, 0, 0]);
+  const foundKept = await messages.staffConversations("all", "Gus answer");
+  check("staff can still find a kept job conversation after the account is gone", [foundKept.length, foundKept[0]?.Profile ?? null, foundKept[0]?.jobId ?? ""], [1, null, gusJob]);
+  check("a kept job conversation cannot be deleted", await refused(() => prisma.engineerConversation.delete({ where: { id: keptThread.id } }), /job conversation cannot be deleted/), true);
 }
 
 console.log("\n  Invoices");

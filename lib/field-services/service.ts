@@ -182,8 +182,10 @@ export async function purgeUnconfirmed(now = new Date()): Promise<number> {
  * the account with everything on it. Each is checked again under its lock, so
  * one reopened a moment ago stays. If a file cannot be deleted the record stays
  * too, still naming it, and the next run tries again. An account we still owe
- * money to waits until it is paid. Job records, reports and payments stay, with
- * the name: they are business records (docs/field-services/01-assessment.md).
+ * money to waits until it is paid. Job records, reports, payments and messages
+ * about the job stay, with the name: they are business records
+ * (docs/field-services/01-assessment.md). The general conversation goes with the
+ * account through the database trigger.
  */
 export async function purgeFinished(
   options: { now?: Date; stopAt?: number; remove?: typeof removeDocument } = {}

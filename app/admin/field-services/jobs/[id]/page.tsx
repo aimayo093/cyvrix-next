@@ -61,6 +61,13 @@ const include = {
   Earning: { orderBy: { createdAt: "asc" } },
   Expense: { orderBy: { createdAt: "asc" } },
   WorkOrder: { select: { id: true, number: true, title: true } },
+  Conversation: {
+    orderBy: { createdAt: "asc" },
+    include: {
+      Message: { orderBy: [{ createdAt: "asc" }, { id: "asc" }] },
+      Profile: { select: { id: true, User: { select: { name: true, email: true } } } },
+    },
+  },
 } satisfies Prisma.FieldJobInclude;
 type Job = Prisma.FieldJobGetPayload<{ include: typeof include }>;
 
@@ -131,6 +138,7 @@ async function Content({ params, searchParams }: Props) {
             </section>
           )}
           {job.Expense.length > 0 && <Expenses job={job} />}
+          {job.Conversation.some((c) => c.Message.length > 0) && <JobMessages job={job} />}
           <History job={job} />
         </div>
         <aside className="space-y-6">
@@ -156,6 +164,41 @@ async function Content({ params, searchParams }: Props) {
 }
 
 const JobId = ({ job }: { job: Job }) => <input type="hidden" name="jobId" value={job.id} />;
+
+function JobMessages({ job }: { job: Job }) {
+  const threads = job.Conversation.filter((c) => c.Message.length > 0);
+  return (
+    <section className={`${card} space-y-4`} aria-labelledby="job-messages">
+      <div>
+        <h2 id="job-messages" className={h2}>Messages about this job</h2>
+        <p className="mt-1 text-sm text-slate-600">Kept with the job record after the engineer&apos;s account is deleted. The general conversation is deleted with the account.</p>
+      </div>
+      {threads.map((c) => {
+        const name = c.Profile ? (c.Profile.User.name ?? c.Profile.User.email) : "Deleted engineer";
+        return (
+          <div key={c.id} className="space-y-2">
+            <div className="flex flex-wrap items-center gap-2 text-sm">
+              {c.Profile ? (
+                <Link href={staffThreadPath(c.Profile.id, job.id)} className={link}>{name}</Link>
+              ) : (
+                <span className="font-bold text-slate-700">{name}</span>
+              )}
+              <span className="text-slate-500">{c.Message.length} message{c.Message.length === 1 ? "" : "s"}</span>
+            </div>
+            <ol className="space-y-2">
+              {c.Message.map((m) => (
+                <li key={m.id} className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-sm">
+                  <p className="text-xs font-bold text-slate-500">{m.fromStaff ? "CYVRIX" : name} · {when(m.createdAt)}</p>
+                  <p className="mt-1 whitespace-pre-wrap break-words text-slate-700">{m.body}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        );
+      })}
+    </section>
+  );
+}
 
 async function OfferForm({ job }: { job: Job }) {
   const on = fieldServicesEnabled();
