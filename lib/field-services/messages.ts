@@ -39,7 +39,10 @@ async function lockWho(tx: Tx, where: { id: string } | { userId: string }): Prom
 
 async function conversation(tx: Tx, profileId: string, jobId: string | null) {
   const found = await tx.engineerConversation.findFirst({ where: { profileId, jobId } });
-  return found ?? tx.engineerConversation.create({ data: { id: crypto.randomUUID(), profileId, jobId } });
+  if (found) return found;
+  const profile = await tx.engineerProfile.findUnique({ where: { id: profileId }, select: { User: { select: { name: true, email: true } } } });
+  const engineerName = profile ? (profile.User.name ?? profile.User.email) : "Deleted engineer";
+  return tx.engineerConversation.create({ data: { id: crypto.randomUUID(), profileId, jobId, engineerName } });
 }
 
 /** Null for a message we do not have. Sent again after a lost connection, it is already done; any other use of its id is refused. */
@@ -239,7 +242,7 @@ export function staffConversations(view: "waiting" | "all", q: string) {
     orderBy: view === "waiting" ? [{ urgent: "desc" }, { waitingSince: "asc" }] : { lastMessageAt: "desc" },
     take: 200,
     select: {
-      id: true, jobId: true, lastMessageAt: true, waitingSince: true, urgent: true, Job: JOB, Message: LAST,
+      id: true, jobId: true, engineerName: true, lastMessageAt: true, waitingSince: true, urgent: true, Job: JOB, Message: LAST,
       Profile: { select: { id: true, User: { select: { name: true, email: true } } } },
       _count: { select: { Message: { where: { fromStaff: false, readAt: null } } } },
     },

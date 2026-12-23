@@ -2968,6 +2968,8 @@ model EngineerConversation {
   id            String            @id
   /// Null once the engineer's account has been deleted; the job record keeps the conversation.
   profileId     String?
+  /// The engineer's name when the conversation was opened, kept after the account goes.
+  engineerName  String
   jobId         String?
   lastMessageAt DateTime          @default(now())
   /// Since when the engineer has been waiting for an answer, or null.

@@ -14,8 +14,9 @@
    `20261218180000_field_services_leave_notification_prefs`,
    `20261218190000_field_services_invoice_sequence_access`,
    `20261218200000_field_services_freeagent_photo_minimums`,
-   `20261219090000_close_public_api_roles` and
-   `20261223120000_field_services_job_message_retention`
+   `20261219090000_close_public_api_roles`,
+   `20261223120000_field_services_job_message_retention` and
+   `20261223130000_field_services_conversation_engineer_name`
    (dry run first, then apply, with the founder's approval, as for every production
    migration). Apply each **before** deploying the code that uses it, and do not
    promote a branch in Vercel: Admin → Field services and the daily job read the

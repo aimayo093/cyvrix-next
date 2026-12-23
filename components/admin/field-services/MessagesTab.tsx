@@ -42,9 +42,9 @@ export async function Messages({ view, q }: { view?: string; q?: string }) {
                 {c.Profile ? (
                   <Link href={staffThreadPath(c.Profile.id, c.jobId)} className="font-bold text-[#0f5aab] hover:underline">{c.Profile.User.name ?? c.Profile.User.email}</Link>
                 ) : c.jobId ? (
-                  <Link href={`/admin/field-services/jobs/${c.jobId}`} className="font-bold text-[#0f5aab] hover:underline">Deleted engineer (job record)</Link>
+                  <Link href={`/admin/field-services/jobs/${c.jobId}`} className="font-bold text-[#0f5aab] hover:underline">{c.engineerName} (account deleted)</Link>
                 ) : (
-                  <span className="font-bold text-slate-700">Deleted engineer</span>
+                  <span className="font-bold text-slate-700">{c.engineerName} (account deleted)</span>
                 )}
                 <span className="text-slate-600">{c.Job ? `${jobReference(c.Job.number)}, ${c.Job.title}` : "General"}</span>
                 {c.urgent && <span className={`${pill} bg-rose-50 text-rose-700`}>Urgent</span>}

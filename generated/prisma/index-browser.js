@@ -2058,6 +2058,7 @@ exports.Prisma.EngineerInvoiceLineScalarFieldEnum = {
 exports.Prisma.EngineerConversationScalarFieldEnum = {
   id: 'id',
   profileId: 'profileId',
+  engineerName: 'engineerName',
   jobId: 'jobId',
   lastMessageAt: 'lastMessageAt',
   waitingSince: 'waitingSince',

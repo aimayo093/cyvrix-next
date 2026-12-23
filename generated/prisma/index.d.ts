@@ -178173,6 +178173,7 @@ export namespace Prisma {
   export type EngineerConversationMinAggregateOutputType = {
     id: string | null
     profileId: string | null
+    engineerName: string | null
     jobId: string | null
     lastMessageAt: Date | null
     waitingSince: Date | null
@@ -178183,6 +178184,7 @@ export namespace Prisma {
   export type EngineerConversationMaxAggregateOutputType = {
     id: string | null
     profileId: string | null
+    engineerName: string | null
     jobId: string | null
     lastMessageAt: Date | null
     waitingSince: Date | null
@@ -178193,6 +178195,7 @@ export namespace Prisma {
   export type EngineerConversationCountAggregateOutputType = {
     id: number
     profileId: number
+    engineerName: number
     jobId: number
     lastMessageAt: number
     waitingSince: number
@@ -178205,6 +178208,7 @@ export namespace Prisma {
   export type EngineerConversationMinAggregateInputType = {
     id?: true
     profileId?: true
+    engineerName?: true
     jobId?: true
     lastMessageAt?: true
     waitingSince?: true
@@ -178215,6 +178219,7 @@ export namespace Prisma {
   export type EngineerConversationMaxAggregateInputType = {
     id?: true
     profileId?: true
+    engineerName?: true
     jobId?: true
     lastMessageAt?: true
     waitingSince?: true
@@ -178225,6 +178230,7 @@ export namespace Prisma {
   export type EngineerConversationCountAggregateInputType = {
     id?: true
     profileId?: true
+    engineerName?: true
     jobId?: true
     lastMessageAt?: true
     waitingSince?: true
@@ -178308,6 +178314,7 @@ export namespace Prisma {
   export type EngineerConversationGroupByOutputType = {
     id: string
     profileId: string | null
+    engineerName: string
     jobId: string | null
     lastMessageAt: Date
     waitingSince: Date | null
@@ -178335,6 +178342,7 @@ export namespace Prisma {
   export type EngineerConversationSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     profileId?: boolean
+    engineerName?: boolean
     jobId?: boolean
     lastMessageAt?: boolean
     waitingSince?: boolean
@@ -178349,6 +178357,7 @@ export namespace Prisma {
   export type EngineerConversationSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     profileId?: boolean
+    engineerName?: boolean
     jobId?: boolean
     lastMessageAt?: boolean
     waitingSince?: boolean
@@ -178361,6 +178370,7 @@ export namespace Prisma {
   export type EngineerConversationSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     profileId?: boolean
+    engineerName?: boolean
     jobId?: boolean
     lastMessageAt?: boolean
     waitingSince?: boolean
@@ -178373,6 +178383,7 @@ export namespace Prisma {
   export type EngineerConversationSelectScalar = {
     id?: boolean
     profileId?: boolean
+    engineerName?: boolean
     jobId?: boolean
     lastMessageAt?: boolean
     waitingSince?: boolean
@@ -178380,7 +178391,7 @@ export namespace Prisma {
     createdAt?: boolean
   }
 
-  export type EngineerConversationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "profileId" | "jobId" | "lastMessageAt" | "waitingSince" | "urgent" | "createdAt", ExtArgs["result"]["engineerConversation"]>
+  export type EngineerConversationOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "profileId" | "engineerName" | "jobId" | "lastMessageAt" | "waitingSince" | "urgent" | "createdAt", ExtArgs["result"]["engineerConversation"]>
   export type EngineerConversationInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     Profile?: boolean | EngineerConversation$ProfileArgs<ExtArgs>
     Job?: boolean | EngineerConversation$JobArgs<ExtArgs>
@@ -178409,6 +178420,10 @@ export namespace Prisma {
        * Null once the engineer's account has been deleted; the job record keeps the conversation.
        */
       profileId: string | null
+      /**
+       * The engineer's name when the conversation was opened, kept after the account goes.
+       */
+      engineerName: string
       jobId: string | null
       lastMessageAt: Date
       /**
@@ -178845,6 +178860,7 @@ export namespace Prisma {
   interface EngineerConversationFieldRefs {
     readonly id: FieldRef<"EngineerConversation", 'String'>
     readonly profileId: FieldRef<"EngineerConversation", 'String'>
+    readonly engineerName: FieldRef<"EngineerConversation", 'String'>
     readonly jobId: FieldRef<"EngineerConversation", 'String'>
     readonly lastMessageAt: FieldRef<"EngineerConversation", 'DateTime'>
     readonly waitingSince: FieldRef<"EngineerConversation", 'DateTime'>
@@ -219548,6 +219564,7 @@ export namespace Prisma {
   export const EngineerConversationScalarFieldEnum: {
     id: 'id',
     profileId: 'profileId',
+    engineerName: 'engineerName',
     jobId: 'jobId',
     lastMessageAt: 'lastMessageAt',
     waitingSince: 'waitingSince',
@@ -232726,6 +232743,7 @@ export namespace Prisma {
     NOT?: EngineerConversationWhereInput | EngineerConversationWhereInput[]
     id?: StringFilter<"EngineerConversation"> | string
     profileId?: StringNullableFilter<"EngineerConversation"> | string | null
+    engineerName?: StringFilter<"EngineerConversation"> | string
     jobId?: StringNullableFilter<"EngineerConversation"> | string | null
     lastMessageAt?: DateTimeFilter<"EngineerConversation"> | Date | string
     waitingSince?: DateTimeNullableFilter<"EngineerConversation"> | Date | string | null
@@ -232739,6 +232757,7 @@ export namespace Prisma {
   export type EngineerConversationOrderByWithRelationInput = {
     id?: SortOrder
     profileId?: SortOrderInput | SortOrder
+    engineerName?: SortOrder
     jobId?: SortOrderInput | SortOrder
     lastMessageAt?: SortOrder
     waitingSince?: SortOrderInput | SortOrder
@@ -232756,6 +232775,7 @@ export namespace Prisma {
     OR?: EngineerConversationWhereInput[]
     NOT?: EngineerConversationWhereInput | EngineerConversationWhereInput[]
     profileId?: StringNullableFilter<"EngineerConversation"> | string | null
+    engineerName?: StringFilter<"EngineerConversation"> | string
     jobId?: StringNullableFilter<"EngineerConversation"> | string | null
     lastMessageAt?: DateTimeFilter<"EngineerConversation"> | Date | string
     waitingSince?: DateTimeNullableFilter<"EngineerConversation"> | Date | string | null
@@ -232769,6 +232789,7 @@ export namespace Prisma {
   export type EngineerConversationOrderByWithAggregationInput = {
     id?: SortOrder
     profileId?: SortOrderInput | SortOrder
+    engineerName?: SortOrder
     jobId?: SortOrderInput | SortOrder
     lastMessageAt?: SortOrder
     waitingSince?: SortOrderInput | SortOrder
@@ -232785,6 +232806,7 @@ export namespace Prisma {
     NOT?: EngineerConversationScalarWhereWithAggregatesInput | EngineerConversationScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"EngineerConversation"> | string
     profileId?: StringNullableWithAggregatesFilter<"EngineerConversation"> | string | null
+    engineerName?: StringWithAggregatesFilter<"EngineerConversation"> | string
     jobId?: StringNullableWithAggregatesFilter<"EngineerConversation"> | string | null
     lastMessageAt?: DateTimeWithAggregatesFilter<"EngineerConversation"> | Date | string
     waitingSince?: DateTimeNullableWithAggregatesFilter<"EngineerConversation"> | Date | string | null
@@ -249780,6 +249802,7 @@ export namespace Prisma {
 
   export type EngineerConversationCreateInput = {
     id: string
+    engineerName: string
     lastMessageAt?: Date | string
     waitingSince?: Date | string | null
     urgent?: boolean
@@ -249792,6 +249815,7 @@ export namespace Prisma {
   export type EngineerConversationUncheckedCreateInput = {
     id: string
     profileId?: string | null
+    engineerName: string
     jobId?: string | null
     lastMessageAt?: Date | string
     waitingSince?: Date | string | null
@@ -249802,6 +249826,7 @@ export namespace Prisma {
 
   export type EngineerConversationUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
+    engineerName?: StringFieldUpdateOperationsInput | string
     lastMessageAt?: DateTimeFieldUpdateOperationsInput | Date | string
     waitingSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     urgent?: BoolFieldUpdateOperationsInput | boolean
@@ -249814,6 +249839,7 @@ export namespace Prisma {
   export type EngineerConversationUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     profileId?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerName?: StringFieldUpdateOperationsInput | string
     jobId?: NullableStringFieldUpdateOperationsInput | string | null
     lastMessageAt?: DateTimeFieldUpdateOperationsInput | Date | string
     waitingSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -249825,6 +249851,7 @@ export namespace Prisma {
   export type EngineerConversationCreateManyInput = {
     id: string
     profileId?: string | null
+    engineerName: string
     jobId?: string | null
     lastMessageAt?: Date | string
     waitingSince?: Date | string | null
@@ -249834,6 +249861,7 @@ export namespace Prisma {
 
   export type EngineerConversationUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
+    engineerName?: StringFieldUpdateOperationsInput | string
     lastMessageAt?: DateTimeFieldUpdateOperationsInput | Date | string
     waitingSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     urgent?: BoolFieldUpdateOperationsInput | boolean
@@ -249843,6 +249871,7 @@ export namespace Prisma {
   export type EngineerConversationUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     profileId?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerName?: StringFieldUpdateOperationsInput | string
     jobId?: NullableStringFieldUpdateOperationsInput | string | null
     lastMessageAt?: DateTimeFieldUpdateOperationsInput | Date | string
     waitingSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -261516,6 +261545,7 @@ export namespace Prisma {
   export type EngineerConversationCountOrderByAggregateInput = {
     id?: SortOrder
     profileId?: SortOrder
+    engineerName?: SortOrder
     jobId?: SortOrder
     lastMessageAt?: SortOrder
     waitingSince?: SortOrder
@@ -261526,6 +261556,7 @@ export namespace Prisma {
   export type EngineerConversationMaxOrderByAggregateInput = {
     id?: SortOrder
     profileId?: SortOrder
+    engineerName?: SortOrder
     jobId?: SortOrder
     lastMessageAt?: SortOrder
     waitingSince?: SortOrder
@@ -261536,6 +261567,7 @@ export namespace Prisma {
   export type EngineerConversationMinOrderByAggregateInput = {
     id?: SortOrder
     profileId?: SortOrder
+    engineerName?: SortOrder
     jobId?: SortOrder
     lastMessageAt?: SortOrder
     waitingSince?: SortOrder
@@ -294046,6 +294078,7 @@ export namespace Prisma {
 
   export type EngineerConversationCreateWithoutProfileInput = {
     id: string
+    engineerName: string
     lastMessageAt?: Date | string
     waitingSince?: Date | string | null
     urgent?: boolean
@@ -294056,6 +294089,7 @@ export namespace Prisma {
 
   export type EngineerConversationUncheckedCreateWithoutProfileInput = {
     id: string
+    engineerName: string
     jobId?: string | null
     lastMessageAt?: Date | string
     waitingSince?: Date | string | null
@@ -294567,6 +294601,7 @@ export namespace Prisma {
     NOT?: EngineerConversationScalarWhereInput | EngineerConversationScalarWhereInput[]
     id?: StringFilter<"EngineerConversation"> | string
     profileId?: StringNullableFilter<"EngineerConversation"> | string | null
+    engineerName?: StringFilter<"EngineerConversation"> | string
     jobId?: StringNullableFilter<"EngineerConversation"> | string | null
     lastMessageAt?: DateTimeFilter<"EngineerConversation"> | Date | string
     waitingSince?: DateTimeNullableFilter<"EngineerConversation"> | Date | string | null
@@ -295904,6 +295939,7 @@ export namespace Prisma {
 
   export type EngineerConversationCreateWithoutJobInput = {
     id: string
+    engineerName: string
     lastMessageAt?: Date | string
     waitingSince?: Date | string | null
     urgent?: boolean
@@ -295915,6 +295951,7 @@ export namespace Prisma {
   export type EngineerConversationUncheckedCreateWithoutJobInput = {
     id: string
     profileId?: string | null
+    engineerName: string
     lastMessageAt?: Date | string
     waitingSince?: Date | string | null
     urgent?: boolean
@@ -300396,6 +300433,7 @@ export namespace Prisma {
 
   export type EngineerConversationCreateWithoutMessageInput = {
     id: string
+    engineerName: string
     lastMessageAt?: Date | string
     waitingSince?: Date | string | null
     urgent?: boolean
@@ -300407,6 +300445,7 @@ export namespace Prisma {
   export type EngineerConversationUncheckedCreateWithoutMessageInput = {
     id: string
     profileId?: string | null
+    engineerName: string
     jobId?: string | null
     lastMessageAt?: Date | string
     waitingSince?: Date | string | null
@@ -300432,6 +300471,7 @@ export namespace Prisma {
 
   export type EngineerConversationUpdateWithoutMessageInput = {
     id?: StringFieldUpdateOperationsInput | string
+    engineerName?: StringFieldUpdateOperationsInput | string
     lastMessageAt?: DateTimeFieldUpdateOperationsInput | Date | string
     waitingSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     urgent?: BoolFieldUpdateOperationsInput | boolean
@@ -300443,6 +300483,7 @@ export namespace Prisma {
   export type EngineerConversationUncheckedUpdateWithoutMessageInput = {
     id?: StringFieldUpdateOperationsInput | string
     profileId?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerName?: StringFieldUpdateOperationsInput | string
     jobId?: NullableStringFieldUpdateOperationsInput | string | null
     lastMessageAt?: DateTimeFieldUpdateOperationsInput | Date | string
     waitingSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -313497,6 +313538,7 @@ export namespace Prisma {
 
   export type EngineerConversationCreateManyProfileInput = {
     id: string
+    engineerName: string
     jobId?: string | null
     lastMessageAt?: Date | string
     waitingSince?: Date | string | null
@@ -314064,6 +314106,7 @@ export namespace Prisma {
 
   export type EngineerConversationUpdateWithoutProfileInput = {
     id?: StringFieldUpdateOperationsInput | string
+    engineerName?: StringFieldUpdateOperationsInput | string
     lastMessageAt?: DateTimeFieldUpdateOperationsInput | Date | string
     waitingSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     urgent?: BoolFieldUpdateOperationsInput | boolean
@@ -314074,6 +314117,7 @@ export namespace Prisma {
 
   export type EngineerConversationUncheckedUpdateWithoutProfileInput = {
     id?: StringFieldUpdateOperationsInput | string
+    engineerName?: StringFieldUpdateOperationsInput | string
     jobId?: NullableStringFieldUpdateOperationsInput | string | null
     lastMessageAt?: DateTimeFieldUpdateOperationsInput | Date | string
     waitingSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -314084,6 +314128,7 @@ export namespace Prisma {
 
   export type EngineerConversationUncheckedUpdateManyWithoutProfileInput = {
     id?: StringFieldUpdateOperationsInput | string
+    engineerName?: StringFieldUpdateOperationsInput | string
     jobId?: NullableStringFieldUpdateOperationsInput | string | null
     lastMessageAt?: DateTimeFieldUpdateOperationsInput | Date | string
     waitingSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
@@ -314272,6 +314317,7 @@ export namespace Prisma {
   export type EngineerConversationCreateManyJobInput = {
     id: string
     profileId?: string | null
+    engineerName: string
     lastMessageAt?: Date | string
     waitingSince?: Date | string | null
     urgent?: boolean
@@ -314639,6 +314685,7 @@ export namespace Prisma {
 
   export type EngineerConversationUpdateWithoutJobInput = {
     id?: StringFieldUpdateOperationsInput | string
+    engineerName?: StringFieldUpdateOperationsInput | string
     lastMessageAt?: DateTimeFieldUpdateOperationsInput | Date | string
     waitingSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     urgent?: BoolFieldUpdateOperationsInput | boolean
@@ -314650,6 +314697,7 @@ export namespace Prisma {
   export type EngineerConversationUncheckedUpdateWithoutJobInput = {
     id?: StringFieldUpdateOperationsInput | string
     profileId?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerName?: StringFieldUpdateOperationsInput | string
     lastMessageAt?: DateTimeFieldUpdateOperationsInput | Date | string
     waitingSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     urgent?: BoolFieldUpdateOperationsInput | boolean
@@ -314660,6 +314708,7 @@ export namespace Prisma {
   export type EngineerConversationUncheckedUpdateManyWithoutJobInput = {
     id?: StringFieldUpdateOperationsInput | string
     profileId?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerName?: StringFieldUpdateOperationsInput | string
     lastMessageAt?: DateTimeFieldUpdateOperationsInput | Date | string
     waitingSince?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     urgent?: BoolFieldUpdateOperationsInput | boolean

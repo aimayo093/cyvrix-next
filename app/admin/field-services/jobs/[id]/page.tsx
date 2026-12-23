@@ -174,7 +174,7 @@ function JobMessages({ job }: { job: Job }) {
         <p className="mt-1 text-sm text-slate-600">Kept with the job record after the engineer&apos;s account is deleted. The general conversation is deleted with the account.</p>
       </div>
       {threads.map((c) => {
-        const name = c.Profile ? (c.Profile.User.name ?? c.Profile.User.email) : "Deleted engineer";
+        const name = c.Profile ? (c.Profile.User.name ?? c.Profile.User.email) : c.engineerName;
         return (
           <div key={c.id} className="space-y-2">
             <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -183,6 +183,7 @@ function JobMessages({ job }: { job: Job }) {
               ) : (
                 <span className="font-bold text-slate-700">{name}</span>
               )}
+              {!c.Profile && <span className={`${pill} bg-slate-100 text-slate-700`}>Account deleted</span>}
               <span className="text-slate-500">{c.Message.length} message{c.Message.length === 1 ? "" : "s"}</span>
             </div>
             <ol className="space-y-2">
