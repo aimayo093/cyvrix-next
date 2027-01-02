@@ -5,14 +5,15 @@
  *   POST /scan
  *   X-API-Key: <SCANNER_API_KEY>
  *   Content-Type: application/octet-stream
- *   body: raw file bytes
+ *   body: raw file bytes (max MAX_BYTES, default 6MB)
  *
  *   200 { "clean": true }
  *   200 { "clean": false, "detail": "The scanning service detected: <name>." }
- *   400/401/413/415/503 { "clean": false, "detail": "..." }
+ *   400/401/413/415/429/503 { "clean": false, "detail": "..." }
  *
- * Files are streamed straight to clamd with the INSTREAM command and are not
- * written to disk by this wrapper. Nothing about a file is logged.
+ * Files are streamed to clamd with the INSTREAM command and are not written to
+ * disk by this wrapper. Nothing about a file is logged. To bound memory, each
+ * upload is capped at max 6MB and at most 4 scans run concurrently.
  */
 import crypto from "node:crypto";
 import http from "node:http";
@@ -22,7 +23,8 @@ const PORT = Number(process.env.PORT || 3311);
 const API_KEY = (process.env.SCANNER_API_KEY || "").trim();
 const CLAMD_HOST = (process.env.CLAMD_HOST || "clamav").trim();
 const CLAMD_PORT = Number(process.env.CLAMD_PORT || 3310);
-const MAX_BYTES = Number(process.env.MAX_BYTES || 10 * 1024 * 1024);
+const MAX_BYTES = Number(process.env.MAX_BYTES || 6 * 1024 * 1024);
+const MAX_CONCURRENT_SCANS = Number(process.env.MAX_CONCURRENT_SCANS || 4);
 const CLAMD_TIMEOUT_MS = Number(process.env.CLAMD_TIMEOUT_MS || 15_000);
 
 if (!API_KEY) {
@@ -37,8 +39,13 @@ if (!Number.isFinite(MAX_BYTES) || MAX_BYTES <= 0) {
   console.error("MAX_BYTES is invalid");
   process.exit(1);
 }
+if (!Number.isInteger(MAX_CONCURRENT_SCANS) || MAX_CONCURRENT_SCANS < 1) {
+  console.error("MAX_CONCURRENT_SCANS is invalid");
+  process.exit(1);
+}
 
 const keyBuffer = Buffer.from(API_KEY, "utf8");
+let activeScans = 0;
 
 function authorised(req) {
   const provided = req.headers["x-api-key"];
@@ -107,8 +114,14 @@ function respond(res, status, payload) {
   res.end(body);
 }
 
-const server = http.createServer((req, res) => {
-  const url = new URL(req.url || "/", "http://scanner.invalid");
+function handleRequest(req, res) {
+  let url;
+  try {
+    url = new URL(req.url || "/", "http://scanner.invalid");
+  } catch {
+    respond(res, 400, { clean: false, detail: "Bad request." });
+    return;
+  }
 
   if (req.method === "GET" && url.pathname === "/health") {
     clamdRequest("PING", undefined, 5_000)
@@ -139,17 +152,39 @@ const server = http.createServer((req, res) => {
     req.resume();
     return;
   }
+  if (activeScans >= MAX_CONCURRENT_SCANS) {
+    respond(res, 429, { clean: false, detail: "The scanning service is busy. Try again." });
+    req.resume();
+    return;
+  }
+
+  activeScans += 1;
+  let reserved = true;
+  const release = () => {
+    if (!reserved) return;
+    reserved = false;
+    activeScans -= 1;
+  };
+  let settled = false;
+  const finish = (status, payload) => {
+    if (settled) return;
+    settled = true;
+    release();
+    try {
+      respond(res, status, payload);
+    } catch {
+      // The client may already have gone away.
+    }
+  };
 
   const chunks = [];
   let size = 0;
-  let settled = false;
   req.on("data", (chunk) => {
     if (settled) return;
     size += chunk.length;
     if (size > MAX_BYTES) {
-      settled = true;
       chunks.length = 0;
-      respond(res, 413, { clean: false, detail: "The file is too large for the scanning service." });
+      finish(413, { clean: false, detail: "The file is too large for the scanning service." });
       req.resume();
       return;
     }
@@ -158,18 +193,33 @@ const server = http.createServer((req, res) => {
   req.on("end", () => {
     if (settled) return;
     if (size === 0) {
-      respond(res, 400, { clean: false, detail: "No file was supplied." });
+      finish(400, { clean: false, detail: "No file was supplied." });
       return;
     }
     clamdRequest("INSTREAM", Buffer.concat(chunks))
-      .then((reply) => respond(res, 200, parseClamdReply(reply)))
-      .catch(() => respond(res, 503, { clean: false, detail: "The scanning service could not verify this file." }));
+      .then((reply) => finish(200, parseClamdReply(reply)))
+      .catch(() => finish(503, { clean: false, detail: "The scanning service could not verify this file." }));
   });
-  req.on("error", () => {
+  req.on("aborted", () => {
     if (settled) return;
     settled = true;
-    respond(res, 400, { clean: false, detail: "The request could not be read." });
+    release();
   });
+  req.on("error", () => {
+    finish(400, { clean: false, detail: "The request could not be read." });
+  });
+}
+
+const server = http.createServer((req, res) => {
+  try {
+    handleRequest(req, res);
+  } catch {
+    try {
+      respond(res, 400, { clean: false, detail: "Bad request." });
+    } catch {
+      // Ignore a broken response stream.
+    }
+  }
 });
 
 server.requestTimeout = 30_000;

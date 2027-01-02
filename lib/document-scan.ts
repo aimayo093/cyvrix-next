@@ -42,9 +42,12 @@ export function scanServiceResult(body: unknown): { clean: boolean; detail: stri
   return { clean: false, detail: "The scanning service returned an unrecognised result." };
 }
 
+/** Trusted hosts for the self-hosted ClamAV wrapper (Caddy TLS on the worker VPS). */
+const APPROVED_SCANNER_HOSTS = new Set(["169-58-243-190.sslip.io", "scanner.cyvrix.co.uk"]);
+
 /**
- * Only a plain HTTPS /scan endpoint is accepted. The endpoint is our own
- * self-hosted ClamAV wrapper on the worker VPS, reached through Caddy TLS.
+ * Only a plain HTTPS /scan endpoint on an approved scanner host is accepted,
+ * so documents and the API key are never sent to another host.
  */
 function approvedScannerEndpoint(raw: string | undefined): string | null {
   const value = raw?.trim();
@@ -56,6 +59,7 @@ function approvedScannerEndpoint(raw: string | undefined): string | null {
       url.username ||
       url.password ||
       url.port ||
+      !APPROVED_SCANNER_HOSTS.has(url.hostname) ||
       url.pathname !== "/scan" ||
       url.search ||
       url.hash

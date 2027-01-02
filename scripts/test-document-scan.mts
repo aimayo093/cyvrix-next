@@ -109,8 +109,12 @@ console.log("\n  External malware scanner (self-hosted ClamAV wrapper)");
     check("non-/scan path is ignored", malwareScannerConfigured(), false);
     setEnv("https://scanner.cyvrix.co.uk/scan?x=1", "test-key");
     check("scanner query strings are ignored", malwareScannerConfigured(), false);
+    setEnv("https://evil.example/scan", "test-key");
+    check("unapproved scanner host is ignored", malwareScannerConfigured(), false);
+    setEnv("https://169-58-243-190.sslip.io/scan", "test-key");
+    check("deployed sslip scanner host is accepted", malwareScannerConfigured(), true);
 
-    setEnv("http://scanner.cyvrix.co.uk/scan", "test-key");
+    setEnv("https://evil.example/scan", "test-key");
     calls.length = 0;
     stub(() => { throw new Error("unapproved scanner endpoint should not be called"); });
     const unapproved = await scanDocument({ buffer: cleanPdf, filename: "cv.pdf" });
