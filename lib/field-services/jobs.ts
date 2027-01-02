@@ -317,8 +317,9 @@ export const updateJob = (staff: Staff, jobId: string, input: JobInput) =>
       data: { ...data, ...(engineersRequired !== undefined ? { engineersRequired } : {}), Skill: { create: skillIds.map((skillId) => ({ skillId })) } },
     });
     if (commercial.update) await tx.fieldJobCommercial.update({ where: { jobId }, data: commercial.update });
-    await refreshSlaForJobTx(tx, { id: updated.id, createdAt: updated.createdAt, startsAt: updated.startsAt, status: updated.status });
-    await record(tx, job, { kind: "edited", toStatus: "draft", by: "staff", actorId: staff.id });
+    const derived = await syncJobStatus(tx, jobId);
+    await refreshSlaForJobTx(tx, { id: updated.id, createdAt: updated.createdAt, startsAt: updated.startsAt, status: derived });
+    await record(tx, job, { kind: "edited", toStatus: derived, by: "staff", actorId: staff.id });
     return OK;
   });
 
@@ -368,14 +369,20 @@ export const offerJob = (staff: Staff, jobId: string, profileIds: string[], hour
       engineers.push(e);
     }
     const expiresAt = offerExpiry(hours, job.startsAt, now);
-    const eventStatus: JobStatus = held === 0 ? "offered" : (job.status as JobStatus);
+    const offers: { id: string; engineer: Engineer }[] = [];
     for (const e of engineers) {
       const id = crypto.randomUUID();
       await tx.fieldJobOffer.create({ data: { id, jobId, profileId: e.id, payPence: job.payPence, travelPence: job.travelPence, expiresAt, offeredById: staff.id } });
       await queueEmail(tx, { dedupeKey: `job_offer:${id}`, kind: "job_offer", userId: e.userId, payload: { offerId: id } });
-      await record(tx, job, { kind: "offered", toStatus: eventStatus, by: "staff", actorId: staff.id, engineer: e }, { offerId: id });
+      offers.push({ id, engineer: e });
     }
-    if (held === 0) await tx.fieldJob.update({ where: { id: jobId }, data: { status: "offered" } });
+    // A job with no active engineer moves to offered as soon as offers exist,
+    // including a partly completed job waiting for a replacement.
+    const eventStatus = activeAssignments(job).length === 0 ? "offered" : (await syncJobStatus(tx, jobId));
+    if (activeAssignments(job).length === 0) await tx.fieldJob.update({ where: { id: jobId }, data: { status: "offered" } });
+    for (const { id, engineer } of offers) {
+      await record(tx, job, { kind: "offered", toStatus: eventStatus, by: "staff", actorId: staff.id, engineer }, { offerId: id });
+    }
     return OK;
   });
 

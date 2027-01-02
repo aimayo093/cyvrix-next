@@ -71,7 +71,7 @@ export function CustomerSignForm({ token }: { token: string }) {
     setSignature("");
   };
   const drawTyped = () => {
-    const name = signerName.trim();
+    const name = signerName.replace(/[\u0000-\u001f\u007f<>]+/g, " ").replace(/\s+/g, " ").trim();
     const canvas = canvasRef.current;
     if (!canvas || name.length < 2) return;
     const ctx = canvas.getContext("2d")!;
@@ -91,6 +91,10 @@ export function CustomerSignForm({ token }: { token: string }) {
     ctx.fillStyle = "#ffffff";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
   }, []);
+  const changeName = (value: string) => {
+    setSignerName(value);
+    if (signature) clear();
+  };
 
   return (
     <form action={action} className="space-y-5 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -102,7 +106,7 @@ export function CustomerSignForm({ token }: { token: string }) {
       </div>
       <div>
         <label htmlFor="signerName" className="block text-sm font-bold text-slate-800">Full name</label>
-        <input id="signerName" name="signerName" required minLength={2} maxLength={120} autoComplete="name" disabled={pending} value={signerName} onChange={(e) => setSignerName(e.target.value)} className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-base text-slate-900" />
+        <input id="signerName" name="signerName" required minLength={2} maxLength={120} autoComplete="name" disabled={pending} value={signerName} onChange={(e) => changeName(e.target.value)} className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-base text-slate-900" />
       </div>
       <div>
         <p className="text-sm font-bold text-slate-800">Signature</p>

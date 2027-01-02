@@ -146,6 +146,23 @@ DROP TRIGGER IF EXISTS "FieldJob_guard" ON "public"."FieldJob";
 CREATE TRIGGER "FieldJob_guard" BEFORE UPDATE OR DELETE ON "public"."FieldJob"
   FOR EACH ROW EXECUTE FUNCTION "public"."field_job_guard"();
 
+-- A report's assignment must belong to the same job.
+CREATE OR REPLACE FUNCTION "public"."field_job_report_assignment_scope"() RETURNS trigger
+LANGUAGE plpgsql SET search_path = '' AS $$
+BEGIN
+  IF NEW."assignmentId" IS NOT NULL AND NOT EXISTS (
+    SELECT 1 FROM "public"."FieldJobAssignment" a WHERE a."id" = NEW."assignmentId" AND a."jobId" = NEW."jobId"
+  ) THEN
+    RAISE EXCEPTION 'A report assignment must belong to the same job.';
+  END IF;
+  RETURN NEW;
+END
+$$;
+DROP TRIGGER IF EXISTS "FieldJobReport_assignment_scope" ON "public"."FieldJobReport";
+CREATE TRIGGER "FieldJobReport_assignment_scope"
+BEFORE INSERT OR UPDATE OF "jobId", "assignmentId" ON "public"."FieldJobReport"
+FOR EACH ROW EXECUTE FUNCTION "public"."field_job_report_assignment_scope"();
+
 -- Keep the report guard current with assignment ownership and retention anonymisation.
 CREATE OR REPLACE FUNCTION "public"."field_job_report_guard"() RETURNS trigger
 LANGUAGE plpgsql SET search_path = '' AS $$
@@ -224,8 +241,10 @@ BEGIN
     IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = role_name) THEN
       EXECUTE format('REVOKE ALL ON TABLE "public"."FieldJobAssignment" FROM %I', role_name);
       EXECUTE format('REVOKE ALL ON FUNCTION "public"."field_job_assignment_guard"() FROM %I', role_name);
+      EXECUTE format('REVOKE ALL ON FUNCTION "public"."field_job_report_assignment_scope"() FROM %I', role_name);
     END IF;
   END LOOP;
   REVOKE ALL ON FUNCTION "public"."field_job_assignment_guard"() FROM PUBLIC;
+  REVOKE ALL ON FUNCTION "public"."field_job_report_assignment_scope"() FROM PUBLIC;
 END
 $$;

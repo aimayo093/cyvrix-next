@@ -382,12 +382,13 @@ export async function runRetention(options: {
 
       // Catch personal fields in assignments or signing records added after the job itself was anonymised.
       if (job.anonymisedAt !== null && (pendingAssignments || pendingSigningLinks)) {
+        summary.jobsDue += 1;
         if (mode === "apply") {
           try {
             await prisma.$transaction(async (tx) => {
               await tx.fieldJobAssignment.updateMany({
                 where: { jobId: job.id, anonymisedAt: null },
-                data: { anonymisedAt: now, engineerName: "Anonymised engineer", profileId: null },
+                data: { anonymisedAt: now, engineerName: "Anonymised engineer", profileId: null, releasedReason: null },
               });
               await tx.fieldReportSigningLink.updateMany({
                 where: { jobId: job.id, anonymisedAt: null },
@@ -396,6 +397,7 @@ export async function runRetention(options: {
               await audit(tx, actorId, "field_retention.job_children_anonymised", "FieldJob", job.id, {});
             });
           } catch (error) {
+            summary.jobsFailed += 1;
             failed(error);
           }
         }
@@ -456,7 +458,7 @@ export async function runRetention(options: {
               });
               await tx.fieldJobAssignment.updateMany({
                 where: { jobId: job.id, anonymisedAt: null },
-                data: { anonymisedAt: now, engineerName: "Anonymised engineer", profileId: null },
+                data: { anonymisedAt: now, engineerName: "Anonymised engineer", profileId: null, releasedReason: null },
               });
               const conversations = await tx.engineerConversation.updateMany({
                 where: { jobId: job.id, anonymisedAt: null },
