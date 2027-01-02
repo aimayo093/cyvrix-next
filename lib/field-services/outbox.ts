@@ -7,7 +7,9 @@ import { canReviewEngineers } from "@/lib/roles";
 import { availableTransports, sendEmail, type OutgoingEmail, type SendResult } from "@/lib/send-email";
 import { SITE_URL } from "@/lib/structured-data";
 import { isReminder, MAX_ATTEMPTS, REMINDERS, reminderSkipReason, retryDelayMs, type EngineerStatus } from "./core";
-import { accountExistsEmail, installReminderEmail, invoiceStaffEmail, invoiceUpdateEmail, jobOfferEmail, jobStaffEmail, jobUpdateEmail, messageEmail, messageStaffEmail, statusEmail, welcomeEmail, type EmailContent } from "./emails";
+import { accountExistsEmail, installReminderEmail, interviewEmail, invoiceStaffEmail, invoiceUpdateEmail, jobOfferEmail, jobStaffEmail, jobUpdateEmail, messageEmail, messageStaffEmail, slaAlertEmail, statusEmail, welcomeEmail, type EmailContent } from "./emails";
+import { slaStatusForRow } from "./sla";
+import { slaAlertDedupeKey, slaAlertStillApplies, type SlaAlertState } from "./sla-alerts-core";
 import { invoicePath, staffInvoicePath } from "./invoices-core";
 import { durationText, eventText, HELD_STATUSES, jobReference, jobWhen, offerIsOpen } from "./jobs-core";
 import { canDiscuss, staffThreadPath, threadPath } from "./messages-core";
@@ -93,7 +95,7 @@ async function composeJob(row: Claimed, user: { email: string; name: string | nu
   if (row.kind === "job_offer") {
     const offer = await prisma.fieldJobOffer.findUnique({ where: { id: offerId }, include: { Job: true } });
     if (!offer || offer.profileId !== profile.id) return { skip: "The offer could not be found." };
-    if (!offerIsOpen(offer, new Date()) || offer.Job.status !== "offered" || profile.status !== "approved") return { skip: "The offer is no longer open." };
+    if (!offerIsOpen(offer, new Date()) || ["completed", "cancelled"].includes(offer.Job.status) || profile.status !== "approved") return { skip: "The offer is no longer open." };
     return {
       to: user.email,
       push: offerPush({ jobId: offer.jobId, answerBy: jobWhen(offer.expiresAt) }),
@@ -105,10 +107,21 @@ async function composeJob(row: Claimed, user: { email: string; name: string | nu
   }
   const event = await prisma.fieldJobEvent.findUnique({ where: { id: eventId }, include: { Job: { select: { number: true, status: true, engineerId: true } } } });
   if (!event || event.profileId !== profile.id) return { skip: "The job update could not be found." };
-  if (event.kind === "site_changed" && (event.Job.engineerId !== profile.id || !HELD_STATUSES.includes(event.Job.status))) return { skip: "The engineer is no longer on the job." };
-  if (event.kind === "report_returned" && (event.Job.engineerId !== profile.id || event.Job.status !== "rework_required")) return { skip: "The job has moved on since." };
+  const activeAssignment = await prisma.fieldJobAssignment.count({ where: { jobId: event.jobId, profileId: profile.id, status: { in: [...HELD_STATUSES] } } });
+  const activeAfterEvent = await prisma.fieldJobAssignment.count({
+    where: { jobId: event.jobId, profileId: profile.id, acceptedAt: { gt: event.createdAt } },
+  });
+  const legacyHolder = event.Job.engineerId === profile.id && HELD_STATUSES.includes(event.Job.status);
+  if (event.kind === "site_changed" && activeAssignment === 0 && !legacyHolder) return { skip: "The engineer is no longer on the job." };
+  if (event.kind === "report_returned") {
+    if (activeAfterEvent > 0) return { skip: "The job has moved on since." };
+    const returned = await prisma.fieldJobAssignment.count({ where: { jobId: event.jobId, profileId: profile.id, status: "rework_required" } });
+    if (returned === 0 && !(event.Job.engineerId === profile.id && event.Job.status === "rework_required")) return { skip: "The job has moved on since." };
+  }
   // Taken off and then given the job again: "please do not attend" would now be wrong.
-  if (event.kind === "released" && event.Job.engineerId === profile.id) return { skip: "The engineer has the job again." };
+  if (event.kind === "released" && (activeAfterEvent > 0 || activeAssignment > 0 || (event.Job.engineerId === profile.id && HELD_STATUSES.includes(event.Job.status)))) {
+    return { skip: "The engineer has the job again." };
+  }
   if (event.kind === "paid" && !(await prisma.fieldJobEarning.count({ where: { jobId: event.jobId, profileId: profile.id, status: "paid" } }))) return { skip: "The payment record was corrected." };
   const send = jobUpdateEmail({ name: user.name, site: SITE_URL, jobId: event.jobId, reference: jobReference(event.Job.number), kind: event.kind, supportEmail: SUPPORT_EMAIL });
   return send
@@ -183,6 +196,46 @@ async function compose(row: Claimed): Promise<Composed> {
     return { to: user.email, send: accountExistsEmail({ name: user.name, site: SITE_URL, engineer: user.role === "ENGINEER" }) };
   }
   if (row.kind === "job_staff") return composeJobStaff(row, user);
+  if (row.kind === "sla_alert") {
+    if (!user.active || !canReviewEngineers(user.role)) return { skip: "This person no longer receives SLA alerts." };
+    const { jobId = "", targetKey = "", state = "" } = (row.payload ?? {}) as { jobId?: string; targetKey?: string; state?: string };
+    if (state !== "due_soon" && state !== "breached") return { skip: "Unknown SLA alert state." };
+    const setting = await prisma.fieldMatchingSetting.findUnique({ where: { id: "default" }, select: { slaAlertUserIds: true } });
+    if (!setting?.slaAlertUserIds.includes(user.id)) return { skip: "This person no longer receives SLA alerts." };
+    const snapshot = await prisma.fieldJobSla.findUnique({
+      where: { jobId },
+      include: { Job: { select: { id: true, number: true, title: true, status: true } } },
+    });
+    if (!snapshot || snapshot.pausedAt || ["draft", "completed", "cancelled"].includes(snapshot.Job.status)) return { skip: "The job is no longer under SLA." };
+    const events = await prisma.fieldJobEvent.findMany({ where: { jobId }, orderBy: { createdAt: "asc" }, select: { kind: true, toStatus: true, createdAt: true } });
+    const current = slaStatusForRow(snapshot, events, new Date());
+    const target = current.targets.find((t) => t.key === targetKey);
+    if (!target) return { skip: "The SLA state has changed since." };
+    if (state === "due_soon" && target.state === "breached") {
+      // The warning crossed its deadline while waiting: create the breach row
+      // and cancel this warning so the administrator gets the correct alert.
+      await prisma.outboxEmail.createMany({
+        data: [{
+          id: crypto.randomUUID(),
+          dedupeKey: slaAlertDedupeKey(jobId, targetKey, "breached", user.id),
+          kind: "sla_alert",
+          userId: user.id,
+          payload: { jobId, targetKey, state: "breached" },
+          dueAt: new Date(),
+        }],
+        skipDuplicates: true,
+      });
+      return { skip: "The SLA target is now breached; a breach alert takes over." };
+    }
+    if (!slaAlertStillApplies(target.state, state as SlaAlertState)) return { skip: "The SLA state has changed since." };
+    return {
+      to: user.email,
+      send: slaAlertEmail({
+        site: SITE_URL, jobId, reference: jobReference(snapshot.Job.number), title: snapshot.Job.title,
+        policy: snapshot.policyName, target: target.label, state, dueAt: jobWhen(target.dueAt), minutesLate: target.minutesLate,
+      }),
+    };
+  }
   if (row.kind === "message" || row.kind === "message_staff") return composeMessage(row, user, profile);
   if (row.kind === "invoice_staff" || row.kind === "invoice_update") return composeInvoice(row, user, profile);
   if (!profile) return { skip: "There is no engineer record for this account." };
@@ -196,6 +249,24 @@ async function compose(row: Claimed): Promise<Composed> {
     const skip = reminderSkipReason({ ...profile, active: user.active, remindersEnabled: installRemindersEnabled() });
     if (skip) return { skip };
     return { to: user.email, send: installReminderEmail({ name: user.name, site: SITE_URL, last: row.kind === REMINDERS[REMINDERS.length - 1].kind }) };
+  }
+  if (row.kind === "interview_proposed" || row.kind === "interview_update") {
+    if (!user.active) return { skip: "The account is closed." };
+    const { interviewId = "", what = "proposed" } = (row.payload ?? {}) as { interviewId?: string; what?: string };
+    const interview = await prisma.engineerInterview.findFirst({ where: { id: interviewId, profileId: profile.id } });
+    if (!interview) return { skip: "The interview could not be found." };
+    if (row.kind === "interview_proposed" && interview.status !== "proposed") return { skip: "The interview has changed since." };
+    if (row.kind === "interview_update" && !["scheduled", "cancelled"].includes(what)) return { skip: "No email goes out for this update." };
+    if (row.kind === "interview_update" && interview.status !== what) return { skip: "The interview has changed since." };
+    const whenText = jobWhen(interview.startsAt);
+    const send = interviewEmail({
+      name: user.name,
+      site: SITE_URL,
+      what: row.kind === "interview_proposed" ? "proposed" : (what as "scheduled" | "cancelled"),
+      when: whenText,
+      reason: interview.cancelReason,
+    });
+    return send ? { to: user.email, send } : { skip: "No email goes out for this update." };
   }
   if (row.kind === "job_offer" || row.kind === "job_update") return composeJob(row, user, profile);
   if (row.kind === "status_update") {

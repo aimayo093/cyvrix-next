@@ -172,7 +172,7 @@ export function milestonesFromEvents(events: SlaEvent[]): SlaMilestones {
     acceptedAt: first((e) => e.kind === "accepted"),
     arrivedAt: first((e) => e.kind === "progress" && e.toStatus === "on_site"),
     restoredAt: first((e) => e.kind === "progress" && e.toStatus === "work_done"),
-    resolvedAt: first((e) => e.kind === "completed"),
+    resolvedAt: first((e) => e.kind === "completed" && e.toStatus === "completed"),
   };
 }
 

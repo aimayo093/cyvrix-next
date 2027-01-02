@@ -17,6 +17,7 @@ for (const key of ["SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "MAIL_HOST", "MAIL
 const { prisma } = await import("../lib/prisma");
 const reportForms = await import("../lib/field-services/report-forms");
 const jobs = await import("../lib/field-services/jobs");
+const signing = await import("../lib/field-services/signing");
 
 let passed = 0;
 let failed = 0;
@@ -116,6 +117,39 @@ const baseField = { key: "serial_numbers", label: "Serial numbers", kind: "text"
     WHERE n.nspname = 'public' AND c.relname = 'ReportFormField'
       AND (NOT c.relrowsecurity OR has_table_privilege('anon', c.oid, 'SELECT') OR has_table_privilege('authenticated', c.oid, 'SELECT'))`;
   check("ReportFormField is server-only", publicTables, []);
+
+  console.log("\n  Customer signing links");
+  check("unrelated staff cannot create a signing link", (await signing.createReportSigningLink({ id: support.id, role: support.role }, report.id)).ok, false);
+  check("another engineer account cannot create one", (await signing.createReportSigningLink({ id: support.id, role: "ENGINEER" }, report.id)).ok, false);
+  const first = await signing.createReportSigningLink({ id: userId, role: "ENGINEER" }, report.id);
+  check("the engineer who submitted the report can create a link", first.ok, true);
+  if (!first.ok) throw new Error(first.reason);
+  const stored = await prisma.fieldReportSigningLink.findFirstOrThrow({ where: { reportId: report.id } });
+  check("only the token hash is stored", [stored.tokenHash === signing.signingTokenHash(first.token), stored.tokenHash === first.token, stored.tokenHash.length], [true, false, 64]);
+  check("the public page sees an open link", signing.signingLinkState((await signing.getSigningLinkByToken(first.token))!), "open");
+  const second = await signing.createReportSigningLink({ id: userId, role: "ENGINEER" }, report.id);
+  check("creating another link cancels the unused one", [second.ok, await prisma.fieldReportSigningLink.findUniqueOrThrow({ where: { id: stored.id } }).then((l) => l.revokedAt !== null)], [true, true]);
+  if (!second.ok) throw new Error(second.reason);
+  check("a cancelled link cannot sign", (await signing.submitCustomerSignature(first.token, { signerName: "Customer Signer", signaturePng: PNG, agreed: true })).ok, false);
+  check("missing name, agreement or signature are refused", [
+    (await signing.submitCustomerSignature(second.token, { signerName: "", signaturePng: PNG, agreed: true })).ok,
+    (await signing.submitCustomerSignature(second.token, { signerName: "Customer Signer", signaturePng: PNG, agreed: false })).ok,
+    (await signing.submitCustomerSignature(second.token, { signerName: "Customer Signer", signaturePng: null, agreed: true })).ok,
+  ], [false, false, false]);
+  check("a valid signature is recorded", (await signing.submitCustomerSignature(second.token, { signerName: "  Customer   Signer ", signaturePng: PNG, agreed: true })).ok, true);
+  const signed = await prisma.fieldReportSigningLink.findUniqueOrThrow({ where: { id: (await prisma.fieldReportSigningLink.findFirstOrThrow({ where: { reportId: report.id, signedAt: { not: null } } })).id } });
+  check("the signed record keeps the name and signature", [signed.signerName, signed.signaturePng === PNG, signed.signedAt !== null], ["Customer Signer", true, true]);
+  check("the same link cannot be used twice", (await signing.submitCustomerSignature(second.token, { signerName: "Customer Signer", signaturePng: PNG, agreed: true })).ok, false);
+  check("a signed link cannot be altered", await refused(() => prisma.fieldReportSigningLink.update({ where: { id: signed.id }, data: { signerName: "Someone Else" } }), /signed report link cannot be changed/), true);
+  check("a signed report cannot get another signing link", (await signing.createReportSigningLink({ id: admin.id, role: admin.role }, report.id)).ok, false);
+  check("the public page now reports it signed", signing.signingLinkState((await signing.getSigningLinkByToken(second.token))!), "signed");
+  const signingAudit = await prisma.auditLog.findMany({ where: { action: "field_signing.customer_signed", entityId: report.id }, select: { metadata: true } });
+  check("the audit log records signing without the name", [signingAudit.length, /Customer Signer/.test(JSON.stringify(signingAudit))], [1, false]);
+  const linkTable = await prisma.$queryRaw<{ t: string }[]>`
+    SELECT c.relname AS t FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'public' AND c.relname = 'FieldReportSigningLink'
+      AND (NOT c.relrowsecurity OR has_table_privilege('anon', c.oid, 'SELECT') OR has_table_privilege('authenticated', c.oid, 'SELECT'))`;
+  check("FieldReportSigningLink is server-only", linkTable, []);
 }
 
 console.log(`\n  ${passed} passed, ${failed} failed\n`);

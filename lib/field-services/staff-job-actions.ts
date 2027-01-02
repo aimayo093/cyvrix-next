@@ -35,7 +35,7 @@ const pence = (raw: string) => (/^£?\s*0+(\.0{1,2})?$/.test(raw) ? 0 : poundsTo
 // ── The job form ───────────────────────────────────────────────────────────
 
 const JOB_FIELDS = [
-  "title", "description", "requirements", "terms", "town", "postcode", "startsAt", "hours", "minutes", "pay", "travel",
+  "title", "description", "requirements", "terms", "town", "postcode", "startsAt", "hours", "minutes", "pay", "travel", "engineersRequired",
   "customerName", "siteAddress", "contactName", "contactPhone", "instructions", "internalNote",
 ] as const;
 export type JobFormValues = Partial<Record<(typeof JOB_FIELDS)[number], string>> & { skillIds?: string[] };
@@ -61,10 +61,12 @@ function readJob(v: Record<(typeof JOB_FIELDS)[number], string>, skillIds: strin
   if (v.siteAddress.length < 8) return "Enter the full site address.";
   const contactPhone = v.contactPhone ? normalisePhone(v.contactPhone) : null;
   if (v.contactPhone && !contactPhone) return "Check the site contact's phone number.";
+  const engineersRequired = v.engineersRequired.trim() ? Number(v.engineersRequired) : Number.NaN;
+  if (!Number.isInteger(engineersRequired) || engineersRequired < 1 || engineersRequired > 20) return "Enter how many engineers the job needs, between 1 and 20.";
   return {
     title: v.title, description: v.description, requirements: v.requirements || null, terms: v.terms, town: v.town, postcodeDistrict: district, startsAt, durationMinutes,
     payPence, travelPence, customerName: v.customerName, siteAddress: v.siteAddress, contactName: v.contactName || null, contactPhone,
-    instructions: v.instructions || null, internalNote: v.internalNote || null, skillIds,
+    instructions: v.instructions || null, internalNote: v.internalNote || null, skillIds, engineersRequired,
   };
 }
 

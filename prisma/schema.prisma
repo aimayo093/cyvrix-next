@@ -2583,12 +2583,106 @@ model EngineerProfile {
   JobOffer             FieldJobOffer[]
   JobReport            FieldJobReport[]
   JobPhoto             FieldJobPhoto[]
+  Assignment           FieldJobAssignment[]
   Earning              FieldJobEarning[]
   Expense              FieldJobExpense[]
   Conversation         EngineerConversation[]
   Invoice              EngineerInvoice[]
+  Reference            EngineerReference[]
+  AgreementAcceptance  EngineerAgreementAcceptance[]
+  Interview            EngineerInterview[]
 
   @@index([status, statusChangedAt])
+  @@schema("public")
+}
+
+/// A referee given by the applicant. Self-declared until a person at CYVRIX records a check.
+model EngineerReference {
+  id           String          @id
+  profileId    String
+  name         String
+  organisation String
+  relationship String
+  email        String?
+  phone        String?
+  /// declared, verified or not_verified.
+  status       String          @default("declared")
+  checkedAt    DateTime?
+  checkedById  String?
+  checkedHow   String?
+  createdAt    DateTime        @default(now())
+  Profile      EngineerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId])
+  @@schema("public")
+}
+
+/// Versioned agreement wording supplied by CYVRIX. Drafts may be edited; a
+/// published or retired version is frozen by trigger (migration).
+model EngineerAgreement {
+  id          String                       @id
+  key         String
+  title       String
+  body        String
+  version     Int                          @default(1)
+  required    Boolean                      @default(true)
+  /// draft, published or retired.
+  status      String                       @default("draft")
+  publishedAt DateTime?
+  retiredAt   DateTime?
+  createdById String
+  createdAt   DateTime                     @default(now())
+  Acceptances EngineerAgreementAcceptance[]
+
+  @@unique([key, version])
+  @@index([key, status])
+  @@schema("public")
+}
+
+/// An engineer's recorded acceptance of one agreement version. Never changed once written.
+model EngineerAgreementAcceptance {
+  id             String            @id
+  profileId      String
+  agreementId    String
+  agreementKey   String
+  title          String
+  version        Int
+  bodyHash       String
+  acceptedByName String
+  acceptedAt     DateTime          @default(now())
+  Profile        EngineerProfile   @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  Agreement      EngineerAgreement @relation(fields: [agreementId], references: [id], onDelete: Restrict)
+
+  @@unique([profileId, agreementId])
+  @@index([profileId])
+  @@index([agreementId])
+  @@schema("public")
+}
+
+/// A staff-proposed interview slot the engineer may accept or decline.
+model EngineerInterview {
+  id              String          @id
+  profileId       String
+  startsAt        DateTime
+  durationMinutes Int             @default(30)
+  /// phone, video or in_person.
+  mode            String          @default("phone")
+  details         String?
+  /// proposed, scheduled, declined, cancelled or completed.
+  status          String          @default("proposed")
+  proposedById    String
+  proposedAt      DateTime        @default(now())
+  respondedAt     DateTime?
+  cancelledAt     DateTime?
+  cancelReason    String?
+  completedAt     DateTime?
+  outcomeNote     String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @default(now()) @updatedAt
+  Profile         EngineerProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId, startsAt])
+  @@index([status, startsAt])
   @@schema("public")
 }
 
@@ -2687,6 +2781,8 @@ model FieldJob {
   durationMinutes  Int
   payPence         Int
   travelPence      Int               @default(0)
+  /// How many engineers the job needs (1 to 20). Each accepted offer is one assignment.
+  engineersRequired Int              @default(1)
   /// From here to instructions: only for the engineer who holds the job.
   customerName     String
   siteAddress      String
@@ -2705,6 +2801,7 @@ model FieldJob {
   Engineer         EngineerProfile?  @relation(fields: [engineerId], references: [id], onDelete: SetNull)
   Skill            FieldJobSkill[]
   Offer            FieldJobOffer[]
+  Assignment       FieldJobAssignment[]
   Event            FieldJobEvent[]
   Report           FieldJobReport[]
   Earning          FieldJobEarning[]
@@ -2715,6 +2812,7 @@ model FieldJob {
   Commercial       FieldJobCommercial?
   Sla              FieldJobSla?
   CustomerInvoice  CustomerInvoice[]
+  SigningLink      FieldReportSigningLink[]
 
   @@index([status, startsAt])
   @@index([engineerId, status])
@@ -2749,8 +2847,40 @@ model FieldJobOffer {
   Job           FieldJob         @relation(fields: [jobId], references: [id], onDelete: Cascade)
   Profile       EngineerProfile  @relation(fields: [profileId], references: [id], onDelete: Cascade)
   Earning       FieldJobEarning?
+  Assignment    FieldJobAssignment?
 
   @@index([jobId])
+  @@index([profileId, status])
+  @@schema("public")
+}
+
+/// One engineer's accepted place on a job. A job can need several engineers;
+/// each has their own progress, report and pay. Frozen details are guarded by
+/// trigger in the migration.
+model FieldJobAssignment {
+  id               String           @id
+  jobId            String
+  profileId        String?
+  offerId          String?          @unique
+  engineerName     String
+  /// accepted, en_route, on_site, in_progress, on_hold, work_done, report_submitted, rework_required, completed, released or cancelled.
+  status           String           @default("accepted")
+  payPence         Int
+  travelPence      Int              @default(0)
+  acceptedAt       DateTime         @default(now())
+  statusChangedAt  DateTime         @default(now())
+  completedAt      DateTime?
+  releasedAt       DateTime?
+  releasedReason   String?
+  anonymisedAt     DateTime?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @default(now()) @updatedAt
+  Job              FieldJob         @relation(fields: [jobId], references: [id], onDelete: Restrict)
+  Profile          EngineerProfile? @relation(fields: [profileId], references: [id], onDelete: SetNull)
+  Offer            FieldJobOffer?   @relation(fields: [offerId], references: [id], onDelete: SetNull)
+  Report           FieldJobReport[]
+
+  @@index([jobId, status])
   @@index([profileId, status])
   @@schema("public")
 }
@@ -2783,6 +2913,8 @@ model FieldJobReport {
   jobId          String
   version        Int
   profileId      String?
+  /// The assignment this report belongs to (null on legacy rows or after deletion).
+  assignmentId   String?
   engineerName   String
   outcome        String
   workDone       String
@@ -2805,10 +2937,37 @@ model FieldJobReport {
   createdAt      DateTime         @default(now())
   Job            FieldJob         @relation(fields: [jobId], references: [id], onDelete: Restrict)
   Profile        EngineerProfile? @relation(fields: [profileId], references: [id], onDelete: SetNull)
+  Assignment     FieldJobAssignment? @relation(fields: [assignmentId], references: [id], onDelete: SetNull)
   Photo          FieldJobPhoto[]
+  SigningLink    FieldReportSigningLink[]
 
   @@unique([jobId, version])
   @@index([profileId])
+  @@index([assignmentId])
+  @@schema("public")
+}
+
+/// A single-use customer signing link for one report version. The token is
+/// stored only as a SHA-256 hash; once signed or anonymised the row is frozen.
+model FieldReportSigningLink {
+  id            String          @id
+  reportId      String
+  jobId         String
+  tokenHash     String          @unique
+  expiresAt     DateTime
+  createdById   String
+  createdByKind String
+  createdAt     DateTime        @default(now())
+  revokedAt     DateTime?
+  signedAt      DateTime?
+  signerName    String?
+  signaturePng  String?
+  anonymisedAt  DateTime?
+  Report        FieldJobReport  @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  Job           FieldJob        @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([reportId])
+  @@index([jobId])
   @@schema("public")
 }
 
@@ -3471,6 +3630,8 @@ model FieldMatchingSetting {
   availabilityWeightBp Int    @default(2000)
   qualityWeightBp    Int      @default(1500)
   commercialWeightBp Int      @default(1000)
+  /// Administrator accounts that receive SLA warning and breach emails. Empty means no alerts.
+  slaAlertUserIds    String[] @default([])
   updatedById        String?
   updatedAt          DateTime @default(now()) @updatedAt
 

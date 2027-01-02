@@ -203,6 +203,54 @@ export function normalisePhone(raw: string): string | null {
   return /^\+?\d{10,15}$/.test(s) ? s : null;
 }
 
+// ── References, agreements and interviews ──────────────────────────────────
+
+export const REFERENCE_STATUS_LABEL = {
+  declared: "Not checked yet",
+  verified: "Verified",
+  not_verified: "Could not verify",
+} as const;
+export const MIN_REFERENCES = 2;
+export const MAX_REFERENCES = 5;
+
+export const AGREEMENT_STATUS_LABEL = {
+  draft: "Draft",
+  published: "Published",
+  retired: "Retired",
+} as const;
+
+export const INTERVIEW_MODES = {
+  phone: "Phone call",
+  video: "Video call",
+  in_person: "In person",
+} as const;
+export type InterviewMode = keyof typeof INTERVIEW_MODES;
+export const INTERVIEW_STATUS_LABEL = {
+  proposed: "Waiting for you to choose",
+  scheduled: "Scheduled",
+  declined: "Declined",
+  cancelled: "Cancelled",
+  completed: "Completed",
+} as const;
+
+export type AgreementFact = {
+  id: string;
+  key: string;
+  title: string;
+  version: number;
+  required: boolean;
+  accepted: boolean;
+};
+
+/** Maps the currently published agreements to what the engineer has accepted. */
+export function agreementFacts(
+  published: { id: string; key: string; title: string; version: number; required: boolean }[],
+  acceptedIds: Iterable<string>
+): AgreementFact[] {
+  const accepted = new Set(acceptedIds);
+  return published.map((a) => ({ ...a, accepted: accepted.has(a.id) }));
+}
+
 // ── Is the application ready? ──────────────────────────────────────────────
 
 export type ApplicationFacts = {
@@ -217,9 +265,11 @@ export type ApplicationFacts = {
   skills: { verifiedAt: Date | null }[];
   documents: { kind: string; status: string }[];
   certifications: { status: string }[];
+  references: { status: string }[];
+  agreements: AgreementFact[];
 };
 
-export type SectionKey = "professional" | "skills" | "coverage" | "terms" | "documents";
+export type SectionKey = "professional" | "skills" | "coverage" | "terms" | "documents" | "references" | "agreements";
 export type SectionState = { key: SectionKey; label: string; missing: string[] };
 
 /** Each part of the application and what it still needs, in the order it is filled in. */
@@ -248,6 +298,18 @@ export function applicationSections(a: ApplicationFacts): SectionState[] {
     },
     { key: "terms", label: "How you want to work", missing: need([[Boolean(a.engagementPreference), "how you would like to be engaged"]]) },
     { key: "documents", label: "Documents", missing: need([[a.documents.some((d) => d.kind === "cv" && d.status !== "rejected"), "your CV"]]) },
+    {
+      key: "references",
+      label: "References",
+      missing: need([[a.references.filter((r) => r.status !== "not_verified").length >= MIN_REFERENCES, `${MIN_REFERENCES} references`]]),
+    },
+    {
+      key: "agreements",
+      label: "Agreements",
+      missing: a.agreements
+        .filter((x) => x.required && !x.accepted)
+        .map((x) => `acceptance of ${x.title} (version ${x.version})`),
+    },
   ];
 }
 
@@ -276,6 +338,10 @@ export function approvalProblems(a: ApplicationFacts & { emailVerified: boolean;
   const waiting = a.documents.filter((d) => d.status === "uploaded").length;
   if (waiting) out.push(`${waiting} document${waiting === 1 ? " is" : "s are"} still waiting for review.`);
   if (!a.engagementClass) out.push("The founder has not recorded an engagement classification.");
+  const unaccepted = a.agreements.filter((x) => x.required && !x.accepted);
+  if (unaccepted.length && !missing.length) {
+    out.push(`The engineer has not accepted the required agreements: ${unaccepted.map((x) => `${x.title} (version ${x.version})`).join(", ")}.`);
+  }
   return out;
 }
 

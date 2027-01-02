@@ -652,6 +652,27 @@ export type SkillCatalogueItem = $Result.DefaultSelection<Prisma.$SkillCatalogue
  */
 export type EngineerProfile = $Result.DefaultSelection<Prisma.$EngineerProfilePayload>
 /**
+ * Model EngineerReference
+ * A referee given by the applicant. Self-declared until a person at CYVRIX records a check.
+ */
+export type EngineerReference = $Result.DefaultSelection<Prisma.$EngineerReferencePayload>
+/**
+ * Model EngineerAgreement
+ * Versioned agreement wording supplied by CYVRIX. Drafts may be edited; a
+ * published or retired version is frozen by trigger (migration).
+ */
+export type EngineerAgreement = $Result.DefaultSelection<Prisma.$EngineerAgreementPayload>
+/**
+ * Model EngineerAgreementAcceptance
+ * An engineer's recorded acceptance of one agreement version. Never changed once written.
+ */
+export type EngineerAgreementAcceptance = $Result.DefaultSelection<Prisma.$EngineerAgreementAcceptancePayload>
+/**
+ * Model EngineerInterview
+ * A staff-proposed interview slot the engineer may accept or decline.
+ */
+export type EngineerInterview = $Result.DefaultSelection<Prisma.$EngineerInterviewPayload>
+/**
  * Model EngineerSkill
  * Self-declared until verifiedAt is set by a person at CYVRIX.
  */
@@ -689,6 +710,13 @@ export type FieldJobSkill = $Result.DefaultSelection<Prisma.$FieldJobSkillPayloa
  */
 export type FieldJobOffer = $Result.DefaultSelection<Prisma.$FieldJobOfferPayload>
 /**
+ * Model FieldJobAssignment
+ * One engineer's accepted place on a job. A job can need several engineers;
+ * each has their own progress, report and pay. Frozen details are guarded by
+ * trigger in the migration.
+ */
+export type FieldJobAssignment = $Result.DefaultSelection<Prisma.$FieldJobAssignmentPayload>
+/**
  * Model FieldJobEvent
  * Written once, never edited (trigger).
  */
@@ -698,6 +726,12 @@ export type FieldJobEvent = $Result.DefaultSelection<Prisma.$FieldJobEventPayloa
  * What was submitted never changes and is reviewed once (trigger); a correction is a new version.
  */
 export type FieldJobReport = $Result.DefaultSelection<Prisma.$FieldJobReportPayload>
+/**
+ * Model FieldReportSigningLink
+ * A single-use customer signing link for one report version. The token is
+ * stored only as a SHA-256 hash; once signed or anonymised the row is frozen.
+ */
+export type FieldReportSigningLink = $Result.DefaultSelection<Prisma.$FieldReportSigningLinkPayload>
 /**
  * Model FieldJobPhoto
  * A photo of the work. Unsent until it has a reportId; then it belongs to that report (trigger in the migration).
@@ -2490,6 +2524,46 @@ export class PrismaClient<
   get engineerProfile(): Prisma.EngineerProfileDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.engineerReference`: Exposes CRUD operations for the **EngineerReference** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more EngineerReferences
+    * const engineerReferences = await prisma.engineerReference.findMany()
+    * ```
+    */
+  get engineerReference(): Prisma.EngineerReferenceDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.engineerAgreement`: Exposes CRUD operations for the **EngineerAgreement** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more EngineerAgreements
+    * const engineerAgreements = await prisma.engineerAgreement.findMany()
+    * ```
+    */
+  get engineerAgreement(): Prisma.EngineerAgreementDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.engineerAgreementAcceptance`: Exposes CRUD operations for the **EngineerAgreementAcceptance** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more EngineerAgreementAcceptances
+    * const engineerAgreementAcceptances = await prisma.engineerAgreementAcceptance.findMany()
+    * ```
+    */
+  get engineerAgreementAcceptance(): Prisma.EngineerAgreementAcceptanceDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.engineerInterview`: Exposes CRUD operations for the **EngineerInterview** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more EngineerInterviews
+    * const engineerInterviews = await prisma.engineerInterview.findMany()
+    * ```
+    */
+  get engineerInterview(): Prisma.EngineerInterviewDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.engineerSkill`: Exposes CRUD operations for the **EngineerSkill** model.
     * Example usage:
     * ```ts
@@ -2560,6 +2634,16 @@ export class PrismaClient<
   get fieldJobOffer(): Prisma.FieldJobOfferDelegate<ExtArgs, ClientOptions>;
 
   /**
+   * `prisma.fieldJobAssignment`: Exposes CRUD operations for the **FieldJobAssignment** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more FieldJobAssignments
+    * const fieldJobAssignments = await prisma.fieldJobAssignment.findMany()
+    * ```
+    */
+  get fieldJobAssignment(): Prisma.FieldJobAssignmentDelegate<ExtArgs, ClientOptions>;
+
+  /**
    * `prisma.fieldJobEvent`: Exposes CRUD operations for the **FieldJobEvent** model.
     * Example usage:
     * ```ts
@@ -2578,6 +2662,16 @@ export class PrismaClient<
     * ```
     */
   get fieldJobReport(): Prisma.FieldJobReportDelegate<ExtArgs, ClientOptions>;
+
+  /**
+   * `prisma.fieldReportSigningLink`: Exposes CRUD operations for the **FieldReportSigningLink** model.
+    * Example usage:
+    * ```ts
+    * // Fetch zero or more FieldReportSigningLinks
+    * const fieldReportSigningLinks = await prisma.fieldReportSigningLink.findMany()
+    * ```
+    */
+  get fieldReportSigningLink(): Prisma.FieldReportSigningLinkDelegate<ExtArgs, ClientOptions>;
 
   /**
    * `prisma.fieldJobPhoto`: Exposes CRUD operations for the **FieldJobPhoto** model.
@@ -3546,6 +3640,10 @@ export namespace Prisma {
     TenderRequirement: 'TenderRequirement',
     SkillCatalogueItem: 'SkillCatalogueItem',
     EngineerProfile: 'EngineerProfile',
+    EngineerReference: 'EngineerReference',
+    EngineerAgreement: 'EngineerAgreement',
+    EngineerAgreementAcceptance: 'EngineerAgreementAcceptance',
+    EngineerInterview: 'EngineerInterview',
     EngineerSkill: 'EngineerSkill',
     EngineerDocument: 'EngineerDocument',
     EngineerCertification: 'EngineerCertification',
@@ -3553,8 +3651,10 @@ export namespace Prisma {
     FieldJob: 'FieldJob',
     FieldJobSkill: 'FieldJobSkill',
     FieldJobOffer: 'FieldJobOffer',
+    FieldJobAssignment: 'FieldJobAssignment',
     FieldJobEvent: 'FieldJobEvent',
     FieldJobReport: 'FieldJobReport',
+    FieldReportSigningLink: 'FieldReportSigningLink',
     FieldJobPhoto: 'FieldJobPhoto',
     FieldJobEarning: 'FieldJobEarning',
     FieldJobExpense: 'FieldJobExpense',
@@ -3610,7 +3710,7 @@ export namespace Prisma {
       omit: GlobalOmitOptions
     }
     meta: {
-      modelProps: "audit_log_entries" | "custom_oauth_providers" | "flow_state" | "identities" | "instances" | "mfa_amr_claims" | "mfa_challenges" | "mfa_factors" | "oauth_authorizations" | "oauth_client_states" | "oauth_clients" | "oauth_consents" | "one_time_tokens" | "refresh_tokens" | "saml_providers" | "saml_relay_states" | "schema_migrations" | "sessions" | "sso_domains" | "sso_providers" | "users" | "webauthn_challenges" | "webauthn_credentials" | "auditLog" | "blogPost" | "careerJob" | "caseStudy" | "clientCompany" | "clientDocument" | "cmsPage" | "contact" | "contentBlock" | "fAQ" | "industry" | "jobApplication" | "knowledgeBaseArticle" | "landingPage" | "lead" | "leadNote" | "legalPage" | "mediaAsset" | "navigationItem" | "newsletterSubscriber" | "notification" | "proposal" | "proposalItem" | "quoteRequest" | "service" | "servicePackage" | "siteSetting" | "testimonial" | "ticket" | "ticketAttachment" | "ticketMessage" | "user" | "userSession" | "rateLimitBucket" | "verificationToken" | "websiteSection" | "audit_logs" | "blog_categories" | "blog_posts" | "career_applications" | "career_jobs" | "case_studies" | "client_companies" | "client_company_users" | "client_documents" | "leads" | "media_assets" | "navigation_items" | "notifications" | "pages" | "profiles" | "quote_requests" | "service_faqs" | "services" | "site_settings" | "support_tickets" | "ticket_messages" | "brandAsset" | "menu" | "menuItem" | "footerSection" | "footerLink" | "pageSection" | "partnerLogo" | "trustedBusinessLogo" | "complianceCard" | "socialLink" | "surveySetting" | "surveyRequest" | "surveyResponse" | "workOrder" | "agentDraft" | "passwordResetToken" | "emailMessage" | "organisation" | "opportunitySource" | "ingestionRun" | "procurementNotice" | "opportunity" | "opportunityEvidence" | "companyDocument" | "companyDocumentVersion" | "companyFact" | "package" | "packageItem" | "approvalRequest" | "approvalDecision" | "executionRecord" | "receipt" | "costEntry" | "supplierPortal" | "supplierAccount" | "partnershipProgramme" | "bidAssessment" | "tenderDocument" | "tenderRequirement" | "skillCatalogueItem" | "engineerProfile" | "engineerSkill" | "engineerDocument" | "engineerCertification" | "engineerStatusHistory" | "fieldJob" | "fieldJobSkill" | "fieldJobOffer" | "fieldJobEvent" | "fieldJobReport" | "fieldJobPhoto" | "fieldJobEarning" | "fieldJobExpense" | "engineerInvoice" | "engineerInvoiceLine" | "engineerConversation" | "engineerMessage" | "outboxEmail" | "engineerPushDevice" | "partnerApplication" | "partnerOrganisation" | "partnerMembership" | "partnerSite" | "partnerWorkOrder" | "partnerWorkOrderEvent" | "workOrderQuotation" | "workOrderQuotationItem" | "partnerMessage" | "serviceCatalogueItem" | "serviceCatalogueSkill" | "rateCard" | "rateCardVersion" | "rateCardEntry" | "fieldJobCommercial" | "fieldCommercialSetting" | "fieldMatchingSetting" | "fieldSlaPolicy" | "reportFormField" | "fieldJobSla" | "customerInvoice" | "customerInvoiceLine" | "customerInvoicePayment" | "customerInvoiceDispute" | "customerInvoiceEvent" | "freeAgentConnection" | "freeAgentInvoiceLink" | "freeAgentSyncClaim" | "fieldRetentionSetting" | "fieldLegalHold" | "fieldRetentionRun"
+      modelProps: "audit_log_entries" | "custom_oauth_providers" | "flow_state" | "identities" | "instances" | "mfa_amr_claims" | "mfa_challenges" | "mfa_factors" | "oauth_authorizations" | "oauth_client_states" | "oauth_clients" | "oauth_consents" | "one_time_tokens" | "refresh_tokens" | "saml_providers" | "saml_relay_states" | "schema_migrations" | "sessions" | "sso_domains" | "sso_providers" | "users" | "webauthn_challenges" | "webauthn_credentials" | "auditLog" | "blogPost" | "careerJob" | "caseStudy" | "clientCompany" | "clientDocument" | "cmsPage" | "contact" | "contentBlock" | "fAQ" | "industry" | "jobApplication" | "knowledgeBaseArticle" | "landingPage" | "lead" | "leadNote" | "legalPage" | "mediaAsset" | "navigationItem" | "newsletterSubscriber" | "notification" | "proposal" | "proposalItem" | "quoteRequest" | "service" | "servicePackage" | "siteSetting" | "testimonial" | "ticket" | "ticketAttachment" | "ticketMessage" | "user" | "userSession" | "rateLimitBucket" | "verificationToken" | "websiteSection" | "audit_logs" | "blog_categories" | "blog_posts" | "career_applications" | "career_jobs" | "case_studies" | "client_companies" | "client_company_users" | "client_documents" | "leads" | "media_assets" | "navigation_items" | "notifications" | "pages" | "profiles" | "quote_requests" | "service_faqs" | "services" | "site_settings" | "support_tickets" | "ticket_messages" | "brandAsset" | "menu" | "menuItem" | "footerSection" | "footerLink" | "pageSection" | "partnerLogo" | "trustedBusinessLogo" | "complianceCard" | "socialLink" | "surveySetting" | "surveyRequest" | "surveyResponse" | "workOrder" | "agentDraft" | "passwordResetToken" | "emailMessage" | "organisation" | "opportunitySource" | "ingestionRun" | "procurementNotice" | "opportunity" | "opportunityEvidence" | "companyDocument" | "companyDocumentVersion" | "companyFact" | "package" | "packageItem" | "approvalRequest" | "approvalDecision" | "executionRecord" | "receipt" | "costEntry" | "supplierPortal" | "supplierAccount" | "partnershipProgramme" | "bidAssessment" | "tenderDocument" | "tenderRequirement" | "skillCatalogueItem" | "engineerProfile" | "engineerReference" | "engineerAgreement" | "engineerAgreementAcceptance" | "engineerInterview" | "engineerSkill" | "engineerDocument" | "engineerCertification" | "engineerStatusHistory" | "fieldJob" | "fieldJobSkill" | "fieldJobOffer" | "fieldJobAssignment" | "fieldJobEvent" | "fieldJobReport" | "fieldReportSigningLink" | "fieldJobPhoto" | "fieldJobEarning" | "fieldJobExpense" | "engineerInvoice" | "engineerInvoiceLine" | "engineerConversation" | "engineerMessage" | "outboxEmail" | "engineerPushDevice" | "partnerApplication" | "partnerOrganisation" | "partnerMembership" | "partnerSite" | "partnerWorkOrder" | "partnerWorkOrderEvent" | "workOrderQuotation" | "workOrderQuotationItem" | "partnerMessage" | "serviceCatalogueItem" | "serviceCatalogueSkill" | "rateCard" | "rateCardVersion" | "rateCardEntry" | "fieldJobCommercial" | "fieldCommercialSetting" | "fieldMatchingSetting" | "fieldSlaPolicy" | "reportFormField" | "fieldJobSla" | "customerInvoice" | "customerInvoiceLine" | "customerInvoicePayment" | "customerInvoiceDispute" | "customerInvoiceEvent" | "freeAgentConnection" | "freeAgentInvoiceLink" | "freeAgentSyncClaim" | "fieldRetentionSetting" | "fieldLegalHold" | "fieldRetentionRun"
       txIsolationLevel: Prisma.TransactionIsolationLevel
     }
     model: {
@@ -12568,6 +12668,302 @@ export namespace Prisma {
           }
         }
       }
+      EngineerReference: {
+        payload: Prisma.$EngineerReferencePayload<ExtArgs>
+        fields: Prisma.EngineerReferenceFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.EngineerReferenceFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerReferencePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.EngineerReferenceFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerReferencePayload>
+          }
+          findFirst: {
+            args: Prisma.EngineerReferenceFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerReferencePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.EngineerReferenceFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerReferencePayload>
+          }
+          findMany: {
+            args: Prisma.EngineerReferenceFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerReferencePayload>[]
+          }
+          create: {
+            args: Prisma.EngineerReferenceCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerReferencePayload>
+          }
+          createMany: {
+            args: Prisma.EngineerReferenceCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.EngineerReferenceCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerReferencePayload>[]
+          }
+          delete: {
+            args: Prisma.EngineerReferenceDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerReferencePayload>
+          }
+          update: {
+            args: Prisma.EngineerReferenceUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerReferencePayload>
+          }
+          deleteMany: {
+            args: Prisma.EngineerReferenceDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.EngineerReferenceUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.EngineerReferenceUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerReferencePayload>[]
+          }
+          upsert: {
+            args: Prisma.EngineerReferenceUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerReferencePayload>
+          }
+          aggregate: {
+            args: Prisma.EngineerReferenceAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateEngineerReference>
+          }
+          groupBy: {
+            args: Prisma.EngineerReferenceGroupByArgs<ExtArgs>
+            result: $Utils.Optional<EngineerReferenceGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.EngineerReferenceCountArgs<ExtArgs>
+            result: $Utils.Optional<EngineerReferenceCountAggregateOutputType> | number
+          }
+        }
+      }
+      EngineerAgreement: {
+        payload: Prisma.$EngineerAgreementPayload<ExtArgs>
+        fields: Prisma.EngineerAgreementFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.EngineerAgreementFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerAgreementPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.EngineerAgreementFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerAgreementPayload>
+          }
+          findFirst: {
+            args: Prisma.EngineerAgreementFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerAgreementPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.EngineerAgreementFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerAgreementPayload>
+          }
+          findMany: {
+            args: Prisma.EngineerAgreementFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerAgreementPayload>[]
+          }
+          create: {
+            args: Prisma.EngineerAgreementCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerAgreementPayload>
+          }
+          createMany: {
+            args: Prisma.EngineerAgreementCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.EngineerAgreementCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerAgreementPayload>[]
+          }
+          delete: {
+            args: Prisma.EngineerAgreementDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerAgreementPayload>
+          }
+          update: {
+            args: Prisma.EngineerAgreementUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerAgreementPayload>
+          }
+          deleteMany: {
+            args: Prisma.EngineerAgreementDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.EngineerAgreementUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.EngineerAgreementUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerAgreementPayload>[]
+          }
+          upsert: {
+            args: Prisma.EngineerAgreementUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerAgreementPayload>
+          }
+          aggregate: {
+            args: Prisma.EngineerAgreementAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateEngineerAgreement>
+          }
+          groupBy: {
+            args: Prisma.EngineerAgreementGroupByArgs<ExtArgs>
+            result: $Utils.Optional<EngineerAgreementGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.EngineerAgreementCountArgs<ExtArgs>
+            result: $Utils.Optional<EngineerAgreementCountAggregateOutputType> | number
+          }
+        }
+      }
+      EngineerAgreementAcceptance: {
+        payload: Prisma.$EngineerAgreementAcceptancePayload<ExtArgs>
+        fields: Prisma.EngineerAgreementAcceptanceFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.EngineerAgreementAcceptanceFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerAgreementAcceptancePayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.EngineerAgreementAcceptanceFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerAgreementAcceptancePayload>
+          }
+          findFirst: {
+            args: Prisma.EngineerAgreementAcceptanceFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerAgreementAcceptancePayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.EngineerAgreementAcceptanceFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerAgreementAcceptancePayload>
+          }
+          findMany: {
+            args: Prisma.EngineerAgreementAcceptanceFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerAgreementAcceptancePayload>[]
+          }
+          create: {
+            args: Prisma.EngineerAgreementAcceptanceCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerAgreementAcceptancePayload>
+          }
+          createMany: {
+            args: Prisma.EngineerAgreementAcceptanceCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.EngineerAgreementAcceptanceCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerAgreementAcceptancePayload>[]
+          }
+          delete: {
+            args: Prisma.EngineerAgreementAcceptanceDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerAgreementAcceptancePayload>
+          }
+          update: {
+            args: Prisma.EngineerAgreementAcceptanceUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerAgreementAcceptancePayload>
+          }
+          deleteMany: {
+            args: Prisma.EngineerAgreementAcceptanceDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.EngineerAgreementAcceptanceUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.EngineerAgreementAcceptanceUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerAgreementAcceptancePayload>[]
+          }
+          upsert: {
+            args: Prisma.EngineerAgreementAcceptanceUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerAgreementAcceptancePayload>
+          }
+          aggregate: {
+            args: Prisma.EngineerAgreementAcceptanceAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateEngineerAgreementAcceptance>
+          }
+          groupBy: {
+            args: Prisma.EngineerAgreementAcceptanceGroupByArgs<ExtArgs>
+            result: $Utils.Optional<EngineerAgreementAcceptanceGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.EngineerAgreementAcceptanceCountArgs<ExtArgs>
+            result: $Utils.Optional<EngineerAgreementAcceptanceCountAggregateOutputType> | number
+          }
+        }
+      }
+      EngineerInterview: {
+        payload: Prisma.$EngineerInterviewPayload<ExtArgs>
+        fields: Prisma.EngineerInterviewFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.EngineerInterviewFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerInterviewPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.EngineerInterviewFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerInterviewPayload>
+          }
+          findFirst: {
+            args: Prisma.EngineerInterviewFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerInterviewPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.EngineerInterviewFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerInterviewPayload>
+          }
+          findMany: {
+            args: Prisma.EngineerInterviewFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerInterviewPayload>[]
+          }
+          create: {
+            args: Prisma.EngineerInterviewCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerInterviewPayload>
+          }
+          createMany: {
+            args: Prisma.EngineerInterviewCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.EngineerInterviewCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerInterviewPayload>[]
+          }
+          delete: {
+            args: Prisma.EngineerInterviewDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerInterviewPayload>
+          }
+          update: {
+            args: Prisma.EngineerInterviewUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerInterviewPayload>
+          }
+          deleteMany: {
+            args: Prisma.EngineerInterviewDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.EngineerInterviewUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.EngineerInterviewUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerInterviewPayload>[]
+          }
+          upsert: {
+            args: Prisma.EngineerInterviewUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$EngineerInterviewPayload>
+          }
+          aggregate: {
+            args: Prisma.EngineerInterviewAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateEngineerInterview>
+          }
+          groupBy: {
+            args: Prisma.EngineerInterviewGroupByArgs<ExtArgs>
+            result: $Utils.Optional<EngineerInterviewGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.EngineerInterviewCountArgs<ExtArgs>
+            result: $Utils.Optional<EngineerInterviewCountAggregateOutputType> | number
+          }
+        }
+      }
       EngineerSkill: {
         payload: Prisma.$EngineerSkillPayload<ExtArgs>
         fields: Prisma.EngineerSkillFieldRefs
@@ -13086,6 +13482,80 @@ export namespace Prisma {
           }
         }
       }
+      FieldJobAssignment: {
+        payload: Prisma.$FieldJobAssignmentPayload<ExtArgs>
+        fields: Prisma.FieldJobAssignmentFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.FieldJobAssignmentFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobAssignmentPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.FieldJobAssignmentFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobAssignmentPayload>
+          }
+          findFirst: {
+            args: Prisma.FieldJobAssignmentFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobAssignmentPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.FieldJobAssignmentFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobAssignmentPayload>
+          }
+          findMany: {
+            args: Prisma.FieldJobAssignmentFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobAssignmentPayload>[]
+          }
+          create: {
+            args: Prisma.FieldJobAssignmentCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobAssignmentPayload>
+          }
+          createMany: {
+            args: Prisma.FieldJobAssignmentCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.FieldJobAssignmentCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobAssignmentPayload>[]
+          }
+          delete: {
+            args: Prisma.FieldJobAssignmentDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobAssignmentPayload>
+          }
+          update: {
+            args: Prisma.FieldJobAssignmentUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobAssignmentPayload>
+          }
+          deleteMany: {
+            args: Prisma.FieldJobAssignmentDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.FieldJobAssignmentUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.FieldJobAssignmentUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobAssignmentPayload>[]
+          }
+          upsert: {
+            args: Prisma.FieldJobAssignmentUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldJobAssignmentPayload>
+          }
+          aggregate: {
+            args: Prisma.FieldJobAssignmentAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateFieldJobAssignment>
+          }
+          groupBy: {
+            args: Prisma.FieldJobAssignmentGroupByArgs<ExtArgs>
+            result: $Utils.Optional<FieldJobAssignmentGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.FieldJobAssignmentCountArgs<ExtArgs>
+            result: $Utils.Optional<FieldJobAssignmentCountAggregateOutputType> | number
+          }
+        }
+      }
       FieldJobEvent: {
         payload: Prisma.$FieldJobEventPayload<ExtArgs>
         fields: Prisma.FieldJobEventFieldRefs
@@ -13231,6 +13701,80 @@ export namespace Prisma {
           count: {
             args: Prisma.FieldJobReportCountArgs<ExtArgs>
             result: $Utils.Optional<FieldJobReportCountAggregateOutputType> | number
+          }
+        }
+      }
+      FieldReportSigningLink: {
+        payload: Prisma.$FieldReportSigningLinkPayload<ExtArgs>
+        fields: Prisma.FieldReportSigningLinkFieldRefs
+        operations: {
+          findUnique: {
+            args: Prisma.FieldReportSigningLinkFindUniqueArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldReportSigningLinkPayload> | null
+          }
+          findUniqueOrThrow: {
+            args: Prisma.FieldReportSigningLinkFindUniqueOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldReportSigningLinkPayload>
+          }
+          findFirst: {
+            args: Prisma.FieldReportSigningLinkFindFirstArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldReportSigningLinkPayload> | null
+          }
+          findFirstOrThrow: {
+            args: Prisma.FieldReportSigningLinkFindFirstOrThrowArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldReportSigningLinkPayload>
+          }
+          findMany: {
+            args: Prisma.FieldReportSigningLinkFindManyArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldReportSigningLinkPayload>[]
+          }
+          create: {
+            args: Prisma.FieldReportSigningLinkCreateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldReportSigningLinkPayload>
+          }
+          createMany: {
+            args: Prisma.FieldReportSigningLinkCreateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          createManyAndReturn: {
+            args: Prisma.FieldReportSigningLinkCreateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldReportSigningLinkPayload>[]
+          }
+          delete: {
+            args: Prisma.FieldReportSigningLinkDeleteArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldReportSigningLinkPayload>
+          }
+          update: {
+            args: Prisma.FieldReportSigningLinkUpdateArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldReportSigningLinkPayload>
+          }
+          deleteMany: {
+            args: Prisma.FieldReportSigningLinkDeleteManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateMany: {
+            args: Prisma.FieldReportSigningLinkUpdateManyArgs<ExtArgs>
+            result: BatchPayload
+          }
+          updateManyAndReturn: {
+            args: Prisma.FieldReportSigningLinkUpdateManyAndReturnArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldReportSigningLinkPayload>[]
+          }
+          upsert: {
+            args: Prisma.FieldReportSigningLinkUpsertArgs<ExtArgs>
+            result: $Utils.PayloadToResult<Prisma.$FieldReportSigningLinkPayload>
+          }
+          aggregate: {
+            args: Prisma.FieldReportSigningLinkAggregateArgs<ExtArgs>
+            result: $Utils.Optional<AggregateFieldReportSigningLink>
+          }
+          groupBy: {
+            args: Prisma.FieldReportSigningLinkGroupByArgs<ExtArgs>
+            result: $Utils.Optional<FieldReportSigningLinkGroupByOutputType>[]
+          }
+          count: {
+            args: Prisma.FieldReportSigningLinkCountArgs<ExtArgs>
+            result: $Utils.Optional<FieldReportSigningLinkCountAggregateOutputType> | number
           }
         }
       }
@@ -16438,6 +16982,10 @@ export namespace Prisma {
     tenderRequirement?: TenderRequirementOmit
     skillCatalogueItem?: SkillCatalogueItemOmit
     engineerProfile?: EngineerProfileOmit
+    engineerReference?: EngineerReferenceOmit
+    engineerAgreement?: EngineerAgreementOmit
+    engineerAgreementAcceptance?: EngineerAgreementAcceptanceOmit
+    engineerInterview?: EngineerInterviewOmit
     engineerSkill?: EngineerSkillOmit
     engineerDocument?: EngineerDocumentOmit
     engineerCertification?: EngineerCertificationOmit
@@ -16445,8 +16993,10 @@ export namespace Prisma {
     fieldJob?: FieldJobOmit
     fieldJobSkill?: FieldJobSkillOmit
     fieldJobOffer?: FieldJobOfferOmit
+    fieldJobAssignment?: FieldJobAssignmentOmit
     fieldJobEvent?: FieldJobEventOmit
     fieldJobReport?: FieldJobReportOmit
+    fieldReportSigningLink?: FieldReportSigningLinkOmit
     fieldJobPhoto?: FieldJobPhotoOmit
     fieldJobEarning?: FieldJobEarningOmit
     fieldJobExpense?: FieldJobExpenseOmit
@@ -18342,10 +18892,14 @@ export namespace Prisma {
     JobOffer: number
     JobReport: number
     JobPhoto: number
+    Assignment: number
     Earning: number
     Expense: number
     Conversation: number
     Invoice: number
+    Reference: number
+    AgreementAcceptance: number
+    Interview: number
   }
 
   export type EngineerProfileCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -18357,10 +18911,14 @@ export namespace Prisma {
     JobOffer?: boolean | EngineerProfileCountOutputTypeCountJobOfferArgs
     JobReport?: boolean | EngineerProfileCountOutputTypeCountJobReportArgs
     JobPhoto?: boolean | EngineerProfileCountOutputTypeCountJobPhotoArgs
+    Assignment?: boolean | EngineerProfileCountOutputTypeCountAssignmentArgs
     Earning?: boolean | EngineerProfileCountOutputTypeCountEarningArgs
     Expense?: boolean | EngineerProfileCountOutputTypeCountExpenseArgs
     Conversation?: boolean | EngineerProfileCountOutputTypeCountConversationArgs
     Invoice?: boolean | EngineerProfileCountOutputTypeCountInvoiceArgs
+    Reference?: boolean | EngineerProfileCountOutputTypeCountReferenceArgs
+    AgreementAcceptance?: boolean | EngineerProfileCountOutputTypeCountAgreementAcceptanceArgs
+    Interview?: boolean | EngineerProfileCountOutputTypeCountInterviewArgs
   }
 
   // Custom InputTypes
@@ -18433,6 +18991,13 @@ export namespace Prisma {
   /**
    * EngineerProfileCountOutputType without action
    */
+  export type EngineerProfileCountOutputTypeCountAssignmentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FieldJobAssignmentWhereInput
+  }
+
+  /**
+   * EngineerProfileCountOutputType without action
+   */
   export type EngineerProfileCountOutputTypeCountEarningArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: FieldJobEarningWhereInput
   }
@@ -18458,6 +19023,58 @@ export namespace Prisma {
     where?: EngineerInvoiceWhereInput
   }
 
+  /**
+   * EngineerProfileCountOutputType without action
+   */
+  export type EngineerProfileCountOutputTypeCountReferenceArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EngineerReferenceWhereInput
+  }
+
+  /**
+   * EngineerProfileCountOutputType without action
+   */
+  export type EngineerProfileCountOutputTypeCountAgreementAcceptanceArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EngineerAgreementAcceptanceWhereInput
+  }
+
+  /**
+   * EngineerProfileCountOutputType without action
+   */
+  export type EngineerProfileCountOutputTypeCountInterviewArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EngineerInterviewWhereInput
+  }
+
+
+  /**
+   * Count Type EngineerAgreementCountOutputType
+   */
+
+  export type EngineerAgreementCountOutputType = {
+    Acceptances: number
+  }
+
+  export type EngineerAgreementCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Acceptances?: boolean | EngineerAgreementCountOutputTypeCountAcceptancesArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * EngineerAgreementCountOutputType without action
+   */
+  export type EngineerAgreementCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerAgreementCountOutputType
+     */
+    select?: EngineerAgreementCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * EngineerAgreementCountOutputType without action
+   */
+  export type EngineerAgreementCountOutputTypeCountAcceptancesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EngineerAgreementAcceptanceWhereInput
+  }
+
 
   /**
    * Count Type FieldJobCountOutputType
@@ -18466,6 +19083,7 @@ export namespace Prisma {
   export type FieldJobCountOutputType = {
     Skill: number
     Offer: number
+    Assignment: number
     Event: number
     Report: number
     Earning: number
@@ -18473,11 +19091,13 @@ export namespace Prisma {
     Expense: number
     Conversation: number
     CustomerInvoice: number
+    SigningLink: number
   }
 
   export type FieldJobCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     Skill?: boolean | FieldJobCountOutputTypeCountSkillArgs
     Offer?: boolean | FieldJobCountOutputTypeCountOfferArgs
+    Assignment?: boolean | FieldJobCountOutputTypeCountAssignmentArgs
     Event?: boolean | FieldJobCountOutputTypeCountEventArgs
     Report?: boolean | FieldJobCountOutputTypeCountReportArgs
     Earning?: boolean | FieldJobCountOutputTypeCountEarningArgs
@@ -18485,6 +19105,7 @@ export namespace Prisma {
     Expense?: boolean | FieldJobCountOutputTypeCountExpenseArgs
     Conversation?: boolean | FieldJobCountOutputTypeCountConversationArgs
     CustomerInvoice?: boolean | FieldJobCountOutputTypeCountCustomerInvoiceArgs
+    SigningLink?: boolean | FieldJobCountOutputTypeCountSigningLinkArgs
   }
 
   // Custom InputTypes
@@ -18510,6 +19131,13 @@ export namespace Prisma {
    */
   export type FieldJobCountOutputTypeCountOfferArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: FieldJobOfferWhereInput
+  }
+
+  /**
+   * FieldJobCountOutputType without action
+   */
+  export type FieldJobCountOutputTypeCountAssignmentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FieldJobAssignmentWhereInput
   }
 
   /**
@@ -18561,6 +19189,44 @@ export namespace Prisma {
     where?: CustomerInvoiceWhereInput
   }
 
+  /**
+   * FieldJobCountOutputType without action
+   */
+  export type FieldJobCountOutputTypeCountSigningLinkArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FieldReportSigningLinkWhereInput
+  }
+
+
+  /**
+   * Count Type FieldJobAssignmentCountOutputType
+   */
+
+  export type FieldJobAssignmentCountOutputType = {
+    Report: number
+  }
+
+  export type FieldJobAssignmentCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Report?: boolean | FieldJobAssignmentCountOutputTypeCountReportArgs
+  }
+
+  // Custom InputTypes
+  /**
+   * FieldJobAssignmentCountOutputType without action
+   */
+  export type FieldJobAssignmentCountOutputTypeDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobAssignmentCountOutputType
+     */
+    select?: FieldJobAssignmentCountOutputTypeSelect<ExtArgs> | null
+  }
+
+  /**
+   * FieldJobAssignmentCountOutputType without action
+   */
+  export type FieldJobAssignmentCountOutputTypeCountReportArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FieldJobReportWhereInput
+  }
+
 
   /**
    * Count Type FieldJobReportCountOutputType
@@ -18568,10 +19234,12 @@ export namespace Prisma {
 
   export type FieldJobReportCountOutputType = {
     Photo: number
+    SigningLink: number
   }
 
   export type FieldJobReportCountOutputTypeSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     Photo?: boolean | FieldJobReportCountOutputTypeCountPhotoArgs
+    SigningLink?: boolean | FieldJobReportCountOutputTypeCountSigningLinkArgs
   }
 
   // Custom InputTypes
@@ -18590,6 +19258,13 @@ export namespace Prisma {
    */
   export type FieldJobReportCountOutputTypeCountPhotoArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     where?: FieldJobPhotoWhereInput
+  }
+
+  /**
+   * FieldJobReportCountOutputType without action
+   */
+  export type FieldJobReportCountOutputTypeCountSigningLinkArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FieldReportSigningLinkWhereInput
   }
 
 
@@ -159492,10 +160167,14 @@ export namespace Prisma {
     JobOffer?: boolean | EngineerProfile$JobOfferArgs<ExtArgs>
     JobReport?: boolean | EngineerProfile$JobReportArgs<ExtArgs>
     JobPhoto?: boolean | EngineerProfile$JobPhotoArgs<ExtArgs>
+    Assignment?: boolean | EngineerProfile$AssignmentArgs<ExtArgs>
     Earning?: boolean | EngineerProfile$EarningArgs<ExtArgs>
     Expense?: boolean | EngineerProfile$ExpenseArgs<ExtArgs>
     Conversation?: boolean | EngineerProfile$ConversationArgs<ExtArgs>
     Invoice?: boolean | EngineerProfile$InvoiceArgs<ExtArgs>
+    Reference?: boolean | EngineerProfile$ReferenceArgs<ExtArgs>
+    AgreementAcceptance?: boolean | EngineerProfile$AgreementAcceptanceArgs<ExtArgs>
+    Interview?: boolean | EngineerProfile$InterviewArgs<ExtArgs>
     _count?: boolean | EngineerProfileCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["engineerProfile"]>
 
@@ -159626,10 +160305,14 @@ export namespace Prisma {
     JobOffer?: boolean | EngineerProfile$JobOfferArgs<ExtArgs>
     JobReport?: boolean | EngineerProfile$JobReportArgs<ExtArgs>
     JobPhoto?: boolean | EngineerProfile$JobPhotoArgs<ExtArgs>
+    Assignment?: boolean | EngineerProfile$AssignmentArgs<ExtArgs>
     Earning?: boolean | EngineerProfile$EarningArgs<ExtArgs>
     Expense?: boolean | EngineerProfile$ExpenseArgs<ExtArgs>
     Conversation?: boolean | EngineerProfile$ConversationArgs<ExtArgs>
     Invoice?: boolean | EngineerProfile$InvoiceArgs<ExtArgs>
+    Reference?: boolean | EngineerProfile$ReferenceArgs<ExtArgs>
+    AgreementAcceptance?: boolean | EngineerProfile$AgreementAcceptanceArgs<ExtArgs>
+    Interview?: boolean | EngineerProfile$InterviewArgs<ExtArgs>
     _count?: boolean | EngineerProfileCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type EngineerProfileIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -159651,10 +160334,14 @@ export namespace Prisma {
       JobOffer: Prisma.$FieldJobOfferPayload<ExtArgs>[]
       JobReport: Prisma.$FieldJobReportPayload<ExtArgs>[]
       JobPhoto: Prisma.$FieldJobPhotoPayload<ExtArgs>[]
+      Assignment: Prisma.$FieldJobAssignmentPayload<ExtArgs>[]
       Earning: Prisma.$FieldJobEarningPayload<ExtArgs>[]
       Expense: Prisma.$FieldJobExpensePayload<ExtArgs>[]
       Conversation: Prisma.$EngineerConversationPayload<ExtArgs>[]
       Invoice: Prisma.$EngineerInvoicePayload<ExtArgs>[]
+      Reference: Prisma.$EngineerReferencePayload<ExtArgs>[]
+      AgreementAcceptance: Prisma.$EngineerAgreementAcceptancePayload<ExtArgs>[]
+      Interview: Prisma.$EngineerInterviewPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -160107,10 +160794,14 @@ export namespace Prisma {
     JobOffer<T extends EngineerProfile$JobOfferArgs<ExtArgs> = {}>(args?: Subset<T, EngineerProfile$JobOfferArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobOfferPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     JobReport<T extends EngineerProfile$JobReportArgs<ExtArgs> = {}>(args?: Subset<T, EngineerProfile$JobReportArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     JobPhoto<T extends EngineerProfile$JobPhotoArgs<ExtArgs> = {}>(args?: Subset<T, EngineerProfile$JobPhotoArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobPhotoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    Assignment<T extends EngineerProfile$AssignmentArgs<ExtArgs> = {}>(args?: Subset<T, EngineerProfile$AssignmentArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     Earning<T extends EngineerProfile$EarningArgs<ExtArgs> = {}>(args?: Subset<T, EngineerProfile$EarningArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobEarningPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     Expense<T extends EngineerProfile$ExpenseArgs<ExtArgs> = {}>(args?: Subset<T, EngineerProfile$ExpenseArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobExpensePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     Conversation<T extends EngineerProfile$ConversationArgs<ExtArgs> = {}>(args?: Subset<T, EngineerProfile$ConversationArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EngineerConversationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     Invoice<T extends EngineerProfile$InvoiceArgs<ExtArgs> = {}>(args?: Subset<T, EngineerProfile$InvoiceArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EngineerInvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    Reference<T extends EngineerProfile$ReferenceArgs<ExtArgs> = {}>(args?: Subset<T, EngineerProfile$ReferenceArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EngineerReferencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    AgreementAcceptance<T extends EngineerProfile$AgreementAcceptanceArgs<ExtArgs> = {}>(args?: Subset<T, EngineerProfile$AgreementAcceptanceArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EngineerAgreementAcceptancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    Interview<T extends EngineerProfile$InterviewArgs<ExtArgs> = {}>(args?: Subset<T, EngineerProfile$InterviewArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EngineerInterviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -160768,6 +161459,30 @@ export namespace Prisma {
   }
 
   /**
+   * EngineerProfile.Assignment
+   */
+  export type EngineerProfile$AssignmentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobAssignment
+     */
+    select?: FieldJobAssignmentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobAssignment
+     */
+    omit?: FieldJobAssignmentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobAssignmentInclude<ExtArgs> | null
+    where?: FieldJobAssignmentWhereInput
+    orderBy?: FieldJobAssignmentOrderByWithRelationInput | FieldJobAssignmentOrderByWithRelationInput[]
+    cursor?: FieldJobAssignmentWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: FieldJobAssignmentScalarFieldEnum | FieldJobAssignmentScalarFieldEnum[]
+  }
+
+  /**
    * EngineerProfile.Earning
    */
   export type EngineerProfile$EarningArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -160864,6 +161579,78 @@ export namespace Prisma {
   }
 
   /**
+   * EngineerProfile.Reference
+   */
+  export type EngineerProfile$ReferenceArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerReference
+     */
+    select?: EngineerReferenceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerReference
+     */
+    omit?: EngineerReferenceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerReferenceInclude<ExtArgs> | null
+    where?: EngineerReferenceWhereInput
+    orderBy?: EngineerReferenceOrderByWithRelationInput | EngineerReferenceOrderByWithRelationInput[]
+    cursor?: EngineerReferenceWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: EngineerReferenceScalarFieldEnum | EngineerReferenceScalarFieldEnum[]
+  }
+
+  /**
+   * EngineerProfile.AgreementAcceptance
+   */
+  export type EngineerProfile$AgreementAcceptanceArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerAgreementAcceptance
+     */
+    select?: EngineerAgreementAcceptanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerAgreementAcceptance
+     */
+    omit?: EngineerAgreementAcceptanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerAgreementAcceptanceInclude<ExtArgs> | null
+    where?: EngineerAgreementAcceptanceWhereInput
+    orderBy?: EngineerAgreementAcceptanceOrderByWithRelationInput | EngineerAgreementAcceptanceOrderByWithRelationInput[]
+    cursor?: EngineerAgreementAcceptanceWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: EngineerAgreementAcceptanceScalarFieldEnum | EngineerAgreementAcceptanceScalarFieldEnum[]
+  }
+
+  /**
+   * EngineerProfile.Interview
+   */
+  export type EngineerProfile$InterviewArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerInterview
+     */
+    select?: EngineerInterviewSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerInterview
+     */
+    omit?: EngineerInterviewOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerInterviewInclude<ExtArgs> | null
+    where?: EngineerInterviewWhereInput
+    orderBy?: EngineerInterviewOrderByWithRelationInput | EngineerInterviewOrderByWithRelationInput[]
+    cursor?: EngineerInterviewWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: EngineerInterviewScalarFieldEnum | EngineerInterviewScalarFieldEnum[]
+  }
+
+  /**
    * EngineerProfile without action
    */
   export type EngineerProfileDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -160879,6 +161666,4756 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: EngineerProfileInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model EngineerReference
+   */
+
+  export type AggregateEngineerReference = {
+    _count: EngineerReferenceCountAggregateOutputType | null
+    _min: EngineerReferenceMinAggregateOutputType | null
+    _max: EngineerReferenceMaxAggregateOutputType | null
+  }
+
+  export type EngineerReferenceMinAggregateOutputType = {
+    id: string | null
+    profileId: string | null
+    name: string | null
+    organisation: string | null
+    relationship: string | null
+    email: string | null
+    phone: string | null
+    status: string | null
+    checkedAt: Date | null
+    checkedById: string | null
+    checkedHow: string | null
+    createdAt: Date | null
+  }
+
+  export type EngineerReferenceMaxAggregateOutputType = {
+    id: string | null
+    profileId: string | null
+    name: string | null
+    organisation: string | null
+    relationship: string | null
+    email: string | null
+    phone: string | null
+    status: string | null
+    checkedAt: Date | null
+    checkedById: string | null
+    checkedHow: string | null
+    createdAt: Date | null
+  }
+
+  export type EngineerReferenceCountAggregateOutputType = {
+    id: number
+    profileId: number
+    name: number
+    organisation: number
+    relationship: number
+    email: number
+    phone: number
+    status: number
+    checkedAt: number
+    checkedById: number
+    checkedHow: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type EngineerReferenceMinAggregateInputType = {
+    id?: true
+    profileId?: true
+    name?: true
+    organisation?: true
+    relationship?: true
+    email?: true
+    phone?: true
+    status?: true
+    checkedAt?: true
+    checkedById?: true
+    checkedHow?: true
+    createdAt?: true
+  }
+
+  export type EngineerReferenceMaxAggregateInputType = {
+    id?: true
+    profileId?: true
+    name?: true
+    organisation?: true
+    relationship?: true
+    email?: true
+    phone?: true
+    status?: true
+    checkedAt?: true
+    checkedById?: true
+    checkedHow?: true
+    createdAt?: true
+  }
+
+  export type EngineerReferenceCountAggregateInputType = {
+    id?: true
+    profileId?: true
+    name?: true
+    organisation?: true
+    relationship?: true
+    email?: true
+    phone?: true
+    status?: true
+    checkedAt?: true
+    checkedById?: true
+    checkedHow?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type EngineerReferenceAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which EngineerReference to aggregate.
+     */
+    where?: EngineerReferenceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EngineerReferences to fetch.
+     */
+    orderBy?: EngineerReferenceOrderByWithRelationInput | EngineerReferenceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: EngineerReferenceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EngineerReferences from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EngineerReferences.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned EngineerReferences
+    **/
+    _count?: true | EngineerReferenceCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: EngineerReferenceMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: EngineerReferenceMaxAggregateInputType
+  }
+
+  export type GetEngineerReferenceAggregateType<T extends EngineerReferenceAggregateArgs> = {
+        [P in keyof T & keyof AggregateEngineerReference]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateEngineerReference[P]>
+      : GetScalarType<T[P], AggregateEngineerReference[P]>
+  }
+
+
+
+
+  export type EngineerReferenceGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EngineerReferenceWhereInput
+    orderBy?: EngineerReferenceOrderByWithAggregationInput | EngineerReferenceOrderByWithAggregationInput[]
+    by: EngineerReferenceScalarFieldEnum[] | EngineerReferenceScalarFieldEnum
+    having?: EngineerReferenceScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: EngineerReferenceCountAggregateInputType | true
+    _min?: EngineerReferenceMinAggregateInputType
+    _max?: EngineerReferenceMaxAggregateInputType
+  }
+
+  export type EngineerReferenceGroupByOutputType = {
+    id: string
+    profileId: string
+    name: string
+    organisation: string
+    relationship: string
+    email: string | null
+    phone: string | null
+    status: string
+    checkedAt: Date | null
+    checkedById: string | null
+    checkedHow: string | null
+    createdAt: Date
+    _count: EngineerReferenceCountAggregateOutputType | null
+    _min: EngineerReferenceMinAggregateOutputType | null
+    _max: EngineerReferenceMaxAggregateOutputType | null
+  }
+
+  type GetEngineerReferenceGroupByPayload<T extends EngineerReferenceGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<EngineerReferenceGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof EngineerReferenceGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], EngineerReferenceGroupByOutputType[P]>
+            : GetScalarType<T[P], EngineerReferenceGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type EngineerReferenceSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    profileId?: boolean
+    name?: boolean
+    organisation?: boolean
+    relationship?: boolean
+    email?: boolean
+    phone?: boolean
+    status?: boolean
+    checkedAt?: boolean
+    checkedById?: boolean
+    checkedHow?: boolean
+    createdAt?: boolean
+    Profile?: boolean | EngineerProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["engineerReference"]>
+
+  export type EngineerReferenceSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    profileId?: boolean
+    name?: boolean
+    organisation?: boolean
+    relationship?: boolean
+    email?: boolean
+    phone?: boolean
+    status?: boolean
+    checkedAt?: boolean
+    checkedById?: boolean
+    checkedHow?: boolean
+    createdAt?: boolean
+    Profile?: boolean | EngineerProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["engineerReference"]>
+
+  export type EngineerReferenceSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    profileId?: boolean
+    name?: boolean
+    organisation?: boolean
+    relationship?: boolean
+    email?: boolean
+    phone?: boolean
+    status?: boolean
+    checkedAt?: boolean
+    checkedById?: boolean
+    checkedHow?: boolean
+    createdAt?: boolean
+    Profile?: boolean | EngineerProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["engineerReference"]>
+
+  export type EngineerReferenceSelectScalar = {
+    id?: boolean
+    profileId?: boolean
+    name?: boolean
+    organisation?: boolean
+    relationship?: boolean
+    email?: boolean
+    phone?: boolean
+    status?: boolean
+    checkedAt?: boolean
+    checkedById?: boolean
+    checkedHow?: boolean
+    createdAt?: boolean
+  }
+
+  export type EngineerReferenceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "profileId" | "name" | "organisation" | "relationship" | "email" | "phone" | "status" | "checkedAt" | "checkedById" | "checkedHow" | "createdAt", ExtArgs["result"]["engineerReference"]>
+  export type EngineerReferenceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Profile?: boolean | EngineerProfileDefaultArgs<ExtArgs>
+  }
+  export type EngineerReferenceIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Profile?: boolean | EngineerProfileDefaultArgs<ExtArgs>
+  }
+  export type EngineerReferenceIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Profile?: boolean | EngineerProfileDefaultArgs<ExtArgs>
+  }
+
+  export type $EngineerReferencePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "EngineerReference"
+    objects: {
+      Profile: Prisma.$EngineerProfilePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      profileId: string
+      name: string
+      organisation: string
+      relationship: string
+      email: string | null
+      phone: string | null
+      /**
+       * declared, verified or not_verified.
+       */
+      status: string
+      checkedAt: Date | null
+      checkedById: string | null
+      checkedHow: string | null
+      createdAt: Date
+    }, ExtArgs["result"]["engineerReference"]>
+    composites: {}
+  }
+
+  type EngineerReferenceGetPayload<S extends boolean | null | undefined | EngineerReferenceDefaultArgs> = $Result.GetResult<Prisma.$EngineerReferencePayload, S>
+
+  type EngineerReferenceCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<EngineerReferenceFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: EngineerReferenceCountAggregateInputType | true
+    }
+
+  export interface EngineerReferenceDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['EngineerReference'], meta: { name: 'EngineerReference' } }
+    /**
+     * Find zero or one EngineerReference that matches the filter.
+     * @param {EngineerReferenceFindUniqueArgs} args - Arguments to find a EngineerReference
+     * @example
+     * // Get one EngineerReference
+     * const engineerReference = await prisma.engineerReference.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends EngineerReferenceFindUniqueArgs>(args: SelectSubset<T, EngineerReferenceFindUniqueArgs<ExtArgs>>): Prisma__EngineerReferenceClient<$Result.GetResult<Prisma.$EngineerReferencePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one EngineerReference that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {EngineerReferenceFindUniqueOrThrowArgs} args - Arguments to find a EngineerReference
+     * @example
+     * // Get one EngineerReference
+     * const engineerReference = await prisma.engineerReference.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends EngineerReferenceFindUniqueOrThrowArgs>(args: SelectSubset<T, EngineerReferenceFindUniqueOrThrowArgs<ExtArgs>>): Prisma__EngineerReferenceClient<$Result.GetResult<Prisma.$EngineerReferencePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first EngineerReference that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerReferenceFindFirstArgs} args - Arguments to find a EngineerReference
+     * @example
+     * // Get one EngineerReference
+     * const engineerReference = await prisma.engineerReference.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends EngineerReferenceFindFirstArgs>(args?: SelectSubset<T, EngineerReferenceFindFirstArgs<ExtArgs>>): Prisma__EngineerReferenceClient<$Result.GetResult<Prisma.$EngineerReferencePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first EngineerReference that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerReferenceFindFirstOrThrowArgs} args - Arguments to find a EngineerReference
+     * @example
+     * // Get one EngineerReference
+     * const engineerReference = await prisma.engineerReference.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends EngineerReferenceFindFirstOrThrowArgs>(args?: SelectSubset<T, EngineerReferenceFindFirstOrThrowArgs<ExtArgs>>): Prisma__EngineerReferenceClient<$Result.GetResult<Prisma.$EngineerReferencePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more EngineerReferences that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerReferenceFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all EngineerReferences
+     * const engineerReferences = await prisma.engineerReference.findMany()
+     * 
+     * // Get first 10 EngineerReferences
+     * const engineerReferences = await prisma.engineerReference.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const engineerReferenceWithIdOnly = await prisma.engineerReference.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends EngineerReferenceFindManyArgs>(args?: SelectSubset<T, EngineerReferenceFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EngineerReferencePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a EngineerReference.
+     * @param {EngineerReferenceCreateArgs} args - Arguments to create a EngineerReference.
+     * @example
+     * // Create one EngineerReference
+     * const EngineerReference = await prisma.engineerReference.create({
+     *   data: {
+     *     // ... data to create a EngineerReference
+     *   }
+     * })
+     * 
+     */
+    create<T extends EngineerReferenceCreateArgs>(args: SelectSubset<T, EngineerReferenceCreateArgs<ExtArgs>>): Prisma__EngineerReferenceClient<$Result.GetResult<Prisma.$EngineerReferencePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many EngineerReferences.
+     * @param {EngineerReferenceCreateManyArgs} args - Arguments to create many EngineerReferences.
+     * @example
+     * // Create many EngineerReferences
+     * const engineerReference = await prisma.engineerReference.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends EngineerReferenceCreateManyArgs>(args?: SelectSubset<T, EngineerReferenceCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many EngineerReferences and returns the data saved in the database.
+     * @param {EngineerReferenceCreateManyAndReturnArgs} args - Arguments to create many EngineerReferences.
+     * @example
+     * // Create many EngineerReferences
+     * const engineerReference = await prisma.engineerReference.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many EngineerReferences and only return the `id`
+     * const engineerReferenceWithIdOnly = await prisma.engineerReference.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends EngineerReferenceCreateManyAndReturnArgs>(args?: SelectSubset<T, EngineerReferenceCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EngineerReferencePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a EngineerReference.
+     * @param {EngineerReferenceDeleteArgs} args - Arguments to delete one EngineerReference.
+     * @example
+     * // Delete one EngineerReference
+     * const EngineerReference = await prisma.engineerReference.delete({
+     *   where: {
+     *     // ... filter to delete one EngineerReference
+     *   }
+     * })
+     * 
+     */
+    delete<T extends EngineerReferenceDeleteArgs>(args: SelectSubset<T, EngineerReferenceDeleteArgs<ExtArgs>>): Prisma__EngineerReferenceClient<$Result.GetResult<Prisma.$EngineerReferencePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one EngineerReference.
+     * @param {EngineerReferenceUpdateArgs} args - Arguments to update one EngineerReference.
+     * @example
+     * // Update one EngineerReference
+     * const engineerReference = await prisma.engineerReference.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends EngineerReferenceUpdateArgs>(args: SelectSubset<T, EngineerReferenceUpdateArgs<ExtArgs>>): Prisma__EngineerReferenceClient<$Result.GetResult<Prisma.$EngineerReferencePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more EngineerReferences.
+     * @param {EngineerReferenceDeleteManyArgs} args - Arguments to filter EngineerReferences to delete.
+     * @example
+     * // Delete a few EngineerReferences
+     * const { count } = await prisma.engineerReference.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends EngineerReferenceDeleteManyArgs>(args?: SelectSubset<T, EngineerReferenceDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more EngineerReferences.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerReferenceUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many EngineerReferences
+     * const engineerReference = await prisma.engineerReference.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends EngineerReferenceUpdateManyArgs>(args: SelectSubset<T, EngineerReferenceUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more EngineerReferences and returns the data updated in the database.
+     * @param {EngineerReferenceUpdateManyAndReturnArgs} args - Arguments to update many EngineerReferences.
+     * @example
+     * // Update many EngineerReferences
+     * const engineerReference = await prisma.engineerReference.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more EngineerReferences and only return the `id`
+     * const engineerReferenceWithIdOnly = await prisma.engineerReference.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends EngineerReferenceUpdateManyAndReturnArgs>(args: SelectSubset<T, EngineerReferenceUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EngineerReferencePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one EngineerReference.
+     * @param {EngineerReferenceUpsertArgs} args - Arguments to update or create a EngineerReference.
+     * @example
+     * // Update or create a EngineerReference
+     * const engineerReference = await prisma.engineerReference.upsert({
+     *   create: {
+     *     // ... data to create a EngineerReference
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the EngineerReference we want to update
+     *   }
+     * })
+     */
+    upsert<T extends EngineerReferenceUpsertArgs>(args: SelectSubset<T, EngineerReferenceUpsertArgs<ExtArgs>>): Prisma__EngineerReferenceClient<$Result.GetResult<Prisma.$EngineerReferencePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of EngineerReferences.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerReferenceCountArgs} args - Arguments to filter EngineerReferences to count.
+     * @example
+     * // Count the number of EngineerReferences
+     * const count = await prisma.engineerReference.count({
+     *   where: {
+     *     // ... the filter for the EngineerReferences we want to count
+     *   }
+     * })
+    **/
+    count<T extends EngineerReferenceCountArgs>(
+      args?: Subset<T, EngineerReferenceCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], EngineerReferenceCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a EngineerReference.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerReferenceAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends EngineerReferenceAggregateArgs>(args: Subset<T, EngineerReferenceAggregateArgs>): Prisma.PrismaPromise<GetEngineerReferenceAggregateType<T>>
+
+    /**
+     * Group by EngineerReference.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerReferenceGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends EngineerReferenceGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: EngineerReferenceGroupByArgs['orderBy'] }
+        : { orderBy?: EngineerReferenceGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, EngineerReferenceGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetEngineerReferenceGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the EngineerReference model
+   */
+  readonly fields: EngineerReferenceFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for EngineerReference.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__EngineerReferenceClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    Profile<T extends EngineerProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, EngineerProfileDefaultArgs<ExtArgs>>): Prisma__EngineerProfileClient<$Result.GetResult<Prisma.$EngineerProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the EngineerReference model
+   */
+  interface EngineerReferenceFieldRefs {
+    readonly id: FieldRef<"EngineerReference", 'String'>
+    readonly profileId: FieldRef<"EngineerReference", 'String'>
+    readonly name: FieldRef<"EngineerReference", 'String'>
+    readonly organisation: FieldRef<"EngineerReference", 'String'>
+    readonly relationship: FieldRef<"EngineerReference", 'String'>
+    readonly email: FieldRef<"EngineerReference", 'String'>
+    readonly phone: FieldRef<"EngineerReference", 'String'>
+    readonly status: FieldRef<"EngineerReference", 'String'>
+    readonly checkedAt: FieldRef<"EngineerReference", 'DateTime'>
+    readonly checkedById: FieldRef<"EngineerReference", 'String'>
+    readonly checkedHow: FieldRef<"EngineerReference", 'String'>
+    readonly createdAt: FieldRef<"EngineerReference", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * EngineerReference findUnique
+   */
+  export type EngineerReferenceFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerReference
+     */
+    select?: EngineerReferenceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerReference
+     */
+    omit?: EngineerReferenceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerReferenceInclude<ExtArgs> | null
+    /**
+     * Filter, which EngineerReference to fetch.
+     */
+    where: EngineerReferenceWhereUniqueInput
+  }
+
+  /**
+   * EngineerReference findUniqueOrThrow
+   */
+  export type EngineerReferenceFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerReference
+     */
+    select?: EngineerReferenceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerReference
+     */
+    omit?: EngineerReferenceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerReferenceInclude<ExtArgs> | null
+    /**
+     * Filter, which EngineerReference to fetch.
+     */
+    where: EngineerReferenceWhereUniqueInput
+  }
+
+  /**
+   * EngineerReference findFirst
+   */
+  export type EngineerReferenceFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerReference
+     */
+    select?: EngineerReferenceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerReference
+     */
+    omit?: EngineerReferenceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerReferenceInclude<ExtArgs> | null
+    /**
+     * Filter, which EngineerReference to fetch.
+     */
+    where?: EngineerReferenceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EngineerReferences to fetch.
+     */
+    orderBy?: EngineerReferenceOrderByWithRelationInput | EngineerReferenceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for EngineerReferences.
+     */
+    cursor?: EngineerReferenceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EngineerReferences from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EngineerReferences.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EngineerReferences.
+     */
+    distinct?: EngineerReferenceScalarFieldEnum | EngineerReferenceScalarFieldEnum[]
+  }
+
+  /**
+   * EngineerReference findFirstOrThrow
+   */
+  export type EngineerReferenceFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerReference
+     */
+    select?: EngineerReferenceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerReference
+     */
+    omit?: EngineerReferenceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerReferenceInclude<ExtArgs> | null
+    /**
+     * Filter, which EngineerReference to fetch.
+     */
+    where?: EngineerReferenceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EngineerReferences to fetch.
+     */
+    orderBy?: EngineerReferenceOrderByWithRelationInput | EngineerReferenceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for EngineerReferences.
+     */
+    cursor?: EngineerReferenceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EngineerReferences from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EngineerReferences.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EngineerReferences.
+     */
+    distinct?: EngineerReferenceScalarFieldEnum | EngineerReferenceScalarFieldEnum[]
+  }
+
+  /**
+   * EngineerReference findMany
+   */
+  export type EngineerReferenceFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerReference
+     */
+    select?: EngineerReferenceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerReference
+     */
+    omit?: EngineerReferenceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerReferenceInclude<ExtArgs> | null
+    /**
+     * Filter, which EngineerReferences to fetch.
+     */
+    where?: EngineerReferenceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EngineerReferences to fetch.
+     */
+    orderBy?: EngineerReferenceOrderByWithRelationInput | EngineerReferenceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing EngineerReferences.
+     */
+    cursor?: EngineerReferenceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EngineerReferences from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EngineerReferences.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EngineerReferences.
+     */
+    distinct?: EngineerReferenceScalarFieldEnum | EngineerReferenceScalarFieldEnum[]
+  }
+
+  /**
+   * EngineerReference create
+   */
+  export type EngineerReferenceCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerReference
+     */
+    select?: EngineerReferenceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerReference
+     */
+    omit?: EngineerReferenceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerReferenceInclude<ExtArgs> | null
+    /**
+     * The data needed to create a EngineerReference.
+     */
+    data: XOR<EngineerReferenceCreateInput, EngineerReferenceUncheckedCreateInput>
+  }
+
+  /**
+   * EngineerReference createMany
+   */
+  export type EngineerReferenceCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many EngineerReferences.
+     */
+    data: EngineerReferenceCreateManyInput | EngineerReferenceCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * EngineerReference createManyAndReturn
+   */
+  export type EngineerReferenceCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerReference
+     */
+    select?: EngineerReferenceSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerReference
+     */
+    omit?: EngineerReferenceOmit<ExtArgs> | null
+    /**
+     * The data used to create many EngineerReferences.
+     */
+    data: EngineerReferenceCreateManyInput | EngineerReferenceCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerReferenceIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * EngineerReference update
+   */
+  export type EngineerReferenceUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerReference
+     */
+    select?: EngineerReferenceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerReference
+     */
+    omit?: EngineerReferenceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerReferenceInclude<ExtArgs> | null
+    /**
+     * The data needed to update a EngineerReference.
+     */
+    data: XOR<EngineerReferenceUpdateInput, EngineerReferenceUncheckedUpdateInput>
+    /**
+     * Choose, which EngineerReference to update.
+     */
+    where: EngineerReferenceWhereUniqueInput
+  }
+
+  /**
+   * EngineerReference updateMany
+   */
+  export type EngineerReferenceUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update EngineerReferences.
+     */
+    data: XOR<EngineerReferenceUpdateManyMutationInput, EngineerReferenceUncheckedUpdateManyInput>
+    /**
+     * Filter which EngineerReferences to update
+     */
+    where?: EngineerReferenceWhereInput
+    /**
+     * Limit how many EngineerReferences to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * EngineerReference updateManyAndReturn
+   */
+  export type EngineerReferenceUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerReference
+     */
+    select?: EngineerReferenceSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerReference
+     */
+    omit?: EngineerReferenceOmit<ExtArgs> | null
+    /**
+     * The data used to update EngineerReferences.
+     */
+    data: XOR<EngineerReferenceUpdateManyMutationInput, EngineerReferenceUncheckedUpdateManyInput>
+    /**
+     * Filter which EngineerReferences to update
+     */
+    where?: EngineerReferenceWhereInput
+    /**
+     * Limit how many EngineerReferences to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerReferenceIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * EngineerReference upsert
+   */
+  export type EngineerReferenceUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerReference
+     */
+    select?: EngineerReferenceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerReference
+     */
+    omit?: EngineerReferenceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerReferenceInclude<ExtArgs> | null
+    /**
+     * The filter to search for the EngineerReference to update in case it exists.
+     */
+    where: EngineerReferenceWhereUniqueInput
+    /**
+     * In case the EngineerReference found by the `where` argument doesn't exist, create a new EngineerReference with this data.
+     */
+    create: XOR<EngineerReferenceCreateInput, EngineerReferenceUncheckedCreateInput>
+    /**
+     * In case the EngineerReference was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<EngineerReferenceUpdateInput, EngineerReferenceUncheckedUpdateInput>
+  }
+
+  /**
+   * EngineerReference delete
+   */
+  export type EngineerReferenceDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerReference
+     */
+    select?: EngineerReferenceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerReference
+     */
+    omit?: EngineerReferenceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerReferenceInclude<ExtArgs> | null
+    /**
+     * Filter which EngineerReference to delete.
+     */
+    where: EngineerReferenceWhereUniqueInput
+  }
+
+  /**
+   * EngineerReference deleteMany
+   */
+  export type EngineerReferenceDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which EngineerReferences to delete
+     */
+    where?: EngineerReferenceWhereInput
+    /**
+     * Limit how many EngineerReferences to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * EngineerReference without action
+   */
+  export type EngineerReferenceDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerReference
+     */
+    select?: EngineerReferenceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerReference
+     */
+    omit?: EngineerReferenceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerReferenceInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model EngineerAgreement
+   */
+
+  export type AggregateEngineerAgreement = {
+    _count: EngineerAgreementCountAggregateOutputType | null
+    _avg: EngineerAgreementAvgAggregateOutputType | null
+    _sum: EngineerAgreementSumAggregateOutputType | null
+    _min: EngineerAgreementMinAggregateOutputType | null
+    _max: EngineerAgreementMaxAggregateOutputType | null
+  }
+
+  export type EngineerAgreementAvgAggregateOutputType = {
+    version: number | null
+  }
+
+  export type EngineerAgreementSumAggregateOutputType = {
+    version: number | null
+  }
+
+  export type EngineerAgreementMinAggregateOutputType = {
+    id: string | null
+    key: string | null
+    title: string | null
+    body: string | null
+    version: number | null
+    required: boolean | null
+    status: string | null
+    publishedAt: Date | null
+    retiredAt: Date | null
+    createdById: string | null
+    createdAt: Date | null
+  }
+
+  export type EngineerAgreementMaxAggregateOutputType = {
+    id: string | null
+    key: string | null
+    title: string | null
+    body: string | null
+    version: number | null
+    required: boolean | null
+    status: string | null
+    publishedAt: Date | null
+    retiredAt: Date | null
+    createdById: string | null
+    createdAt: Date | null
+  }
+
+  export type EngineerAgreementCountAggregateOutputType = {
+    id: number
+    key: number
+    title: number
+    body: number
+    version: number
+    required: number
+    status: number
+    publishedAt: number
+    retiredAt: number
+    createdById: number
+    createdAt: number
+    _all: number
+  }
+
+
+  export type EngineerAgreementAvgAggregateInputType = {
+    version?: true
+  }
+
+  export type EngineerAgreementSumAggregateInputType = {
+    version?: true
+  }
+
+  export type EngineerAgreementMinAggregateInputType = {
+    id?: true
+    key?: true
+    title?: true
+    body?: true
+    version?: true
+    required?: true
+    status?: true
+    publishedAt?: true
+    retiredAt?: true
+    createdById?: true
+    createdAt?: true
+  }
+
+  export type EngineerAgreementMaxAggregateInputType = {
+    id?: true
+    key?: true
+    title?: true
+    body?: true
+    version?: true
+    required?: true
+    status?: true
+    publishedAt?: true
+    retiredAt?: true
+    createdById?: true
+    createdAt?: true
+  }
+
+  export type EngineerAgreementCountAggregateInputType = {
+    id?: true
+    key?: true
+    title?: true
+    body?: true
+    version?: true
+    required?: true
+    status?: true
+    publishedAt?: true
+    retiredAt?: true
+    createdById?: true
+    createdAt?: true
+    _all?: true
+  }
+
+  export type EngineerAgreementAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which EngineerAgreement to aggregate.
+     */
+    where?: EngineerAgreementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EngineerAgreements to fetch.
+     */
+    orderBy?: EngineerAgreementOrderByWithRelationInput | EngineerAgreementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: EngineerAgreementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EngineerAgreements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EngineerAgreements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned EngineerAgreements
+    **/
+    _count?: true | EngineerAgreementCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: EngineerAgreementAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: EngineerAgreementSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: EngineerAgreementMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: EngineerAgreementMaxAggregateInputType
+  }
+
+  export type GetEngineerAgreementAggregateType<T extends EngineerAgreementAggregateArgs> = {
+        [P in keyof T & keyof AggregateEngineerAgreement]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateEngineerAgreement[P]>
+      : GetScalarType<T[P], AggregateEngineerAgreement[P]>
+  }
+
+
+
+
+  export type EngineerAgreementGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EngineerAgreementWhereInput
+    orderBy?: EngineerAgreementOrderByWithAggregationInput | EngineerAgreementOrderByWithAggregationInput[]
+    by: EngineerAgreementScalarFieldEnum[] | EngineerAgreementScalarFieldEnum
+    having?: EngineerAgreementScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: EngineerAgreementCountAggregateInputType | true
+    _avg?: EngineerAgreementAvgAggregateInputType
+    _sum?: EngineerAgreementSumAggregateInputType
+    _min?: EngineerAgreementMinAggregateInputType
+    _max?: EngineerAgreementMaxAggregateInputType
+  }
+
+  export type EngineerAgreementGroupByOutputType = {
+    id: string
+    key: string
+    title: string
+    body: string
+    version: number
+    required: boolean
+    status: string
+    publishedAt: Date | null
+    retiredAt: Date | null
+    createdById: string
+    createdAt: Date
+    _count: EngineerAgreementCountAggregateOutputType | null
+    _avg: EngineerAgreementAvgAggregateOutputType | null
+    _sum: EngineerAgreementSumAggregateOutputType | null
+    _min: EngineerAgreementMinAggregateOutputType | null
+    _max: EngineerAgreementMaxAggregateOutputType | null
+  }
+
+  type GetEngineerAgreementGroupByPayload<T extends EngineerAgreementGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<EngineerAgreementGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof EngineerAgreementGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], EngineerAgreementGroupByOutputType[P]>
+            : GetScalarType<T[P], EngineerAgreementGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type EngineerAgreementSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    key?: boolean
+    title?: boolean
+    body?: boolean
+    version?: boolean
+    required?: boolean
+    status?: boolean
+    publishedAt?: boolean
+    retiredAt?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+    Acceptances?: boolean | EngineerAgreement$AcceptancesArgs<ExtArgs>
+    _count?: boolean | EngineerAgreementCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["engineerAgreement"]>
+
+  export type EngineerAgreementSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    key?: boolean
+    title?: boolean
+    body?: boolean
+    version?: boolean
+    required?: boolean
+    status?: boolean
+    publishedAt?: boolean
+    retiredAt?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["engineerAgreement"]>
+
+  export type EngineerAgreementSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    key?: boolean
+    title?: boolean
+    body?: boolean
+    version?: boolean
+    required?: boolean
+    status?: boolean
+    publishedAt?: boolean
+    retiredAt?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+  }, ExtArgs["result"]["engineerAgreement"]>
+
+  export type EngineerAgreementSelectScalar = {
+    id?: boolean
+    key?: boolean
+    title?: boolean
+    body?: boolean
+    version?: boolean
+    required?: boolean
+    status?: boolean
+    publishedAt?: boolean
+    retiredAt?: boolean
+    createdById?: boolean
+    createdAt?: boolean
+  }
+
+  export type EngineerAgreementOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "key" | "title" | "body" | "version" | "required" | "status" | "publishedAt" | "retiredAt" | "createdById" | "createdAt", ExtArgs["result"]["engineerAgreement"]>
+  export type EngineerAgreementInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Acceptances?: boolean | EngineerAgreement$AcceptancesArgs<ExtArgs>
+    _count?: boolean | EngineerAgreementCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type EngineerAgreementIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+  export type EngineerAgreementIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {}
+
+  export type $EngineerAgreementPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "EngineerAgreement"
+    objects: {
+      Acceptances: Prisma.$EngineerAgreementAcceptancePayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      key: string
+      title: string
+      body: string
+      version: number
+      required: boolean
+      /**
+       * draft, published or retired.
+       */
+      status: string
+      publishedAt: Date | null
+      retiredAt: Date | null
+      createdById: string
+      createdAt: Date
+    }, ExtArgs["result"]["engineerAgreement"]>
+    composites: {}
+  }
+
+  type EngineerAgreementGetPayload<S extends boolean | null | undefined | EngineerAgreementDefaultArgs> = $Result.GetResult<Prisma.$EngineerAgreementPayload, S>
+
+  type EngineerAgreementCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<EngineerAgreementFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: EngineerAgreementCountAggregateInputType | true
+    }
+
+  export interface EngineerAgreementDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['EngineerAgreement'], meta: { name: 'EngineerAgreement' } }
+    /**
+     * Find zero or one EngineerAgreement that matches the filter.
+     * @param {EngineerAgreementFindUniqueArgs} args - Arguments to find a EngineerAgreement
+     * @example
+     * // Get one EngineerAgreement
+     * const engineerAgreement = await prisma.engineerAgreement.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends EngineerAgreementFindUniqueArgs>(args: SelectSubset<T, EngineerAgreementFindUniqueArgs<ExtArgs>>): Prisma__EngineerAgreementClient<$Result.GetResult<Prisma.$EngineerAgreementPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one EngineerAgreement that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {EngineerAgreementFindUniqueOrThrowArgs} args - Arguments to find a EngineerAgreement
+     * @example
+     * // Get one EngineerAgreement
+     * const engineerAgreement = await prisma.engineerAgreement.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends EngineerAgreementFindUniqueOrThrowArgs>(args: SelectSubset<T, EngineerAgreementFindUniqueOrThrowArgs<ExtArgs>>): Prisma__EngineerAgreementClient<$Result.GetResult<Prisma.$EngineerAgreementPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first EngineerAgreement that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerAgreementFindFirstArgs} args - Arguments to find a EngineerAgreement
+     * @example
+     * // Get one EngineerAgreement
+     * const engineerAgreement = await prisma.engineerAgreement.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends EngineerAgreementFindFirstArgs>(args?: SelectSubset<T, EngineerAgreementFindFirstArgs<ExtArgs>>): Prisma__EngineerAgreementClient<$Result.GetResult<Prisma.$EngineerAgreementPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first EngineerAgreement that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerAgreementFindFirstOrThrowArgs} args - Arguments to find a EngineerAgreement
+     * @example
+     * // Get one EngineerAgreement
+     * const engineerAgreement = await prisma.engineerAgreement.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends EngineerAgreementFindFirstOrThrowArgs>(args?: SelectSubset<T, EngineerAgreementFindFirstOrThrowArgs<ExtArgs>>): Prisma__EngineerAgreementClient<$Result.GetResult<Prisma.$EngineerAgreementPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more EngineerAgreements that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerAgreementFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all EngineerAgreements
+     * const engineerAgreements = await prisma.engineerAgreement.findMany()
+     * 
+     * // Get first 10 EngineerAgreements
+     * const engineerAgreements = await prisma.engineerAgreement.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const engineerAgreementWithIdOnly = await prisma.engineerAgreement.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends EngineerAgreementFindManyArgs>(args?: SelectSubset<T, EngineerAgreementFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EngineerAgreementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a EngineerAgreement.
+     * @param {EngineerAgreementCreateArgs} args - Arguments to create a EngineerAgreement.
+     * @example
+     * // Create one EngineerAgreement
+     * const EngineerAgreement = await prisma.engineerAgreement.create({
+     *   data: {
+     *     // ... data to create a EngineerAgreement
+     *   }
+     * })
+     * 
+     */
+    create<T extends EngineerAgreementCreateArgs>(args: SelectSubset<T, EngineerAgreementCreateArgs<ExtArgs>>): Prisma__EngineerAgreementClient<$Result.GetResult<Prisma.$EngineerAgreementPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many EngineerAgreements.
+     * @param {EngineerAgreementCreateManyArgs} args - Arguments to create many EngineerAgreements.
+     * @example
+     * // Create many EngineerAgreements
+     * const engineerAgreement = await prisma.engineerAgreement.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends EngineerAgreementCreateManyArgs>(args?: SelectSubset<T, EngineerAgreementCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many EngineerAgreements and returns the data saved in the database.
+     * @param {EngineerAgreementCreateManyAndReturnArgs} args - Arguments to create many EngineerAgreements.
+     * @example
+     * // Create many EngineerAgreements
+     * const engineerAgreement = await prisma.engineerAgreement.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many EngineerAgreements and only return the `id`
+     * const engineerAgreementWithIdOnly = await prisma.engineerAgreement.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends EngineerAgreementCreateManyAndReturnArgs>(args?: SelectSubset<T, EngineerAgreementCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EngineerAgreementPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a EngineerAgreement.
+     * @param {EngineerAgreementDeleteArgs} args - Arguments to delete one EngineerAgreement.
+     * @example
+     * // Delete one EngineerAgreement
+     * const EngineerAgreement = await prisma.engineerAgreement.delete({
+     *   where: {
+     *     // ... filter to delete one EngineerAgreement
+     *   }
+     * })
+     * 
+     */
+    delete<T extends EngineerAgreementDeleteArgs>(args: SelectSubset<T, EngineerAgreementDeleteArgs<ExtArgs>>): Prisma__EngineerAgreementClient<$Result.GetResult<Prisma.$EngineerAgreementPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one EngineerAgreement.
+     * @param {EngineerAgreementUpdateArgs} args - Arguments to update one EngineerAgreement.
+     * @example
+     * // Update one EngineerAgreement
+     * const engineerAgreement = await prisma.engineerAgreement.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends EngineerAgreementUpdateArgs>(args: SelectSubset<T, EngineerAgreementUpdateArgs<ExtArgs>>): Prisma__EngineerAgreementClient<$Result.GetResult<Prisma.$EngineerAgreementPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more EngineerAgreements.
+     * @param {EngineerAgreementDeleteManyArgs} args - Arguments to filter EngineerAgreements to delete.
+     * @example
+     * // Delete a few EngineerAgreements
+     * const { count } = await prisma.engineerAgreement.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends EngineerAgreementDeleteManyArgs>(args?: SelectSubset<T, EngineerAgreementDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more EngineerAgreements.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerAgreementUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many EngineerAgreements
+     * const engineerAgreement = await prisma.engineerAgreement.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends EngineerAgreementUpdateManyArgs>(args: SelectSubset<T, EngineerAgreementUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more EngineerAgreements and returns the data updated in the database.
+     * @param {EngineerAgreementUpdateManyAndReturnArgs} args - Arguments to update many EngineerAgreements.
+     * @example
+     * // Update many EngineerAgreements
+     * const engineerAgreement = await prisma.engineerAgreement.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more EngineerAgreements and only return the `id`
+     * const engineerAgreementWithIdOnly = await prisma.engineerAgreement.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends EngineerAgreementUpdateManyAndReturnArgs>(args: SelectSubset<T, EngineerAgreementUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EngineerAgreementPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one EngineerAgreement.
+     * @param {EngineerAgreementUpsertArgs} args - Arguments to update or create a EngineerAgreement.
+     * @example
+     * // Update or create a EngineerAgreement
+     * const engineerAgreement = await prisma.engineerAgreement.upsert({
+     *   create: {
+     *     // ... data to create a EngineerAgreement
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the EngineerAgreement we want to update
+     *   }
+     * })
+     */
+    upsert<T extends EngineerAgreementUpsertArgs>(args: SelectSubset<T, EngineerAgreementUpsertArgs<ExtArgs>>): Prisma__EngineerAgreementClient<$Result.GetResult<Prisma.$EngineerAgreementPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of EngineerAgreements.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerAgreementCountArgs} args - Arguments to filter EngineerAgreements to count.
+     * @example
+     * // Count the number of EngineerAgreements
+     * const count = await prisma.engineerAgreement.count({
+     *   where: {
+     *     // ... the filter for the EngineerAgreements we want to count
+     *   }
+     * })
+    **/
+    count<T extends EngineerAgreementCountArgs>(
+      args?: Subset<T, EngineerAgreementCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], EngineerAgreementCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a EngineerAgreement.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerAgreementAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends EngineerAgreementAggregateArgs>(args: Subset<T, EngineerAgreementAggregateArgs>): Prisma.PrismaPromise<GetEngineerAgreementAggregateType<T>>
+
+    /**
+     * Group by EngineerAgreement.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerAgreementGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends EngineerAgreementGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: EngineerAgreementGroupByArgs['orderBy'] }
+        : { orderBy?: EngineerAgreementGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, EngineerAgreementGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetEngineerAgreementGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the EngineerAgreement model
+   */
+  readonly fields: EngineerAgreementFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for EngineerAgreement.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__EngineerAgreementClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    Acceptances<T extends EngineerAgreement$AcceptancesArgs<ExtArgs> = {}>(args?: Subset<T, EngineerAgreement$AcceptancesArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EngineerAgreementAcceptancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the EngineerAgreement model
+   */
+  interface EngineerAgreementFieldRefs {
+    readonly id: FieldRef<"EngineerAgreement", 'String'>
+    readonly key: FieldRef<"EngineerAgreement", 'String'>
+    readonly title: FieldRef<"EngineerAgreement", 'String'>
+    readonly body: FieldRef<"EngineerAgreement", 'String'>
+    readonly version: FieldRef<"EngineerAgreement", 'Int'>
+    readonly required: FieldRef<"EngineerAgreement", 'Boolean'>
+    readonly status: FieldRef<"EngineerAgreement", 'String'>
+    readonly publishedAt: FieldRef<"EngineerAgreement", 'DateTime'>
+    readonly retiredAt: FieldRef<"EngineerAgreement", 'DateTime'>
+    readonly createdById: FieldRef<"EngineerAgreement", 'String'>
+    readonly createdAt: FieldRef<"EngineerAgreement", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * EngineerAgreement findUnique
+   */
+  export type EngineerAgreementFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerAgreement
+     */
+    select?: EngineerAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerAgreement
+     */
+    omit?: EngineerAgreementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerAgreementInclude<ExtArgs> | null
+    /**
+     * Filter, which EngineerAgreement to fetch.
+     */
+    where: EngineerAgreementWhereUniqueInput
+  }
+
+  /**
+   * EngineerAgreement findUniqueOrThrow
+   */
+  export type EngineerAgreementFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerAgreement
+     */
+    select?: EngineerAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerAgreement
+     */
+    omit?: EngineerAgreementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerAgreementInclude<ExtArgs> | null
+    /**
+     * Filter, which EngineerAgreement to fetch.
+     */
+    where: EngineerAgreementWhereUniqueInput
+  }
+
+  /**
+   * EngineerAgreement findFirst
+   */
+  export type EngineerAgreementFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerAgreement
+     */
+    select?: EngineerAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerAgreement
+     */
+    omit?: EngineerAgreementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerAgreementInclude<ExtArgs> | null
+    /**
+     * Filter, which EngineerAgreement to fetch.
+     */
+    where?: EngineerAgreementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EngineerAgreements to fetch.
+     */
+    orderBy?: EngineerAgreementOrderByWithRelationInput | EngineerAgreementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for EngineerAgreements.
+     */
+    cursor?: EngineerAgreementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EngineerAgreements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EngineerAgreements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EngineerAgreements.
+     */
+    distinct?: EngineerAgreementScalarFieldEnum | EngineerAgreementScalarFieldEnum[]
+  }
+
+  /**
+   * EngineerAgreement findFirstOrThrow
+   */
+  export type EngineerAgreementFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerAgreement
+     */
+    select?: EngineerAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerAgreement
+     */
+    omit?: EngineerAgreementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerAgreementInclude<ExtArgs> | null
+    /**
+     * Filter, which EngineerAgreement to fetch.
+     */
+    where?: EngineerAgreementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EngineerAgreements to fetch.
+     */
+    orderBy?: EngineerAgreementOrderByWithRelationInput | EngineerAgreementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for EngineerAgreements.
+     */
+    cursor?: EngineerAgreementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EngineerAgreements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EngineerAgreements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EngineerAgreements.
+     */
+    distinct?: EngineerAgreementScalarFieldEnum | EngineerAgreementScalarFieldEnum[]
+  }
+
+  /**
+   * EngineerAgreement findMany
+   */
+  export type EngineerAgreementFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerAgreement
+     */
+    select?: EngineerAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerAgreement
+     */
+    omit?: EngineerAgreementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerAgreementInclude<ExtArgs> | null
+    /**
+     * Filter, which EngineerAgreements to fetch.
+     */
+    where?: EngineerAgreementWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EngineerAgreements to fetch.
+     */
+    orderBy?: EngineerAgreementOrderByWithRelationInput | EngineerAgreementOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing EngineerAgreements.
+     */
+    cursor?: EngineerAgreementWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EngineerAgreements from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EngineerAgreements.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EngineerAgreements.
+     */
+    distinct?: EngineerAgreementScalarFieldEnum | EngineerAgreementScalarFieldEnum[]
+  }
+
+  /**
+   * EngineerAgreement create
+   */
+  export type EngineerAgreementCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerAgreement
+     */
+    select?: EngineerAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerAgreement
+     */
+    omit?: EngineerAgreementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerAgreementInclude<ExtArgs> | null
+    /**
+     * The data needed to create a EngineerAgreement.
+     */
+    data: XOR<EngineerAgreementCreateInput, EngineerAgreementUncheckedCreateInput>
+  }
+
+  /**
+   * EngineerAgreement createMany
+   */
+  export type EngineerAgreementCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many EngineerAgreements.
+     */
+    data: EngineerAgreementCreateManyInput | EngineerAgreementCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * EngineerAgreement createManyAndReturn
+   */
+  export type EngineerAgreementCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerAgreement
+     */
+    select?: EngineerAgreementSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerAgreement
+     */
+    omit?: EngineerAgreementOmit<ExtArgs> | null
+    /**
+     * The data used to create many EngineerAgreements.
+     */
+    data: EngineerAgreementCreateManyInput | EngineerAgreementCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * EngineerAgreement update
+   */
+  export type EngineerAgreementUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerAgreement
+     */
+    select?: EngineerAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerAgreement
+     */
+    omit?: EngineerAgreementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerAgreementInclude<ExtArgs> | null
+    /**
+     * The data needed to update a EngineerAgreement.
+     */
+    data: XOR<EngineerAgreementUpdateInput, EngineerAgreementUncheckedUpdateInput>
+    /**
+     * Choose, which EngineerAgreement to update.
+     */
+    where: EngineerAgreementWhereUniqueInput
+  }
+
+  /**
+   * EngineerAgreement updateMany
+   */
+  export type EngineerAgreementUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update EngineerAgreements.
+     */
+    data: XOR<EngineerAgreementUpdateManyMutationInput, EngineerAgreementUncheckedUpdateManyInput>
+    /**
+     * Filter which EngineerAgreements to update
+     */
+    where?: EngineerAgreementWhereInput
+    /**
+     * Limit how many EngineerAgreements to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * EngineerAgreement updateManyAndReturn
+   */
+  export type EngineerAgreementUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerAgreement
+     */
+    select?: EngineerAgreementSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerAgreement
+     */
+    omit?: EngineerAgreementOmit<ExtArgs> | null
+    /**
+     * The data used to update EngineerAgreements.
+     */
+    data: XOR<EngineerAgreementUpdateManyMutationInput, EngineerAgreementUncheckedUpdateManyInput>
+    /**
+     * Filter which EngineerAgreements to update
+     */
+    where?: EngineerAgreementWhereInput
+    /**
+     * Limit how many EngineerAgreements to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * EngineerAgreement upsert
+   */
+  export type EngineerAgreementUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerAgreement
+     */
+    select?: EngineerAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerAgreement
+     */
+    omit?: EngineerAgreementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerAgreementInclude<ExtArgs> | null
+    /**
+     * The filter to search for the EngineerAgreement to update in case it exists.
+     */
+    where: EngineerAgreementWhereUniqueInput
+    /**
+     * In case the EngineerAgreement found by the `where` argument doesn't exist, create a new EngineerAgreement with this data.
+     */
+    create: XOR<EngineerAgreementCreateInput, EngineerAgreementUncheckedCreateInput>
+    /**
+     * In case the EngineerAgreement was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<EngineerAgreementUpdateInput, EngineerAgreementUncheckedUpdateInput>
+  }
+
+  /**
+   * EngineerAgreement delete
+   */
+  export type EngineerAgreementDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerAgreement
+     */
+    select?: EngineerAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerAgreement
+     */
+    omit?: EngineerAgreementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerAgreementInclude<ExtArgs> | null
+    /**
+     * Filter which EngineerAgreement to delete.
+     */
+    where: EngineerAgreementWhereUniqueInput
+  }
+
+  /**
+   * EngineerAgreement deleteMany
+   */
+  export type EngineerAgreementDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which EngineerAgreements to delete
+     */
+    where?: EngineerAgreementWhereInput
+    /**
+     * Limit how many EngineerAgreements to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * EngineerAgreement.Acceptances
+   */
+  export type EngineerAgreement$AcceptancesArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerAgreementAcceptance
+     */
+    select?: EngineerAgreementAcceptanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerAgreementAcceptance
+     */
+    omit?: EngineerAgreementAcceptanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerAgreementAcceptanceInclude<ExtArgs> | null
+    where?: EngineerAgreementAcceptanceWhereInput
+    orderBy?: EngineerAgreementAcceptanceOrderByWithRelationInput | EngineerAgreementAcceptanceOrderByWithRelationInput[]
+    cursor?: EngineerAgreementAcceptanceWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: EngineerAgreementAcceptanceScalarFieldEnum | EngineerAgreementAcceptanceScalarFieldEnum[]
+  }
+
+  /**
+   * EngineerAgreement without action
+   */
+  export type EngineerAgreementDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerAgreement
+     */
+    select?: EngineerAgreementSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerAgreement
+     */
+    omit?: EngineerAgreementOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerAgreementInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model EngineerAgreementAcceptance
+   */
+
+  export type AggregateEngineerAgreementAcceptance = {
+    _count: EngineerAgreementAcceptanceCountAggregateOutputType | null
+    _avg: EngineerAgreementAcceptanceAvgAggregateOutputType | null
+    _sum: EngineerAgreementAcceptanceSumAggregateOutputType | null
+    _min: EngineerAgreementAcceptanceMinAggregateOutputType | null
+    _max: EngineerAgreementAcceptanceMaxAggregateOutputType | null
+  }
+
+  export type EngineerAgreementAcceptanceAvgAggregateOutputType = {
+    version: number | null
+  }
+
+  export type EngineerAgreementAcceptanceSumAggregateOutputType = {
+    version: number | null
+  }
+
+  export type EngineerAgreementAcceptanceMinAggregateOutputType = {
+    id: string | null
+    profileId: string | null
+    agreementId: string | null
+    agreementKey: string | null
+    title: string | null
+    version: number | null
+    bodyHash: string | null
+    acceptedByName: string | null
+    acceptedAt: Date | null
+  }
+
+  export type EngineerAgreementAcceptanceMaxAggregateOutputType = {
+    id: string | null
+    profileId: string | null
+    agreementId: string | null
+    agreementKey: string | null
+    title: string | null
+    version: number | null
+    bodyHash: string | null
+    acceptedByName: string | null
+    acceptedAt: Date | null
+  }
+
+  export type EngineerAgreementAcceptanceCountAggregateOutputType = {
+    id: number
+    profileId: number
+    agreementId: number
+    agreementKey: number
+    title: number
+    version: number
+    bodyHash: number
+    acceptedByName: number
+    acceptedAt: number
+    _all: number
+  }
+
+
+  export type EngineerAgreementAcceptanceAvgAggregateInputType = {
+    version?: true
+  }
+
+  export type EngineerAgreementAcceptanceSumAggregateInputType = {
+    version?: true
+  }
+
+  export type EngineerAgreementAcceptanceMinAggregateInputType = {
+    id?: true
+    profileId?: true
+    agreementId?: true
+    agreementKey?: true
+    title?: true
+    version?: true
+    bodyHash?: true
+    acceptedByName?: true
+    acceptedAt?: true
+  }
+
+  export type EngineerAgreementAcceptanceMaxAggregateInputType = {
+    id?: true
+    profileId?: true
+    agreementId?: true
+    agreementKey?: true
+    title?: true
+    version?: true
+    bodyHash?: true
+    acceptedByName?: true
+    acceptedAt?: true
+  }
+
+  export type EngineerAgreementAcceptanceCountAggregateInputType = {
+    id?: true
+    profileId?: true
+    agreementId?: true
+    agreementKey?: true
+    title?: true
+    version?: true
+    bodyHash?: true
+    acceptedByName?: true
+    acceptedAt?: true
+    _all?: true
+  }
+
+  export type EngineerAgreementAcceptanceAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which EngineerAgreementAcceptance to aggregate.
+     */
+    where?: EngineerAgreementAcceptanceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EngineerAgreementAcceptances to fetch.
+     */
+    orderBy?: EngineerAgreementAcceptanceOrderByWithRelationInput | EngineerAgreementAcceptanceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: EngineerAgreementAcceptanceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EngineerAgreementAcceptances from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EngineerAgreementAcceptances.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned EngineerAgreementAcceptances
+    **/
+    _count?: true | EngineerAgreementAcceptanceCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: EngineerAgreementAcceptanceAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: EngineerAgreementAcceptanceSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: EngineerAgreementAcceptanceMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: EngineerAgreementAcceptanceMaxAggregateInputType
+  }
+
+  export type GetEngineerAgreementAcceptanceAggregateType<T extends EngineerAgreementAcceptanceAggregateArgs> = {
+        [P in keyof T & keyof AggregateEngineerAgreementAcceptance]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateEngineerAgreementAcceptance[P]>
+      : GetScalarType<T[P], AggregateEngineerAgreementAcceptance[P]>
+  }
+
+
+
+
+  export type EngineerAgreementAcceptanceGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EngineerAgreementAcceptanceWhereInput
+    orderBy?: EngineerAgreementAcceptanceOrderByWithAggregationInput | EngineerAgreementAcceptanceOrderByWithAggregationInput[]
+    by: EngineerAgreementAcceptanceScalarFieldEnum[] | EngineerAgreementAcceptanceScalarFieldEnum
+    having?: EngineerAgreementAcceptanceScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: EngineerAgreementAcceptanceCountAggregateInputType | true
+    _avg?: EngineerAgreementAcceptanceAvgAggregateInputType
+    _sum?: EngineerAgreementAcceptanceSumAggregateInputType
+    _min?: EngineerAgreementAcceptanceMinAggregateInputType
+    _max?: EngineerAgreementAcceptanceMaxAggregateInputType
+  }
+
+  export type EngineerAgreementAcceptanceGroupByOutputType = {
+    id: string
+    profileId: string
+    agreementId: string
+    agreementKey: string
+    title: string
+    version: number
+    bodyHash: string
+    acceptedByName: string
+    acceptedAt: Date
+    _count: EngineerAgreementAcceptanceCountAggregateOutputType | null
+    _avg: EngineerAgreementAcceptanceAvgAggregateOutputType | null
+    _sum: EngineerAgreementAcceptanceSumAggregateOutputType | null
+    _min: EngineerAgreementAcceptanceMinAggregateOutputType | null
+    _max: EngineerAgreementAcceptanceMaxAggregateOutputType | null
+  }
+
+  type GetEngineerAgreementAcceptanceGroupByPayload<T extends EngineerAgreementAcceptanceGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<EngineerAgreementAcceptanceGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof EngineerAgreementAcceptanceGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], EngineerAgreementAcceptanceGroupByOutputType[P]>
+            : GetScalarType<T[P], EngineerAgreementAcceptanceGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type EngineerAgreementAcceptanceSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    profileId?: boolean
+    agreementId?: boolean
+    agreementKey?: boolean
+    title?: boolean
+    version?: boolean
+    bodyHash?: boolean
+    acceptedByName?: boolean
+    acceptedAt?: boolean
+    Profile?: boolean | EngineerProfileDefaultArgs<ExtArgs>
+    Agreement?: boolean | EngineerAgreementDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["engineerAgreementAcceptance"]>
+
+  export type EngineerAgreementAcceptanceSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    profileId?: boolean
+    agreementId?: boolean
+    agreementKey?: boolean
+    title?: boolean
+    version?: boolean
+    bodyHash?: boolean
+    acceptedByName?: boolean
+    acceptedAt?: boolean
+    Profile?: boolean | EngineerProfileDefaultArgs<ExtArgs>
+    Agreement?: boolean | EngineerAgreementDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["engineerAgreementAcceptance"]>
+
+  export type EngineerAgreementAcceptanceSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    profileId?: boolean
+    agreementId?: boolean
+    agreementKey?: boolean
+    title?: boolean
+    version?: boolean
+    bodyHash?: boolean
+    acceptedByName?: boolean
+    acceptedAt?: boolean
+    Profile?: boolean | EngineerProfileDefaultArgs<ExtArgs>
+    Agreement?: boolean | EngineerAgreementDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["engineerAgreementAcceptance"]>
+
+  export type EngineerAgreementAcceptanceSelectScalar = {
+    id?: boolean
+    profileId?: boolean
+    agreementId?: boolean
+    agreementKey?: boolean
+    title?: boolean
+    version?: boolean
+    bodyHash?: boolean
+    acceptedByName?: boolean
+    acceptedAt?: boolean
+  }
+
+  export type EngineerAgreementAcceptanceOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "profileId" | "agreementId" | "agreementKey" | "title" | "version" | "bodyHash" | "acceptedByName" | "acceptedAt", ExtArgs["result"]["engineerAgreementAcceptance"]>
+  export type EngineerAgreementAcceptanceInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Profile?: boolean | EngineerProfileDefaultArgs<ExtArgs>
+    Agreement?: boolean | EngineerAgreementDefaultArgs<ExtArgs>
+  }
+  export type EngineerAgreementAcceptanceIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Profile?: boolean | EngineerProfileDefaultArgs<ExtArgs>
+    Agreement?: boolean | EngineerAgreementDefaultArgs<ExtArgs>
+  }
+  export type EngineerAgreementAcceptanceIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Profile?: boolean | EngineerProfileDefaultArgs<ExtArgs>
+    Agreement?: boolean | EngineerAgreementDefaultArgs<ExtArgs>
+  }
+
+  export type $EngineerAgreementAcceptancePayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "EngineerAgreementAcceptance"
+    objects: {
+      Profile: Prisma.$EngineerProfilePayload<ExtArgs>
+      Agreement: Prisma.$EngineerAgreementPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      profileId: string
+      agreementId: string
+      agreementKey: string
+      title: string
+      version: number
+      bodyHash: string
+      acceptedByName: string
+      acceptedAt: Date
+    }, ExtArgs["result"]["engineerAgreementAcceptance"]>
+    composites: {}
+  }
+
+  type EngineerAgreementAcceptanceGetPayload<S extends boolean | null | undefined | EngineerAgreementAcceptanceDefaultArgs> = $Result.GetResult<Prisma.$EngineerAgreementAcceptancePayload, S>
+
+  type EngineerAgreementAcceptanceCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<EngineerAgreementAcceptanceFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: EngineerAgreementAcceptanceCountAggregateInputType | true
+    }
+
+  export interface EngineerAgreementAcceptanceDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['EngineerAgreementAcceptance'], meta: { name: 'EngineerAgreementAcceptance' } }
+    /**
+     * Find zero or one EngineerAgreementAcceptance that matches the filter.
+     * @param {EngineerAgreementAcceptanceFindUniqueArgs} args - Arguments to find a EngineerAgreementAcceptance
+     * @example
+     * // Get one EngineerAgreementAcceptance
+     * const engineerAgreementAcceptance = await prisma.engineerAgreementAcceptance.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends EngineerAgreementAcceptanceFindUniqueArgs>(args: SelectSubset<T, EngineerAgreementAcceptanceFindUniqueArgs<ExtArgs>>): Prisma__EngineerAgreementAcceptanceClient<$Result.GetResult<Prisma.$EngineerAgreementAcceptancePayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one EngineerAgreementAcceptance that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {EngineerAgreementAcceptanceFindUniqueOrThrowArgs} args - Arguments to find a EngineerAgreementAcceptance
+     * @example
+     * // Get one EngineerAgreementAcceptance
+     * const engineerAgreementAcceptance = await prisma.engineerAgreementAcceptance.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends EngineerAgreementAcceptanceFindUniqueOrThrowArgs>(args: SelectSubset<T, EngineerAgreementAcceptanceFindUniqueOrThrowArgs<ExtArgs>>): Prisma__EngineerAgreementAcceptanceClient<$Result.GetResult<Prisma.$EngineerAgreementAcceptancePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first EngineerAgreementAcceptance that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerAgreementAcceptanceFindFirstArgs} args - Arguments to find a EngineerAgreementAcceptance
+     * @example
+     * // Get one EngineerAgreementAcceptance
+     * const engineerAgreementAcceptance = await prisma.engineerAgreementAcceptance.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends EngineerAgreementAcceptanceFindFirstArgs>(args?: SelectSubset<T, EngineerAgreementAcceptanceFindFirstArgs<ExtArgs>>): Prisma__EngineerAgreementAcceptanceClient<$Result.GetResult<Prisma.$EngineerAgreementAcceptancePayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first EngineerAgreementAcceptance that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerAgreementAcceptanceFindFirstOrThrowArgs} args - Arguments to find a EngineerAgreementAcceptance
+     * @example
+     * // Get one EngineerAgreementAcceptance
+     * const engineerAgreementAcceptance = await prisma.engineerAgreementAcceptance.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends EngineerAgreementAcceptanceFindFirstOrThrowArgs>(args?: SelectSubset<T, EngineerAgreementAcceptanceFindFirstOrThrowArgs<ExtArgs>>): Prisma__EngineerAgreementAcceptanceClient<$Result.GetResult<Prisma.$EngineerAgreementAcceptancePayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more EngineerAgreementAcceptances that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerAgreementAcceptanceFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all EngineerAgreementAcceptances
+     * const engineerAgreementAcceptances = await prisma.engineerAgreementAcceptance.findMany()
+     * 
+     * // Get first 10 EngineerAgreementAcceptances
+     * const engineerAgreementAcceptances = await prisma.engineerAgreementAcceptance.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const engineerAgreementAcceptanceWithIdOnly = await prisma.engineerAgreementAcceptance.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends EngineerAgreementAcceptanceFindManyArgs>(args?: SelectSubset<T, EngineerAgreementAcceptanceFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EngineerAgreementAcceptancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a EngineerAgreementAcceptance.
+     * @param {EngineerAgreementAcceptanceCreateArgs} args - Arguments to create a EngineerAgreementAcceptance.
+     * @example
+     * // Create one EngineerAgreementAcceptance
+     * const EngineerAgreementAcceptance = await prisma.engineerAgreementAcceptance.create({
+     *   data: {
+     *     // ... data to create a EngineerAgreementAcceptance
+     *   }
+     * })
+     * 
+     */
+    create<T extends EngineerAgreementAcceptanceCreateArgs>(args: SelectSubset<T, EngineerAgreementAcceptanceCreateArgs<ExtArgs>>): Prisma__EngineerAgreementAcceptanceClient<$Result.GetResult<Prisma.$EngineerAgreementAcceptancePayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many EngineerAgreementAcceptances.
+     * @param {EngineerAgreementAcceptanceCreateManyArgs} args - Arguments to create many EngineerAgreementAcceptances.
+     * @example
+     * // Create many EngineerAgreementAcceptances
+     * const engineerAgreementAcceptance = await prisma.engineerAgreementAcceptance.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends EngineerAgreementAcceptanceCreateManyArgs>(args?: SelectSubset<T, EngineerAgreementAcceptanceCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many EngineerAgreementAcceptances and returns the data saved in the database.
+     * @param {EngineerAgreementAcceptanceCreateManyAndReturnArgs} args - Arguments to create many EngineerAgreementAcceptances.
+     * @example
+     * // Create many EngineerAgreementAcceptances
+     * const engineerAgreementAcceptance = await prisma.engineerAgreementAcceptance.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many EngineerAgreementAcceptances and only return the `id`
+     * const engineerAgreementAcceptanceWithIdOnly = await prisma.engineerAgreementAcceptance.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends EngineerAgreementAcceptanceCreateManyAndReturnArgs>(args?: SelectSubset<T, EngineerAgreementAcceptanceCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EngineerAgreementAcceptancePayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a EngineerAgreementAcceptance.
+     * @param {EngineerAgreementAcceptanceDeleteArgs} args - Arguments to delete one EngineerAgreementAcceptance.
+     * @example
+     * // Delete one EngineerAgreementAcceptance
+     * const EngineerAgreementAcceptance = await prisma.engineerAgreementAcceptance.delete({
+     *   where: {
+     *     // ... filter to delete one EngineerAgreementAcceptance
+     *   }
+     * })
+     * 
+     */
+    delete<T extends EngineerAgreementAcceptanceDeleteArgs>(args: SelectSubset<T, EngineerAgreementAcceptanceDeleteArgs<ExtArgs>>): Prisma__EngineerAgreementAcceptanceClient<$Result.GetResult<Prisma.$EngineerAgreementAcceptancePayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one EngineerAgreementAcceptance.
+     * @param {EngineerAgreementAcceptanceUpdateArgs} args - Arguments to update one EngineerAgreementAcceptance.
+     * @example
+     * // Update one EngineerAgreementAcceptance
+     * const engineerAgreementAcceptance = await prisma.engineerAgreementAcceptance.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends EngineerAgreementAcceptanceUpdateArgs>(args: SelectSubset<T, EngineerAgreementAcceptanceUpdateArgs<ExtArgs>>): Prisma__EngineerAgreementAcceptanceClient<$Result.GetResult<Prisma.$EngineerAgreementAcceptancePayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more EngineerAgreementAcceptances.
+     * @param {EngineerAgreementAcceptanceDeleteManyArgs} args - Arguments to filter EngineerAgreementAcceptances to delete.
+     * @example
+     * // Delete a few EngineerAgreementAcceptances
+     * const { count } = await prisma.engineerAgreementAcceptance.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends EngineerAgreementAcceptanceDeleteManyArgs>(args?: SelectSubset<T, EngineerAgreementAcceptanceDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more EngineerAgreementAcceptances.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerAgreementAcceptanceUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many EngineerAgreementAcceptances
+     * const engineerAgreementAcceptance = await prisma.engineerAgreementAcceptance.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends EngineerAgreementAcceptanceUpdateManyArgs>(args: SelectSubset<T, EngineerAgreementAcceptanceUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more EngineerAgreementAcceptances and returns the data updated in the database.
+     * @param {EngineerAgreementAcceptanceUpdateManyAndReturnArgs} args - Arguments to update many EngineerAgreementAcceptances.
+     * @example
+     * // Update many EngineerAgreementAcceptances
+     * const engineerAgreementAcceptance = await prisma.engineerAgreementAcceptance.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more EngineerAgreementAcceptances and only return the `id`
+     * const engineerAgreementAcceptanceWithIdOnly = await prisma.engineerAgreementAcceptance.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends EngineerAgreementAcceptanceUpdateManyAndReturnArgs>(args: SelectSubset<T, EngineerAgreementAcceptanceUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EngineerAgreementAcceptancePayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one EngineerAgreementAcceptance.
+     * @param {EngineerAgreementAcceptanceUpsertArgs} args - Arguments to update or create a EngineerAgreementAcceptance.
+     * @example
+     * // Update or create a EngineerAgreementAcceptance
+     * const engineerAgreementAcceptance = await prisma.engineerAgreementAcceptance.upsert({
+     *   create: {
+     *     // ... data to create a EngineerAgreementAcceptance
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the EngineerAgreementAcceptance we want to update
+     *   }
+     * })
+     */
+    upsert<T extends EngineerAgreementAcceptanceUpsertArgs>(args: SelectSubset<T, EngineerAgreementAcceptanceUpsertArgs<ExtArgs>>): Prisma__EngineerAgreementAcceptanceClient<$Result.GetResult<Prisma.$EngineerAgreementAcceptancePayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of EngineerAgreementAcceptances.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerAgreementAcceptanceCountArgs} args - Arguments to filter EngineerAgreementAcceptances to count.
+     * @example
+     * // Count the number of EngineerAgreementAcceptances
+     * const count = await prisma.engineerAgreementAcceptance.count({
+     *   where: {
+     *     // ... the filter for the EngineerAgreementAcceptances we want to count
+     *   }
+     * })
+    **/
+    count<T extends EngineerAgreementAcceptanceCountArgs>(
+      args?: Subset<T, EngineerAgreementAcceptanceCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], EngineerAgreementAcceptanceCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a EngineerAgreementAcceptance.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerAgreementAcceptanceAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends EngineerAgreementAcceptanceAggregateArgs>(args: Subset<T, EngineerAgreementAcceptanceAggregateArgs>): Prisma.PrismaPromise<GetEngineerAgreementAcceptanceAggregateType<T>>
+
+    /**
+     * Group by EngineerAgreementAcceptance.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerAgreementAcceptanceGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends EngineerAgreementAcceptanceGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: EngineerAgreementAcceptanceGroupByArgs['orderBy'] }
+        : { orderBy?: EngineerAgreementAcceptanceGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, EngineerAgreementAcceptanceGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetEngineerAgreementAcceptanceGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the EngineerAgreementAcceptance model
+   */
+  readonly fields: EngineerAgreementAcceptanceFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for EngineerAgreementAcceptance.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__EngineerAgreementAcceptanceClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    Profile<T extends EngineerProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, EngineerProfileDefaultArgs<ExtArgs>>): Prisma__EngineerProfileClient<$Result.GetResult<Prisma.$EngineerProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    Agreement<T extends EngineerAgreementDefaultArgs<ExtArgs> = {}>(args?: Subset<T, EngineerAgreementDefaultArgs<ExtArgs>>): Prisma__EngineerAgreementClient<$Result.GetResult<Prisma.$EngineerAgreementPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the EngineerAgreementAcceptance model
+   */
+  interface EngineerAgreementAcceptanceFieldRefs {
+    readonly id: FieldRef<"EngineerAgreementAcceptance", 'String'>
+    readonly profileId: FieldRef<"EngineerAgreementAcceptance", 'String'>
+    readonly agreementId: FieldRef<"EngineerAgreementAcceptance", 'String'>
+    readonly agreementKey: FieldRef<"EngineerAgreementAcceptance", 'String'>
+    readonly title: FieldRef<"EngineerAgreementAcceptance", 'String'>
+    readonly version: FieldRef<"EngineerAgreementAcceptance", 'Int'>
+    readonly bodyHash: FieldRef<"EngineerAgreementAcceptance", 'String'>
+    readonly acceptedByName: FieldRef<"EngineerAgreementAcceptance", 'String'>
+    readonly acceptedAt: FieldRef<"EngineerAgreementAcceptance", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * EngineerAgreementAcceptance findUnique
+   */
+  export type EngineerAgreementAcceptanceFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerAgreementAcceptance
+     */
+    select?: EngineerAgreementAcceptanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerAgreementAcceptance
+     */
+    omit?: EngineerAgreementAcceptanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerAgreementAcceptanceInclude<ExtArgs> | null
+    /**
+     * Filter, which EngineerAgreementAcceptance to fetch.
+     */
+    where: EngineerAgreementAcceptanceWhereUniqueInput
+  }
+
+  /**
+   * EngineerAgreementAcceptance findUniqueOrThrow
+   */
+  export type EngineerAgreementAcceptanceFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerAgreementAcceptance
+     */
+    select?: EngineerAgreementAcceptanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerAgreementAcceptance
+     */
+    omit?: EngineerAgreementAcceptanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerAgreementAcceptanceInclude<ExtArgs> | null
+    /**
+     * Filter, which EngineerAgreementAcceptance to fetch.
+     */
+    where: EngineerAgreementAcceptanceWhereUniqueInput
+  }
+
+  /**
+   * EngineerAgreementAcceptance findFirst
+   */
+  export type EngineerAgreementAcceptanceFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerAgreementAcceptance
+     */
+    select?: EngineerAgreementAcceptanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerAgreementAcceptance
+     */
+    omit?: EngineerAgreementAcceptanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerAgreementAcceptanceInclude<ExtArgs> | null
+    /**
+     * Filter, which EngineerAgreementAcceptance to fetch.
+     */
+    where?: EngineerAgreementAcceptanceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EngineerAgreementAcceptances to fetch.
+     */
+    orderBy?: EngineerAgreementAcceptanceOrderByWithRelationInput | EngineerAgreementAcceptanceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for EngineerAgreementAcceptances.
+     */
+    cursor?: EngineerAgreementAcceptanceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EngineerAgreementAcceptances from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EngineerAgreementAcceptances.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EngineerAgreementAcceptances.
+     */
+    distinct?: EngineerAgreementAcceptanceScalarFieldEnum | EngineerAgreementAcceptanceScalarFieldEnum[]
+  }
+
+  /**
+   * EngineerAgreementAcceptance findFirstOrThrow
+   */
+  export type EngineerAgreementAcceptanceFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerAgreementAcceptance
+     */
+    select?: EngineerAgreementAcceptanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerAgreementAcceptance
+     */
+    omit?: EngineerAgreementAcceptanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerAgreementAcceptanceInclude<ExtArgs> | null
+    /**
+     * Filter, which EngineerAgreementAcceptance to fetch.
+     */
+    where?: EngineerAgreementAcceptanceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EngineerAgreementAcceptances to fetch.
+     */
+    orderBy?: EngineerAgreementAcceptanceOrderByWithRelationInput | EngineerAgreementAcceptanceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for EngineerAgreementAcceptances.
+     */
+    cursor?: EngineerAgreementAcceptanceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EngineerAgreementAcceptances from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EngineerAgreementAcceptances.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EngineerAgreementAcceptances.
+     */
+    distinct?: EngineerAgreementAcceptanceScalarFieldEnum | EngineerAgreementAcceptanceScalarFieldEnum[]
+  }
+
+  /**
+   * EngineerAgreementAcceptance findMany
+   */
+  export type EngineerAgreementAcceptanceFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerAgreementAcceptance
+     */
+    select?: EngineerAgreementAcceptanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerAgreementAcceptance
+     */
+    omit?: EngineerAgreementAcceptanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerAgreementAcceptanceInclude<ExtArgs> | null
+    /**
+     * Filter, which EngineerAgreementAcceptances to fetch.
+     */
+    where?: EngineerAgreementAcceptanceWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EngineerAgreementAcceptances to fetch.
+     */
+    orderBy?: EngineerAgreementAcceptanceOrderByWithRelationInput | EngineerAgreementAcceptanceOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing EngineerAgreementAcceptances.
+     */
+    cursor?: EngineerAgreementAcceptanceWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EngineerAgreementAcceptances from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EngineerAgreementAcceptances.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EngineerAgreementAcceptances.
+     */
+    distinct?: EngineerAgreementAcceptanceScalarFieldEnum | EngineerAgreementAcceptanceScalarFieldEnum[]
+  }
+
+  /**
+   * EngineerAgreementAcceptance create
+   */
+  export type EngineerAgreementAcceptanceCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerAgreementAcceptance
+     */
+    select?: EngineerAgreementAcceptanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerAgreementAcceptance
+     */
+    omit?: EngineerAgreementAcceptanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerAgreementAcceptanceInclude<ExtArgs> | null
+    /**
+     * The data needed to create a EngineerAgreementAcceptance.
+     */
+    data: XOR<EngineerAgreementAcceptanceCreateInput, EngineerAgreementAcceptanceUncheckedCreateInput>
+  }
+
+  /**
+   * EngineerAgreementAcceptance createMany
+   */
+  export type EngineerAgreementAcceptanceCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many EngineerAgreementAcceptances.
+     */
+    data: EngineerAgreementAcceptanceCreateManyInput | EngineerAgreementAcceptanceCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * EngineerAgreementAcceptance createManyAndReturn
+   */
+  export type EngineerAgreementAcceptanceCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerAgreementAcceptance
+     */
+    select?: EngineerAgreementAcceptanceSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerAgreementAcceptance
+     */
+    omit?: EngineerAgreementAcceptanceOmit<ExtArgs> | null
+    /**
+     * The data used to create many EngineerAgreementAcceptances.
+     */
+    data: EngineerAgreementAcceptanceCreateManyInput | EngineerAgreementAcceptanceCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerAgreementAcceptanceIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * EngineerAgreementAcceptance update
+   */
+  export type EngineerAgreementAcceptanceUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerAgreementAcceptance
+     */
+    select?: EngineerAgreementAcceptanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerAgreementAcceptance
+     */
+    omit?: EngineerAgreementAcceptanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerAgreementAcceptanceInclude<ExtArgs> | null
+    /**
+     * The data needed to update a EngineerAgreementAcceptance.
+     */
+    data: XOR<EngineerAgreementAcceptanceUpdateInput, EngineerAgreementAcceptanceUncheckedUpdateInput>
+    /**
+     * Choose, which EngineerAgreementAcceptance to update.
+     */
+    where: EngineerAgreementAcceptanceWhereUniqueInput
+  }
+
+  /**
+   * EngineerAgreementAcceptance updateMany
+   */
+  export type EngineerAgreementAcceptanceUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update EngineerAgreementAcceptances.
+     */
+    data: XOR<EngineerAgreementAcceptanceUpdateManyMutationInput, EngineerAgreementAcceptanceUncheckedUpdateManyInput>
+    /**
+     * Filter which EngineerAgreementAcceptances to update
+     */
+    where?: EngineerAgreementAcceptanceWhereInput
+    /**
+     * Limit how many EngineerAgreementAcceptances to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * EngineerAgreementAcceptance updateManyAndReturn
+   */
+  export type EngineerAgreementAcceptanceUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerAgreementAcceptance
+     */
+    select?: EngineerAgreementAcceptanceSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerAgreementAcceptance
+     */
+    omit?: EngineerAgreementAcceptanceOmit<ExtArgs> | null
+    /**
+     * The data used to update EngineerAgreementAcceptances.
+     */
+    data: XOR<EngineerAgreementAcceptanceUpdateManyMutationInput, EngineerAgreementAcceptanceUncheckedUpdateManyInput>
+    /**
+     * Filter which EngineerAgreementAcceptances to update
+     */
+    where?: EngineerAgreementAcceptanceWhereInput
+    /**
+     * Limit how many EngineerAgreementAcceptances to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerAgreementAcceptanceIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * EngineerAgreementAcceptance upsert
+   */
+  export type EngineerAgreementAcceptanceUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerAgreementAcceptance
+     */
+    select?: EngineerAgreementAcceptanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerAgreementAcceptance
+     */
+    omit?: EngineerAgreementAcceptanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerAgreementAcceptanceInclude<ExtArgs> | null
+    /**
+     * The filter to search for the EngineerAgreementAcceptance to update in case it exists.
+     */
+    where: EngineerAgreementAcceptanceWhereUniqueInput
+    /**
+     * In case the EngineerAgreementAcceptance found by the `where` argument doesn't exist, create a new EngineerAgreementAcceptance with this data.
+     */
+    create: XOR<EngineerAgreementAcceptanceCreateInput, EngineerAgreementAcceptanceUncheckedCreateInput>
+    /**
+     * In case the EngineerAgreementAcceptance was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<EngineerAgreementAcceptanceUpdateInput, EngineerAgreementAcceptanceUncheckedUpdateInput>
+  }
+
+  /**
+   * EngineerAgreementAcceptance delete
+   */
+  export type EngineerAgreementAcceptanceDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerAgreementAcceptance
+     */
+    select?: EngineerAgreementAcceptanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerAgreementAcceptance
+     */
+    omit?: EngineerAgreementAcceptanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerAgreementAcceptanceInclude<ExtArgs> | null
+    /**
+     * Filter which EngineerAgreementAcceptance to delete.
+     */
+    where: EngineerAgreementAcceptanceWhereUniqueInput
+  }
+
+  /**
+   * EngineerAgreementAcceptance deleteMany
+   */
+  export type EngineerAgreementAcceptanceDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which EngineerAgreementAcceptances to delete
+     */
+    where?: EngineerAgreementAcceptanceWhereInput
+    /**
+     * Limit how many EngineerAgreementAcceptances to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * EngineerAgreementAcceptance without action
+   */
+  export type EngineerAgreementAcceptanceDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerAgreementAcceptance
+     */
+    select?: EngineerAgreementAcceptanceSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerAgreementAcceptance
+     */
+    omit?: EngineerAgreementAcceptanceOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerAgreementAcceptanceInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model EngineerInterview
+   */
+
+  export type AggregateEngineerInterview = {
+    _count: EngineerInterviewCountAggregateOutputType | null
+    _avg: EngineerInterviewAvgAggregateOutputType | null
+    _sum: EngineerInterviewSumAggregateOutputType | null
+    _min: EngineerInterviewMinAggregateOutputType | null
+    _max: EngineerInterviewMaxAggregateOutputType | null
+  }
+
+  export type EngineerInterviewAvgAggregateOutputType = {
+    durationMinutes: number | null
+  }
+
+  export type EngineerInterviewSumAggregateOutputType = {
+    durationMinutes: number | null
+  }
+
+  export type EngineerInterviewMinAggregateOutputType = {
+    id: string | null
+    profileId: string | null
+    startsAt: Date | null
+    durationMinutes: number | null
+    mode: string | null
+    details: string | null
+    status: string | null
+    proposedById: string | null
+    proposedAt: Date | null
+    respondedAt: Date | null
+    cancelledAt: Date | null
+    cancelReason: string | null
+    completedAt: Date | null
+    outcomeNote: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type EngineerInterviewMaxAggregateOutputType = {
+    id: string | null
+    profileId: string | null
+    startsAt: Date | null
+    durationMinutes: number | null
+    mode: string | null
+    details: string | null
+    status: string | null
+    proposedById: string | null
+    proposedAt: Date | null
+    respondedAt: Date | null
+    cancelledAt: Date | null
+    cancelReason: string | null
+    completedAt: Date | null
+    outcomeNote: string | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type EngineerInterviewCountAggregateOutputType = {
+    id: number
+    profileId: number
+    startsAt: number
+    durationMinutes: number
+    mode: number
+    details: number
+    status: number
+    proposedById: number
+    proposedAt: number
+    respondedAt: number
+    cancelledAt: number
+    cancelReason: number
+    completedAt: number
+    outcomeNote: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type EngineerInterviewAvgAggregateInputType = {
+    durationMinutes?: true
+  }
+
+  export type EngineerInterviewSumAggregateInputType = {
+    durationMinutes?: true
+  }
+
+  export type EngineerInterviewMinAggregateInputType = {
+    id?: true
+    profileId?: true
+    startsAt?: true
+    durationMinutes?: true
+    mode?: true
+    details?: true
+    status?: true
+    proposedById?: true
+    proposedAt?: true
+    respondedAt?: true
+    cancelledAt?: true
+    cancelReason?: true
+    completedAt?: true
+    outcomeNote?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type EngineerInterviewMaxAggregateInputType = {
+    id?: true
+    profileId?: true
+    startsAt?: true
+    durationMinutes?: true
+    mode?: true
+    details?: true
+    status?: true
+    proposedById?: true
+    proposedAt?: true
+    respondedAt?: true
+    cancelledAt?: true
+    cancelReason?: true
+    completedAt?: true
+    outcomeNote?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type EngineerInterviewCountAggregateInputType = {
+    id?: true
+    profileId?: true
+    startsAt?: true
+    durationMinutes?: true
+    mode?: true
+    details?: true
+    status?: true
+    proposedById?: true
+    proposedAt?: true
+    respondedAt?: true
+    cancelledAt?: true
+    cancelReason?: true
+    completedAt?: true
+    outcomeNote?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type EngineerInterviewAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which EngineerInterview to aggregate.
+     */
+    where?: EngineerInterviewWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EngineerInterviews to fetch.
+     */
+    orderBy?: EngineerInterviewOrderByWithRelationInput | EngineerInterviewOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: EngineerInterviewWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EngineerInterviews from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EngineerInterviews.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned EngineerInterviews
+    **/
+    _count?: true | EngineerInterviewCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: EngineerInterviewAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: EngineerInterviewSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: EngineerInterviewMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: EngineerInterviewMaxAggregateInputType
+  }
+
+  export type GetEngineerInterviewAggregateType<T extends EngineerInterviewAggregateArgs> = {
+        [P in keyof T & keyof AggregateEngineerInterview]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateEngineerInterview[P]>
+      : GetScalarType<T[P], AggregateEngineerInterview[P]>
+  }
+
+
+
+
+  export type EngineerInterviewGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: EngineerInterviewWhereInput
+    orderBy?: EngineerInterviewOrderByWithAggregationInput | EngineerInterviewOrderByWithAggregationInput[]
+    by: EngineerInterviewScalarFieldEnum[] | EngineerInterviewScalarFieldEnum
+    having?: EngineerInterviewScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: EngineerInterviewCountAggregateInputType | true
+    _avg?: EngineerInterviewAvgAggregateInputType
+    _sum?: EngineerInterviewSumAggregateInputType
+    _min?: EngineerInterviewMinAggregateInputType
+    _max?: EngineerInterviewMaxAggregateInputType
+  }
+
+  export type EngineerInterviewGroupByOutputType = {
+    id: string
+    profileId: string
+    startsAt: Date
+    durationMinutes: number
+    mode: string
+    details: string | null
+    status: string
+    proposedById: string
+    proposedAt: Date
+    respondedAt: Date | null
+    cancelledAt: Date | null
+    cancelReason: string | null
+    completedAt: Date | null
+    outcomeNote: string | null
+    createdAt: Date
+    updatedAt: Date
+    _count: EngineerInterviewCountAggregateOutputType | null
+    _avg: EngineerInterviewAvgAggregateOutputType | null
+    _sum: EngineerInterviewSumAggregateOutputType | null
+    _min: EngineerInterviewMinAggregateOutputType | null
+    _max: EngineerInterviewMaxAggregateOutputType | null
+  }
+
+  type GetEngineerInterviewGroupByPayload<T extends EngineerInterviewGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<EngineerInterviewGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof EngineerInterviewGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], EngineerInterviewGroupByOutputType[P]>
+            : GetScalarType<T[P], EngineerInterviewGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type EngineerInterviewSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    profileId?: boolean
+    startsAt?: boolean
+    durationMinutes?: boolean
+    mode?: boolean
+    details?: boolean
+    status?: boolean
+    proposedById?: boolean
+    proposedAt?: boolean
+    respondedAt?: boolean
+    cancelledAt?: boolean
+    cancelReason?: boolean
+    completedAt?: boolean
+    outcomeNote?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    Profile?: boolean | EngineerProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["engineerInterview"]>
+
+  export type EngineerInterviewSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    profileId?: boolean
+    startsAt?: boolean
+    durationMinutes?: boolean
+    mode?: boolean
+    details?: boolean
+    status?: boolean
+    proposedById?: boolean
+    proposedAt?: boolean
+    respondedAt?: boolean
+    cancelledAt?: boolean
+    cancelReason?: boolean
+    completedAt?: boolean
+    outcomeNote?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    Profile?: boolean | EngineerProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["engineerInterview"]>
+
+  export type EngineerInterviewSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    profileId?: boolean
+    startsAt?: boolean
+    durationMinutes?: boolean
+    mode?: boolean
+    details?: boolean
+    status?: boolean
+    proposedById?: boolean
+    proposedAt?: boolean
+    respondedAt?: boolean
+    cancelledAt?: boolean
+    cancelReason?: boolean
+    completedAt?: boolean
+    outcomeNote?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    Profile?: boolean | EngineerProfileDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["engineerInterview"]>
+
+  export type EngineerInterviewSelectScalar = {
+    id?: boolean
+    profileId?: boolean
+    startsAt?: boolean
+    durationMinutes?: boolean
+    mode?: boolean
+    details?: boolean
+    status?: boolean
+    proposedById?: boolean
+    proposedAt?: boolean
+    respondedAt?: boolean
+    cancelledAt?: boolean
+    cancelReason?: boolean
+    completedAt?: boolean
+    outcomeNote?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type EngineerInterviewOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "profileId" | "startsAt" | "durationMinutes" | "mode" | "details" | "status" | "proposedById" | "proposedAt" | "respondedAt" | "cancelledAt" | "cancelReason" | "completedAt" | "outcomeNote" | "createdAt" | "updatedAt", ExtArgs["result"]["engineerInterview"]>
+  export type EngineerInterviewInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Profile?: boolean | EngineerProfileDefaultArgs<ExtArgs>
+  }
+  export type EngineerInterviewIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Profile?: boolean | EngineerProfileDefaultArgs<ExtArgs>
+  }
+  export type EngineerInterviewIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Profile?: boolean | EngineerProfileDefaultArgs<ExtArgs>
+  }
+
+  export type $EngineerInterviewPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "EngineerInterview"
+    objects: {
+      Profile: Prisma.$EngineerProfilePayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      profileId: string
+      startsAt: Date
+      durationMinutes: number
+      /**
+       * phone, video or in_person.
+       */
+      mode: string
+      details: string | null
+      /**
+       * proposed, scheduled, declined, cancelled or completed.
+       */
+      status: string
+      proposedById: string
+      proposedAt: Date
+      respondedAt: Date | null
+      cancelledAt: Date | null
+      cancelReason: string | null
+      completedAt: Date | null
+      outcomeNote: string | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["engineerInterview"]>
+    composites: {}
+  }
+
+  type EngineerInterviewGetPayload<S extends boolean | null | undefined | EngineerInterviewDefaultArgs> = $Result.GetResult<Prisma.$EngineerInterviewPayload, S>
+
+  type EngineerInterviewCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<EngineerInterviewFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: EngineerInterviewCountAggregateInputType | true
+    }
+
+  export interface EngineerInterviewDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['EngineerInterview'], meta: { name: 'EngineerInterview' } }
+    /**
+     * Find zero or one EngineerInterview that matches the filter.
+     * @param {EngineerInterviewFindUniqueArgs} args - Arguments to find a EngineerInterview
+     * @example
+     * // Get one EngineerInterview
+     * const engineerInterview = await prisma.engineerInterview.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends EngineerInterviewFindUniqueArgs>(args: SelectSubset<T, EngineerInterviewFindUniqueArgs<ExtArgs>>): Prisma__EngineerInterviewClient<$Result.GetResult<Prisma.$EngineerInterviewPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one EngineerInterview that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {EngineerInterviewFindUniqueOrThrowArgs} args - Arguments to find a EngineerInterview
+     * @example
+     * // Get one EngineerInterview
+     * const engineerInterview = await prisma.engineerInterview.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends EngineerInterviewFindUniqueOrThrowArgs>(args: SelectSubset<T, EngineerInterviewFindUniqueOrThrowArgs<ExtArgs>>): Prisma__EngineerInterviewClient<$Result.GetResult<Prisma.$EngineerInterviewPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first EngineerInterview that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerInterviewFindFirstArgs} args - Arguments to find a EngineerInterview
+     * @example
+     * // Get one EngineerInterview
+     * const engineerInterview = await prisma.engineerInterview.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends EngineerInterviewFindFirstArgs>(args?: SelectSubset<T, EngineerInterviewFindFirstArgs<ExtArgs>>): Prisma__EngineerInterviewClient<$Result.GetResult<Prisma.$EngineerInterviewPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first EngineerInterview that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerInterviewFindFirstOrThrowArgs} args - Arguments to find a EngineerInterview
+     * @example
+     * // Get one EngineerInterview
+     * const engineerInterview = await prisma.engineerInterview.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends EngineerInterviewFindFirstOrThrowArgs>(args?: SelectSubset<T, EngineerInterviewFindFirstOrThrowArgs<ExtArgs>>): Prisma__EngineerInterviewClient<$Result.GetResult<Prisma.$EngineerInterviewPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more EngineerInterviews that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerInterviewFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all EngineerInterviews
+     * const engineerInterviews = await prisma.engineerInterview.findMany()
+     * 
+     * // Get first 10 EngineerInterviews
+     * const engineerInterviews = await prisma.engineerInterview.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const engineerInterviewWithIdOnly = await prisma.engineerInterview.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends EngineerInterviewFindManyArgs>(args?: SelectSubset<T, EngineerInterviewFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EngineerInterviewPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a EngineerInterview.
+     * @param {EngineerInterviewCreateArgs} args - Arguments to create a EngineerInterview.
+     * @example
+     * // Create one EngineerInterview
+     * const EngineerInterview = await prisma.engineerInterview.create({
+     *   data: {
+     *     // ... data to create a EngineerInterview
+     *   }
+     * })
+     * 
+     */
+    create<T extends EngineerInterviewCreateArgs>(args: SelectSubset<T, EngineerInterviewCreateArgs<ExtArgs>>): Prisma__EngineerInterviewClient<$Result.GetResult<Prisma.$EngineerInterviewPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many EngineerInterviews.
+     * @param {EngineerInterviewCreateManyArgs} args - Arguments to create many EngineerInterviews.
+     * @example
+     * // Create many EngineerInterviews
+     * const engineerInterview = await prisma.engineerInterview.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends EngineerInterviewCreateManyArgs>(args?: SelectSubset<T, EngineerInterviewCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many EngineerInterviews and returns the data saved in the database.
+     * @param {EngineerInterviewCreateManyAndReturnArgs} args - Arguments to create many EngineerInterviews.
+     * @example
+     * // Create many EngineerInterviews
+     * const engineerInterview = await prisma.engineerInterview.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many EngineerInterviews and only return the `id`
+     * const engineerInterviewWithIdOnly = await prisma.engineerInterview.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends EngineerInterviewCreateManyAndReturnArgs>(args?: SelectSubset<T, EngineerInterviewCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EngineerInterviewPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a EngineerInterview.
+     * @param {EngineerInterviewDeleteArgs} args - Arguments to delete one EngineerInterview.
+     * @example
+     * // Delete one EngineerInterview
+     * const EngineerInterview = await prisma.engineerInterview.delete({
+     *   where: {
+     *     // ... filter to delete one EngineerInterview
+     *   }
+     * })
+     * 
+     */
+    delete<T extends EngineerInterviewDeleteArgs>(args: SelectSubset<T, EngineerInterviewDeleteArgs<ExtArgs>>): Prisma__EngineerInterviewClient<$Result.GetResult<Prisma.$EngineerInterviewPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one EngineerInterview.
+     * @param {EngineerInterviewUpdateArgs} args - Arguments to update one EngineerInterview.
+     * @example
+     * // Update one EngineerInterview
+     * const engineerInterview = await prisma.engineerInterview.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends EngineerInterviewUpdateArgs>(args: SelectSubset<T, EngineerInterviewUpdateArgs<ExtArgs>>): Prisma__EngineerInterviewClient<$Result.GetResult<Prisma.$EngineerInterviewPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more EngineerInterviews.
+     * @param {EngineerInterviewDeleteManyArgs} args - Arguments to filter EngineerInterviews to delete.
+     * @example
+     * // Delete a few EngineerInterviews
+     * const { count } = await prisma.engineerInterview.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends EngineerInterviewDeleteManyArgs>(args?: SelectSubset<T, EngineerInterviewDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more EngineerInterviews.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerInterviewUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many EngineerInterviews
+     * const engineerInterview = await prisma.engineerInterview.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends EngineerInterviewUpdateManyArgs>(args: SelectSubset<T, EngineerInterviewUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more EngineerInterviews and returns the data updated in the database.
+     * @param {EngineerInterviewUpdateManyAndReturnArgs} args - Arguments to update many EngineerInterviews.
+     * @example
+     * // Update many EngineerInterviews
+     * const engineerInterview = await prisma.engineerInterview.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more EngineerInterviews and only return the `id`
+     * const engineerInterviewWithIdOnly = await prisma.engineerInterview.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends EngineerInterviewUpdateManyAndReturnArgs>(args: SelectSubset<T, EngineerInterviewUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$EngineerInterviewPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one EngineerInterview.
+     * @param {EngineerInterviewUpsertArgs} args - Arguments to update or create a EngineerInterview.
+     * @example
+     * // Update or create a EngineerInterview
+     * const engineerInterview = await prisma.engineerInterview.upsert({
+     *   create: {
+     *     // ... data to create a EngineerInterview
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the EngineerInterview we want to update
+     *   }
+     * })
+     */
+    upsert<T extends EngineerInterviewUpsertArgs>(args: SelectSubset<T, EngineerInterviewUpsertArgs<ExtArgs>>): Prisma__EngineerInterviewClient<$Result.GetResult<Prisma.$EngineerInterviewPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of EngineerInterviews.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerInterviewCountArgs} args - Arguments to filter EngineerInterviews to count.
+     * @example
+     * // Count the number of EngineerInterviews
+     * const count = await prisma.engineerInterview.count({
+     *   where: {
+     *     // ... the filter for the EngineerInterviews we want to count
+     *   }
+     * })
+    **/
+    count<T extends EngineerInterviewCountArgs>(
+      args?: Subset<T, EngineerInterviewCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], EngineerInterviewCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a EngineerInterview.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerInterviewAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends EngineerInterviewAggregateArgs>(args: Subset<T, EngineerInterviewAggregateArgs>): Prisma.PrismaPromise<GetEngineerInterviewAggregateType<T>>
+
+    /**
+     * Group by EngineerInterview.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {EngineerInterviewGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends EngineerInterviewGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: EngineerInterviewGroupByArgs['orderBy'] }
+        : { orderBy?: EngineerInterviewGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, EngineerInterviewGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetEngineerInterviewGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the EngineerInterview model
+   */
+  readonly fields: EngineerInterviewFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for EngineerInterview.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__EngineerInterviewClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    Profile<T extends EngineerProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, EngineerProfileDefaultArgs<ExtArgs>>): Prisma__EngineerProfileClient<$Result.GetResult<Prisma.$EngineerProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the EngineerInterview model
+   */
+  interface EngineerInterviewFieldRefs {
+    readonly id: FieldRef<"EngineerInterview", 'String'>
+    readonly profileId: FieldRef<"EngineerInterview", 'String'>
+    readonly startsAt: FieldRef<"EngineerInterview", 'DateTime'>
+    readonly durationMinutes: FieldRef<"EngineerInterview", 'Int'>
+    readonly mode: FieldRef<"EngineerInterview", 'String'>
+    readonly details: FieldRef<"EngineerInterview", 'String'>
+    readonly status: FieldRef<"EngineerInterview", 'String'>
+    readonly proposedById: FieldRef<"EngineerInterview", 'String'>
+    readonly proposedAt: FieldRef<"EngineerInterview", 'DateTime'>
+    readonly respondedAt: FieldRef<"EngineerInterview", 'DateTime'>
+    readonly cancelledAt: FieldRef<"EngineerInterview", 'DateTime'>
+    readonly cancelReason: FieldRef<"EngineerInterview", 'String'>
+    readonly completedAt: FieldRef<"EngineerInterview", 'DateTime'>
+    readonly outcomeNote: FieldRef<"EngineerInterview", 'String'>
+    readonly createdAt: FieldRef<"EngineerInterview", 'DateTime'>
+    readonly updatedAt: FieldRef<"EngineerInterview", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * EngineerInterview findUnique
+   */
+  export type EngineerInterviewFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerInterview
+     */
+    select?: EngineerInterviewSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerInterview
+     */
+    omit?: EngineerInterviewOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerInterviewInclude<ExtArgs> | null
+    /**
+     * Filter, which EngineerInterview to fetch.
+     */
+    where: EngineerInterviewWhereUniqueInput
+  }
+
+  /**
+   * EngineerInterview findUniqueOrThrow
+   */
+  export type EngineerInterviewFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerInterview
+     */
+    select?: EngineerInterviewSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerInterview
+     */
+    omit?: EngineerInterviewOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerInterviewInclude<ExtArgs> | null
+    /**
+     * Filter, which EngineerInterview to fetch.
+     */
+    where: EngineerInterviewWhereUniqueInput
+  }
+
+  /**
+   * EngineerInterview findFirst
+   */
+  export type EngineerInterviewFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerInterview
+     */
+    select?: EngineerInterviewSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerInterview
+     */
+    omit?: EngineerInterviewOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerInterviewInclude<ExtArgs> | null
+    /**
+     * Filter, which EngineerInterview to fetch.
+     */
+    where?: EngineerInterviewWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EngineerInterviews to fetch.
+     */
+    orderBy?: EngineerInterviewOrderByWithRelationInput | EngineerInterviewOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for EngineerInterviews.
+     */
+    cursor?: EngineerInterviewWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EngineerInterviews from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EngineerInterviews.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EngineerInterviews.
+     */
+    distinct?: EngineerInterviewScalarFieldEnum | EngineerInterviewScalarFieldEnum[]
+  }
+
+  /**
+   * EngineerInterview findFirstOrThrow
+   */
+  export type EngineerInterviewFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerInterview
+     */
+    select?: EngineerInterviewSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerInterview
+     */
+    omit?: EngineerInterviewOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerInterviewInclude<ExtArgs> | null
+    /**
+     * Filter, which EngineerInterview to fetch.
+     */
+    where?: EngineerInterviewWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EngineerInterviews to fetch.
+     */
+    orderBy?: EngineerInterviewOrderByWithRelationInput | EngineerInterviewOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for EngineerInterviews.
+     */
+    cursor?: EngineerInterviewWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EngineerInterviews from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EngineerInterviews.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EngineerInterviews.
+     */
+    distinct?: EngineerInterviewScalarFieldEnum | EngineerInterviewScalarFieldEnum[]
+  }
+
+  /**
+   * EngineerInterview findMany
+   */
+  export type EngineerInterviewFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerInterview
+     */
+    select?: EngineerInterviewSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerInterview
+     */
+    omit?: EngineerInterviewOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerInterviewInclude<ExtArgs> | null
+    /**
+     * Filter, which EngineerInterviews to fetch.
+     */
+    where?: EngineerInterviewWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of EngineerInterviews to fetch.
+     */
+    orderBy?: EngineerInterviewOrderByWithRelationInput | EngineerInterviewOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing EngineerInterviews.
+     */
+    cursor?: EngineerInterviewWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` EngineerInterviews from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` EngineerInterviews.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of EngineerInterviews.
+     */
+    distinct?: EngineerInterviewScalarFieldEnum | EngineerInterviewScalarFieldEnum[]
+  }
+
+  /**
+   * EngineerInterview create
+   */
+  export type EngineerInterviewCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerInterview
+     */
+    select?: EngineerInterviewSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerInterview
+     */
+    omit?: EngineerInterviewOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerInterviewInclude<ExtArgs> | null
+    /**
+     * The data needed to create a EngineerInterview.
+     */
+    data: XOR<EngineerInterviewCreateInput, EngineerInterviewUncheckedCreateInput>
+  }
+
+  /**
+   * EngineerInterview createMany
+   */
+  export type EngineerInterviewCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many EngineerInterviews.
+     */
+    data: EngineerInterviewCreateManyInput | EngineerInterviewCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * EngineerInterview createManyAndReturn
+   */
+  export type EngineerInterviewCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerInterview
+     */
+    select?: EngineerInterviewSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerInterview
+     */
+    omit?: EngineerInterviewOmit<ExtArgs> | null
+    /**
+     * The data used to create many EngineerInterviews.
+     */
+    data: EngineerInterviewCreateManyInput | EngineerInterviewCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerInterviewIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * EngineerInterview update
+   */
+  export type EngineerInterviewUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerInterview
+     */
+    select?: EngineerInterviewSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerInterview
+     */
+    omit?: EngineerInterviewOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerInterviewInclude<ExtArgs> | null
+    /**
+     * The data needed to update a EngineerInterview.
+     */
+    data: XOR<EngineerInterviewUpdateInput, EngineerInterviewUncheckedUpdateInput>
+    /**
+     * Choose, which EngineerInterview to update.
+     */
+    where: EngineerInterviewWhereUniqueInput
+  }
+
+  /**
+   * EngineerInterview updateMany
+   */
+  export type EngineerInterviewUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update EngineerInterviews.
+     */
+    data: XOR<EngineerInterviewUpdateManyMutationInput, EngineerInterviewUncheckedUpdateManyInput>
+    /**
+     * Filter which EngineerInterviews to update
+     */
+    where?: EngineerInterviewWhereInput
+    /**
+     * Limit how many EngineerInterviews to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * EngineerInterview updateManyAndReturn
+   */
+  export type EngineerInterviewUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerInterview
+     */
+    select?: EngineerInterviewSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerInterview
+     */
+    omit?: EngineerInterviewOmit<ExtArgs> | null
+    /**
+     * The data used to update EngineerInterviews.
+     */
+    data: XOR<EngineerInterviewUpdateManyMutationInput, EngineerInterviewUncheckedUpdateManyInput>
+    /**
+     * Filter which EngineerInterviews to update
+     */
+    where?: EngineerInterviewWhereInput
+    /**
+     * Limit how many EngineerInterviews to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerInterviewIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * EngineerInterview upsert
+   */
+  export type EngineerInterviewUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerInterview
+     */
+    select?: EngineerInterviewSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerInterview
+     */
+    omit?: EngineerInterviewOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerInterviewInclude<ExtArgs> | null
+    /**
+     * The filter to search for the EngineerInterview to update in case it exists.
+     */
+    where: EngineerInterviewWhereUniqueInput
+    /**
+     * In case the EngineerInterview found by the `where` argument doesn't exist, create a new EngineerInterview with this data.
+     */
+    create: XOR<EngineerInterviewCreateInput, EngineerInterviewUncheckedCreateInput>
+    /**
+     * In case the EngineerInterview was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<EngineerInterviewUpdateInput, EngineerInterviewUncheckedUpdateInput>
+  }
+
+  /**
+   * EngineerInterview delete
+   */
+  export type EngineerInterviewDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerInterview
+     */
+    select?: EngineerInterviewSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerInterview
+     */
+    omit?: EngineerInterviewOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerInterviewInclude<ExtArgs> | null
+    /**
+     * Filter which EngineerInterview to delete.
+     */
+    where: EngineerInterviewWhereUniqueInput
+  }
+
+  /**
+   * EngineerInterview deleteMany
+   */
+  export type EngineerInterviewDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which EngineerInterviews to delete
+     */
+    where?: EngineerInterviewWhereInput
+    /**
+     * Limit how many EngineerInterviews to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * EngineerInterview without action
+   */
+  export type EngineerInterviewDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerInterview
+     */
+    select?: EngineerInterviewSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerInterview
+     */
+    omit?: EngineerInterviewOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerInterviewInclude<ExtArgs> | null
   }
 
 
@@ -165494,6 +171031,7 @@ export namespace Prisma {
     durationMinutes: number | null
     payPence: number | null
     travelPence: number | null
+    engineersRequired: number | null
   }
 
   export type FieldJobSumAggregateOutputType = {
@@ -165501,6 +171039,7 @@ export namespace Prisma {
     durationMinutes: number | null
     payPence: number | null
     travelPence: number | null
+    engineersRequired: number | null
   }
 
   export type FieldJobMinAggregateOutputType = {
@@ -165517,6 +171056,7 @@ export namespace Prisma {
     durationMinutes: number | null
     payPence: number | null
     travelPence: number | null
+    engineersRequired: number | null
     customerName: string | null
     siteAddress: string | null
     contactName: string | null
@@ -165545,6 +171085,7 @@ export namespace Prisma {
     durationMinutes: number | null
     payPence: number | null
     travelPence: number | null
+    engineersRequired: number | null
     customerName: string | null
     siteAddress: string | null
     contactName: string | null
@@ -165573,6 +171114,7 @@ export namespace Prisma {
     durationMinutes: number
     payPence: number
     travelPence: number
+    engineersRequired: number
     customerName: number
     siteAddress: number
     contactName: number
@@ -165594,6 +171136,7 @@ export namespace Prisma {
     durationMinutes?: true
     payPence?: true
     travelPence?: true
+    engineersRequired?: true
   }
 
   export type FieldJobSumAggregateInputType = {
@@ -165601,6 +171144,7 @@ export namespace Prisma {
     durationMinutes?: true
     payPence?: true
     travelPence?: true
+    engineersRequired?: true
   }
 
   export type FieldJobMinAggregateInputType = {
@@ -165617,6 +171161,7 @@ export namespace Prisma {
     durationMinutes?: true
     payPence?: true
     travelPence?: true
+    engineersRequired?: true
     customerName?: true
     siteAddress?: true
     contactName?: true
@@ -165645,6 +171190,7 @@ export namespace Prisma {
     durationMinutes?: true
     payPence?: true
     travelPence?: true
+    engineersRequired?: true
     customerName?: true
     siteAddress?: true
     contactName?: true
@@ -165673,6 +171219,7 @@ export namespace Prisma {
     durationMinutes?: true
     payPence?: true
     travelPence?: true
+    engineersRequired?: true
     customerName?: true
     siteAddress?: true
     contactName?: true
@@ -165788,6 +171335,7 @@ export namespace Prisma {
     durationMinutes: number
     payPence: number
     travelPence: number
+    engineersRequired: number
     customerName: string
     siteAddress: string
     contactName: string | null
@@ -165835,6 +171383,7 @@ export namespace Prisma {
     durationMinutes?: boolean
     payPence?: boolean
     travelPence?: boolean
+    engineersRequired?: boolean
     customerName?: boolean
     siteAddress?: boolean
     contactName?: boolean
@@ -165850,6 +171399,7 @@ export namespace Prisma {
     Engineer?: boolean | FieldJob$EngineerArgs<ExtArgs>
     Skill?: boolean | FieldJob$SkillArgs<ExtArgs>
     Offer?: boolean | FieldJob$OfferArgs<ExtArgs>
+    Assignment?: boolean | FieldJob$AssignmentArgs<ExtArgs>
     Event?: boolean | FieldJob$EventArgs<ExtArgs>
     Report?: boolean | FieldJob$ReportArgs<ExtArgs>
     Earning?: boolean | FieldJob$EarningArgs<ExtArgs>
@@ -165860,6 +171410,7 @@ export namespace Prisma {
     Commercial?: boolean | FieldJob$CommercialArgs<ExtArgs>
     Sla?: boolean | FieldJob$SlaArgs<ExtArgs>
     CustomerInvoice?: boolean | FieldJob$CustomerInvoiceArgs<ExtArgs>
+    SigningLink?: boolean | FieldJob$SigningLinkArgs<ExtArgs>
     _count?: boolean | FieldJobCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["fieldJob"]>
 
@@ -165877,6 +171428,7 @@ export namespace Prisma {
     durationMinutes?: boolean
     payPence?: boolean
     travelPence?: boolean
+    engineersRequired?: boolean
     customerName?: boolean
     siteAddress?: boolean
     contactName?: boolean
@@ -165906,6 +171458,7 @@ export namespace Prisma {
     durationMinutes?: boolean
     payPence?: boolean
     travelPence?: boolean
+    engineersRequired?: boolean
     customerName?: boolean
     siteAddress?: boolean
     contactName?: boolean
@@ -165935,6 +171488,7 @@ export namespace Prisma {
     durationMinutes?: boolean
     payPence?: boolean
     travelPence?: boolean
+    engineersRequired?: boolean
     customerName?: boolean
     siteAddress?: boolean
     contactName?: boolean
@@ -165949,11 +171503,12 @@ export namespace Prisma {
     updatedAt?: boolean
   }
 
-  export type FieldJobOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "number" | "status" | "title" | "description" | "requirements" | "terms" | "town" | "postcodeDistrict" | "startsAt" | "durationMinutes" | "payPence" | "travelPence" | "customerName" | "siteAddress" | "contactName" | "contactPhone" | "instructions" | "internalNote" | "engineerId" | "engineerName" | "createdById" | "anonymisedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["fieldJob"]>
+  export type FieldJobOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "number" | "status" | "title" | "description" | "requirements" | "terms" | "town" | "postcodeDistrict" | "startsAt" | "durationMinutes" | "payPence" | "travelPence" | "engineersRequired" | "customerName" | "siteAddress" | "contactName" | "contactPhone" | "instructions" | "internalNote" | "engineerId" | "engineerName" | "createdById" | "anonymisedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["fieldJob"]>
   export type FieldJobInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     Engineer?: boolean | FieldJob$EngineerArgs<ExtArgs>
     Skill?: boolean | FieldJob$SkillArgs<ExtArgs>
     Offer?: boolean | FieldJob$OfferArgs<ExtArgs>
+    Assignment?: boolean | FieldJob$AssignmentArgs<ExtArgs>
     Event?: boolean | FieldJob$EventArgs<ExtArgs>
     Report?: boolean | FieldJob$ReportArgs<ExtArgs>
     Earning?: boolean | FieldJob$EarningArgs<ExtArgs>
@@ -165964,6 +171519,7 @@ export namespace Prisma {
     Commercial?: boolean | FieldJob$CommercialArgs<ExtArgs>
     Sla?: boolean | FieldJob$SlaArgs<ExtArgs>
     CustomerInvoice?: boolean | FieldJob$CustomerInvoiceArgs<ExtArgs>
+    SigningLink?: boolean | FieldJob$SigningLinkArgs<ExtArgs>
     _count?: boolean | FieldJobCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type FieldJobIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -165979,6 +171535,7 @@ export namespace Prisma {
       Engineer: Prisma.$EngineerProfilePayload<ExtArgs> | null
       Skill: Prisma.$FieldJobSkillPayload<ExtArgs>[]
       Offer: Prisma.$FieldJobOfferPayload<ExtArgs>[]
+      Assignment: Prisma.$FieldJobAssignmentPayload<ExtArgs>[]
       Event: Prisma.$FieldJobEventPayload<ExtArgs>[]
       Report: Prisma.$FieldJobReportPayload<ExtArgs>[]
       Earning: Prisma.$FieldJobEarningPayload<ExtArgs>[]
@@ -165989,6 +171546,7 @@ export namespace Prisma {
       Commercial: Prisma.$FieldJobCommercialPayload<ExtArgs> | null
       Sla: Prisma.$FieldJobSlaPayload<ExtArgs> | null
       CustomerInvoice: Prisma.$CustomerInvoicePayload<ExtArgs>[]
+      SigningLink: Prisma.$FieldReportSigningLinkPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -166007,6 +171565,10 @@ export namespace Prisma {
       durationMinutes: number
       payPence: number
       travelPence: number
+      /**
+       * How many engineers the job needs (1 to 20). Each accepted offer is one assignment.
+       */
+      engineersRequired: number
       /**
        * From here to instructions: only for the engineer who holds the job.
        */
@@ -166425,6 +171987,7 @@ export namespace Prisma {
     Engineer<T extends FieldJob$EngineerArgs<ExtArgs> = {}>(args?: Subset<T, FieldJob$EngineerArgs<ExtArgs>>): Prisma__EngineerProfileClient<$Result.GetResult<Prisma.$EngineerProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     Skill<T extends FieldJob$SkillArgs<ExtArgs> = {}>(args?: Subset<T, FieldJob$SkillArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobSkillPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     Offer<T extends FieldJob$OfferArgs<ExtArgs> = {}>(args?: Subset<T, FieldJob$OfferArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobOfferPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    Assignment<T extends FieldJob$AssignmentArgs<ExtArgs> = {}>(args?: Subset<T, FieldJob$AssignmentArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     Event<T extends FieldJob$EventArgs<ExtArgs> = {}>(args?: Subset<T, FieldJob$EventArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     Report<T extends FieldJob$ReportArgs<ExtArgs> = {}>(args?: Subset<T, FieldJob$ReportArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     Earning<T extends FieldJob$EarningArgs<ExtArgs> = {}>(args?: Subset<T, FieldJob$EarningArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobEarningPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
@@ -166435,6 +171998,7 @@ export namespace Prisma {
     Commercial<T extends FieldJob$CommercialArgs<ExtArgs> = {}>(args?: Subset<T, FieldJob$CommercialArgs<ExtArgs>>): Prisma__FieldJobCommercialClient<$Result.GetResult<Prisma.$FieldJobCommercialPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     Sla<T extends FieldJob$SlaArgs<ExtArgs> = {}>(args?: Subset<T, FieldJob$SlaArgs<ExtArgs>>): Prisma__FieldJobSlaClient<$Result.GetResult<Prisma.$FieldJobSlaPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     CustomerInvoice<T extends FieldJob$CustomerInvoiceArgs<ExtArgs> = {}>(args?: Subset<T, FieldJob$CustomerInvoiceArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$CustomerInvoicePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    SigningLink<T extends FieldJob$SigningLinkArgs<ExtArgs> = {}>(args?: Subset<T, FieldJob$SigningLinkArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldReportSigningLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -166477,6 +172041,7 @@ export namespace Prisma {
     readonly durationMinutes: FieldRef<"FieldJob", 'Int'>
     readonly payPence: FieldRef<"FieldJob", 'Int'>
     readonly travelPence: FieldRef<"FieldJob", 'Int'>
+    readonly engineersRequired: FieldRef<"FieldJob", 'Int'>
     readonly customerName: FieldRef<"FieldJob", 'String'>
     readonly siteAddress: FieldRef<"FieldJob", 'String'>
     readonly contactName: FieldRef<"FieldJob", 'String'>
@@ -166957,6 +172522,30 @@ export namespace Prisma {
   }
 
   /**
+   * FieldJob.Assignment
+   */
+  export type FieldJob$AssignmentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobAssignment
+     */
+    select?: FieldJobAssignmentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobAssignment
+     */
+    omit?: FieldJobAssignmentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobAssignmentInclude<ExtArgs> | null
+    where?: FieldJobAssignmentWhereInput
+    orderBy?: FieldJobAssignmentOrderByWithRelationInput | FieldJobAssignmentOrderByWithRelationInput[]
+    cursor?: FieldJobAssignmentWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: FieldJobAssignmentScalarFieldEnum | FieldJobAssignmentScalarFieldEnum[]
+  }
+
+  /**
    * FieldJob.Event
    */
   export type FieldJob$EventArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -167179,6 +172768,30 @@ export namespace Prisma {
     take?: number
     skip?: number
     distinct?: CustomerInvoiceScalarFieldEnum | CustomerInvoiceScalarFieldEnum[]
+  }
+
+  /**
+   * FieldJob.SigningLink
+   */
+  export type FieldJob$SigningLinkArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldReportSigningLink
+     */
+    select?: FieldReportSigningLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldReportSigningLink
+     */
+    omit?: FieldReportSigningLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldReportSigningLinkInclude<ExtArgs> | null
+    where?: FieldReportSigningLinkWhereInput
+    orderBy?: FieldReportSigningLinkOrderByWithRelationInput | FieldReportSigningLinkOrderByWithRelationInput[]
+    cursor?: FieldReportSigningLinkWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: FieldReportSigningLinkScalarFieldEnum | FieldReportSigningLinkScalarFieldEnum[]
   }
 
   /**
@@ -168485,6 +174098,7 @@ export namespace Prisma {
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
     Profile?: boolean | EngineerProfileDefaultArgs<ExtArgs>
     Earning?: boolean | FieldJobOffer$EarningArgs<ExtArgs>
+    Assignment?: boolean | FieldJobOffer$AssignmentArgs<ExtArgs>
   }, ExtArgs["result"]["fieldJobOffer"]>
 
   export type FieldJobOfferSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -168538,6 +174152,7 @@ export namespace Prisma {
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
     Profile?: boolean | EngineerProfileDefaultArgs<ExtArgs>
     Earning?: boolean | FieldJobOffer$EarningArgs<ExtArgs>
+    Assignment?: boolean | FieldJobOffer$AssignmentArgs<ExtArgs>
   }
   export type FieldJobOfferIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
@@ -168554,6 +174169,7 @@ export namespace Prisma {
       Job: Prisma.$FieldJobPayload<ExtArgs>
       Profile: Prisma.$EngineerProfilePayload<ExtArgs>
       Earning: Prisma.$FieldJobEarningPayload<ExtArgs> | null
+      Assignment: Prisma.$FieldJobAssignmentPayload<ExtArgs> | null
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
@@ -168964,6 +174580,7 @@ export namespace Prisma {
     Job<T extends FieldJobDefaultArgs<ExtArgs> = {}>(args?: Subset<T, FieldJobDefaultArgs<ExtArgs>>): Prisma__FieldJobClient<$Result.GetResult<Prisma.$FieldJobPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     Profile<T extends EngineerProfileDefaultArgs<ExtArgs> = {}>(args?: Subset<T, EngineerProfileDefaultArgs<ExtArgs>>): Prisma__EngineerProfileClient<$Result.GetResult<Prisma.$EngineerProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     Earning<T extends FieldJobOffer$EarningArgs<ExtArgs> = {}>(args?: Subset<T, FieldJobOffer$EarningArgs<ExtArgs>>): Prisma__FieldJobEarningClient<$Result.GetResult<Prisma.$FieldJobEarningPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    Assignment<T extends FieldJobOffer$AssignmentArgs<ExtArgs> = {}>(args?: Subset<T, FieldJobOffer$AssignmentArgs<ExtArgs>>): Prisma__FieldJobAssignmentClient<$Result.GetResult<Prisma.$FieldJobAssignmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -169424,6 +175041,25 @@ export namespace Prisma {
   }
 
   /**
+   * FieldJobOffer.Assignment
+   */
+  export type FieldJobOffer$AssignmentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobAssignment
+     */
+    select?: FieldJobAssignmentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobAssignment
+     */
+    omit?: FieldJobAssignmentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobAssignmentInclude<ExtArgs> | null
+    where?: FieldJobAssignmentWhereInput
+  }
+
+  /**
    * FieldJobOffer without action
    */
   export type FieldJobOfferDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -169439,6 +175075,1337 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: FieldJobOfferInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model FieldJobAssignment
+   */
+
+  export type AggregateFieldJobAssignment = {
+    _count: FieldJobAssignmentCountAggregateOutputType | null
+    _avg: FieldJobAssignmentAvgAggregateOutputType | null
+    _sum: FieldJobAssignmentSumAggregateOutputType | null
+    _min: FieldJobAssignmentMinAggregateOutputType | null
+    _max: FieldJobAssignmentMaxAggregateOutputType | null
+  }
+
+  export type FieldJobAssignmentAvgAggregateOutputType = {
+    payPence: number | null
+    travelPence: number | null
+  }
+
+  export type FieldJobAssignmentSumAggregateOutputType = {
+    payPence: number | null
+    travelPence: number | null
+  }
+
+  export type FieldJobAssignmentMinAggregateOutputType = {
+    id: string | null
+    jobId: string | null
+    profileId: string | null
+    offerId: string | null
+    engineerName: string | null
+    status: string | null
+    payPence: number | null
+    travelPence: number | null
+    acceptedAt: Date | null
+    statusChangedAt: Date | null
+    completedAt: Date | null
+    releasedAt: Date | null
+    releasedReason: string | null
+    anonymisedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type FieldJobAssignmentMaxAggregateOutputType = {
+    id: string | null
+    jobId: string | null
+    profileId: string | null
+    offerId: string | null
+    engineerName: string | null
+    status: string | null
+    payPence: number | null
+    travelPence: number | null
+    acceptedAt: Date | null
+    statusChangedAt: Date | null
+    completedAt: Date | null
+    releasedAt: Date | null
+    releasedReason: string | null
+    anonymisedAt: Date | null
+    createdAt: Date | null
+    updatedAt: Date | null
+  }
+
+  export type FieldJobAssignmentCountAggregateOutputType = {
+    id: number
+    jobId: number
+    profileId: number
+    offerId: number
+    engineerName: number
+    status: number
+    payPence: number
+    travelPence: number
+    acceptedAt: number
+    statusChangedAt: number
+    completedAt: number
+    releasedAt: number
+    releasedReason: number
+    anonymisedAt: number
+    createdAt: number
+    updatedAt: number
+    _all: number
+  }
+
+
+  export type FieldJobAssignmentAvgAggregateInputType = {
+    payPence?: true
+    travelPence?: true
+  }
+
+  export type FieldJobAssignmentSumAggregateInputType = {
+    payPence?: true
+    travelPence?: true
+  }
+
+  export type FieldJobAssignmentMinAggregateInputType = {
+    id?: true
+    jobId?: true
+    profileId?: true
+    offerId?: true
+    engineerName?: true
+    status?: true
+    payPence?: true
+    travelPence?: true
+    acceptedAt?: true
+    statusChangedAt?: true
+    completedAt?: true
+    releasedAt?: true
+    releasedReason?: true
+    anonymisedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type FieldJobAssignmentMaxAggregateInputType = {
+    id?: true
+    jobId?: true
+    profileId?: true
+    offerId?: true
+    engineerName?: true
+    status?: true
+    payPence?: true
+    travelPence?: true
+    acceptedAt?: true
+    statusChangedAt?: true
+    completedAt?: true
+    releasedAt?: true
+    releasedReason?: true
+    anonymisedAt?: true
+    createdAt?: true
+    updatedAt?: true
+  }
+
+  export type FieldJobAssignmentCountAggregateInputType = {
+    id?: true
+    jobId?: true
+    profileId?: true
+    offerId?: true
+    engineerName?: true
+    status?: true
+    payPence?: true
+    travelPence?: true
+    acceptedAt?: true
+    statusChangedAt?: true
+    completedAt?: true
+    releasedAt?: true
+    releasedReason?: true
+    anonymisedAt?: true
+    createdAt?: true
+    updatedAt?: true
+    _all?: true
+  }
+
+  export type FieldJobAssignmentAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FieldJobAssignment to aggregate.
+     */
+    where?: FieldJobAssignmentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldJobAssignments to fetch.
+     */
+    orderBy?: FieldJobAssignmentOrderByWithRelationInput | FieldJobAssignmentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: FieldJobAssignmentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldJobAssignments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldJobAssignments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned FieldJobAssignments
+    **/
+    _count?: true | FieldJobAssignmentCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to average
+    **/
+    _avg?: FieldJobAssignmentAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: FieldJobAssignmentSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: FieldJobAssignmentMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: FieldJobAssignmentMaxAggregateInputType
+  }
+
+  export type GetFieldJobAssignmentAggregateType<T extends FieldJobAssignmentAggregateArgs> = {
+        [P in keyof T & keyof AggregateFieldJobAssignment]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateFieldJobAssignment[P]>
+      : GetScalarType<T[P], AggregateFieldJobAssignment[P]>
+  }
+
+
+
+
+  export type FieldJobAssignmentGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FieldJobAssignmentWhereInput
+    orderBy?: FieldJobAssignmentOrderByWithAggregationInput | FieldJobAssignmentOrderByWithAggregationInput[]
+    by: FieldJobAssignmentScalarFieldEnum[] | FieldJobAssignmentScalarFieldEnum
+    having?: FieldJobAssignmentScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: FieldJobAssignmentCountAggregateInputType | true
+    _avg?: FieldJobAssignmentAvgAggregateInputType
+    _sum?: FieldJobAssignmentSumAggregateInputType
+    _min?: FieldJobAssignmentMinAggregateInputType
+    _max?: FieldJobAssignmentMaxAggregateInputType
+  }
+
+  export type FieldJobAssignmentGroupByOutputType = {
+    id: string
+    jobId: string
+    profileId: string | null
+    offerId: string | null
+    engineerName: string
+    status: string
+    payPence: number
+    travelPence: number
+    acceptedAt: Date
+    statusChangedAt: Date
+    completedAt: Date | null
+    releasedAt: Date | null
+    releasedReason: string | null
+    anonymisedAt: Date | null
+    createdAt: Date
+    updatedAt: Date
+    _count: FieldJobAssignmentCountAggregateOutputType | null
+    _avg: FieldJobAssignmentAvgAggregateOutputType | null
+    _sum: FieldJobAssignmentSumAggregateOutputType | null
+    _min: FieldJobAssignmentMinAggregateOutputType | null
+    _max: FieldJobAssignmentMaxAggregateOutputType | null
+  }
+
+  type GetFieldJobAssignmentGroupByPayload<T extends FieldJobAssignmentGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<FieldJobAssignmentGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof FieldJobAssignmentGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], FieldJobAssignmentGroupByOutputType[P]>
+            : GetScalarType<T[P], FieldJobAssignmentGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type FieldJobAssignmentSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    jobId?: boolean
+    profileId?: boolean
+    offerId?: boolean
+    engineerName?: boolean
+    status?: boolean
+    payPence?: boolean
+    travelPence?: boolean
+    acceptedAt?: boolean
+    statusChangedAt?: boolean
+    completedAt?: boolean
+    releasedAt?: boolean
+    releasedReason?: boolean
+    anonymisedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    Job?: boolean | FieldJobDefaultArgs<ExtArgs>
+    Profile?: boolean | FieldJobAssignment$ProfileArgs<ExtArgs>
+    Offer?: boolean | FieldJobAssignment$OfferArgs<ExtArgs>
+    Report?: boolean | FieldJobAssignment$ReportArgs<ExtArgs>
+    _count?: boolean | FieldJobAssignmentCountOutputTypeDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["fieldJobAssignment"]>
+
+  export type FieldJobAssignmentSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    jobId?: boolean
+    profileId?: boolean
+    offerId?: boolean
+    engineerName?: boolean
+    status?: boolean
+    payPence?: boolean
+    travelPence?: boolean
+    acceptedAt?: boolean
+    statusChangedAt?: boolean
+    completedAt?: boolean
+    releasedAt?: boolean
+    releasedReason?: boolean
+    anonymisedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    Job?: boolean | FieldJobDefaultArgs<ExtArgs>
+    Profile?: boolean | FieldJobAssignment$ProfileArgs<ExtArgs>
+    Offer?: boolean | FieldJobAssignment$OfferArgs<ExtArgs>
+  }, ExtArgs["result"]["fieldJobAssignment"]>
+
+  export type FieldJobAssignmentSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    jobId?: boolean
+    profileId?: boolean
+    offerId?: boolean
+    engineerName?: boolean
+    status?: boolean
+    payPence?: boolean
+    travelPence?: boolean
+    acceptedAt?: boolean
+    statusChangedAt?: boolean
+    completedAt?: boolean
+    releasedAt?: boolean
+    releasedReason?: boolean
+    anonymisedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+    Job?: boolean | FieldJobDefaultArgs<ExtArgs>
+    Profile?: boolean | FieldJobAssignment$ProfileArgs<ExtArgs>
+    Offer?: boolean | FieldJobAssignment$OfferArgs<ExtArgs>
+  }, ExtArgs["result"]["fieldJobAssignment"]>
+
+  export type FieldJobAssignmentSelectScalar = {
+    id?: boolean
+    jobId?: boolean
+    profileId?: boolean
+    offerId?: boolean
+    engineerName?: boolean
+    status?: boolean
+    payPence?: boolean
+    travelPence?: boolean
+    acceptedAt?: boolean
+    statusChangedAt?: boolean
+    completedAt?: boolean
+    releasedAt?: boolean
+    releasedReason?: boolean
+    anonymisedAt?: boolean
+    createdAt?: boolean
+    updatedAt?: boolean
+  }
+
+  export type FieldJobAssignmentOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "jobId" | "profileId" | "offerId" | "engineerName" | "status" | "payPence" | "travelPence" | "acceptedAt" | "statusChangedAt" | "completedAt" | "releasedAt" | "releasedReason" | "anonymisedAt" | "createdAt" | "updatedAt", ExtArgs["result"]["fieldJobAssignment"]>
+  export type FieldJobAssignmentInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Job?: boolean | FieldJobDefaultArgs<ExtArgs>
+    Profile?: boolean | FieldJobAssignment$ProfileArgs<ExtArgs>
+    Offer?: boolean | FieldJobAssignment$OfferArgs<ExtArgs>
+    Report?: boolean | FieldJobAssignment$ReportArgs<ExtArgs>
+    _count?: boolean | FieldJobAssignmentCountOutputTypeDefaultArgs<ExtArgs>
+  }
+  export type FieldJobAssignmentIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Job?: boolean | FieldJobDefaultArgs<ExtArgs>
+    Profile?: boolean | FieldJobAssignment$ProfileArgs<ExtArgs>
+    Offer?: boolean | FieldJobAssignment$OfferArgs<ExtArgs>
+  }
+  export type FieldJobAssignmentIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Job?: boolean | FieldJobDefaultArgs<ExtArgs>
+    Profile?: boolean | FieldJobAssignment$ProfileArgs<ExtArgs>
+    Offer?: boolean | FieldJobAssignment$OfferArgs<ExtArgs>
+  }
+
+  export type $FieldJobAssignmentPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "FieldJobAssignment"
+    objects: {
+      Job: Prisma.$FieldJobPayload<ExtArgs>
+      Profile: Prisma.$EngineerProfilePayload<ExtArgs> | null
+      Offer: Prisma.$FieldJobOfferPayload<ExtArgs> | null
+      Report: Prisma.$FieldJobReportPayload<ExtArgs>[]
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      jobId: string
+      profileId: string | null
+      offerId: string | null
+      engineerName: string
+      /**
+       * accepted, en_route, on_site, in_progress, on_hold, work_done, report_submitted, rework_required, completed, released or cancelled.
+       */
+      status: string
+      payPence: number
+      travelPence: number
+      acceptedAt: Date
+      statusChangedAt: Date
+      completedAt: Date | null
+      releasedAt: Date | null
+      releasedReason: string | null
+      anonymisedAt: Date | null
+      createdAt: Date
+      updatedAt: Date
+    }, ExtArgs["result"]["fieldJobAssignment"]>
+    composites: {}
+  }
+
+  type FieldJobAssignmentGetPayload<S extends boolean | null | undefined | FieldJobAssignmentDefaultArgs> = $Result.GetResult<Prisma.$FieldJobAssignmentPayload, S>
+
+  type FieldJobAssignmentCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<FieldJobAssignmentFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: FieldJobAssignmentCountAggregateInputType | true
+    }
+
+  export interface FieldJobAssignmentDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['FieldJobAssignment'], meta: { name: 'FieldJobAssignment' } }
+    /**
+     * Find zero or one FieldJobAssignment that matches the filter.
+     * @param {FieldJobAssignmentFindUniqueArgs} args - Arguments to find a FieldJobAssignment
+     * @example
+     * // Get one FieldJobAssignment
+     * const fieldJobAssignment = await prisma.fieldJobAssignment.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends FieldJobAssignmentFindUniqueArgs>(args: SelectSubset<T, FieldJobAssignmentFindUniqueArgs<ExtArgs>>): Prisma__FieldJobAssignmentClient<$Result.GetResult<Prisma.$FieldJobAssignmentPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one FieldJobAssignment that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {FieldJobAssignmentFindUniqueOrThrowArgs} args - Arguments to find a FieldJobAssignment
+     * @example
+     * // Get one FieldJobAssignment
+     * const fieldJobAssignment = await prisma.fieldJobAssignment.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends FieldJobAssignmentFindUniqueOrThrowArgs>(args: SelectSubset<T, FieldJobAssignmentFindUniqueOrThrowArgs<ExtArgs>>): Prisma__FieldJobAssignmentClient<$Result.GetResult<Prisma.$FieldJobAssignmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FieldJobAssignment that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldJobAssignmentFindFirstArgs} args - Arguments to find a FieldJobAssignment
+     * @example
+     * // Get one FieldJobAssignment
+     * const fieldJobAssignment = await prisma.fieldJobAssignment.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends FieldJobAssignmentFindFirstArgs>(args?: SelectSubset<T, FieldJobAssignmentFindFirstArgs<ExtArgs>>): Prisma__FieldJobAssignmentClient<$Result.GetResult<Prisma.$FieldJobAssignmentPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FieldJobAssignment that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldJobAssignmentFindFirstOrThrowArgs} args - Arguments to find a FieldJobAssignment
+     * @example
+     * // Get one FieldJobAssignment
+     * const fieldJobAssignment = await prisma.fieldJobAssignment.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends FieldJobAssignmentFindFirstOrThrowArgs>(args?: SelectSubset<T, FieldJobAssignmentFindFirstOrThrowArgs<ExtArgs>>): Prisma__FieldJobAssignmentClient<$Result.GetResult<Prisma.$FieldJobAssignmentPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more FieldJobAssignments that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldJobAssignmentFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all FieldJobAssignments
+     * const fieldJobAssignments = await prisma.fieldJobAssignment.findMany()
+     * 
+     * // Get first 10 FieldJobAssignments
+     * const fieldJobAssignments = await prisma.fieldJobAssignment.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const fieldJobAssignmentWithIdOnly = await prisma.fieldJobAssignment.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends FieldJobAssignmentFindManyArgs>(args?: SelectSubset<T, FieldJobAssignmentFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobAssignmentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a FieldJobAssignment.
+     * @param {FieldJobAssignmentCreateArgs} args - Arguments to create a FieldJobAssignment.
+     * @example
+     * // Create one FieldJobAssignment
+     * const FieldJobAssignment = await prisma.fieldJobAssignment.create({
+     *   data: {
+     *     // ... data to create a FieldJobAssignment
+     *   }
+     * })
+     * 
+     */
+    create<T extends FieldJobAssignmentCreateArgs>(args: SelectSubset<T, FieldJobAssignmentCreateArgs<ExtArgs>>): Prisma__FieldJobAssignmentClient<$Result.GetResult<Prisma.$FieldJobAssignmentPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many FieldJobAssignments.
+     * @param {FieldJobAssignmentCreateManyArgs} args - Arguments to create many FieldJobAssignments.
+     * @example
+     * // Create many FieldJobAssignments
+     * const fieldJobAssignment = await prisma.fieldJobAssignment.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends FieldJobAssignmentCreateManyArgs>(args?: SelectSubset<T, FieldJobAssignmentCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many FieldJobAssignments and returns the data saved in the database.
+     * @param {FieldJobAssignmentCreateManyAndReturnArgs} args - Arguments to create many FieldJobAssignments.
+     * @example
+     * // Create many FieldJobAssignments
+     * const fieldJobAssignment = await prisma.fieldJobAssignment.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many FieldJobAssignments and only return the `id`
+     * const fieldJobAssignmentWithIdOnly = await prisma.fieldJobAssignment.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends FieldJobAssignmentCreateManyAndReturnArgs>(args?: SelectSubset<T, FieldJobAssignmentCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobAssignmentPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a FieldJobAssignment.
+     * @param {FieldJobAssignmentDeleteArgs} args - Arguments to delete one FieldJobAssignment.
+     * @example
+     * // Delete one FieldJobAssignment
+     * const FieldJobAssignment = await prisma.fieldJobAssignment.delete({
+     *   where: {
+     *     // ... filter to delete one FieldJobAssignment
+     *   }
+     * })
+     * 
+     */
+    delete<T extends FieldJobAssignmentDeleteArgs>(args: SelectSubset<T, FieldJobAssignmentDeleteArgs<ExtArgs>>): Prisma__FieldJobAssignmentClient<$Result.GetResult<Prisma.$FieldJobAssignmentPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one FieldJobAssignment.
+     * @param {FieldJobAssignmentUpdateArgs} args - Arguments to update one FieldJobAssignment.
+     * @example
+     * // Update one FieldJobAssignment
+     * const fieldJobAssignment = await prisma.fieldJobAssignment.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends FieldJobAssignmentUpdateArgs>(args: SelectSubset<T, FieldJobAssignmentUpdateArgs<ExtArgs>>): Prisma__FieldJobAssignmentClient<$Result.GetResult<Prisma.$FieldJobAssignmentPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more FieldJobAssignments.
+     * @param {FieldJobAssignmentDeleteManyArgs} args - Arguments to filter FieldJobAssignments to delete.
+     * @example
+     * // Delete a few FieldJobAssignments
+     * const { count } = await prisma.fieldJobAssignment.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends FieldJobAssignmentDeleteManyArgs>(args?: SelectSubset<T, FieldJobAssignmentDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FieldJobAssignments.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldJobAssignmentUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many FieldJobAssignments
+     * const fieldJobAssignment = await prisma.fieldJobAssignment.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends FieldJobAssignmentUpdateManyArgs>(args: SelectSubset<T, FieldJobAssignmentUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FieldJobAssignments and returns the data updated in the database.
+     * @param {FieldJobAssignmentUpdateManyAndReturnArgs} args - Arguments to update many FieldJobAssignments.
+     * @example
+     * // Update many FieldJobAssignments
+     * const fieldJobAssignment = await prisma.fieldJobAssignment.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more FieldJobAssignments and only return the `id`
+     * const fieldJobAssignmentWithIdOnly = await prisma.fieldJobAssignment.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends FieldJobAssignmentUpdateManyAndReturnArgs>(args: SelectSubset<T, FieldJobAssignmentUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobAssignmentPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one FieldJobAssignment.
+     * @param {FieldJobAssignmentUpsertArgs} args - Arguments to update or create a FieldJobAssignment.
+     * @example
+     * // Update or create a FieldJobAssignment
+     * const fieldJobAssignment = await prisma.fieldJobAssignment.upsert({
+     *   create: {
+     *     // ... data to create a FieldJobAssignment
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the FieldJobAssignment we want to update
+     *   }
+     * })
+     */
+    upsert<T extends FieldJobAssignmentUpsertArgs>(args: SelectSubset<T, FieldJobAssignmentUpsertArgs<ExtArgs>>): Prisma__FieldJobAssignmentClient<$Result.GetResult<Prisma.$FieldJobAssignmentPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of FieldJobAssignments.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldJobAssignmentCountArgs} args - Arguments to filter FieldJobAssignments to count.
+     * @example
+     * // Count the number of FieldJobAssignments
+     * const count = await prisma.fieldJobAssignment.count({
+     *   where: {
+     *     // ... the filter for the FieldJobAssignments we want to count
+     *   }
+     * })
+    **/
+    count<T extends FieldJobAssignmentCountArgs>(
+      args?: Subset<T, FieldJobAssignmentCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], FieldJobAssignmentCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a FieldJobAssignment.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldJobAssignmentAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends FieldJobAssignmentAggregateArgs>(args: Subset<T, FieldJobAssignmentAggregateArgs>): Prisma.PrismaPromise<GetFieldJobAssignmentAggregateType<T>>
+
+    /**
+     * Group by FieldJobAssignment.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldJobAssignmentGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends FieldJobAssignmentGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: FieldJobAssignmentGroupByArgs['orderBy'] }
+        : { orderBy?: FieldJobAssignmentGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, FieldJobAssignmentGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetFieldJobAssignmentGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the FieldJobAssignment model
+   */
+  readonly fields: FieldJobAssignmentFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for FieldJobAssignment.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__FieldJobAssignmentClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    Job<T extends FieldJobDefaultArgs<ExtArgs> = {}>(args?: Subset<T, FieldJobDefaultArgs<ExtArgs>>): Prisma__FieldJobClient<$Result.GetResult<Prisma.$FieldJobPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    Profile<T extends FieldJobAssignment$ProfileArgs<ExtArgs> = {}>(args?: Subset<T, FieldJobAssignment$ProfileArgs<ExtArgs>>): Prisma__EngineerProfileClient<$Result.GetResult<Prisma.$EngineerProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    Offer<T extends FieldJobAssignment$OfferArgs<ExtArgs> = {}>(args?: Subset<T, FieldJobAssignment$OfferArgs<ExtArgs>>): Prisma__FieldJobOfferClient<$Result.GetResult<Prisma.$FieldJobOfferPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    Report<T extends FieldJobAssignment$ReportArgs<ExtArgs> = {}>(args?: Subset<T, FieldJobAssignment$ReportArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the FieldJobAssignment model
+   */
+  interface FieldJobAssignmentFieldRefs {
+    readonly id: FieldRef<"FieldJobAssignment", 'String'>
+    readonly jobId: FieldRef<"FieldJobAssignment", 'String'>
+    readonly profileId: FieldRef<"FieldJobAssignment", 'String'>
+    readonly offerId: FieldRef<"FieldJobAssignment", 'String'>
+    readonly engineerName: FieldRef<"FieldJobAssignment", 'String'>
+    readonly status: FieldRef<"FieldJobAssignment", 'String'>
+    readonly payPence: FieldRef<"FieldJobAssignment", 'Int'>
+    readonly travelPence: FieldRef<"FieldJobAssignment", 'Int'>
+    readonly acceptedAt: FieldRef<"FieldJobAssignment", 'DateTime'>
+    readonly statusChangedAt: FieldRef<"FieldJobAssignment", 'DateTime'>
+    readonly completedAt: FieldRef<"FieldJobAssignment", 'DateTime'>
+    readonly releasedAt: FieldRef<"FieldJobAssignment", 'DateTime'>
+    readonly releasedReason: FieldRef<"FieldJobAssignment", 'String'>
+    readonly anonymisedAt: FieldRef<"FieldJobAssignment", 'DateTime'>
+    readonly createdAt: FieldRef<"FieldJobAssignment", 'DateTime'>
+    readonly updatedAt: FieldRef<"FieldJobAssignment", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * FieldJobAssignment findUnique
+   */
+  export type FieldJobAssignmentFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobAssignment
+     */
+    select?: FieldJobAssignmentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobAssignment
+     */
+    omit?: FieldJobAssignmentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobAssignmentInclude<ExtArgs> | null
+    /**
+     * Filter, which FieldJobAssignment to fetch.
+     */
+    where: FieldJobAssignmentWhereUniqueInput
+  }
+
+  /**
+   * FieldJobAssignment findUniqueOrThrow
+   */
+  export type FieldJobAssignmentFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobAssignment
+     */
+    select?: FieldJobAssignmentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobAssignment
+     */
+    omit?: FieldJobAssignmentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobAssignmentInclude<ExtArgs> | null
+    /**
+     * Filter, which FieldJobAssignment to fetch.
+     */
+    where: FieldJobAssignmentWhereUniqueInput
+  }
+
+  /**
+   * FieldJobAssignment findFirst
+   */
+  export type FieldJobAssignmentFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobAssignment
+     */
+    select?: FieldJobAssignmentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobAssignment
+     */
+    omit?: FieldJobAssignmentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobAssignmentInclude<ExtArgs> | null
+    /**
+     * Filter, which FieldJobAssignment to fetch.
+     */
+    where?: FieldJobAssignmentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldJobAssignments to fetch.
+     */
+    orderBy?: FieldJobAssignmentOrderByWithRelationInput | FieldJobAssignmentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FieldJobAssignments.
+     */
+    cursor?: FieldJobAssignmentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldJobAssignments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldJobAssignments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FieldJobAssignments.
+     */
+    distinct?: FieldJobAssignmentScalarFieldEnum | FieldJobAssignmentScalarFieldEnum[]
+  }
+
+  /**
+   * FieldJobAssignment findFirstOrThrow
+   */
+  export type FieldJobAssignmentFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobAssignment
+     */
+    select?: FieldJobAssignmentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobAssignment
+     */
+    omit?: FieldJobAssignmentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobAssignmentInclude<ExtArgs> | null
+    /**
+     * Filter, which FieldJobAssignment to fetch.
+     */
+    where?: FieldJobAssignmentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldJobAssignments to fetch.
+     */
+    orderBy?: FieldJobAssignmentOrderByWithRelationInput | FieldJobAssignmentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FieldJobAssignments.
+     */
+    cursor?: FieldJobAssignmentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldJobAssignments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldJobAssignments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FieldJobAssignments.
+     */
+    distinct?: FieldJobAssignmentScalarFieldEnum | FieldJobAssignmentScalarFieldEnum[]
+  }
+
+  /**
+   * FieldJobAssignment findMany
+   */
+  export type FieldJobAssignmentFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobAssignment
+     */
+    select?: FieldJobAssignmentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobAssignment
+     */
+    omit?: FieldJobAssignmentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobAssignmentInclude<ExtArgs> | null
+    /**
+     * Filter, which FieldJobAssignments to fetch.
+     */
+    where?: FieldJobAssignmentWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldJobAssignments to fetch.
+     */
+    orderBy?: FieldJobAssignmentOrderByWithRelationInput | FieldJobAssignmentOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing FieldJobAssignments.
+     */
+    cursor?: FieldJobAssignmentWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldJobAssignments from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldJobAssignments.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FieldJobAssignments.
+     */
+    distinct?: FieldJobAssignmentScalarFieldEnum | FieldJobAssignmentScalarFieldEnum[]
+  }
+
+  /**
+   * FieldJobAssignment create
+   */
+  export type FieldJobAssignmentCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobAssignment
+     */
+    select?: FieldJobAssignmentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobAssignment
+     */
+    omit?: FieldJobAssignmentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobAssignmentInclude<ExtArgs> | null
+    /**
+     * The data needed to create a FieldJobAssignment.
+     */
+    data: XOR<FieldJobAssignmentCreateInput, FieldJobAssignmentUncheckedCreateInput>
+  }
+
+  /**
+   * FieldJobAssignment createMany
+   */
+  export type FieldJobAssignmentCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many FieldJobAssignments.
+     */
+    data: FieldJobAssignmentCreateManyInput | FieldJobAssignmentCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * FieldJobAssignment createManyAndReturn
+   */
+  export type FieldJobAssignmentCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobAssignment
+     */
+    select?: FieldJobAssignmentSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobAssignment
+     */
+    omit?: FieldJobAssignmentOmit<ExtArgs> | null
+    /**
+     * The data used to create many FieldJobAssignments.
+     */
+    data: FieldJobAssignmentCreateManyInput | FieldJobAssignmentCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobAssignmentIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * FieldJobAssignment update
+   */
+  export type FieldJobAssignmentUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobAssignment
+     */
+    select?: FieldJobAssignmentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobAssignment
+     */
+    omit?: FieldJobAssignmentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobAssignmentInclude<ExtArgs> | null
+    /**
+     * The data needed to update a FieldJobAssignment.
+     */
+    data: XOR<FieldJobAssignmentUpdateInput, FieldJobAssignmentUncheckedUpdateInput>
+    /**
+     * Choose, which FieldJobAssignment to update.
+     */
+    where: FieldJobAssignmentWhereUniqueInput
+  }
+
+  /**
+   * FieldJobAssignment updateMany
+   */
+  export type FieldJobAssignmentUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update FieldJobAssignments.
+     */
+    data: XOR<FieldJobAssignmentUpdateManyMutationInput, FieldJobAssignmentUncheckedUpdateManyInput>
+    /**
+     * Filter which FieldJobAssignments to update
+     */
+    where?: FieldJobAssignmentWhereInput
+    /**
+     * Limit how many FieldJobAssignments to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * FieldJobAssignment updateManyAndReturn
+   */
+  export type FieldJobAssignmentUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobAssignment
+     */
+    select?: FieldJobAssignmentSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobAssignment
+     */
+    omit?: FieldJobAssignmentOmit<ExtArgs> | null
+    /**
+     * The data used to update FieldJobAssignments.
+     */
+    data: XOR<FieldJobAssignmentUpdateManyMutationInput, FieldJobAssignmentUncheckedUpdateManyInput>
+    /**
+     * Filter which FieldJobAssignments to update
+     */
+    where?: FieldJobAssignmentWhereInput
+    /**
+     * Limit how many FieldJobAssignments to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobAssignmentIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * FieldJobAssignment upsert
+   */
+  export type FieldJobAssignmentUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobAssignment
+     */
+    select?: FieldJobAssignmentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobAssignment
+     */
+    omit?: FieldJobAssignmentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobAssignmentInclude<ExtArgs> | null
+    /**
+     * The filter to search for the FieldJobAssignment to update in case it exists.
+     */
+    where: FieldJobAssignmentWhereUniqueInput
+    /**
+     * In case the FieldJobAssignment found by the `where` argument doesn't exist, create a new FieldJobAssignment with this data.
+     */
+    create: XOR<FieldJobAssignmentCreateInput, FieldJobAssignmentUncheckedCreateInput>
+    /**
+     * In case the FieldJobAssignment was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<FieldJobAssignmentUpdateInput, FieldJobAssignmentUncheckedUpdateInput>
+  }
+
+  /**
+   * FieldJobAssignment delete
+   */
+  export type FieldJobAssignmentDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobAssignment
+     */
+    select?: FieldJobAssignmentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobAssignment
+     */
+    omit?: FieldJobAssignmentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobAssignmentInclude<ExtArgs> | null
+    /**
+     * Filter which FieldJobAssignment to delete.
+     */
+    where: FieldJobAssignmentWhereUniqueInput
+  }
+
+  /**
+   * FieldJobAssignment deleteMany
+   */
+  export type FieldJobAssignmentDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FieldJobAssignments to delete
+     */
+    where?: FieldJobAssignmentWhereInput
+    /**
+     * Limit how many FieldJobAssignments to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * FieldJobAssignment.Profile
+   */
+  export type FieldJobAssignment$ProfileArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the EngineerProfile
+     */
+    select?: EngineerProfileSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the EngineerProfile
+     */
+    omit?: EngineerProfileOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: EngineerProfileInclude<ExtArgs> | null
+    where?: EngineerProfileWhereInput
+  }
+
+  /**
+   * FieldJobAssignment.Offer
+   */
+  export type FieldJobAssignment$OfferArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobOffer
+     */
+    select?: FieldJobOfferSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobOffer
+     */
+    omit?: FieldJobOfferOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobOfferInclude<ExtArgs> | null
+    where?: FieldJobOfferWhereInput
+  }
+
+  /**
+   * FieldJobAssignment.Report
+   */
+  export type FieldJobAssignment$ReportArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobReport
+     */
+    select?: FieldJobReportSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobReport
+     */
+    omit?: FieldJobReportOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobReportInclude<ExtArgs> | null
+    where?: FieldJobReportWhereInput
+    orderBy?: FieldJobReportOrderByWithRelationInput | FieldJobReportOrderByWithRelationInput[]
+    cursor?: FieldJobReportWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: FieldJobReportScalarFieldEnum | FieldJobReportScalarFieldEnum[]
+  }
+
+  /**
+   * FieldJobAssignment without action
+   */
+  export type FieldJobAssignmentDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobAssignment
+     */
+    select?: FieldJobAssignmentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobAssignment
+     */
+    omit?: FieldJobAssignmentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobAssignmentInclude<ExtArgs> | null
   }
 
 
@@ -170617,6 +177584,7 @@ export namespace Prisma {
     jobId: string | null
     version: number | null
     profileId: string | null
+    assignmentId: string | null
     engineerName: string | null
     outcome: string | null
     workDone: string | null
@@ -170640,6 +177608,7 @@ export namespace Prisma {
     jobId: string | null
     version: number | null
     profileId: string | null
+    assignmentId: string | null
     engineerName: string | null
     outcome: string | null
     workDone: string | null
@@ -170663,6 +177632,7 @@ export namespace Prisma {
     jobId: number
     version: number
     profileId: number
+    assignmentId: number
     engineerName: number
     outcome: number
     workDone: number
@@ -170697,6 +177667,7 @@ export namespace Prisma {
     jobId?: true
     version?: true
     profileId?: true
+    assignmentId?: true
     engineerName?: true
     outcome?: true
     workDone?: true
@@ -170720,6 +177691,7 @@ export namespace Prisma {
     jobId?: true
     version?: true
     profileId?: true
+    assignmentId?: true
     engineerName?: true
     outcome?: true
     workDone?: true
@@ -170743,6 +177715,7 @@ export namespace Prisma {
     jobId?: true
     version?: true
     profileId?: true
+    assignmentId?: true
     engineerName?: true
     outcome?: true
     workDone?: true
@@ -170854,6 +177827,7 @@ export namespace Prisma {
     jobId: string
     version: number
     profileId: string | null
+    assignmentId: string | null
     engineerName: string
     outcome: string
     workDone: string
@@ -170897,6 +177871,7 @@ export namespace Prisma {
     jobId?: boolean
     version?: boolean
     profileId?: boolean
+    assignmentId?: boolean
     engineerName?: boolean
     outcome?: boolean
     workDone?: boolean
@@ -170916,7 +177891,9 @@ export namespace Prisma {
     createdAt?: boolean
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
     Profile?: boolean | FieldJobReport$ProfileArgs<ExtArgs>
+    Assignment?: boolean | FieldJobReport$AssignmentArgs<ExtArgs>
     Photo?: boolean | FieldJobReport$PhotoArgs<ExtArgs>
+    SigningLink?: boolean | FieldJobReport$SigningLinkArgs<ExtArgs>
     _count?: boolean | FieldJobReportCountOutputTypeDefaultArgs<ExtArgs>
   }, ExtArgs["result"]["fieldJobReport"]>
 
@@ -170925,6 +177902,7 @@ export namespace Prisma {
     jobId?: boolean
     version?: boolean
     profileId?: boolean
+    assignmentId?: boolean
     engineerName?: boolean
     outcome?: boolean
     workDone?: boolean
@@ -170944,6 +177922,7 @@ export namespace Prisma {
     createdAt?: boolean
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
     Profile?: boolean | FieldJobReport$ProfileArgs<ExtArgs>
+    Assignment?: boolean | FieldJobReport$AssignmentArgs<ExtArgs>
   }, ExtArgs["result"]["fieldJobReport"]>
 
   export type FieldJobReportSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
@@ -170951,6 +177930,7 @@ export namespace Prisma {
     jobId?: boolean
     version?: boolean
     profileId?: boolean
+    assignmentId?: boolean
     engineerName?: boolean
     outcome?: boolean
     workDone?: boolean
@@ -170970,6 +177950,7 @@ export namespace Prisma {
     createdAt?: boolean
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
     Profile?: boolean | FieldJobReport$ProfileArgs<ExtArgs>
+    Assignment?: boolean | FieldJobReport$AssignmentArgs<ExtArgs>
   }, ExtArgs["result"]["fieldJobReport"]>
 
   export type FieldJobReportSelectScalar = {
@@ -170977,6 +177958,7 @@ export namespace Prisma {
     jobId?: boolean
     version?: boolean
     profileId?: boolean
+    assignmentId?: boolean
     engineerName?: boolean
     outcome?: boolean
     workDone?: boolean
@@ -170996,20 +177978,24 @@ export namespace Prisma {
     createdAt?: boolean
   }
 
-  export type FieldJobReportOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "jobId" | "version" | "profileId" | "engineerName" | "outcome" | "workDone" | "findings" | "equipment" | "materials" | "testing" | "outstanding" | "acknowledgedBy" | "signaturePng" | "answers" | "status" | "reviewNote" | "reviewedById" | "reviewedAt" | "anonymisedAt" | "createdAt", ExtArgs["result"]["fieldJobReport"]>
+  export type FieldJobReportOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "jobId" | "version" | "profileId" | "assignmentId" | "engineerName" | "outcome" | "workDone" | "findings" | "equipment" | "materials" | "testing" | "outstanding" | "acknowledgedBy" | "signaturePng" | "answers" | "status" | "reviewNote" | "reviewedById" | "reviewedAt" | "anonymisedAt" | "createdAt", ExtArgs["result"]["fieldJobReport"]>
   export type FieldJobReportInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
     Profile?: boolean | FieldJobReport$ProfileArgs<ExtArgs>
+    Assignment?: boolean | FieldJobReport$AssignmentArgs<ExtArgs>
     Photo?: boolean | FieldJobReport$PhotoArgs<ExtArgs>
+    SigningLink?: boolean | FieldJobReport$SigningLinkArgs<ExtArgs>
     _count?: boolean | FieldJobReportCountOutputTypeDefaultArgs<ExtArgs>
   }
   export type FieldJobReportIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
     Profile?: boolean | FieldJobReport$ProfileArgs<ExtArgs>
+    Assignment?: boolean | FieldJobReport$AssignmentArgs<ExtArgs>
   }
   export type FieldJobReportIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     Job?: boolean | FieldJobDefaultArgs<ExtArgs>
     Profile?: boolean | FieldJobReport$ProfileArgs<ExtArgs>
+    Assignment?: boolean | FieldJobReport$AssignmentArgs<ExtArgs>
   }
 
   export type $FieldJobReportPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -171017,13 +178003,19 @@ export namespace Prisma {
     objects: {
       Job: Prisma.$FieldJobPayload<ExtArgs>
       Profile: Prisma.$EngineerProfilePayload<ExtArgs> | null
+      Assignment: Prisma.$FieldJobAssignmentPayload<ExtArgs> | null
       Photo: Prisma.$FieldJobPhotoPayload<ExtArgs>[]
+      SigningLink: Prisma.$FieldReportSigningLinkPayload<ExtArgs>[]
     }
     scalars: $Extensions.GetPayloadResult<{
       id: string
       jobId: string
       version: number
       profileId: string | null
+      /**
+       * The assignment this report belongs to (null on legacy rows or after deletion).
+       */
+      assignmentId: string | null
       engineerName: string
       outcome: string
       workDone: string
@@ -171446,7 +178438,9 @@ export namespace Prisma {
     readonly [Symbol.toStringTag]: "PrismaPromise"
     Job<T extends FieldJobDefaultArgs<ExtArgs> = {}>(args?: Subset<T, FieldJobDefaultArgs<ExtArgs>>): Prisma__FieldJobClient<$Result.GetResult<Prisma.$FieldJobPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
     Profile<T extends FieldJobReport$ProfileArgs<ExtArgs> = {}>(args?: Subset<T, FieldJobReport$ProfileArgs<ExtArgs>>): Prisma__EngineerProfileClient<$Result.GetResult<Prisma.$EngineerProfilePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+    Assignment<T extends FieldJobReport$AssignmentArgs<ExtArgs> = {}>(args?: Subset<T, FieldJobReport$AssignmentArgs<ExtArgs>>): Prisma__FieldJobAssignmentClient<$Result.GetResult<Prisma.$FieldJobAssignmentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
     Photo<T extends FieldJobReport$PhotoArgs<ExtArgs> = {}>(args?: Subset<T, FieldJobReport$PhotoArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldJobPhotoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+    SigningLink<T extends FieldJobReport$SigningLinkArgs<ExtArgs> = {}>(args?: Subset<T, FieldJobReport$SigningLinkArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldReportSigningLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
     /**
      * Attaches callbacks for the resolution and/or rejection of the Promise.
      * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -171480,6 +178474,7 @@ export namespace Prisma {
     readonly jobId: FieldRef<"FieldJobReport", 'String'>
     readonly version: FieldRef<"FieldJobReport", 'Int'>
     readonly profileId: FieldRef<"FieldJobReport", 'String'>
+    readonly assignmentId: FieldRef<"FieldJobReport", 'String'>
     readonly engineerName: FieldRef<"FieldJobReport", 'String'>
     readonly outcome: FieldRef<"FieldJobReport", 'String'>
     readonly workDone: FieldRef<"FieldJobReport", 'String'>
@@ -171917,6 +178912,25 @@ export namespace Prisma {
   }
 
   /**
+   * FieldJobReport.Assignment
+   */
+  export type FieldJobReport$AssignmentArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldJobAssignment
+     */
+    select?: FieldJobAssignmentSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldJobAssignment
+     */
+    omit?: FieldJobAssignmentOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldJobAssignmentInclude<ExtArgs> | null
+    where?: FieldJobAssignmentWhereInput
+  }
+
+  /**
    * FieldJobReport.Photo
    */
   export type FieldJobReport$PhotoArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -171941,6 +178955,30 @@ export namespace Prisma {
   }
 
   /**
+   * FieldJobReport.SigningLink
+   */
+  export type FieldJobReport$SigningLinkArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldReportSigningLink
+     */
+    select?: FieldReportSigningLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldReportSigningLink
+     */
+    omit?: FieldReportSigningLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldReportSigningLinkInclude<ExtArgs> | null
+    where?: FieldReportSigningLinkWhereInput
+    orderBy?: FieldReportSigningLinkOrderByWithRelationInput | FieldReportSigningLinkOrderByWithRelationInput[]
+    cursor?: FieldReportSigningLinkWhereUniqueInput
+    take?: number
+    skip?: number
+    distinct?: FieldReportSigningLinkScalarFieldEnum | FieldReportSigningLinkScalarFieldEnum[]
+  }
+
+  /**
    * FieldJobReport without action
    */
   export type FieldJobReportDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
@@ -171956,6 +178994,1181 @@ export namespace Prisma {
      * Choose, which related nodes to fetch as well
      */
     include?: FieldJobReportInclude<ExtArgs> | null
+  }
+
+
+  /**
+   * Model FieldReportSigningLink
+   */
+
+  export type AggregateFieldReportSigningLink = {
+    _count: FieldReportSigningLinkCountAggregateOutputType | null
+    _min: FieldReportSigningLinkMinAggregateOutputType | null
+    _max: FieldReportSigningLinkMaxAggregateOutputType | null
+  }
+
+  export type FieldReportSigningLinkMinAggregateOutputType = {
+    id: string | null
+    reportId: string | null
+    jobId: string | null
+    tokenHash: string | null
+    expiresAt: Date | null
+    createdById: string | null
+    createdByKind: string | null
+    createdAt: Date | null
+    revokedAt: Date | null
+    signedAt: Date | null
+    signerName: string | null
+    signaturePng: string | null
+    anonymisedAt: Date | null
+  }
+
+  export type FieldReportSigningLinkMaxAggregateOutputType = {
+    id: string | null
+    reportId: string | null
+    jobId: string | null
+    tokenHash: string | null
+    expiresAt: Date | null
+    createdById: string | null
+    createdByKind: string | null
+    createdAt: Date | null
+    revokedAt: Date | null
+    signedAt: Date | null
+    signerName: string | null
+    signaturePng: string | null
+    anonymisedAt: Date | null
+  }
+
+  export type FieldReportSigningLinkCountAggregateOutputType = {
+    id: number
+    reportId: number
+    jobId: number
+    tokenHash: number
+    expiresAt: number
+    createdById: number
+    createdByKind: number
+    createdAt: number
+    revokedAt: number
+    signedAt: number
+    signerName: number
+    signaturePng: number
+    anonymisedAt: number
+    _all: number
+  }
+
+
+  export type FieldReportSigningLinkMinAggregateInputType = {
+    id?: true
+    reportId?: true
+    jobId?: true
+    tokenHash?: true
+    expiresAt?: true
+    createdById?: true
+    createdByKind?: true
+    createdAt?: true
+    revokedAt?: true
+    signedAt?: true
+    signerName?: true
+    signaturePng?: true
+    anonymisedAt?: true
+  }
+
+  export type FieldReportSigningLinkMaxAggregateInputType = {
+    id?: true
+    reportId?: true
+    jobId?: true
+    tokenHash?: true
+    expiresAt?: true
+    createdById?: true
+    createdByKind?: true
+    createdAt?: true
+    revokedAt?: true
+    signedAt?: true
+    signerName?: true
+    signaturePng?: true
+    anonymisedAt?: true
+  }
+
+  export type FieldReportSigningLinkCountAggregateInputType = {
+    id?: true
+    reportId?: true
+    jobId?: true
+    tokenHash?: true
+    expiresAt?: true
+    createdById?: true
+    createdByKind?: true
+    createdAt?: true
+    revokedAt?: true
+    signedAt?: true
+    signerName?: true
+    signaturePng?: true
+    anonymisedAt?: true
+    _all?: true
+  }
+
+  export type FieldReportSigningLinkAggregateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FieldReportSigningLink to aggregate.
+     */
+    where?: FieldReportSigningLinkWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldReportSigningLinks to fetch.
+     */
+    orderBy?: FieldReportSigningLinkOrderByWithRelationInput | FieldReportSigningLinkOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the start position
+     */
+    cursor?: FieldReportSigningLinkWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldReportSigningLinks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldReportSigningLinks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Count returned FieldReportSigningLinks
+    **/
+    _count?: true | FieldReportSigningLinkCountAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the minimum value
+    **/
+    _min?: FieldReportSigningLinkMinAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to find the maximum value
+    **/
+    _max?: FieldReportSigningLinkMaxAggregateInputType
+  }
+
+  export type GetFieldReportSigningLinkAggregateType<T extends FieldReportSigningLinkAggregateArgs> = {
+        [P in keyof T & keyof AggregateFieldReportSigningLink]: P extends '_count' | 'count'
+      ? T[P] extends true
+        ? number
+        : GetScalarType<T[P], AggregateFieldReportSigningLink[P]>
+      : GetScalarType<T[P], AggregateFieldReportSigningLink[P]>
+  }
+
+
+
+
+  export type FieldReportSigningLinkGroupByArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    where?: FieldReportSigningLinkWhereInput
+    orderBy?: FieldReportSigningLinkOrderByWithAggregationInput | FieldReportSigningLinkOrderByWithAggregationInput[]
+    by: FieldReportSigningLinkScalarFieldEnum[] | FieldReportSigningLinkScalarFieldEnum
+    having?: FieldReportSigningLinkScalarWhereWithAggregatesInput
+    take?: number
+    skip?: number
+    _count?: FieldReportSigningLinkCountAggregateInputType | true
+    _min?: FieldReportSigningLinkMinAggregateInputType
+    _max?: FieldReportSigningLinkMaxAggregateInputType
+  }
+
+  export type FieldReportSigningLinkGroupByOutputType = {
+    id: string
+    reportId: string
+    jobId: string
+    tokenHash: string
+    expiresAt: Date
+    createdById: string
+    createdByKind: string
+    createdAt: Date
+    revokedAt: Date | null
+    signedAt: Date | null
+    signerName: string | null
+    signaturePng: string | null
+    anonymisedAt: Date | null
+    _count: FieldReportSigningLinkCountAggregateOutputType | null
+    _min: FieldReportSigningLinkMinAggregateOutputType | null
+    _max: FieldReportSigningLinkMaxAggregateOutputType | null
+  }
+
+  type GetFieldReportSigningLinkGroupByPayload<T extends FieldReportSigningLinkGroupByArgs> = Prisma.PrismaPromise<
+    Array<
+      PickEnumerable<FieldReportSigningLinkGroupByOutputType, T['by']> &
+        {
+          [P in ((keyof T) & (keyof FieldReportSigningLinkGroupByOutputType))]: P extends '_count'
+            ? T[P] extends boolean
+              ? number
+              : GetScalarType<T[P], FieldReportSigningLinkGroupByOutputType[P]>
+            : GetScalarType<T[P], FieldReportSigningLinkGroupByOutputType[P]>
+        }
+      >
+    >
+
+
+  export type FieldReportSigningLinkSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    reportId?: boolean
+    jobId?: boolean
+    tokenHash?: boolean
+    expiresAt?: boolean
+    createdById?: boolean
+    createdByKind?: boolean
+    createdAt?: boolean
+    revokedAt?: boolean
+    signedAt?: boolean
+    signerName?: boolean
+    signaturePng?: boolean
+    anonymisedAt?: boolean
+    Report?: boolean | FieldJobReportDefaultArgs<ExtArgs>
+    Job?: boolean | FieldJobDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["fieldReportSigningLink"]>
+
+  export type FieldReportSigningLinkSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    reportId?: boolean
+    jobId?: boolean
+    tokenHash?: boolean
+    expiresAt?: boolean
+    createdById?: boolean
+    createdByKind?: boolean
+    createdAt?: boolean
+    revokedAt?: boolean
+    signedAt?: boolean
+    signerName?: boolean
+    signaturePng?: boolean
+    anonymisedAt?: boolean
+    Report?: boolean | FieldJobReportDefaultArgs<ExtArgs>
+    Job?: boolean | FieldJobDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["fieldReportSigningLink"]>
+
+  export type FieldReportSigningLinkSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
+    id?: boolean
+    reportId?: boolean
+    jobId?: boolean
+    tokenHash?: boolean
+    expiresAt?: boolean
+    createdById?: boolean
+    createdByKind?: boolean
+    createdAt?: boolean
+    revokedAt?: boolean
+    signedAt?: boolean
+    signerName?: boolean
+    signaturePng?: boolean
+    anonymisedAt?: boolean
+    Report?: boolean | FieldJobReportDefaultArgs<ExtArgs>
+    Job?: boolean | FieldJobDefaultArgs<ExtArgs>
+  }, ExtArgs["result"]["fieldReportSigningLink"]>
+
+  export type FieldReportSigningLinkSelectScalar = {
+    id?: boolean
+    reportId?: boolean
+    jobId?: boolean
+    tokenHash?: boolean
+    expiresAt?: boolean
+    createdById?: boolean
+    createdByKind?: boolean
+    createdAt?: boolean
+    revokedAt?: boolean
+    signedAt?: boolean
+    signerName?: boolean
+    signaturePng?: boolean
+    anonymisedAt?: boolean
+  }
+
+  export type FieldReportSigningLinkOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "reportId" | "jobId" | "tokenHash" | "expiresAt" | "createdById" | "createdByKind" | "createdAt" | "revokedAt" | "signedAt" | "signerName" | "signaturePng" | "anonymisedAt", ExtArgs["result"]["fieldReportSigningLink"]>
+  export type FieldReportSigningLinkInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Report?: boolean | FieldJobReportDefaultArgs<ExtArgs>
+    Job?: boolean | FieldJobDefaultArgs<ExtArgs>
+  }
+  export type FieldReportSigningLinkIncludeCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Report?: boolean | FieldJobReportDefaultArgs<ExtArgs>
+    Job?: boolean | FieldJobDefaultArgs<ExtArgs>
+  }
+  export type FieldReportSigningLinkIncludeUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    Report?: boolean | FieldJobReportDefaultArgs<ExtArgs>
+    Job?: boolean | FieldJobDefaultArgs<ExtArgs>
+  }
+
+  export type $FieldReportSigningLinkPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    name: "FieldReportSigningLink"
+    objects: {
+      Report: Prisma.$FieldJobReportPayload<ExtArgs>
+      Job: Prisma.$FieldJobPayload<ExtArgs>
+    }
+    scalars: $Extensions.GetPayloadResult<{
+      id: string
+      reportId: string
+      jobId: string
+      tokenHash: string
+      expiresAt: Date
+      createdById: string
+      createdByKind: string
+      createdAt: Date
+      revokedAt: Date | null
+      signedAt: Date | null
+      signerName: string | null
+      signaturePng: string | null
+      anonymisedAt: Date | null
+    }, ExtArgs["result"]["fieldReportSigningLink"]>
+    composites: {}
+  }
+
+  type FieldReportSigningLinkGetPayload<S extends boolean | null | undefined | FieldReportSigningLinkDefaultArgs> = $Result.GetResult<Prisma.$FieldReportSigningLinkPayload, S>
+
+  type FieldReportSigningLinkCountArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> =
+    Omit<FieldReportSigningLinkFindManyArgs, 'select' | 'include' | 'distinct' | 'omit'> & {
+      select?: FieldReportSigningLinkCountAggregateInputType | true
+    }
+
+  export interface FieldReportSigningLinkDelegate<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> {
+    [K: symbol]: { types: Prisma.TypeMap<ExtArgs>['model']['FieldReportSigningLink'], meta: { name: 'FieldReportSigningLink' } }
+    /**
+     * Find zero or one FieldReportSigningLink that matches the filter.
+     * @param {FieldReportSigningLinkFindUniqueArgs} args - Arguments to find a FieldReportSigningLink
+     * @example
+     * // Get one FieldReportSigningLink
+     * const fieldReportSigningLink = await prisma.fieldReportSigningLink.findUnique({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUnique<T extends FieldReportSigningLinkFindUniqueArgs>(args: SelectSubset<T, FieldReportSigningLinkFindUniqueArgs<ExtArgs>>): Prisma__FieldReportSigningLinkClient<$Result.GetResult<Prisma.$FieldReportSigningLinkPayload<ExtArgs>, T, "findUnique", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find one FieldReportSigningLink that matches the filter or throw an error with `error.code='P2025'`
+     * if no matches were found.
+     * @param {FieldReportSigningLinkFindUniqueOrThrowArgs} args - Arguments to find a FieldReportSigningLink
+     * @example
+     * // Get one FieldReportSigningLink
+     * const fieldReportSigningLink = await prisma.fieldReportSigningLink.findUniqueOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findUniqueOrThrow<T extends FieldReportSigningLinkFindUniqueOrThrowArgs>(args: SelectSubset<T, FieldReportSigningLinkFindUniqueOrThrowArgs<ExtArgs>>): Prisma__FieldReportSigningLinkClient<$Result.GetResult<Prisma.$FieldReportSigningLinkPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FieldReportSigningLink that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldReportSigningLinkFindFirstArgs} args - Arguments to find a FieldReportSigningLink
+     * @example
+     * // Get one FieldReportSigningLink
+     * const fieldReportSigningLink = await prisma.fieldReportSigningLink.findFirst({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirst<T extends FieldReportSigningLinkFindFirstArgs>(args?: SelectSubset<T, FieldReportSigningLinkFindFirstArgs<ExtArgs>>): Prisma__FieldReportSigningLinkClient<$Result.GetResult<Prisma.$FieldReportSigningLinkPayload<ExtArgs>, T, "findFirst", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find the first FieldReportSigningLink that matches the filter or
+     * throw `PrismaKnownClientError` with `P2025` code if no matches were found.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldReportSigningLinkFindFirstOrThrowArgs} args - Arguments to find a FieldReportSigningLink
+     * @example
+     * // Get one FieldReportSigningLink
+     * const fieldReportSigningLink = await prisma.fieldReportSigningLink.findFirstOrThrow({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     */
+    findFirstOrThrow<T extends FieldReportSigningLinkFindFirstOrThrowArgs>(args?: SelectSubset<T, FieldReportSigningLinkFindFirstOrThrowArgs<ExtArgs>>): Prisma__FieldReportSigningLinkClient<$Result.GetResult<Prisma.$FieldReportSigningLinkPayload<ExtArgs>, T, "findFirstOrThrow", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Find zero or more FieldReportSigningLinks that matches the filter.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldReportSigningLinkFindManyArgs} args - Arguments to filter and select certain fields only.
+     * @example
+     * // Get all FieldReportSigningLinks
+     * const fieldReportSigningLinks = await prisma.fieldReportSigningLink.findMany()
+     * 
+     * // Get first 10 FieldReportSigningLinks
+     * const fieldReportSigningLinks = await prisma.fieldReportSigningLink.findMany({ take: 10 })
+     * 
+     * // Only select the `id`
+     * const fieldReportSigningLinkWithIdOnly = await prisma.fieldReportSigningLink.findMany({ select: { id: true } })
+     * 
+     */
+    findMany<T extends FieldReportSigningLinkFindManyArgs>(args?: SelectSubset<T, FieldReportSigningLinkFindManyArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldReportSigningLinkPayload<ExtArgs>, T, "findMany", GlobalOmitOptions>>
+
+    /**
+     * Create a FieldReportSigningLink.
+     * @param {FieldReportSigningLinkCreateArgs} args - Arguments to create a FieldReportSigningLink.
+     * @example
+     * // Create one FieldReportSigningLink
+     * const FieldReportSigningLink = await prisma.fieldReportSigningLink.create({
+     *   data: {
+     *     // ... data to create a FieldReportSigningLink
+     *   }
+     * })
+     * 
+     */
+    create<T extends FieldReportSigningLinkCreateArgs>(args: SelectSubset<T, FieldReportSigningLinkCreateArgs<ExtArgs>>): Prisma__FieldReportSigningLinkClient<$Result.GetResult<Prisma.$FieldReportSigningLinkPayload<ExtArgs>, T, "create", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Create many FieldReportSigningLinks.
+     * @param {FieldReportSigningLinkCreateManyArgs} args - Arguments to create many FieldReportSigningLinks.
+     * @example
+     * // Create many FieldReportSigningLinks
+     * const fieldReportSigningLink = await prisma.fieldReportSigningLink.createMany({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     *     
+     */
+    createMany<T extends FieldReportSigningLinkCreateManyArgs>(args?: SelectSubset<T, FieldReportSigningLinkCreateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Create many FieldReportSigningLinks and returns the data saved in the database.
+     * @param {FieldReportSigningLinkCreateManyAndReturnArgs} args - Arguments to create many FieldReportSigningLinks.
+     * @example
+     * // Create many FieldReportSigningLinks
+     * const fieldReportSigningLink = await prisma.fieldReportSigningLink.createManyAndReturn({
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Create many FieldReportSigningLinks and only return the `id`
+     * const fieldReportSigningLinkWithIdOnly = await prisma.fieldReportSigningLink.createManyAndReturn({
+     *   select: { id: true },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    createManyAndReturn<T extends FieldReportSigningLinkCreateManyAndReturnArgs>(args?: SelectSubset<T, FieldReportSigningLinkCreateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldReportSigningLinkPayload<ExtArgs>, T, "createManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Delete a FieldReportSigningLink.
+     * @param {FieldReportSigningLinkDeleteArgs} args - Arguments to delete one FieldReportSigningLink.
+     * @example
+     * // Delete one FieldReportSigningLink
+     * const FieldReportSigningLink = await prisma.fieldReportSigningLink.delete({
+     *   where: {
+     *     // ... filter to delete one FieldReportSigningLink
+     *   }
+     * })
+     * 
+     */
+    delete<T extends FieldReportSigningLinkDeleteArgs>(args: SelectSubset<T, FieldReportSigningLinkDeleteArgs<ExtArgs>>): Prisma__FieldReportSigningLinkClient<$Result.GetResult<Prisma.$FieldReportSigningLinkPayload<ExtArgs>, T, "delete", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Update one FieldReportSigningLink.
+     * @param {FieldReportSigningLinkUpdateArgs} args - Arguments to update one FieldReportSigningLink.
+     * @example
+     * // Update one FieldReportSigningLink
+     * const fieldReportSigningLink = await prisma.fieldReportSigningLink.update({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    update<T extends FieldReportSigningLinkUpdateArgs>(args: SelectSubset<T, FieldReportSigningLinkUpdateArgs<ExtArgs>>): Prisma__FieldReportSigningLinkClient<$Result.GetResult<Prisma.$FieldReportSigningLinkPayload<ExtArgs>, T, "update", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+    /**
+     * Delete zero or more FieldReportSigningLinks.
+     * @param {FieldReportSigningLinkDeleteManyArgs} args - Arguments to filter FieldReportSigningLinks to delete.
+     * @example
+     * // Delete a few FieldReportSigningLinks
+     * const { count } = await prisma.fieldReportSigningLink.deleteMany({
+     *   where: {
+     *     // ... provide filter here
+     *   }
+     * })
+     * 
+     */
+    deleteMany<T extends FieldReportSigningLinkDeleteManyArgs>(args?: SelectSubset<T, FieldReportSigningLinkDeleteManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FieldReportSigningLinks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldReportSigningLinkUpdateManyArgs} args - Arguments to update one or more rows.
+     * @example
+     * // Update many FieldReportSigningLinks
+     * const fieldReportSigningLink = await prisma.fieldReportSigningLink.updateMany({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: {
+     *     // ... provide data here
+     *   }
+     * })
+     * 
+     */
+    updateMany<T extends FieldReportSigningLinkUpdateManyArgs>(args: SelectSubset<T, FieldReportSigningLinkUpdateManyArgs<ExtArgs>>): Prisma.PrismaPromise<BatchPayload>
+
+    /**
+     * Update zero or more FieldReportSigningLinks and returns the data updated in the database.
+     * @param {FieldReportSigningLinkUpdateManyAndReturnArgs} args - Arguments to update many FieldReportSigningLinks.
+     * @example
+     * // Update many FieldReportSigningLinks
+     * const fieldReportSigningLink = await prisma.fieldReportSigningLink.updateManyAndReturn({
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * 
+     * // Update zero or more FieldReportSigningLinks and only return the `id`
+     * const fieldReportSigningLinkWithIdOnly = await prisma.fieldReportSigningLink.updateManyAndReturn({
+     *   select: { id: true },
+     *   where: {
+     *     // ... provide filter here
+     *   },
+     *   data: [
+     *     // ... provide data here
+     *   ]
+     * })
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * 
+     */
+    updateManyAndReturn<T extends FieldReportSigningLinkUpdateManyAndReturnArgs>(args: SelectSubset<T, FieldReportSigningLinkUpdateManyAndReturnArgs<ExtArgs>>): Prisma.PrismaPromise<$Result.GetResult<Prisma.$FieldReportSigningLinkPayload<ExtArgs>, T, "updateManyAndReturn", GlobalOmitOptions>>
+
+    /**
+     * Create or update one FieldReportSigningLink.
+     * @param {FieldReportSigningLinkUpsertArgs} args - Arguments to update or create a FieldReportSigningLink.
+     * @example
+     * // Update or create a FieldReportSigningLink
+     * const fieldReportSigningLink = await prisma.fieldReportSigningLink.upsert({
+     *   create: {
+     *     // ... data to create a FieldReportSigningLink
+     *   },
+     *   update: {
+     *     // ... in case it already exists, update
+     *   },
+     *   where: {
+     *     // ... the filter for the FieldReportSigningLink we want to update
+     *   }
+     * })
+     */
+    upsert<T extends FieldReportSigningLinkUpsertArgs>(args: SelectSubset<T, FieldReportSigningLinkUpsertArgs<ExtArgs>>): Prisma__FieldReportSigningLinkClient<$Result.GetResult<Prisma.$FieldReportSigningLinkPayload<ExtArgs>, T, "upsert", GlobalOmitOptions>, never, ExtArgs, GlobalOmitOptions>
+
+
+    /**
+     * Count the number of FieldReportSigningLinks.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldReportSigningLinkCountArgs} args - Arguments to filter FieldReportSigningLinks to count.
+     * @example
+     * // Count the number of FieldReportSigningLinks
+     * const count = await prisma.fieldReportSigningLink.count({
+     *   where: {
+     *     // ... the filter for the FieldReportSigningLinks we want to count
+     *   }
+     * })
+    **/
+    count<T extends FieldReportSigningLinkCountArgs>(
+      args?: Subset<T, FieldReportSigningLinkCountArgs>,
+    ): Prisma.PrismaPromise<
+      T extends $Utils.Record<'select', any>
+        ? T['select'] extends true
+          ? number
+          : GetScalarType<T['select'], FieldReportSigningLinkCountAggregateOutputType>
+        : number
+    >
+
+    /**
+     * Allows you to perform aggregations operations on a FieldReportSigningLink.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldReportSigningLinkAggregateArgs} args - Select which aggregations you would like to apply and on what fields.
+     * @example
+     * // Ordered by age ascending
+     * // Where email contains prisma.io
+     * // Limited to the 10 users
+     * const aggregations = await prisma.user.aggregate({
+     *   _avg: {
+     *     age: true,
+     *   },
+     *   where: {
+     *     email: {
+     *       contains: "prisma.io",
+     *     },
+     *   },
+     *   orderBy: {
+     *     age: "asc",
+     *   },
+     *   take: 10,
+     * })
+    **/
+    aggregate<T extends FieldReportSigningLinkAggregateArgs>(args: Subset<T, FieldReportSigningLinkAggregateArgs>): Prisma.PrismaPromise<GetFieldReportSigningLinkAggregateType<T>>
+
+    /**
+     * Group by FieldReportSigningLink.
+     * Note, that providing `undefined` is treated as the value not being there.
+     * Read more here: https://pris.ly/d/null-undefined
+     * @param {FieldReportSigningLinkGroupByArgs} args - Group by arguments.
+     * @example
+     * // Group by city, order by createdAt, get count
+     * const result = await prisma.user.groupBy({
+     *   by: ['city', 'createdAt'],
+     *   orderBy: {
+     *     createdAt: true
+     *   },
+     *   _count: {
+     *     _all: true
+     *   },
+     * })
+     * 
+    **/
+    groupBy<
+      T extends FieldReportSigningLinkGroupByArgs,
+      HasSelectOrTake extends Or<
+        Extends<'skip', Keys<T>>,
+        Extends<'take', Keys<T>>
+      >,
+      OrderByArg extends True extends HasSelectOrTake
+        ? { orderBy: FieldReportSigningLinkGroupByArgs['orderBy'] }
+        : { orderBy?: FieldReportSigningLinkGroupByArgs['orderBy'] },
+      OrderFields extends ExcludeUnderscoreKeys<Keys<MaybeTupleToUnion<T['orderBy']>>>,
+      ByFields extends MaybeTupleToUnion<T['by']>,
+      ByValid extends Has<ByFields, OrderFields>,
+      HavingFields extends GetHavingFields<T['having']>,
+      HavingValid extends Has<ByFields, HavingFields>,
+      ByEmpty extends T['by'] extends never[] ? True : False,
+      InputErrors extends ByEmpty extends True
+      ? `Error: "by" must not be empty.`
+      : HavingValid extends False
+      ? {
+          [P in HavingFields]: P extends ByFields
+            ? never
+            : P extends string
+            ? `Error: Field "${P}" used in "having" needs to be provided in "by".`
+            : [
+                Error,
+                'Field ',
+                P,
+                ` in "having" needs to be provided in "by"`,
+              ]
+        }[HavingFields]
+      : 'take' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "take", you also need to provide "orderBy"'
+      : 'skip' extends Keys<T>
+      ? 'orderBy' extends Keys<T>
+        ? ByValid extends True
+          ? {}
+          : {
+              [P in OrderFields]: P extends ByFields
+                ? never
+                : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+            }[OrderFields]
+        : 'Error: If you provide "skip", you also need to provide "orderBy"'
+      : ByValid extends True
+      ? {}
+      : {
+          [P in OrderFields]: P extends ByFields
+            ? never
+            : `Error: Field "${P}" in "orderBy" needs to be provided in "by"`
+        }[OrderFields]
+    >(args: SubsetIntersection<T, FieldReportSigningLinkGroupByArgs, OrderByArg> & InputErrors): {} extends InputErrors ? GetFieldReportSigningLinkGroupByPayload<T> : Prisma.PrismaPromise<InputErrors>
+  /**
+   * Fields of the FieldReportSigningLink model
+   */
+  readonly fields: FieldReportSigningLinkFieldRefs;
+  }
+
+  /**
+   * The delegate class that acts as a "Promise-like" for FieldReportSigningLink.
+   * Why is this prefixed with `Prisma__`?
+   * Because we want to prevent naming conflicts as mentioned in
+   * https://github.com/prisma/prisma-client-js/issues/707
+   */
+  export interface Prisma__FieldReportSigningLinkClient<T, Null = never, ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
+    readonly [Symbol.toStringTag]: "PrismaPromise"
+    Report<T extends FieldJobReportDefaultArgs<ExtArgs> = {}>(args?: Subset<T, FieldJobReportDefaultArgs<ExtArgs>>): Prisma__FieldJobReportClient<$Result.GetResult<Prisma.$FieldJobReportPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    Job<T extends FieldJobDefaultArgs<ExtArgs> = {}>(args?: Subset<T, FieldJobDefaultArgs<ExtArgs>>): Prisma__FieldJobClient<$Result.GetResult<Prisma.$FieldJobPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+    /**
+     * Attaches callbacks for the resolution and/or rejection of the Promise.
+     * @param onfulfilled The callback to execute when the Promise is resolved.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of which ever callback is executed.
+     */
+    then<TResult1 = T, TResult2 = never>(onfulfilled?: ((value: T) => TResult1 | PromiseLike<TResult1>) | undefined | null, onrejected?: ((reason: any) => TResult2 | PromiseLike<TResult2>) | undefined | null): $Utils.JsPromise<TResult1 | TResult2>
+    /**
+     * Attaches a callback for only the rejection of the Promise.
+     * @param onrejected The callback to execute when the Promise is rejected.
+     * @returns A Promise for the completion of the callback.
+     */
+    catch<TResult = never>(onrejected?: ((reason: any) => TResult | PromiseLike<TResult>) | undefined | null): $Utils.JsPromise<T | TResult>
+    /**
+     * Attaches a callback that is invoked when the Promise is settled (fulfilled or rejected). The
+     * resolved value cannot be modified from the callback.
+     * @param onfinally The callback to execute when the Promise is settled (fulfilled or rejected).
+     * @returns A Promise for the completion of the callback.
+     */
+    finally(onfinally?: (() => void) | undefined | null): $Utils.JsPromise<T>
+  }
+
+
+
+
+  /**
+   * Fields of the FieldReportSigningLink model
+   */
+  interface FieldReportSigningLinkFieldRefs {
+    readonly id: FieldRef<"FieldReportSigningLink", 'String'>
+    readonly reportId: FieldRef<"FieldReportSigningLink", 'String'>
+    readonly jobId: FieldRef<"FieldReportSigningLink", 'String'>
+    readonly tokenHash: FieldRef<"FieldReportSigningLink", 'String'>
+    readonly expiresAt: FieldRef<"FieldReportSigningLink", 'DateTime'>
+    readonly createdById: FieldRef<"FieldReportSigningLink", 'String'>
+    readonly createdByKind: FieldRef<"FieldReportSigningLink", 'String'>
+    readonly createdAt: FieldRef<"FieldReportSigningLink", 'DateTime'>
+    readonly revokedAt: FieldRef<"FieldReportSigningLink", 'DateTime'>
+    readonly signedAt: FieldRef<"FieldReportSigningLink", 'DateTime'>
+    readonly signerName: FieldRef<"FieldReportSigningLink", 'String'>
+    readonly signaturePng: FieldRef<"FieldReportSigningLink", 'String'>
+    readonly anonymisedAt: FieldRef<"FieldReportSigningLink", 'DateTime'>
+  }
+    
+
+  // Custom InputTypes
+  /**
+   * FieldReportSigningLink findUnique
+   */
+  export type FieldReportSigningLinkFindUniqueArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldReportSigningLink
+     */
+    select?: FieldReportSigningLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldReportSigningLink
+     */
+    omit?: FieldReportSigningLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldReportSigningLinkInclude<ExtArgs> | null
+    /**
+     * Filter, which FieldReportSigningLink to fetch.
+     */
+    where: FieldReportSigningLinkWhereUniqueInput
+  }
+
+  /**
+   * FieldReportSigningLink findUniqueOrThrow
+   */
+  export type FieldReportSigningLinkFindUniqueOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldReportSigningLink
+     */
+    select?: FieldReportSigningLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldReportSigningLink
+     */
+    omit?: FieldReportSigningLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldReportSigningLinkInclude<ExtArgs> | null
+    /**
+     * Filter, which FieldReportSigningLink to fetch.
+     */
+    where: FieldReportSigningLinkWhereUniqueInput
+  }
+
+  /**
+   * FieldReportSigningLink findFirst
+   */
+  export type FieldReportSigningLinkFindFirstArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldReportSigningLink
+     */
+    select?: FieldReportSigningLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldReportSigningLink
+     */
+    omit?: FieldReportSigningLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldReportSigningLinkInclude<ExtArgs> | null
+    /**
+     * Filter, which FieldReportSigningLink to fetch.
+     */
+    where?: FieldReportSigningLinkWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldReportSigningLinks to fetch.
+     */
+    orderBy?: FieldReportSigningLinkOrderByWithRelationInput | FieldReportSigningLinkOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FieldReportSigningLinks.
+     */
+    cursor?: FieldReportSigningLinkWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldReportSigningLinks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldReportSigningLinks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FieldReportSigningLinks.
+     */
+    distinct?: FieldReportSigningLinkScalarFieldEnum | FieldReportSigningLinkScalarFieldEnum[]
+  }
+
+  /**
+   * FieldReportSigningLink findFirstOrThrow
+   */
+  export type FieldReportSigningLinkFindFirstOrThrowArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldReportSigningLink
+     */
+    select?: FieldReportSigningLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldReportSigningLink
+     */
+    omit?: FieldReportSigningLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldReportSigningLinkInclude<ExtArgs> | null
+    /**
+     * Filter, which FieldReportSigningLink to fetch.
+     */
+    where?: FieldReportSigningLinkWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldReportSigningLinks to fetch.
+     */
+    orderBy?: FieldReportSigningLinkOrderByWithRelationInput | FieldReportSigningLinkOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for searching for FieldReportSigningLinks.
+     */
+    cursor?: FieldReportSigningLinkWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldReportSigningLinks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldReportSigningLinks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FieldReportSigningLinks.
+     */
+    distinct?: FieldReportSigningLinkScalarFieldEnum | FieldReportSigningLinkScalarFieldEnum[]
+  }
+
+  /**
+   * FieldReportSigningLink findMany
+   */
+  export type FieldReportSigningLinkFindManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldReportSigningLink
+     */
+    select?: FieldReportSigningLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldReportSigningLink
+     */
+    omit?: FieldReportSigningLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldReportSigningLinkInclude<ExtArgs> | null
+    /**
+     * Filter, which FieldReportSigningLinks to fetch.
+     */
+    where?: FieldReportSigningLinkWhereInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/sorting Sorting Docs}
+     * 
+     * Determine the order of FieldReportSigningLinks to fetch.
+     */
+    orderBy?: FieldReportSigningLinkOrderByWithRelationInput | FieldReportSigningLinkOrderByWithRelationInput[]
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination#cursor-based-pagination Cursor Docs}
+     * 
+     * Sets the position for listing FieldReportSigningLinks.
+     */
+    cursor?: FieldReportSigningLinkWhereUniqueInput
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Take `±n` FieldReportSigningLinks from the position of the cursor.
+     */
+    take?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/pagination Pagination Docs}
+     * 
+     * Skip the first `n` FieldReportSigningLinks.
+     */
+    skip?: number
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/distinct Distinct Docs}
+     * 
+     * Filter by unique combinations of FieldReportSigningLinks.
+     */
+    distinct?: FieldReportSigningLinkScalarFieldEnum | FieldReportSigningLinkScalarFieldEnum[]
+  }
+
+  /**
+   * FieldReportSigningLink create
+   */
+  export type FieldReportSigningLinkCreateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldReportSigningLink
+     */
+    select?: FieldReportSigningLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldReportSigningLink
+     */
+    omit?: FieldReportSigningLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldReportSigningLinkInclude<ExtArgs> | null
+    /**
+     * The data needed to create a FieldReportSigningLink.
+     */
+    data: XOR<FieldReportSigningLinkCreateInput, FieldReportSigningLinkUncheckedCreateInput>
+  }
+
+  /**
+   * FieldReportSigningLink createMany
+   */
+  export type FieldReportSigningLinkCreateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to create many FieldReportSigningLinks.
+     */
+    data: FieldReportSigningLinkCreateManyInput | FieldReportSigningLinkCreateManyInput[]
+    skipDuplicates?: boolean
+  }
+
+  /**
+   * FieldReportSigningLink createManyAndReturn
+   */
+  export type FieldReportSigningLinkCreateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldReportSigningLink
+     */
+    select?: FieldReportSigningLinkSelectCreateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldReportSigningLink
+     */
+    omit?: FieldReportSigningLinkOmit<ExtArgs> | null
+    /**
+     * The data used to create many FieldReportSigningLinks.
+     */
+    data: FieldReportSigningLinkCreateManyInput | FieldReportSigningLinkCreateManyInput[]
+    skipDuplicates?: boolean
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldReportSigningLinkIncludeCreateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * FieldReportSigningLink update
+   */
+  export type FieldReportSigningLinkUpdateArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldReportSigningLink
+     */
+    select?: FieldReportSigningLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldReportSigningLink
+     */
+    omit?: FieldReportSigningLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldReportSigningLinkInclude<ExtArgs> | null
+    /**
+     * The data needed to update a FieldReportSigningLink.
+     */
+    data: XOR<FieldReportSigningLinkUpdateInput, FieldReportSigningLinkUncheckedUpdateInput>
+    /**
+     * Choose, which FieldReportSigningLink to update.
+     */
+    where: FieldReportSigningLinkWhereUniqueInput
+  }
+
+  /**
+   * FieldReportSigningLink updateMany
+   */
+  export type FieldReportSigningLinkUpdateManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * The data used to update FieldReportSigningLinks.
+     */
+    data: XOR<FieldReportSigningLinkUpdateManyMutationInput, FieldReportSigningLinkUncheckedUpdateManyInput>
+    /**
+     * Filter which FieldReportSigningLinks to update
+     */
+    where?: FieldReportSigningLinkWhereInput
+    /**
+     * Limit how many FieldReportSigningLinks to update.
+     */
+    limit?: number
+  }
+
+  /**
+   * FieldReportSigningLink updateManyAndReturn
+   */
+  export type FieldReportSigningLinkUpdateManyAndReturnArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldReportSigningLink
+     */
+    select?: FieldReportSigningLinkSelectUpdateManyAndReturn<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldReportSigningLink
+     */
+    omit?: FieldReportSigningLinkOmit<ExtArgs> | null
+    /**
+     * The data used to update FieldReportSigningLinks.
+     */
+    data: XOR<FieldReportSigningLinkUpdateManyMutationInput, FieldReportSigningLinkUncheckedUpdateManyInput>
+    /**
+     * Filter which FieldReportSigningLinks to update
+     */
+    where?: FieldReportSigningLinkWhereInput
+    /**
+     * Limit how many FieldReportSigningLinks to update.
+     */
+    limit?: number
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldReportSigningLinkIncludeUpdateManyAndReturn<ExtArgs> | null
+  }
+
+  /**
+   * FieldReportSigningLink upsert
+   */
+  export type FieldReportSigningLinkUpsertArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldReportSigningLink
+     */
+    select?: FieldReportSigningLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldReportSigningLink
+     */
+    omit?: FieldReportSigningLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldReportSigningLinkInclude<ExtArgs> | null
+    /**
+     * The filter to search for the FieldReportSigningLink to update in case it exists.
+     */
+    where: FieldReportSigningLinkWhereUniqueInput
+    /**
+     * In case the FieldReportSigningLink found by the `where` argument doesn't exist, create a new FieldReportSigningLink with this data.
+     */
+    create: XOR<FieldReportSigningLinkCreateInput, FieldReportSigningLinkUncheckedCreateInput>
+    /**
+     * In case the FieldReportSigningLink was found with the provided `where` argument, update it with this data.
+     */
+    update: XOR<FieldReportSigningLinkUpdateInput, FieldReportSigningLinkUncheckedUpdateInput>
+  }
+
+  /**
+   * FieldReportSigningLink delete
+   */
+  export type FieldReportSigningLinkDeleteArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldReportSigningLink
+     */
+    select?: FieldReportSigningLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldReportSigningLink
+     */
+    omit?: FieldReportSigningLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldReportSigningLinkInclude<ExtArgs> | null
+    /**
+     * Filter which FieldReportSigningLink to delete.
+     */
+    where: FieldReportSigningLinkWhereUniqueInput
+  }
+
+  /**
+   * FieldReportSigningLink deleteMany
+   */
+  export type FieldReportSigningLinkDeleteManyArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Filter which FieldReportSigningLinks to delete
+     */
+    where?: FieldReportSigningLinkWhereInput
+    /**
+     * Limit how many FieldReportSigningLinks to delete.
+     */
+    limit?: number
+  }
+
+  /**
+   * FieldReportSigningLink without action
+   */
+  export type FieldReportSigningLinkDefaultArgs<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
+    /**
+     * Select specific fields to fetch from the FieldReportSigningLink
+     */
+    select?: FieldReportSigningLinkSelect<ExtArgs> | null
+    /**
+     * Omit specific fields from the FieldReportSigningLink
+     */
+    omit?: FieldReportSigningLinkOmit<ExtArgs> | null
+    /**
+     * Choose, which related nodes to fetch as well
+     */
+    include?: FieldReportSigningLinkInclude<ExtArgs> | null
   }
 
 
@@ -203239,6 +211452,7 @@ export namespace Prisma {
     availabilityWeightBp: number
     qualityWeightBp: number
     commercialWeightBp: number
+    slaAlertUserIds: number
     updatedById: number
     updatedAt: number
     _all: number
@@ -203290,6 +211504,7 @@ export namespace Prisma {
     availabilityWeightBp?: true
     qualityWeightBp?: true
     commercialWeightBp?: true
+    slaAlertUserIds?: true
     updatedById?: true
     updatedAt?: true
     _all?: true
@@ -203388,6 +211603,7 @@ export namespace Prisma {
     availabilityWeightBp: number
     qualityWeightBp: number
     commercialWeightBp: number
+    slaAlertUserIds: string[]
     updatedById: string | null
     updatedAt: Date
     _count: FieldMatchingSettingCountAggregateOutputType | null
@@ -203418,6 +211634,7 @@ export namespace Prisma {
     availabilityWeightBp?: boolean
     qualityWeightBp?: boolean
     commercialWeightBp?: boolean
+    slaAlertUserIds?: boolean
     updatedById?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["fieldMatchingSetting"]>
@@ -203429,6 +211646,7 @@ export namespace Prisma {
     availabilityWeightBp?: boolean
     qualityWeightBp?: boolean
     commercialWeightBp?: boolean
+    slaAlertUserIds?: boolean
     updatedById?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["fieldMatchingSetting"]>
@@ -203440,6 +211658,7 @@ export namespace Prisma {
     availabilityWeightBp?: boolean
     qualityWeightBp?: boolean
     commercialWeightBp?: boolean
+    slaAlertUserIds?: boolean
     updatedById?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["fieldMatchingSetting"]>
@@ -203451,11 +211670,12 @@ export namespace Prisma {
     availabilityWeightBp?: boolean
     qualityWeightBp?: boolean
     commercialWeightBp?: boolean
+    slaAlertUserIds?: boolean
     updatedById?: boolean
     updatedAt?: boolean
   }
 
-  export type FieldMatchingSettingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "skillWeightBp" | "geographicWeightBp" | "availabilityWeightBp" | "qualityWeightBp" | "commercialWeightBp" | "updatedById" | "updatedAt", ExtArgs["result"]["fieldMatchingSetting"]>
+  export type FieldMatchingSettingOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "skillWeightBp" | "geographicWeightBp" | "availabilityWeightBp" | "qualityWeightBp" | "commercialWeightBp" | "slaAlertUserIds" | "updatedById" | "updatedAt", ExtArgs["result"]["fieldMatchingSetting"]>
 
   export type $FieldMatchingSettingPayload<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     name: "FieldMatchingSetting"
@@ -203467,6 +211687,10 @@ export namespace Prisma {
       availabilityWeightBp: number
       qualityWeightBp: number
       commercialWeightBp: number
+      /**
+       * Administrator accounts that receive SLA warning and breach emails. Empty means no alerts.
+       */
+      slaAlertUserIds: string[]
       updatedById: string | null
       updatedAt: Date
     }, ExtArgs["result"]["fieldMatchingSetting"]>
@@ -203898,6 +212122,7 @@ export namespace Prisma {
     readonly availabilityWeightBp: FieldRef<"FieldMatchingSetting", 'Int'>
     readonly qualityWeightBp: FieldRef<"FieldMatchingSetting", 'Int'>
     readonly commercialWeightBp: FieldRef<"FieldMatchingSetting", 'Int'>
+    readonly slaAlertUserIds: FieldRef<"FieldMatchingSetting", 'String[]'>
     readonly updatedById: FieldRef<"FieldMatchingSetting", 'String'>
     readonly updatedAt: FieldRef<"FieldMatchingSetting", 'DateTime'>
   }
@@ -223088,6 +231313,78 @@ export namespace Prisma {
   export type EngineerProfileScalarFieldEnum = (typeof EngineerProfileScalarFieldEnum)[keyof typeof EngineerProfileScalarFieldEnum]
 
 
+  export const EngineerReferenceScalarFieldEnum: {
+    id: 'id',
+    profileId: 'profileId',
+    name: 'name',
+    organisation: 'organisation',
+    relationship: 'relationship',
+    email: 'email',
+    phone: 'phone',
+    status: 'status',
+    checkedAt: 'checkedAt',
+    checkedById: 'checkedById',
+    checkedHow: 'checkedHow',
+    createdAt: 'createdAt'
+  };
+
+  export type EngineerReferenceScalarFieldEnum = (typeof EngineerReferenceScalarFieldEnum)[keyof typeof EngineerReferenceScalarFieldEnum]
+
+
+  export const EngineerAgreementScalarFieldEnum: {
+    id: 'id',
+    key: 'key',
+    title: 'title',
+    body: 'body',
+    version: 'version',
+    required: 'required',
+    status: 'status',
+    publishedAt: 'publishedAt',
+    retiredAt: 'retiredAt',
+    createdById: 'createdById',
+    createdAt: 'createdAt'
+  };
+
+  export type EngineerAgreementScalarFieldEnum = (typeof EngineerAgreementScalarFieldEnum)[keyof typeof EngineerAgreementScalarFieldEnum]
+
+
+  export const EngineerAgreementAcceptanceScalarFieldEnum: {
+    id: 'id',
+    profileId: 'profileId',
+    agreementId: 'agreementId',
+    agreementKey: 'agreementKey',
+    title: 'title',
+    version: 'version',
+    bodyHash: 'bodyHash',
+    acceptedByName: 'acceptedByName',
+    acceptedAt: 'acceptedAt'
+  };
+
+  export type EngineerAgreementAcceptanceScalarFieldEnum = (typeof EngineerAgreementAcceptanceScalarFieldEnum)[keyof typeof EngineerAgreementAcceptanceScalarFieldEnum]
+
+
+  export const EngineerInterviewScalarFieldEnum: {
+    id: 'id',
+    profileId: 'profileId',
+    startsAt: 'startsAt',
+    durationMinutes: 'durationMinutes',
+    mode: 'mode',
+    details: 'details',
+    status: 'status',
+    proposedById: 'proposedById',
+    proposedAt: 'proposedAt',
+    respondedAt: 'respondedAt',
+    cancelledAt: 'cancelledAt',
+    cancelReason: 'cancelReason',
+    completedAt: 'completedAt',
+    outcomeNote: 'outcomeNote',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type EngineerInterviewScalarFieldEnum = (typeof EngineerInterviewScalarFieldEnum)[keyof typeof EngineerInterviewScalarFieldEnum]
+
+
   export const EngineerSkillScalarFieldEnum: {
     id: 'id',
     profileId: 'profileId',
@@ -223169,6 +231466,7 @@ export namespace Prisma {
     durationMinutes: 'durationMinutes',
     payPence: 'payPence',
     travelPence: 'travelPence',
+    engineersRequired: 'engineersRequired',
     customerName: 'customerName',
     siteAddress: 'siteAddress',
     contactName: 'contactName',
@@ -223211,6 +231509,28 @@ export namespace Prisma {
   export type FieldJobOfferScalarFieldEnum = (typeof FieldJobOfferScalarFieldEnum)[keyof typeof FieldJobOfferScalarFieldEnum]
 
 
+  export const FieldJobAssignmentScalarFieldEnum: {
+    id: 'id',
+    jobId: 'jobId',
+    profileId: 'profileId',
+    offerId: 'offerId',
+    engineerName: 'engineerName',
+    status: 'status',
+    payPence: 'payPence',
+    travelPence: 'travelPence',
+    acceptedAt: 'acceptedAt',
+    statusChangedAt: 'statusChangedAt',
+    completedAt: 'completedAt',
+    releasedAt: 'releasedAt',
+    releasedReason: 'releasedReason',
+    anonymisedAt: 'anonymisedAt',
+    createdAt: 'createdAt',
+    updatedAt: 'updatedAt'
+  };
+
+  export type FieldJobAssignmentScalarFieldEnum = (typeof FieldJobAssignmentScalarFieldEnum)[keyof typeof FieldJobAssignmentScalarFieldEnum]
+
+
   export const FieldJobEventScalarFieldEnum: {
     id: 'id',
     jobId: 'jobId',
@@ -223233,6 +231553,7 @@ export namespace Prisma {
     jobId: 'jobId',
     version: 'version',
     profileId: 'profileId',
+    assignmentId: 'assignmentId',
     engineerName: 'engineerName',
     outcome: 'outcome',
     workDone: 'workDone',
@@ -223253,6 +231574,25 @@ export namespace Prisma {
   };
 
   export type FieldJobReportScalarFieldEnum = (typeof FieldJobReportScalarFieldEnum)[keyof typeof FieldJobReportScalarFieldEnum]
+
+
+  export const FieldReportSigningLinkScalarFieldEnum: {
+    id: 'id',
+    reportId: 'reportId',
+    jobId: 'jobId',
+    tokenHash: 'tokenHash',
+    expiresAt: 'expiresAt',
+    createdById: 'createdById',
+    createdByKind: 'createdByKind',
+    createdAt: 'createdAt',
+    revokedAt: 'revokedAt',
+    signedAt: 'signedAt',
+    signerName: 'signerName',
+    signaturePng: 'signaturePng',
+    anonymisedAt: 'anonymisedAt'
+  };
+
+  export type FieldReportSigningLinkScalarFieldEnum = (typeof FieldReportSigningLinkScalarFieldEnum)[keyof typeof FieldReportSigningLinkScalarFieldEnum]
 
 
   export const FieldJobPhotoScalarFieldEnum: {
@@ -223744,6 +232084,7 @@ export namespace Prisma {
     availabilityWeightBp: 'availabilityWeightBp',
     qualityWeightBp: 'qualityWeightBp',
     commercialWeightBp: 'commercialWeightBp',
+    slaAlertUserIds: 'slaAlertUserIds',
     updatedById: 'updatedById',
     updatedAt: 'updatedAt'
   };
@@ -234939,10 +243280,14 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferListRelationFilter
     JobReport?: FieldJobReportListRelationFilter
     JobPhoto?: FieldJobPhotoListRelationFilter
+    Assignment?: FieldJobAssignmentListRelationFilter
     Earning?: FieldJobEarningListRelationFilter
     Expense?: FieldJobExpenseListRelationFilter
     Conversation?: EngineerConversationListRelationFilter
     Invoice?: EngineerInvoiceListRelationFilter
+    Reference?: EngineerReferenceListRelationFilter
+    AgreementAcceptance?: EngineerAgreementAcceptanceListRelationFilter
+    Interview?: EngineerInterviewListRelationFilter
   }
 
   export type EngineerProfileOrderByWithRelationInput = {
@@ -234990,10 +243335,14 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferOrderByRelationAggregateInput
     JobReport?: FieldJobReportOrderByRelationAggregateInput
     JobPhoto?: FieldJobPhotoOrderByRelationAggregateInput
+    Assignment?: FieldJobAssignmentOrderByRelationAggregateInput
     Earning?: FieldJobEarningOrderByRelationAggregateInput
     Expense?: FieldJobExpenseOrderByRelationAggregateInput
     Conversation?: EngineerConversationOrderByRelationAggregateInput
     Invoice?: EngineerInvoiceOrderByRelationAggregateInput
+    Reference?: EngineerReferenceOrderByRelationAggregateInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceOrderByRelationAggregateInput
+    Interview?: EngineerInterviewOrderByRelationAggregateInput
   }
 
   export type EngineerProfileWhereUniqueInput = Prisma.AtLeast<{
@@ -235044,10 +243393,14 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferListRelationFilter
     JobReport?: FieldJobReportListRelationFilter
     JobPhoto?: FieldJobPhotoListRelationFilter
+    Assignment?: FieldJobAssignmentListRelationFilter
     Earning?: FieldJobEarningListRelationFilter
     Expense?: FieldJobExpenseListRelationFilter
     Conversation?: EngineerConversationListRelationFilter
     Invoice?: EngineerInvoiceListRelationFilter
+    Reference?: EngineerReferenceListRelationFilter
+    AgreementAcceptance?: EngineerAgreementAcceptanceListRelationFilter
+    Interview?: EngineerInterviewListRelationFilter
   }, "id" | "userId">
 
   export type EngineerProfileOrderByWithAggregationInput = {
@@ -235132,6 +243485,377 @@ export namespace Prisma {
     appStandaloneSeenAt?: DateTimeNullableWithAggregatesFilter<"EngineerProfile"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"EngineerProfile"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"EngineerProfile"> | Date | string
+  }
+
+  export type EngineerReferenceWhereInput = {
+    AND?: EngineerReferenceWhereInput | EngineerReferenceWhereInput[]
+    OR?: EngineerReferenceWhereInput[]
+    NOT?: EngineerReferenceWhereInput | EngineerReferenceWhereInput[]
+    id?: StringFilter<"EngineerReference"> | string
+    profileId?: StringFilter<"EngineerReference"> | string
+    name?: StringFilter<"EngineerReference"> | string
+    organisation?: StringFilter<"EngineerReference"> | string
+    relationship?: StringFilter<"EngineerReference"> | string
+    email?: StringNullableFilter<"EngineerReference"> | string | null
+    phone?: StringNullableFilter<"EngineerReference"> | string | null
+    status?: StringFilter<"EngineerReference"> | string
+    checkedAt?: DateTimeNullableFilter<"EngineerReference"> | Date | string | null
+    checkedById?: StringNullableFilter<"EngineerReference"> | string | null
+    checkedHow?: StringNullableFilter<"EngineerReference"> | string | null
+    createdAt?: DateTimeFilter<"EngineerReference"> | Date | string
+    Profile?: XOR<EngineerProfileScalarRelationFilter, EngineerProfileWhereInput>
+  }
+
+  export type EngineerReferenceOrderByWithRelationInput = {
+    id?: SortOrder
+    profileId?: SortOrder
+    name?: SortOrder
+    organisation?: SortOrder
+    relationship?: SortOrder
+    email?: SortOrderInput | SortOrder
+    phone?: SortOrderInput | SortOrder
+    status?: SortOrder
+    checkedAt?: SortOrderInput | SortOrder
+    checkedById?: SortOrderInput | SortOrder
+    checkedHow?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    Profile?: EngineerProfileOrderByWithRelationInput
+  }
+
+  export type EngineerReferenceWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: EngineerReferenceWhereInput | EngineerReferenceWhereInput[]
+    OR?: EngineerReferenceWhereInput[]
+    NOT?: EngineerReferenceWhereInput | EngineerReferenceWhereInput[]
+    profileId?: StringFilter<"EngineerReference"> | string
+    name?: StringFilter<"EngineerReference"> | string
+    organisation?: StringFilter<"EngineerReference"> | string
+    relationship?: StringFilter<"EngineerReference"> | string
+    email?: StringNullableFilter<"EngineerReference"> | string | null
+    phone?: StringNullableFilter<"EngineerReference"> | string | null
+    status?: StringFilter<"EngineerReference"> | string
+    checkedAt?: DateTimeNullableFilter<"EngineerReference"> | Date | string | null
+    checkedById?: StringNullableFilter<"EngineerReference"> | string | null
+    checkedHow?: StringNullableFilter<"EngineerReference"> | string | null
+    createdAt?: DateTimeFilter<"EngineerReference"> | Date | string
+    Profile?: XOR<EngineerProfileScalarRelationFilter, EngineerProfileWhereInput>
+  }, "id">
+
+  export type EngineerReferenceOrderByWithAggregationInput = {
+    id?: SortOrder
+    profileId?: SortOrder
+    name?: SortOrder
+    organisation?: SortOrder
+    relationship?: SortOrder
+    email?: SortOrderInput | SortOrder
+    phone?: SortOrderInput | SortOrder
+    status?: SortOrder
+    checkedAt?: SortOrderInput | SortOrder
+    checkedById?: SortOrderInput | SortOrder
+    checkedHow?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    _count?: EngineerReferenceCountOrderByAggregateInput
+    _max?: EngineerReferenceMaxOrderByAggregateInput
+    _min?: EngineerReferenceMinOrderByAggregateInput
+  }
+
+  export type EngineerReferenceScalarWhereWithAggregatesInput = {
+    AND?: EngineerReferenceScalarWhereWithAggregatesInput | EngineerReferenceScalarWhereWithAggregatesInput[]
+    OR?: EngineerReferenceScalarWhereWithAggregatesInput[]
+    NOT?: EngineerReferenceScalarWhereWithAggregatesInput | EngineerReferenceScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"EngineerReference"> | string
+    profileId?: StringWithAggregatesFilter<"EngineerReference"> | string
+    name?: StringWithAggregatesFilter<"EngineerReference"> | string
+    organisation?: StringWithAggregatesFilter<"EngineerReference"> | string
+    relationship?: StringWithAggregatesFilter<"EngineerReference"> | string
+    email?: StringNullableWithAggregatesFilter<"EngineerReference"> | string | null
+    phone?: StringNullableWithAggregatesFilter<"EngineerReference"> | string | null
+    status?: StringWithAggregatesFilter<"EngineerReference"> | string
+    checkedAt?: DateTimeNullableWithAggregatesFilter<"EngineerReference"> | Date | string | null
+    checkedById?: StringNullableWithAggregatesFilter<"EngineerReference"> | string | null
+    checkedHow?: StringNullableWithAggregatesFilter<"EngineerReference"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"EngineerReference"> | Date | string
+  }
+
+  export type EngineerAgreementWhereInput = {
+    AND?: EngineerAgreementWhereInput | EngineerAgreementWhereInput[]
+    OR?: EngineerAgreementWhereInput[]
+    NOT?: EngineerAgreementWhereInput | EngineerAgreementWhereInput[]
+    id?: StringFilter<"EngineerAgreement"> | string
+    key?: StringFilter<"EngineerAgreement"> | string
+    title?: StringFilter<"EngineerAgreement"> | string
+    body?: StringFilter<"EngineerAgreement"> | string
+    version?: IntFilter<"EngineerAgreement"> | number
+    required?: BoolFilter<"EngineerAgreement"> | boolean
+    status?: StringFilter<"EngineerAgreement"> | string
+    publishedAt?: DateTimeNullableFilter<"EngineerAgreement"> | Date | string | null
+    retiredAt?: DateTimeNullableFilter<"EngineerAgreement"> | Date | string | null
+    createdById?: StringFilter<"EngineerAgreement"> | string
+    createdAt?: DateTimeFilter<"EngineerAgreement"> | Date | string
+    Acceptances?: EngineerAgreementAcceptanceListRelationFilter
+  }
+
+  export type EngineerAgreementOrderByWithRelationInput = {
+    id?: SortOrder
+    key?: SortOrder
+    title?: SortOrder
+    body?: SortOrder
+    version?: SortOrder
+    required?: SortOrder
+    status?: SortOrder
+    publishedAt?: SortOrderInput | SortOrder
+    retiredAt?: SortOrderInput | SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    Acceptances?: EngineerAgreementAcceptanceOrderByRelationAggregateInput
+  }
+
+  export type EngineerAgreementWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    key_version?: EngineerAgreementKeyVersionCompoundUniqueInput
+    AND?: EngineerAgreementWhereInput | EngineerAgreementWhereInput[]
+    OR?: EngineerAgreementWhereInput[]
+    NOT?: EngineerAgreementWhereInput | EngineerAgreementWhereInput[]
+    key?: StringFilter<"EngineerAgreement"> | string
+    title?: StringFilter<"EngineerAgreement"> | string
+    body?: StringFilter<"EngineerAgreement"> | string
+    version?: IntFilter<"EngineerAgreement"> | number
+    required?: BoolFilter<"EngineerAgreement"> | boolean
+    status?: StringFilter<"EngineerAgreement"> | string
+    publishedAt?: DateTimeNullableFilter<"EngineerAgreement"> | Date | string | null
+    retiredAt?: DateTimeNullableFilter<"EngineerAgreement"> | Date | string | null
+    createdById?: StringFilter<"EngineerAgreement"> | string
+    createdAt?: DateTimeFilter<"EngineerAgreement"> | Date | string
+    Acceptances?: EngineerAgreementAcceptanceListRelationFilter
+  }, "id" | "key_version">
+
+  export type EngineerAgreementOrderByWithAggregationInput = {
+    id?: SortOrder
+    key?: SortOrder
+    title?: SortOrder
+    body?: SortOrder
+    version?: SortOrder
+    required?: SortOrder
+    status?: SortOrder
+    publishedAt?: SortOrderInput | SortOrder
+    retiredAt?: SortOrderInput | SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+    _count?: EngineerAgreementCountOrderByAggregateInput
+    _avg?: EngineerAgreementAvgOrderByAggregateInput
+    _max?: EngineerAgreementMaxOrderByAggregateInput
+    _min?: EngineerAgreementMinOrderByAggregateInput
+    _sum?: EngineerAgreementSumOrderByAggregateInput
+  }
+
+  export type EngineerAgreementScalarWhereWithAggregatesInput = {
+    AND?: EngineerAgreementScalarWhereWithAggregatesInput | EngineerAgreementScalarWhereWithAggregatesInput[]
+    OR?: EngineerAgreementScalarWhereWithAggregatesInput[]
+    NOT?: EngineerAgreementScalarWhereWithAggregatesInput | EngineerAgreementScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"EngineerAgreement"> | string
+    key?: StringWithAggregatesFilter<"EngineerAgreement"> | string
+    title?: StringWithAggregatesFilter<"EngineerAgreement"> | string
+    body?: StringWithAggregatesFilter<"EngineerAgreement"> | string
+    version?: IntWithAggregatesFilter<"EngineerAgreement"> | number
+    required?: BoolWithAggregatesFilter<"EngineerAgreement"> | boolean
+    status?: StringWithAggregatesFilter<"EngineerAgreement"> | string
+    publishedAt?: DateTimeNullableWithAggregatesFilter<"EngineerAgreement"> | Date | string | null
+    retiredAt?: DateTimeNullableWithAggregatesFilter<"EngineerAgreement"> | Date | string | null
+    createdById?: StringWithAggregatesFilter<"EngineerAgreement"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"EngineerAgreement"> | Date | string
+  }
+
+  export type EngineerAgreementAcceptanceWhereInput = {
+    AND?: EngineerAgreementAcceptanceWhereInput | EngineerAgreementAcceptanceWhereInput[]
+    OR?: EngineerAgreementAcceptanceWhereInput[]
+    NOT?: EngineerAgreementAcceptanceWhereInput | EngineerAgreementAcceptanceWhereInput[]
+    id?: StringFilter<"EngineerAgreementAcceptance"> | string
+    profileId?: StringFilter<"EngineerAgreementAcceptance"> | string
+    agreementId?: StringFilter<"EngineerAgreementAcceptance"> | string
+    agreementKey?: StringFilter<"EngineerAgreementAcceptance"> | string
+    title?: StringFilter<"EngineerAgreementAcceptance"> | string
+    version?: IntFilter<"EngineerAgreementAcceptance"> | number
+    bodyHash?: StringFilter<"EngineerAgreementAcceptance"> | string
+    acceptedByName?: StringFilter<"EngineerAgreementAcceptance"> | string
+    acceptedAt?: DateTimeFilter<"EngineerAgreementAcceptance"> | Date | string
+    Profile?: XOR<EngineerProfileScalarRelationFilter, EngineerProfileWhereInput>
+    Agreement?: XOR<EngineerAgreementScalarRelationFilter, EngineerAgreementWhereInput>
+  }
+
+  export type EngineerAgreementAcceptanceOrderByWithRelationInput = {
+    id?: SortOrder
+    profileId?: SortOrder
+    agreementId?: SortOrder
+    agreementKey?: SortOrder
+    title?: SortOrder
+    version?: SortOrder
+    bodyHash?: SortOrder
+    acceptedByName?: SortOrder
+    acceptedAt?: SortOrder
+    Profile?: EngineerProfileOrderByWithRelationInput
+    Agreement?: EngineerAgreementOrderByWithRelationInput
+  }
+
+  export type EngineerAgreementAcceptanceWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    profileId_agreementId?: EngineerAgreementAcceptanceProfileIdAgreementIdCompoundUniqueInput
+    AND?: EngineerAgreementAcceptanceWhereInput | EngineerAgreementAcceptanceWhereInput[]
+    OR?: EngineerAgreementAcceptanceWhereInput[]
+    NOT?: EngineerAgreementAcceptanceWhereInput | EngineerAgreementAcceptanceWhereInput[]
+    profileId?: StringFilter<"EngineerAgreementAcceptance"> | string
+    agreementId?: StringFilter<"EngineerAgreementAcceptance"> | string
+    agreementKey?: StringFilter<"EngineerAgreementAcceptance"> | string
+    title?: StringFilter<"EngineerAgreementAcceptance"> | string
+    version?: IntFilter<"EngineerAgreementAcceptance"> | number
+    bodyHash?: StringFilter<"EngineerAgreementAcceptance"> | string
+    acceptedByName?: StringFilter<"EngineerAgreementAcceptance"> | string
+    acceptedAt?: DateTimeFilter<"EngineerAgreementAcceptance"> | Date | string
+    Profile?: XOR<EngineerProfileScalarRelationFilter, EngineerProfileWhereInput>
+    Agreement?: XOR<EngineerAgreementScalarRelationFilter, EngineerAgreementWhereInput>
+  }, "id" | "profileId_agreementId">
+
+  export type EngineerAgreementAcceptanceOrderByWithAggregationInput = {
+    id?: SortOrder
+    profileId?: SortOrder
+    agreementId?: SortOrder
+    agreementKey?: SortOrder
+    title?: SortOrder
+    version?: SortOrder
+    bodyHash?: SortOrder
+    acceptedByName?: SortOrder
+    acceptedAt?: SortOrder
+    _count?: EngineerAgreementAcceptanceCountOrderByAggregateInput
+    _avg?: EngineerAgreementAcceptanceAvgOrderByAggregateInput
+    _max?: EngineerAgreementAcceptanceMaxOrderByAggregateInput
+    _min?: EngineerAgreementAcceptanceMinOrderByAggregateInput
+    _sum?: EngineerAgreementAcceptanceSumOrderByAggregateInput
+  }
+
+  export type EngineerAgreementAcceptanceScalarWhereWithAggregatesInput = {
+    AND?: EngineerAgreementAcceptanceScalarWhereWithAggregatesInput | EngineerAgreementAcceptanceScalarWhereWithAggregatesInput[]
+    OR?: EngineerAgreementAcceptanceScalarWhereWithAggregatesInput[]
+    NOT?: EngineerAgreementAcceptanceScalarWhereWithAggregatesInput | EngineerAgreementAcceptanceScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"EngineerAgreementAcceptance"> | string
+    profileId?: StringWithAggregatesFilter<"EngineerAgreementAcceptance"> | string
+    agreementId?: StringWithAggregatesFilter<"EngineerAgreementAcceptance"> | string
+    agreementKey?: StringWithAggregatesFilter<"EngineerAgreementAcceptance"> | string
+    title?: StringWithAggregatesFilter<"EngineerAgreementAcceptance"> | string
+    version?: IntWithAggregatesFilter<"EngineerAgreementAcceptance"> | number
+    bodyHash?: StringWithAggregatesFilter<"EngineerAgreementAcceptance"> | string
+    acceptedByName?: StringWithAggregatesFilter<"EngineerAgreementAcceptance"> | string
+    acceptedAt?: DateTimeWithAggregatesFilter<"EngineerAgreementAcceptance"> | Date | string
+  }
+
+  export type EngineerInterviewWhereInput = {
+    AND?: EngineerInterviewWhereInput | EngineerInterviewWhereInput[]
+    OR?: EngineerInterviewWhereInput[]
+    NOT?: EngineerInterviewWhereInput | EngineerInterviewWhereInput[]
+    id?: StringFilter<"EngineerInterview"> | string
+    profileId?: StringFilter<"EngineerInterview"> | string
+    startsAt?: DateTimeFilter<"EngineerInterview"> | Date | string
+    durationMinutes?: IntFilter<"EngineerInterview"> | number
+    mode?: StringFilter<"EngineerInterview"> | string
+    details?: StringNullableFilter<"EngineerInterview"> | string | null
+    status?: StringFilter<"EngineerInterview"> | string
+    proposedById?: StringFilter<"EngineerInterview"> | string
+    proposedAt?: DateTimeFilter<"EngineerInterview"> | Date | string
+    respondedAt?: DateTimeNullableFilter<"EngineerInterview"> | Date | string | null
+    cancelledAt?: DateTimeNullableFilter<"EngineerInterview"> | Date | string | null
+    cancelReason?: StringNullableFilter<"EngineerInterview"> | string | null
+    completedAt?: DateTimeNullableFilter<"EngineerInterview"> | Date | string | null
+    outcomeNote?: StringNullableFilter<"EngineerInterview"> | string | null
+    createdAt?: DateTimeFilter<"EngineerInterview"> | Date | string
+    updatedAt?: DateTimeFilter<"EngineerInterview"> | Date | string
+    Profile?: XOR<EngineerProfileScalarRelationFilter, EngineerProfileWhereInput>
+  }
+
+  export type EngineerInterviewOrderByWithRelationInput = {
+    id?: SortOrder
+    profileId?: SortOrder
+    startsAt?: SortOrder
+    durationMinutes?: SortOrder
+    mode?: SortOrder
+    details?: SortOrderInput | SortOrder
+    status?: SortOrder
+    proposedById?: SortOrder
+    proposedAt?: SortOrder
+    respondedAt?: SortOrderInput | SortOrder
+    cancelledAt?: SortOrderInput | SortOrder
+    cancelReason?: SortOrderInput | SortOrder
+    completedAt?: SortOrderInput | SortOrder
+    outcomeNote?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    Profile?: EngineerProfileOrderByWithRelationInput
+  }
+
+  export type EngineerInterviewWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    AND?: EngineerInterviewWhereInput | EngineerInterviewWhereInput[]
+    OR?: EngineerInterviewWhereInput[]
+    NOT?: EngineerInterviewWhereInput | EngineerInterviewWhereInput[]
+    profileId?: StringFilter<"EngineerInterview"> | string
+    startsAt?: DateTimeFilter<"EngineerInterview"> | Date | string
+    durationMinutes?: IntFilter<"EngineerInterview"> | number
+    mode?: StringFilter<"EngineerInterview"> | string
+    details?: StringNullableFilter<"EngineerInterview"> | string | null
+    status?: StringFilter<"EngineerInterview"> | string
+    proposedById?: StringFilter<"EngineerInterview"> | string
+    proposedAt?: DateTimeFilter<"EngineerInterview"> | Date | string
+    respondedAt?: DateTimeNullableFilter<"EngineerInterview"> | Date | string | null
+    cancelledAt?: DateTimeNullableFilter<"EngineerInterview"> | Date | string | null
+    cancelReason?: StringNullableFilter<"EngineerInterview"> | string | null
+    completedAt?: DateTimeNullableFilter<"EngineerInterview"> | Date | string | null
+    outcomeNote?: StringNullableFilter<"EngineerInterview"> | string | null
+    createdAt?: DateTimeFilter<"EngineerInterview"> | Date | string
+    updatedAt?: DateTimeFilter<"EngineerInterview"> | Date | string
+    Profile?: XOR<EngineerProfileScalarRelationFilter, EngineerProfileWhereInput>
+  }, "id">
+
+  export type EngineerInterviewOrderByWithAggregationInput = {
+    id?: SortOrder
+    profileId?: SortOrder
+    startsAt?: SortOrder
+    durationMinutes?: SortOrder
+    mode?: SortOrder
+    details?: SortOrderInput | SortOrder
+    status?: SortOrder
+    proposedById?: SortOrder
+    proposedAt?: SortOrder
+    respondedAt?: SortOrderInput | SortOrder
+    cancelledAt?: SortOrderInput | SortOrder
+    cancelReason?: SortOrderInput | SortOrder
+    completedAt?: SortOrderInput | SortOrder
+    outcomeNote?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: EngineerInterviewCountOrderByAggregateInput
+    _avg?: EngineerInterviewAvgOrderByAggregateInput
+    _max?: EngineerInterviewMaxOrderByAggregateInput
+    _min?: EngineerInterviewMinOrderByAggregateInput
+    _sum?: EngineerInterviewSumOrderByAggregateInput
+  }
+
+  export type EngineerInterviewScalarWhereWithAggregatesInput = {
+    AND?: EngineerInterviewScalarWhereWithAggregatesInput | EngineerInterviewScalarWhereWithAggregatesInput[]
+    OR?: EngineerInterviewScalarWhereWithAggregatesInput[]
+    NOT?: EngineerInterviewScalarWhereWithAggregatesInput | EngineerInterviewScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"EngineerInterview"> | string
+    profileId?: StringWithAggregatesFilter<"EngineerInterview"> | string
+    startsAt?: DateTimeWithAggregatesFilter<"EngineerInterview"> | Date | string
+    durationMinutes?: IntWithAggregatesFilter<"EngineerInterview"> | number
+    mode?: StringWithAggregatesFilter<"EngineerInterview"> | string
+    details?: StringNullableWithAggregatesFilter<"EngineerInterview"> | string | null
+    status?: StringWithAggregatesFilter<"EngineerInterview"> | string
+    proposedById?: StringWithAggregatesFilter<"EngineerInterview"> | string
+    proposedAt?: DateTimeWithAggregatesFilter<"EngineerInterview"> | Date | string
+    respondedAt?: DateTimeNullableWithAggregatesFilter<"EngineerInterview"> | Date | string | null
+    cancelledAt?: DateTimeNullableWithAggregatesFilter<"EngineerInterview"> | Date | string | null
+    cancelReason?: StringNullableWithAggregatesFilter<"EngineerInterview"> | string | null
+    completedAt?: DateTimeNullableWithAggregatesFilter<"EngineerInterview"> | Date | string | null
+    outcomeNote?: StringNullableWithAggregatesFilter<"EngineerInterview"> | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"EngineerInterview"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"EngineerInterview"> | Date | string
   }
 
   export type EngineerSkillWhereInput = {
@@ -235492,6 +244216,7 @@ export namespace Prisma {
     durationMinutes?: IntFilter<"FieldJob"> | number
     payPence?: IntFilter<"FieldJob"> | number
     travelPence?: IntFilter<"FieldJob"> | number
+    engineersRequired?: IntFilter<"FieldJob"> | number
     customerName?: StringFilter<"FieldJob"> | string
     siteAddress?: StringFilter<"FieldJob"> | string
     contactName?: StringNullableFilter<"FieldJob"> | string | null
@@ -235507,6 +244232,7 @@ export namespace Prisma {
     Engineer?: XOR<EngineerProfileNullableScalarRelationFilter, EngineerProfileWhereInput> | null
     Skill?: FieldJobSkillListRelationFilter
     Offer?: FieldJobOfferListRelationFilter
+    Assignment?: FieldJobAssignmentListRelationFilter
     Event?: FieldJobEventListRelationFilter
     Report?: FieldJobReportListRelationFilter
     Earning?: FieldJobEarningListRelationFilter
@@ -235517,6 +244243,7 @@ export namespace Prisma {
     Commercial?: XOR<FieldJobCommercialNullableScalarRelationFilter, FieldJobCommercialWhereInput> | null
     Sla?: XOR<FieldJobSlaNullableScalarRelationFilter, FieldJobSlaWhereInput> | null
     CustomerInvoice?: CustomerInvoiceListRelationFilter
+    SigningLink?: FieldReportSigningLinkListRelationFilter
   }
 
   export type FieldJobOrderByWithRelationInput = {
@@ -235533,6 +244260,7 @@ export namespace Prisma {
     durationMinutes?: SortOrder
     payPence?: SortOrder
     travelPence?: SortOrder
+    engineersRequired?: SortOrder
     customerName?: SortOrder
     siteAddress?: SortOrder
     contactName?: SortOrderInput | SortOrder
@@ -235548,6 +244276,7 @@ export namespace Prisma {
     Engineer?: EngineerProfileOrderByWithRelationInput
     Skill?: FieldJobSkillOrderByRelationAggregateInput
     Offer?: FieldJobOfferOrderByRelationAggregateInput
+    Assignment?: FieldJobAssignmentOrderByRelationAggregateInput
     Event?: FieldJobEventOrderByRelationAggregateInput
     Report?: FieldJobReportOrderByRelationAggregateInput
     Earning?: FieldJobEarningOrderByRelationAggregateInput
@@ -235558,6 +244287,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialOrderByWithRelationInput
     Sla?: FieldJobSlaOrderByWithRelationInput
     CustomerInvoice?: CustomerInvoiceOrderByRelationAggregateInput
+    SigningLink?: FieldReportSigningLinkOrderByRelationAggregateInput
   }
 
   export type FieldJobWhereUniqueInput = Prisma.AtLeast<{
@@ -235577,6 +244307,7 @@ export namespace Prisma {
     durationMinutes?: IntFilter<"FieldJob"> | number
     payPence?: IntFilter<"FieldJob"> | number
     travelPence?: IntFilter<"FieldJob"> | number
+    engineersRequired?: IntFilter<"FieldJob"> | number
     customerName?: StringFilter<"FieldJob"> | string
     siteAddress?: StringFilter<"FieldJob"> | string
     contactName?: StringNullableFilter<"FieldJob"> | string | null
@@ -235592,6 +244323,7 @@ export namespace Prisma {
     Engineer?: XOR<EngineerProfileNullableScalarRelationFilter, EngineerProfileWhereInput> | null
     Skill?: FieldJobSkillListRelationFilter
     Offer?: FieldJobOfferListRelationFilter
+    Assignment?: FieldJobAssignmentListRelationFilter
     Event?: FieldJobEventListRelationFilter
     Report?: FieldJobReportListRelationFilter
     Earning?: FieldJobEarningListRelationFilter
@@ -235602,6 +244334,7 @@ export namespace Prisma {
     Commercial?: XOR<FieldJobCommercialNullableScalarRelationFilter, FieldJobCommercialWhereInput> | null
     Sla?: XOR<FieldJobSlaNullableScalarRelationFilter, FieldJobSlaWhereInput> | null
     CustomerInvoice?: CustomerInvoiceListRelationFilter
+    SigningLink?: FieldReportSigningLinkListRelationFilter
   }, "id" | "number">
 
   export type FieldJobOrderByWithAggregationInput = {
@@ -235618,6 +244351,7 @@ export namespace Prisma {
     durationMinutes?: SortOrder
     payPence?: SortOrder
     travelPence?: SortOrder
+    engineersRequired?: SortOrder
     customerName?: SortOrder
     siteAddress?: SortOrder
     contactName?: SortOrderInput | SortOrder
@@ -235654,6 +244388,7 @@ export namespace Prisma {
     durationMinutes?: IntWithAggregatesFilter<"FieldJob"> | number
     payPence?: IntWithAggregatesFilter<"FieldJob"> | number
     travelPence?: IntWithAggregatesFilter<"FieldJob"> | number
+    engineersRequired?: IntWithAggregatesFilter<"FieldJob"> | number
     customerName?: StringWithAggregatesFilter<"FieldJob"> | string
     siteAddress?: StringWithAggregatesFilter<"FieldJob"> | string
     contactName?: StringNullableWithAggregatesFilter<"FieldJob"> | string | null
@@ -235730,6 +244465,7 @@ export namespace Prisma {
     Job?: XOR<FieldJobScalarRelationFilter, FieldJobWhereInput>
     Profile?: XOR<EngineerProfileScalarRelationFilter, EngineerProfileWhereInput>
     Earning?: XOR<FieldJobEarningNullableScalarRelationFilter, FieldJobEarningWhereInput> | null
+    Assignment?: XOR<FieldJobAssignmentNullableScalarRelationFilter, FieldJobAssignmentWhereInput> | null
   }
 
   export type FieldJobOfferOrderByWithRelationInput = {
@@ -235747,6 +244483,7 @@ export namespace Prisma {
     Job?: FieldJobOrderByWithRelationInput
     Profile?: EngineerProfileOrderByWithRelationInput
     Earning?: FieldJobEarningOrderByWithRelationInput
+    Assignment?: FieldJobAssignmentOrderByWithRelationInput
   }
 
   export type FieldJobOfferWhereUniqueInput = Prisma.AtLeast<{
@@ -235767,6 +244504,7 @@ export namespace Prisma {
     Job?: XOR<FieldJobScalarRelationFilter, FieldJobWhereInput>
     Profile?: XOR<EngineerProfileScalarRelationFilter, EngineerProfileWhereInput>
     Earning?: XOR<FieldJobEarningNullableScalarRelationFilter, FieldJobEarningWhereInput> | null
+    Assignment?: XOR<FieldJobAssignmentNullableScalarRelationFilter, FieldJobAssignmentWhereInput> | null
   }, "id">
 
   export type FieldJobOfferOrderByWithAggregationInput = {
@@ -235803,6 +244541,127 @@ export namespace Prisma {
     declineReason?: StringNullableWithAggregatesFilter<"FieldJobOffer"> | string | null
     offeredById?: StringWithAggregatesFilter<"FieldJobOffer"> | string
     createdAt?: DateTimeWithAggregatesFilter<"FieldJobOffer"> | Date | string
+  }
+
+  export type FieldJobAssignmentWhereInput = {
+    AND?: FieldJobAssignmentWhereInput | FieldJobAssignmentWhereInput[]
+    OR?: FieldJobAssignmentWhereInput[]
+    NOT?: FieldJobAssignmentWhereInput | FieldJobAssignmentWhereInput[]
+    id?: StringFilter<"FieldJobAssignment"> | string
+    jobId?: StringFilter<"FieldJobAssignment"> | string
+    profileId?: StringNullableFilter<"FieldJobAssignment"> | string | null
+    offerId?: StringNullableFilter<"FieldJobAssignment"> | string | null
+    engineerName?: StringFilter<"FieldJobAssignment"> | string
+    status?: StringFilter<"FieldJobAssignment"> | string
+    payPence?: IntFilter<"FieldJobAssignment"> | number
+    travelPence?: IntFilter<"FieldJobAssignment"> | number
+    acceptedAt?: DateTimeFilter<"FieldJobAssignment"> | Date | string
+    statusChangedAt?: DateTimeFilter<"FieldJobAssignment"> | Date | string
+    completedAt?: DateTimeNullableFilter<"FieldJobAssignment"> | Date | string | null
+    releasedAt?: DateTimeNullableFilter<"FieldJobAssignment"> | Date | string | null
+    releasedReason?: StringNullableFilter<"FieldJobAssignment"> | string | null
+    anonymisedAt?: DateTimeNullableFilter<"FieldJobAssignment"> | Date | string | null
+    createdAt?: DateTimeFilter<"FieldJobAssignment"> | Date | string
+    updatedAt?: DateTimeFilter<"FieldJobAssignment"> | Date | string
+    Job?: XOR<FieldJobScalarRelationFilter, FieldJobWhereInput>
+    Profile?: XOR<EngineerProfileNullableScalarRelationFilter, EngineerProfileWhereInput> | null
+    Offer?: XOR<FieldJobOfferNullableScalarRelationFilter, FieldJobOfferWhereInput> | null
+    Report?: FieldJobReportListRelationFilter
+  }
+
+  export type FieldJobAssignmentOrderByWithRelationInput = {
+    id?: SortOrder
+    jobId?: SortOrder
+    profileId?: SortOrderInput | SortOrder
+    offerId?: SortOrderInput | SortOrder
+    engineerName?: SortOrder
+    status?: SortOrder
+    payPence?: SortOrder
+    travelPence?: SortOrder
+    acceptedAt?: SortOrder
+    statusChangedAt?: SortOrder
+    completedAt?: SortOrderInput | SortOrder
+    releasedAt?: SortOrderInput | SortOrder
+    releasedReason?: SortOrderInput | SortOrder
+    anonymisedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    Job?: FieldJobOrderByWithRelationInput
+    Profile?: EngineerProfileOrderByWithRelationInput
+    Offer?: FieldJobOfferOrderByWithRelationInput
+    Report?: FieldJobReportOrderByRelationAggregateInput
+  }
+
+  export type FieldJobAssignmentWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    offerId?: string
+    AND?: FieldJobAssignmentWhereInput | FieldJobAssignmentWhereInput[]
+    OR?: FieldJobAssignmentWhereInput[]
+    NOT?: FieldJobAssignmentWhereInput | FieldJobAssignmentWhereInput[]
+    jobId?: StringFilter<"FieldJobAssignment"> | string
+    profileId?: StringNullableFilter<"FieldJobAssignment"> | string | null
+    engineerName?: StringFilter<"FieldJobAssignment"> | string
+    status?: StringFilter<"FieldJobAssignment"> | string
+    payPence?: IntFilter<"FieldJobAssignment"> | number
+    travelPence?: IntFilter<"FieldJobAssignment"> | number
+    acceptedAt?: DateTimeFilter<"FieldJobAssignment"> | Date | string
+    statusChangedAt?: DateTimeFilter<"FieldJobAssignment"> | Date | string
+    completedAt?: DateTimeNullableFilter<"FieldJobAssignment"> | Date | string | null
+    releasedAt?: DateTimeNullableFilter<"FieldJobAssignment"> | Date | string | null
+    releasedReason?: StringNullableFilter<"FieldJobAssignment"> | string | null
+    anonymisedAt?: DateTimeNullableFilter<"FieldJobAssignment"> | Date | string | null
+    createdAt?: DateTimeFilter<"FieldJobAssignment"> | Date | string
+    updatedAt?: DateTimeFilter<"FieldJobAssignment"> | Date | string
+    Job?: XOR<FieldJobScalarRelationFilter, FieldJobWhereInput>
+    Profile?: XOR<EngineerProfileNullableScalarRelationFilter, EngineerProfileWhereInput> | null
+    Offer?: XOR<FieldJobOfferNullableScalarRelationFilter, FieldJobOfferWhereInput> | null
+    Report?: FieldJobReportListRelationFilter
+  }, "id" | "offerId">
+
+  export type FieldJobAssignmentOrderByWithAggregationInput = {
+    id?: SortOrder
+    jobId?: SortOrder
+    profileId?: SortOrderInput | SortOrder
+    offerId?: SortOrderInput | SortOrder
+    engineerName?: SortOrder
+    status?: SortOrder
+    payPence?: SortOrder
+    travelPence?: SortOrder
+    acceptedAt?: SortOrder
+    statusChangedAt?: SortOrder
+    completedAt?: SortOrderInput | SortOrder
+    releasedAt?: SortOrderInput | SortOrder
+    releasedReason?: SortOrderInput | SortOrder
+    anonymisedAt?: SortOrderInput | SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+    _count?: FieldJobAssignmentCountOrderByAggregateInput
+    _avg?: FieldJobAssignmentAvgOrderByAggregateInput
+    _max?: FieldJobAssignmentMaxOrderByAggregateInput
+    _min?: FieldJobAssignmentMinOrderByAggregateInput
+    _sum?: FieldJobAssignmentSumOrderByAggregateInput
+  }
+
+  export type FieldJobAssignmentScalarWhereWithAggregatesInput = {
+    AND?: FieldJobAssignmentScalarWhereWithAggregatesInput | FieldJobAssignmentScalarWhereWithAggregatesInput[]
+    OR?: FieldJobAssignmentScalarWhereWithAggregatesInput[]
+    NOT?: FieldJobAssignmentScalarWhereWithAggregatesInput | FieldJobAssignmentScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"FieldJobAssignment"> | string
+    jobId?: StringWithAggregatesFilter<"FieldJobAssignment"> | string
+    profileId?: StringNullableWithAggregatesFilter<"FieldJobAssignment"> | string | null
+    offerId?: StringNullableWithAggregatesFilter<"FieldJobAssignment"> | string | null
+    engineerName?: StringWithAggregatesFilter<"FieldJobAssignment"> | string
+    status?: StringWithAggregatesFilter<"FieldJobAssignment"> | string
+    payPence?: IntWithAggregatesFilter<"FieldJobAssignment"> | number
+    travelPence?: IntWithAggregatesFilter<"FieldJobAssignment"> | number
+    acceptedAt?: DateTimeWithAggregatesFilter<"FieldJobAssignment"> | Date | string
+    statusChangedAt?: DateTimeWithAggregatesFilter<"FieldJobAssignment"> | Date | string
+    completedAt?: DateTimeNullableWithAggregatesFilter<"FieldJobAssignment"> | Date | string | null
+    releasedAt?: DateTimeNullableWithAggregatesFilter<"FieldJobAssignment"> | Date | string | null
+    releasedReason?: StringNullableWithAggregatesFilter<"FieldJobAssignment"> | string | null
+    anonymisedAt?: DateTimeNullableWithAggregatesFilter<"FieldJobAssignment"> | Date | string | null
+    createdAt?: DateTimeWithAggregatesFilter<"FieldJobAssignment"> | Date | string
+    updatedAt?: DateTimeWithAggregatesFilter<"FieldJobAssignment"> | Date | string
   }
 
   export type FieldJobEventWhereInput = {
@@ -235898,6 +244757,7 @@ export namespace Prisma {
     jobId?: StringFilter<"FieldJobReport"> | string
     version?: IntFilter<"FieldJobReport"> | number
     profileId?: StringNullableFilter<"FieldJobReport"> | string | null
+    assignmentId?: StringNullableFilter<"FieldJobReport"> | string | null
     engineerName?: StringFilter<"FieldJobReport"> | string
     outcome?: StringFilter<"FieldJobReport"> | string
     workDone?: StringFilter<"FieldJobReport"> | string
@@ -235917,7 +244777,9 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"FieldJobReport"> | Date | string
     Job?: XOR<FieldJobScalarRelationFilter, FieldJobWhereInput>
     Profile?: XOR<EngineerProfileNullableScalarRelationFilter, EngineerProfileWhereInput> | null
+    Assignment?: XOR<FieldJobAssignmentNullableScalarRelationFilter, FieldJobAssignmentWhereInput> | null
     Photo?: FieldJobPhotoListRelationFilter
+    SigningLink?: FieldReportSigningLinkListRelationFilter
   }
 
   export type FieldJobReportOrderByWithRelationInput = {
@@ -235925,6 +244787,7 @@ export namespace Prisma {
     jobId?: SortOrder
     version?: SortOrder
     profileId?: SortOrderInput | SortOrder
+    assignmentId?: SortOrderInput | SortOrder
     engineerName?: SortOrder
     outcome?: SortOrder
     workDone?: SortOrder
@@ -235944,7 +244807,9 @@ export namespace Prisma {
     createdAt?: SortOrder
     Job?: FieldJobOrderByWithRelationInput
     Profile?: EngineerProfileOrderByWithRelationInput
+    Assignment?: FieldJobAssignmentOrderByWithRelationInput
     Photo?: FieldJobPhotoOrderByRelationAggregateInput
+    SigningLink?: FieldReportSigningLinkOrderByRelationAggregateInput
   }
 
   export type FieldJobReportWhereUniqueInput = Prisma.AtLeast<{
@@ -235956,6 +244821,7 @@ export namespace Prisma {
     jobId?: StringFilter<"FieldJobReport"> | string
     version?: IntFilter<"FieldJobReport"> | number
     profileId?: StringNullableFilter<"FieldJobReport"> | string | null
+    assignmentId?: StringNullableFilter<"FieldJobReport"> | string | null
     engineerName?: StringFilter<"FieldJobReport"> | string
     outcome?: StringFilter<"FieldJobReport"> | string
     workDone?: StringFilter<"FieldJobReport"> | string
@@ -235975,7 +244841,9 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"FieldJobReport"> | Date | string
     Job?: XOR<FieldJobScalarRelationFilter, FieldJobWhereInput>
     Profile?: XOR<EngineerProfileNullableScalarRelationFilter, EngineerProfileWhereInput> | null
+    Assignment?: XOR<FieldJobAssignmentNullableScalarRelationFilter, FieldJobAssignmentWhereInput> | null
     Photo?: FieldJobPhotoListRelationFilter
+    SigningLink?: FieldReportSigningLinkListRelationFilter
   }, "id" | "jobId_version">
 
   export type FieldJobReportOrderByWithAggregationInput = {
@@ -235983,6 +244851,7 @@ export namespace Prisma {
     jobId?: SortOrder
     version?: SortOrder
     profileId?: SortOrderInput | SortOrder
+    assignmentId?: SortOrderInput | SortOrder
     engineerName?: SortOrder
     outcome?: SortOrder
     workDone?: SortOrder
@@ -236015,6 +244884,7 @@ export namespace Prisma {
     jobId?: StringWithAggregatesFilter<"FieldJobReport"> | string
     version?: IntWithAggregatesFilter<"FieldJobReport"> | number
     profileId?: StringNullableWithAggregatesFilter<"FieldJobReport"> | string | null
+    assignmentId?: StringNullableWithAggregatesFilter<"FieldJobReport"> | string | null
     engineerName?: StringWithAggregatesFilter<"FieldJobReport"> | string
     outcome?: StringWithAggregatesFilter<"FieldJobReport"> | string
     workDone?: StringWithAggregatesFilter<"FieldJobReport"> | string
@@ -236032,6 +244902,104 @@ export namespace Prisma {
     reviewedAt?: DateTimeNullableWithAggregatesFilter<"FieldJobReport"> | Date | string | null
     anonymisedAt?: DateTimeNullableWithAggregatesFilter<"FieldJobReport"> | Date | string | null
     createdAt?: DateTimeWithAggregatesFilter<"FieldJobReport"> | Date | string
+  }
+
+  export type FieldReportSigningLinkWhereInput = {
+    AND?: FieldReportSigningLinkWhereInput | FieldReportSigningLinkWhereInput[]
+    OR?: FieldReportSigningLinkWhereInput[]
+    NOT?: FieldReportSigningLinkWhereInput | FieldReportSigningLinkWhereInput[]
+    id?: StringFilter<"FieldReportSigningLink"> | string
+    reportId?: StringFilter<"FieldReportSigningLink"> | string
+    jobId?: StringFilter<"FieldReportSigningLink"> | string
+    tokenHash?: StringFilter<"FieldReportSigningLink"> | string
+    expiresAt?: DateTimeFilter<"FieldReportSigningLink"> | Date | string
+    createdById?: StringFilter<"FieldReportSigningLink"> | string
+    createdByKind?: StringFilter<"FieldReportSigningLink"> | string
+    createdAt?: DateTimeFilter<"FieldReportSigningLink"> | Date | string
+    revokedAt?: DateTimeNullableFilter<"FieldReportSigningLink"> | Date | string | null
+    signedAt?: DateTimeNullableFilter<"FieldReportSigningLink"> | Date | string | null
+    signerName?: StringNullableFilter<"FieldReportSigningLink"> | string | null
+    signaturePng?: StringNullableFilter<"FieldReportSigningLink"> | string | null
+    anonymisedAt?: DateTimeNullableFilter<"FieldReportSigningLink"> | Date | string | null
+    Report?: XOR<FieldJobReportScalarRelationFilter, FieldJobReportWhereInput>
+    Job?: XOR<FieldJobScalarRelationFilter, FieldJobWhereInput>
+  }
+
+  export type FieldReportSigningLinkOrderByWithRelationInput = {
+    id?: SortOrder
+    reportId?: SortOrder
+    jobId?: SortOrder
+    tokenHash?: SortOrder
+    expiresAt?: SortOrder
+    createdById?: SortOrder
+    createdByKind?: SortOrder
+    createdAt?: SortOrder
+    revokedAt?: SortOrderInput | SortOrder
+    signedAt?: SortOrderInput | SortOrder
+    signerName?: SortOrderInput | SortOrder
+    signaturePng?: SortOrderInput | SortOrder
+    anonymisedAt?: SortOrderInput | SortOrder
+    Report?: FieldJobReportOrderByWithRelationInput
+    Job?: FieldJobOrderByWithRelationInput
+  }
+
+  export type FieldReportSigningLinkWhereUniqueInput = Prisma.AtLeast<{
+    id?: string
+    tokenHash?: string
+    AND?: FieldReportSigningLinkWhereInput | FieldReportSigningLinkWhereInput[]
+    OR?: FieldReportSigningLinkWhereInput[]
+    NOT?: FieldReportSigningLinkWhereInput | FieldReportSigningLinkWhereInput[]
+    reportId?: StringFilter<"FieldReportSigningLink"> | string
+    jobId?: StringFilter<"FieldReportSigningLink"> | string
+    expiresAt?: DateTimeFilter<"FieldReportSigningLink"> | Date | string
+    createdById?: StringFilter<"FieldReportSigningLink"> | string
+    createdByKind?: StringFilter<"FieldReportSigningLink"> | string
+    createdAt?: DateTimeFilter<"FieldReportSigningLink"> | Date | string
+    revokedAt?: DateTimeNullableFilter<"FieldReportSigningLink"> | Date | string | null
+    signedAt?: DateTimeNullableFilter<"FieldReportSigningLink"> | Date | string | null
+    signerName?: StringNullableFilter<"FieldReportSigningLink"> | string | null
+    signaturePng?: StringNullableFilter<"FieldReportSigningLink"> | string | null
+    anonymisedAt?: DateTimeNullableFilter<"FieldReportSigningLink"> | Date | string | null
+    Report?: XOR<FieldJobReportScalarRelationFilter, FieldJobReportWhereInput>
+    Job?: XOR<FieldJobScalarRelationFilter, FieldJobWhereInput>
+  }, "id" | "tokenHash">
+
+  export type FieldReportSigningLinkOrderByWithAggregationInput = {
+    id?: SortOrder
+    reportId?: SortOrder
+    jobId?: SortOrder
+    tokenHash?: SortOrder
+    expiresAt?: SortOrder
+    createdById?: SortOrder
+    createdByKind?: SortOrder
+    createdAt?: SortOrder
+    revokedAt?: SortOrderInput | SortOrder
+    signedAt?: SortOrderInput | SortOrder
+    signerName?: SortOrderInput | SortOrder
+    signaturePng?: SortOrderInput | SortOrder
+    anonymisedAt?: SortOrderInput | SortOrder
+    _count?: FieldReportSigningLinkCountOrderByAggregateInput
+    _max?: FieldReportSigningLinkMaxOrderByAggregateInput
+    _min?: FieldReportSigningLinkMinOrderByAggregateInput
+  }
+
+  export type FieldReportSigningLinkScalarWhereWithAggregatesInput = {
+    AND?: FieldReportSigningLinkScalarWhereWithAggregatesInput | FieldReportSigningLinkScalarWhereWithAggregatesInput[]
+    OR?: FieldReportSigningLinkScalarWhereWithAggregatesInput[]
+    NOT?: FieldReportSigningLinkScalarWhereWithAggregatesInput | FieldReportSigningLinkScalarWhereWithAggregatesInput[]
+    id?: StringWithAggregatesFilter<"FieldReportSigningLink"> | string
+    reportId?: StringWithAggregatesFilter<"FieldReportSigningLink"> | string
+    jobId?: StringWithAggregatesFilter<"FieldReportSigningLink"> | string
+    tokenHash?: StringWithAggregatesFilter<"FieldReportSigningLink"> | string
+    expiresAt?: DateTimeWithAggregatesFilter<"FieldReportSigningLink"> | Date | string
+    createdById?: StringWithAggregatesFilter<"FieldReportSigningLink"> | string
+    createdByKind?: StringWithAggregatesFilter<"FieldReportSigningLink"> | string
+    createdAt?: DateTimeWithAggregatesFilter<"FieldReportSigningLink"> | Date | string
+    revokedAt?: DateTimeNullableWithAggregatesFilter<"FieldReportSigningLink"> | Date | string | null
+    signedAt?: DateTimeNullableWithAggregatesFilter<"FieldReportSigningLink"> | Date | string | null
+    signerName?: StringNullableWithAggregatesFilter<"FieldReportSigningLink"> | string | null
+    signaturePng?: StringNullableWithAggregatesFilter<"FieldReportSigningLink"> | string | null
+    anonymisedAt?: DateTimeNullableWithAggregatesFilter<"FieldReportSigningLink"> | Date | string | null
   }
 
   export type FieldJobPhotoWhereInput = {
@@ -238629,6 +247597,7 @@ export namespace Prisma {
     availabilityWeightBp?: IntFilter<"FieldMatchingSetting"> | number
     qualityWeightBp?: IntFilter<"FieldMatchingSetting"> | number
     commercialWeightBp?: IntFilter<"FieldMatchingSetting"> | number
+    slaAlertUserIds?: StringNullableListFilter<"FieldMatchingSetting">
     updatedById?: StringNullableFilter<"FieldMatchingSetting"> | string | null
     updatedAt?: DateTimeFilter<"FieldMatchingSetting"> | Date | string
   }
@@ -238640,6 +247609,7 @@ export namespace Prisma {
     availabilityWeightBp?: SortOrder
     qualityWeightBp?: SortOrder
     commercialWeightBp?: SortOrder
+    slaAlertUserIds?: SortOrder
     updatedById?: SortOrderInput | SortOrder
     updatedAt?: SortOrder
   }
@@ -238654,6 +247624,7 @@ export namespace Prisma {
     availabilityWeightBp?: IntFilter<"FieldMatchingSetting"> | number
     qualityWeightBp?: IntFilter<"FieldMatchingSetting"> | number
     commercialWeightBp?: IntFilter<"FieldMatchingSetting"> | number
+    slaAlertUserIds?: StringNullableListFilter<"FieldMatchingSetting">
     updatedById?: StringNullableFilter<"FieldMatchingSetting"> | string | null
     updatedAt?: DateTimeFilter<"FieldMatchingSetting"> | Date | string
   }, "id">
@@ -238665,6 +247636,7 @@ export namespace Prisma {
     availabilityWeightBp?: SortOrder
     qualityWeightBp?: SortOrder
     commercialWeightBp?: SortOrder
+    slaAlertUserIds?: SortOrder
     updatedById?: SortOrderInput | SortOrder
     updatedAt?: SortOrder
     _count?: FieldMatchingSettingCountOrderByAggregateInput
@@ -238684,6 +247656,7 @@ export namespace Prisma {
     availabilityWeightBp?: IntWithAggregatesFilter<"FieldMatchingSetting"> | number
     qualityWeightBp?: IntWithAggregatesFilter<"FieldMatchingSetting"> | number
     commercialWeightBp?: IntWithAggregatesFilter<"FieldMatchingSetting"> | number
+    slaAlertUserIds?: StringNullableListFilter<"FieldMatchingSetting">
     updatedById?: StringNullableWithAggregatesFilter<"FieldMatchingSetting"> | string | null
     updatedAt?: DateTimeWithAggregatesFilter<"FieldMatchingSetting"> | Date | string
   }
@@ -252057,10 +261030,14 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferCreateNestedManyWithoutProfileInput
     JobReport?: FieldJobReportCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningCreateNestedManyWithoutProfileInput
     Expense?: FieldJobExpenseCreateNestedManyWithoutProfileInput
     Conversation?: EngineerConversationCreateNestedManyWithoutProfileInput
     Invoice?: EngineerInvoiceCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileUncheckedCreateInput = {
@@ -252107,10 +261084,14 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUncheckedCreateNestedManyWithoutProfileInput
     JobReport?: FieldJobReportUncheckedCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoUncheckedCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutProfileInput
     Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutProfileInput
     Conversation?: EngineerConversationUncheckedCreateNestedManyWithoutProfileInput
     Invoice?: EngineerInvoiceUncheckedCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceUncheckedCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileUpdateInput = {
@@ -252157,10 +261138,14 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUpdateManyWithoutProfileNestedInput
     JobReport?: FieldJobReportUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutProfileNestedInput
     Expense?: FieldJobExpenseUpdateManyWithoutProfileNestedInput
     Conversation?: EngineerConversationUpdateManyWithoutProfileNestedInput
     Invoice?: EngineerInvoiceUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileUncheckedUpdateInput = {
@@ -252207,10 +261192,14 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUncheckedUpdateManyWithoutProfileNestedInput
     JobReport?: FieldJobReportUncheckedUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUncheckedUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutProfileNestedInput
     Expense?: FieldJobExpenseUncheckedUpdateManyWithoutProfileNestedInput
     Conversation?: EngineerConversationUncheckedUpdateManyWithoutProfileNestedInput
     Invoice?: EngineerInvoiceUncheckedUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUncheckedUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileCreateManyInput = {
@@ -252322,6 +261311,426 @@ export namespace Prisma {
     remindersOff?: BoolFieldUpdateOperationsInput | boolean
     appInstalledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     appStandaloneSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EngineerReferenceCreateInput = {
+    id: string
+    name: string
+    organisation: string
+    relationship: string
+    email?: string | null
+    phone?: string | null
+    status?: string
+    checkedAt?: Date | string | null
+    checkedById?: string | null
+    checkedHow?: string | null
+    createdAt?: Date | string
+    Profile: EngineerProfileCreateNestedOneWithoutReferenceInput
+  }
+
+  export type EngineerReferenceUncheckedCreateInput = {
+    id: string
+    profileId: string
+    name: string
+    organisation: string
+    relationship: string
+    email?: string | null
+    phone?: string | null
+    status?: string
+    checkedAt?: Date | string | null
+    checkedById?: string | null
+    checkedHow?: string | null
+    createdAt?: Date | string
+  }
+
+  export type EngineerReferenceUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    organisation?: StringFieldUpdateOperationsInput | string
+    relationship?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    checkedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    checkedById?: NullableStringFieldUpdateOperationsInput | string | null
+    checkedHow?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Profile?: EngineerProfileUpdateOneRequiredWithoutReferenceNestedInput
+  }
+
+  export type EngineerReferenceUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    profileId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    organisation?: StringFieldUpdateOperationsInput | string
+    relationship?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    checkedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    checkedById?: NullableStringFieldUpdateOperationsInput | string | null
+    checkedHow?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EngineerReferenceCreateManyInput = {
+    id: string
+    profileId: string
+    name: string
+    organisation: string
+    relationship: string
+    email?: string | null
+    phone?: string | null
+    status?: string
+    checkedAt?: Date | string | null
+    checkedById?: string | null
+    checkedHow?: string | null
+    createdAt?: Date | string
+  }
+
+  export type EngineerReferenceUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    organisation?: StringFieldUpdateOperationsInput | string
+    relationship?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    checkedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    checkedById?: NullableStringFieldUpdateOperationsInput | string | null
+    checkedHow?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EngineerReferenceUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    profileId?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    organisation?: StringFieldUpdateOperationsInput | string
+    relationship?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    checkedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    checkedById?: NullableStringFieldUpdateOperationsInput | string | null
+    checkedHow?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EngineerAgreementCreateInput = {
+    id: string
+    key: string
+    title: string
+    body: string
+    version?: number
+    required?: boolean
+    status?: string
+    publishedAt?: Date | string | null
+    retiredAt?: Date | string | null
+    createdById: string
+    createdAt?: Date | string
+    Acceptances?: EngineerAgreementAcceptanceCreateNestedManyWithoutAgreementInput
+  }
+
+  export type EngineerAgreementUncheckedCreateInput = {
+    id: string
+    key: string
+    title: string
+    body: string
+    version?: number
+    required?: boolean
+    status?: string
+    publishedAt?: Date | string | null
+    retiredAt?: Date | string | null
+    createdById: string
+    createdAt?: Date | string
+    Acceptances?: EngineerAgreementAcceptanceUncheckedCreateNestedManyWithoutAgreementInput
+  }
+
+  export type EngineerAgreementUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    required?: BoolFieldUpdateOperationsInput | boolean
+    status?: StringFieldUpdateOperationsInput | string
+    publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    retiredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Acceptances?: EngineerAgreementAcceptanceUpdateManyWithoutAgreementNestedInput
+  }
+
+  export type EngineerAgreementUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    required?: BoolFieldUpdateOperationsInput | boolean
+    status?: StringFieldUpdateOperationsInput | string
+    publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    retiredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Acceptances?: EngineerAgreementAcceptanceUncheckedUpdateManyWithoutAgreementNestedInput
+  }
+
+  export type EngineerAgreementCreateManyInput = {
+    id: string
+    key: string
+    title: string
+    body: string
+    version?: number
+    required?: boolean
+    status?: string
+    publishedAt?: Date | string | null
+    retiredAt?: Date | string | null
+    createdById: string
+    createdAt?: Date | string
+  }
+
+  export type EngineerAgreementUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    required?: BoolFieldUpdateOperationsInput | boolean
+    status?: StringFieldUpdateOperationsInput | string
+    publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    retiredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EngineerAgreementUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    required?: BoolFieldUpdateOperationsInput | boolean
+    status?: StringFieldUpdateOperationsInput | string
+    publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    retiredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EngineerAgreementAcceptanceCreateInput = {
+    id: string
+    agreementKey: string
+    title: string
+    version: number
+    bodyHash: string
+    acceptedByName: string
+    acceptedAt?: Date | string
+    Profile: EngineerProfileCreateNestedOneWithoutAgreementAcceptanceInput
+    Agreement: EngineerAgreementCreateNestedOneWithoutAcceptancesInput
+  }
+
+  export type EngineerAgreementAcceptanceUncheckedCreateInput = {
+    id: string
+    profileId: string
+    agreementId: string
+    agreementKey: string
+    title: string
+    version: number
+    bodyHash: string
+    acceptedByName: string
+    acceptedAt?: Date | string
+  }
+
+  export type EngineerAgreementAcceptanceUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    agreementKey?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    bodyHash?: StringFieldUpdateOperationsInput | string
+    acceptedByName?: StringFieldUpdateOperationsInput | string
+    acceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Profile?: EngineerProfileUpdateOneRequiredWithoutAgreementAcceptanceNestedInput
+    Agreement?: EngineerAgreementUpdateOneRequiredWithoutAcceptancesNestedInput
+  }
+
+  export type EngineerAgreementAcceptanceUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    profileId?: StringFieldUpdateOperationsInput | string
+    agreementId?: StringFieldUpdateOperationsInput | string
+    agreementKey?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    bodyHash?: StringFieldUpdateOperationsInput | string
+    acceptedByName?: StringFieldUpdateOperationsInput | string
+    acceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EngineerAgreementAcceptanceCreateManyInput = {
+    id: string
+    profileId: string
+    agreementId: string
+    agreementKey: string
+    title: string
+    version: number
+    bodyHash: string
+    acceptedByName: string
+    acceptedAt?: Date | string
+  }
+
+  export type EngineerAgreementAcceptanceUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    agreementKey?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    bodyHash?: StringFieldUpdateOperationsInput | string
+    acceptedByName?: StringFieldUpdateOperationsInput | string
+    acceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EngineerAgreementAcceptanceUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    profileId?: StringFieldUpdateOperationsInput | string
+    agreementId?: StringFieldUpdateOperationsInput | string
+    agreementKey?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    bodyHash?: StringFieldUpdateOperationsInput | string
+    acceptedByName?: StringFieldUpdateOperationsInput | string
+    acceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EngineerInterviewCreateInput = {
+    id: string
+    startsAt: Date | string
+    durationMinutes?: number
+    mode?: string
+    details?: string | null
+    status?: string
+    proposedById: string
+    proposedAt?: Date | string
+    respondedAt?: Date | string | null
+    cancelledAt?: Date | string | null
+    cancelReason?: string | null
+    completedAt?: Date | string | null
+    outcomeNote?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Profile: EngineerProfileCreateNestedOneWithoutInterviewInput
+  }
+
+  export type EngineerInterviewUncheckedCreateInput = {
+    id: string
+    profileId: string
+    startsAt: Date | string
+    durationMinutes?: number
+    mode?: string
+    details?: string | null
+    status?: string
+    proposedById: string
+    proposedAt?: Date | string
+    respondedAt?: Date | string | null
+    cancelledAt?: Date | string | null
+    cancelReason?: string | null
+    completedAt?: Date | string | null
+    outcomeNote?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EngineerInterviewUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    startsAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    durationMinutes?: IntFieldUpdateOperationsInput | number
+    mode?: StringFieldUpdateOperationsInput | string
+    details?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    proposedById?: StringFieldUpdateOperationsInput | string
+    proposedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    respondedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelReason?: NullableStringFieldUpdateOperationsInput | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    outcomeNote?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Profile?: EngineerProfileUpdateOneRequiredWithoutInterviewNestedInput
+  }
+
+  export type EngineerInterviewUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    profileId?: StringFieldUpdateOperationsInput | string
+    startsAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    durationMinutes?: IntFieldUpdateOperationsInput | number
+    mode?: StringFieldUpdateOperationsInput | string
+    details?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    proposedById?: StringFieldUpdateOperationsInput | string
+    proposedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    respondedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelReason?: NullableStringFieldUpdateOperationsInput | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    outcomeNote?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EngineerInterviewCreateManyInput = {
+    id: string
+    profileId: string
+    startsAt: Date | string
+    durationMinutes?: number
+    mode?: string
+    details?: string | null
+    status?: string
+    proposedById: string
+    proposedAt?: Date | string
+    respondedAt?: Date | string | null
+    cancelledAt?: Date | string | null
+    cancelReason?: string | null
+    completedAt?: Date | string | null
+    outcomeNote?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EngineerInterviewUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    startsAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    durationMinutes?: IntFieldUpdateOperationsInput | number
+    mode?: StringFieldUpdateOperationsInput | string
+    details?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    proposedById?: StringFieldUpdateOperationsInput | string
+    proposedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    respondedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelReason?: NullableStringFieldUpdateOperationsInput | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    outcomeNote?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EngineerInterviewUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    profileId?: StringFieldUpdateOperationsInput | string
+    startsAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    durationMinutes?: IntFieldUpdateOperationsInput | number
+    mode?: StringFieldUpdateOperationsInput | string
+    details?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    proposedById?: StringFieldUpdateOperationsInput | string
+    proposedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    respondedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelReason?: NullableStringFieldUpdateOperationsInput | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    outcomeNote?: NullableStringFieldUpdateOperationsInput | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -252720,6 +262129,7 @@ export namespace Prisma {
     durationMinutes: number
     payPence: number
     travelPence?: number
+    engineersRequired?: number
     customerName: string
     siteAddress: string
     contactName?: string | null
@@ -252734,6 +262144,7 @@ export namespace Prisma {
     Engineer?: EngineerProfileCreateNestedOneWithoutJobInput
     Skill?: FieldJobSkillCreateNestedManyWithoutJobInput
     Offer?: FieldJobOfferCreateNestedManyWithoutJobInput
+    Assignment?: FieldJobAssignmentCreateNestedManyWithoutJobInput
     Event?: FieldJobEventCreateNestedManyWithoutJobInput
     Report?: FieldJobReportCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningCreateNestedManyWithoutJobInput
@@ -252744,6 +262155,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialCreateNestedOneWithoutJobInput
     Sla?: FieldJobSlaCreateNestedOneWithoutJobInput
     CustomerInvoice?: CustomerInvoiceCreateNestedManyWithoutJobInput
+    SigningLink?: FieldReportSigningLinkCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateInput = {
@@ -252760,6 +262172,7 @@ export namespace Prisma {
     durationMinutes: number
     payPence: number
     travelPence?: number
+    engineersRequired?: number
     customerName: string
     siteAddress: string
     contactName?: string | null
@@ -252774,6 +262187,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     Skill?: FieldJobSkillUncheckedCreateNestedManyWithoutJobInput
     Offer?: FieldJobOfferUncheckedCreateNestedManyWithoutJobInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedManyWithoutJobInput
     Event?: FieldJobEventUncheckedCreateNestedManyWithoutJobInput
     Report?: FieldJobReportUncheckedCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutJobInput
@@ -252784,6 +262198,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUncheckedCreateNestedOneWithoutJobInput
     Sla?: FieldJobSlaUncheckedCreateNestedOneWithoutJobInput
     CustomerInvoice?: CustomerInvoiceUncheckedCreateNestedManyWithoutJobInput
+    SigningLink?: FieldReportSigningLinkUncheckedCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobUpdateInput = {
@@ -252799,6 +262214,7 @@ export namespace Prisma {
     durationMinutes?: IntFieldUpdateOperationsInput | number
     payPence?: IntFieldUpdateOperationsInput | number
     travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
     customerName?: StringFieldUpdateOperationsInput | string
     siteAddress?: StringFieldUpdateOperationsInput | string
     contactName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -252813,6 +262229,7 @@ export namespace Prisma {
     Engineer?: EngineerProfileUpdateOneWithoutJobNestedInput
     Skill?: FieldJobSkillUpdateManyWithoutJobNestedInput
     Offer?: FieldJobOfferUpdateManyWithoutJobNestedInput
+    Assignment?: FieldJobAssignmentUpdateManyWithoutJobNestedInput
     Event?: FieldJobEventUpdateManyWithoutJobNestedInput
     Report?: FieldJobReportUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutJobNestedInput
@@ -252823,6 +262240,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUpdateOneWithoutJobNestedInput
     Sla?: FieldJobSlaUpdateOneWithoutJobNestedInput
     CustomerInvoice?: CustomerInvoiceUpdateManyWithoutJobNestedInput
+    SigningLink?: FieldReportSigningLinkUpdateManyWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateInput = {
@@ -252839,6 +262257,7 @@ export namespace Prisma {
     durationMinutes?: IntFieldUpdateOperationsInput | number
     payPence?: IntFieldUpdateOperationsInput | number
     travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
     customerName?: StringFieldUpdateOperationsInput | string
     siteAddress?: StringFieldUpdateOperationsInput | string
     contactName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -252853,6 +262272,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Skill?: FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput
     Offer?: FieldJobOfferUncheckedUpdateManyWithoutJobNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateManyWithoutJobNestedInput
     Event?: FieldJobEventUncheckedUpdateManyWithoutJobNestedInput
     Report?: FieldJobReportUncheckedUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutJobNestedInput
@@ -252863,6 +262283,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUncheckedUpdateOneWithoutJobNestedInput
     Sla?: FieldJobSlaUncheckedUpdateOneWithoutJobNestedInput
     CustomerInvoice?: CustomerInvoiceUncheckedUpdateManyWithoutJobNestedInput
+    SigningLink?: FieldReportSigningLinkUncheckedUpdateManyWithoutJobNestedInput
   }
 
   export type FieldJobCreateManyInput = {
@@ -252879,6 +262300,7 @@ export namespace Prisma {
     durationMinutes: number
     payPence: number
     travelPence?: number
+    engineersRequired?: number
     customerName: string
     siteAddress: string
     contactName?: string | null
@@ -252906,6 +262328,7 @@ export namespace Prisma {
     durationMinutes?: IntFieldUpdateOperationsInput | number
     payPence?: IntFieldUpdateOperationsInput | number
     travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
     customerName?: StringFieldUpdateOperationsInput | string
     siteAddress?: StringFieldUpdateOperationsInput | string
     contactName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -252933,6 +262356,7 @@ export namespace Prisma {
     durationMinutes?: IntFieldUpdateOperationsInput | number
     payPence?: IntFieldUpdateOperationsInput | number
     travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
     customerName?: StringFieldUpdateOperationsInput | string
     siteAddress?: StringFieldUpdateOperationsInput | string
     contactName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -252994,6 +262418,7 @@ export namespace Prisma {
     Job: FieldJobCreateNestedOneWithoutOfferInput
     Profile: EngineerProfileCreateNestedOneWithoutJobOfferInput
     Earning?: FieldJobEarningCreateNestedOneWithoutOfferInput
+    Assignment?: FieldJobAssignmentCreateNestedOneWithoutOfferInput
   }
 
   export type FieldJobOfferUncheckedCreateInput = {
@@ -253009,6 +262434,7 @@ export namespace Prisma {
     offeredById: string
     createdAt?: Date | string
     Earning?: FieldJobEarningUncheckedCreateNestedOneWithoutOfferInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedOneWithoutOfferInput
   }
 
   export type FieldJobOfferUpdateInput = {
@@ -253024,6 +262450,7 @@ export namespace Prisma {
     Job?: FieldJobUpdateOneRequiredWithoutOfferNestedInput
     Profile?: EngineerProfileUpdateOneRequiredWithoutJobOfferNestedInput
     Earning?: FieldJobEarningUpdateOneWithoutOfferNestedInput
+    Assignment?: FieldJobAssignmentUpdateOneWithoutOfferNestedInput
   }
 
   export type FieldJobOfferUncheckedUpdateInput = {
@@ -253039,6 +262466,7 @@ export namespace Prisma {
     offeredById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Earning?: FieldJobEarningUncheckedUpdateOneWithoutOfferNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateOneWithoutOfferNestedInput
   }
 
   export type FieldJobOfferCreateManyInput = {
@@ -253079,6 +262507,140 @@ export namespace Prisma {
     declineReason?: NullableStringFieldUpdateOperationsInput | string | null
     offeredById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldJobAssignmentCreateInput = {
+    id: string
+    engineerName: string
+    status?: string
+    payPence: number
+    travelPence?: number
+    acceptedAt?: Date | string
+    statusChangedAt?: Date | string
+    completedAt?: Date | string | null
+    releasedAt?: Date | string | null
+    releasedReason?: string | null
+    anonymisedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Job: FieldJobCreateNestedOneWithoutAssignmentInput
+    Profile?: EngineerProfileCreateNestedOneWithoutAssignmentInput
+    Offer?: FieldJobOfferCreateNestedOneWithoutAssignmentInput
+    Report?: FieldJobReportCreateNestedManyWithoutAssignmentInput
+  }
+
+  export type FieldJobAssignmentUncheckedCreateInput = {
+    id: string
+    jobId: string
+    profileId?: string | null
+    offerId?: string | null
+    engineerName: string
+    status?: string
+    payPence: number
+    travelPence?: number
+    acceptedAt?: Date | string
+    statusChangedAt?: Date | string
+    completedAt?: Date | string | null
+    releasedAt?: Date | string | null
+    releasedReason?: string | null
+    anonymisedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Report?: FieldJobReportUncheckedCreateNestedManyWithoutAssignmentInput
+  }
+
+  export type FieldJobAssignmentUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    engineerName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    payPence?: IntFieldUpdateOperationsInput | number
+    travelPence?: IntFieldUpdateOperationsInput | number
+    acceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    statusChangedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    releasedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    releasedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Job?: FieldJobUpdateOneRequiredWithoutAssignmentNestedInput
+    Profile?: EngineerProfileUpdateOneWithoutAssignmentNestedInput
+    Offer?: FieldJobOfferUpdateOneWithoutAssignmentNestedInput
+    Report?: FieldJobReportUpdateManyWithoutAssignmentNestedInput
+  }
+
+  export type FieldJobAssignmentUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    profileId?: NullableStringFieldUpdateOperationsInput | string | null
+    offerId?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    payPence?: IntFieldUpdateOperationsInput | number
+    travelPence?: IntFieldUpdateOperationsInput | number
+    acceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    statusChangedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    releasedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    releasedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Report?: FieldJobReportUncheckedUpdateManyWithoutAssignmentNestedInput
+  }
+
+  export type FieldJobAssignmentCreateManyInput = {
+    id: string
+    jobId: string
+    profileId?: string | null
+    offerId?: string | null
+    engineerName: string
+    status?: string
+    payPence: number
+    travelPence?: number
+    acceptedAt?: Date | string
+    statusChangedAt?: Date | string
+    completedAt?: Date | string | null
+    releasedAt?: Date | string | null
+    releasedReason?: string | null
+    anonymisedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FieldJobAssignmentUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    engineerName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    payPence?: IntFieldUpdateOperationsInput | number
+    travelPence?: IntFieldUpdateOperationsInput | number
+    acceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    statusChangedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    releasedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    releasedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldJobAssignmentUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    profileId?: NullableStringFieldUpdateOperationsInput | string | null
+    offerId?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    payPence?: IntFieldUpdateOperationsInput | number
+    travelPence?: IntFieldUpdateOperationsInput | number
+    acceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    statusChangedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    releasedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    releasedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type FieldJobEventCreateInput = {
@@ -253200,7 +262762,9 @@ export namespace Prisma {
     createdAt?: Date | string
     Job: FieldJobCreateNestedOneWithoutReportInput
     Profile?: EngineerProfileCreateNestedOneWithoutJobReportInput
+    Assignment?: FieldJobAssignmentCreateNestedOneWithoutReportInput
     Photo?: FieldJobPhotoCreateNestedManyWithoutReportInput
+    SigningLink?: FieldReportSigningLinkCreateNestedManyWithoutReportInput
   }
 
   export type FieldJobReportUncheckedCreateInput = {
@@ -253208,6 +262772,7 @@ export namespace Prisma {
     jobId: string
     version: number
     profileId?: string | null
+    assignmentId?: string | null
     engineerName: string
     outcome: string
     workDone: string
@@ -253226,6 +262791,7 @@ export namespace Prisma {
     anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Photo?: FieldJobPhotoUncheckedCreateNestedManyWithoutReportInput
+    SigningLink?: FieldReportSigningLinkUncheckedCreateNestedManyWithoutReportInput
   }
 
   export type FieldJobReportUpdateInput = {
@@ -253250,7 +262816,9 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Job?: FieldJobUpdateOneRequiredWithoutReportNestedInput
     Profile?: EngineerProfileUpdateOneWithoutJobReportNestedInput
+    Assignment?: FieldJobAssignmentUpdateOneWithoutReportNestedInput
     Photo?: FieldJobPhotoUpdateManyWithoutReportNestedInput
+    SigningLink?: FieldReportSigningLinkUpdateManyWithoutReportNestedInput
   }
 
   export type FieldJobReportUncheckedUpdateInput = {
@@ -253258,6 +262826,7 @@ export namespace Prisma {
     jobId?: StringFieldUpdateOperationsInput | string
     version?: IntFieldUpdateOperationsInput | number
     profileId?: NullableStringFieldUpdateOperationsInput | string | null
+    assignmentId?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: StringFieldUpdateOperationsInput | string
     outcome?: StringFieldUpdateOperationsInput | string
     workDone?: StringFieldUpdateOperationsInput | string
@@ -253276,6 +262845,7 @@ export namespace Prisma {
     anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Photo?: FieldJobPhotoUncheckedUpdateManyWithoutReportNestedInput
+    SigningLink?: FieldReportSigningLinkUncheckedUpdateManyWithoutReportNestedInput
   }
 
   export type FieldJobReportCreateManyInput = {
@@ -253283,6 +262853,7 @@ export namespace Prisma {
     jobId: string
     version: number
     profileId?: string | null
+    assignmentId?: string | null
     engineerName: string
     outcome: string
     workDone: string
@@ -253329,6 +262900,7 @@ export namespace Prisma {
     jobId?: StringFieldUpdateOperationsInput | string
     version?: IntFieldUpdateOperationsInput | number
     profileId?: NullableStringFieldUpdateOperationsInput | string | null
+    assignmentId?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: StringFieldUpdateOperationsInput | string
     outcome?: StringFieldUpdateOperationsInput | string
     workDone?: StringFieldUpdateOperationsInput | string
@@ -253346,6 +262918,116 @@ export namespace Prisma {
     reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldReportSigningLinkCreateInput = {
+    id: string
+    tokenHash: string
+    expiresAt: Date | string
+    createdById: string
+    createdByKind: string
+    createdAt?: Date | string
+    revokedAt?: Date | string | null
+    signedAt?: Date | string | null
+    signerName?: string | null
+    signaturePng?: string | null
+    anonymisedAt?: Date | string | null
+    Report: FieldJobReportCreateNestedOneWithoutSigningLinkInput
+    Job: FieldJobCreateNestedOneWithoutSigningLinkInput
+  }
+
+  export type FieldReportSigningLinkUncheckedCreateInput = {
+    id: string
+    reportId: string
+    jobId: string
+    tokenHash: string
+    expiresAt: Date | string
+    createdById: string
+    createdByKind: string
+    createdAt?: Date | string
+    revokedAt?: Date | string | null
+    signedAt?: Date | string | null
+    signerName?: string | null
+    signaturePng?: string | null
+    anonymisedAt?: Date | string | null
+  }
+
+  export type FieldReportSigningLinkUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tokenHash?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdByKind?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    signedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    signerName?: NullableStringFieldUpdateOperationsInput | string | null
+    signaturePng?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    Report?: FieldJobReportUpdateOneRequiredWithoutSigningLinkNestedInput
+    Job?: FieldJobUpdateOneRequiredWithoutSigningLinkNestedInput
+  }
+
+  export type FieldReportSigningLinkUncheckedUpdateInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reportId?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    tokenHash?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdByKind?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    signedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    signerName?: NullableStringFieldUpdateOperationsInput | string | null
+    signaturePng?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type FieldReportSigningLinkCreateManyInput = {
+    id: string
+    reportId: string
+    jobId: string
+    tokenHash: string
+    expiresAt: Date | string
+    createdById: string
+    createdByKind: string
+    createdAt?: Date | string
+    revokedAt?: Date | string | null
+    signedAt?: Date | string | null
+    signerName?: string | null
+    signaturePng?: string | null
+    anonymisedAt?: Date | string | null
+  }
+
+  export type FieldReportSigningLinkUpdateManyMutationInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tokenHash?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdByKind?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    signedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    signerName?: NullableStringFieldUpdateOperationsInput | string | null
+    signaturePng?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type FieldReportSigningLinkUncheckedUpdateManyInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reportId?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    tokenHash?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdByKind?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    signedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    signerName?: NullableStringFieldUpdateOperationsInput | string | null
+    signaturePng?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 
   export type FieldJobPhotoCreateInput = {
@@ -256277,6 +265959,7 @@ export namespace Prisma {
     availabilityWeightBp?: number
     qualityWeightBp?: number
     commercialWeightBp?: number
+    slaAlertUserIds?: FieldMatchingSettingCreateslaAlertUserIdsInput | string[]
     updatedById?: string | null
     updatedAt?: Date | string
   }
@@ -256288,6 +265971,7 @@ export namespace Prisma {
     availabilityWeightBp?: number
     qualityWeightBp?: number
     commercialWeightBp?: number
+    slaAlertUserIds?: FieldMatchingSettingCreateslaAlertUserIdsInput | string[]
     updatedById?: string | null
     updatedAt?: Date | string
   }
@@ -256299,6 +265983,7 @@ export namespace Prisma {
     availabilityWeightBp?: IntFieldUpdateOperationsInput | number
     qualityWeightBp?: IntFieldUpdateOperationsInput | number
     commercialWeightBp?: IntFieldUpdateOperationsInput | number
+    slaAlertUserIds?: FieldMatchingSettingUpdateslaAlertUserIdsInput | string[]
     updatedById?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -256310,6 +265995,7 @@ export namespace Prisma {
     availabilityWeightBp?: IntFieldUpdateOperationsInput | number
     qualityWeightBp?: IntFieldUpdateOperationsInput | number
     commercialWeightBp?: IntFieldUpdateOperationsInput | number
+    slaAlertUserIds?: FieldMatchingSettingUpdateslaAlertUserIdsInput | string[]
     updatedById?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -256321,6 +266007,7 @@ export namespace Prisma {
     availabilityWeightBp?: number
     qualityWeightBp?: number
     commercialWeightBp?: number
+    slaAlertUserIds?: FieldMatchingSettingCreateslaAlertUserIdsInput | string[]
     updatedById?: string | null
     updatedAt?: Date | string
   }
@@ -256332,6 +266019,7 @@ export namespace Prisma {
     availabilityWeightBp?: IntFieldUpdateOperationsInput | number
     qualityWeightBp?: IntFieldUpdateOperationsInput | number
     commercialWeightBp?: IntFieldUpdateOperationsInput | number
+    slaAlertUserIds?: FieldMatchingSettingUpdateslaAlertUserIdsInput | string[]
     updatedById?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -256343,6 +266031,7 @@ export namespace Prisma {
     availabilityWeightBp?: IntFieldUpdateOperationsInput | number
     qualityWeightBp?: IntFieldUpdateOperationsInput | number
     commercialWeightBp?: IntFieldUpdateOperationsInput | number
+    slaAlertUserIds?: FieldMatchingSettingUpdateslaAlertUserIdsInput | string[]
     updatedById?: NullableStringFieldUpdateOperationsInput | string | null
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -264997,6 +274686,12 @@ export namespace Prisma {
     none?: FieldJobPhotoWhereInput
   }
 
+  export type FieldJobAssignmentListRelationFilter = {
+    every?: FieldJobAssignmentWhereInput
+    some?: FieldJobAssignmentWhereInput
+    none?: FieldJobAssignmentWhereInput
+  }
+
   export type FieldJobEarningListRelationFilter = {
     every?: FieldJobEarningWhereInput
     some?: FieldJobEarningWhereInput
@@ -265019,6 +274714,24 @@ export namespace Prisma {
     every?: EngineerInvoiceWhereInput
     some?: EngineerInvoiceWhereInput
     none?: EngineerInvoiceWhereInput
+  }
+
+  export type EngineerReferenceListRelationFilter = {
+    every?: EngineerReferenceWhereInput
+    some?: EngineerReferenceWhereInput
+    none?: EngineerReferenceWhereInput
+  }
+
+  export type EngineerAgreementAcceptanceListRelationFilter = {
+    every?: EngineerAgreementAcceptanceWhereInput
+    some?: EngineerAgreementAcceptanceWhereInput
+    none?: EngineerAgreementAcceptanceWhereInput
+  }
+
+  export type EngineerInterviewListRelationFilter = {
+    every?: EngineerInterviewWhereInput
+    some?: EngineerInterviewWhereInput
+    none?: EngineerInterviewWhereInput
   }
 
   export type EngineerDocumentOrderByRelationAggregateInput = {
@@ -265049,6 +274762,10 @@ export namespace Prisma {
     _count?: SortOrder
   }
 
+  export type FieldJobAssignmentOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
   export type FieldJobEarningOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
@@ -265062,6 +274779,18 @@ export namespace Prisma {
   }
 
   export type EngineerInvoiceOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type EngineerReferenceOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type EngineerAgreementAcceptanceOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type EngineerInterviewOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -265192,6 +274921,225 @@ export namespace Prisma {
   export type EngineerProfileScalarRelationFilter = {
     is?: EngineerProfileWhereInput
     isNot?: EngineerProfileWhereInput
+  }
+
+  export type EngineerReferenceCountOrderByAggregateInput = {
+    id?: SortOrder
+    profileId?: SortOrder
+    name?: SortOrder
+    organisation?: SortOrder
+    relationship?: SortOrder
+    email?: SortOrder
+    phone?: SortOrder
+    status?: SortOrder
+    checkedAt?: SortOrder
+    checkedById?: SortOrder
+    checkedHow?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type EngineerReferenceMaxOrderByAggregateInput = {
+    id?: SortOrder
+    profileId?: SortOrder
+    name?: SortOrder
+    organisation?: SortOrder
+    relationship?: SortOrder
+    email?: SortOrder
+    phone?: SortOrder
+    status?: SortOrder
+    checkedAt?: SortOrder
+    checkedById?: SortOrder
+    checkedHow?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type EngineerReferenceMinOrderByAggregateInput = {
+    id?: SortOrder
+    profileId?: SortOrder
+    name?: SortOrder
+    organisation?: SortOrder
+    relationship?: SortOrder
+    email?: SortOrder
+    phone?: SortOrder
+    status?: SortOrder
+    checkedAt?: SortOrder
+    checkedById?: SortOrder
+    checkedHow?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type EngineerAgreementKeyVersionCompoundUniqueInput = {
+    key: string
+    version: number
+  }
+
+  export type EngineerAgreementCountOrderByAggregateInput = {
+    id?: SortOrder
+    key?: SortOrder
+    title?: SortOrder
+    body?: SortOrder
+    version?: SortOrder
+    required?: SortOrder
+    status?: SortOrder
+    publishedAt?: SortOrder
+    retiredAt?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type EngineerAgreementAvgOrderByAggregateInput = {
+    version?: SortOrder
+  }
+
+  export type EngineerAgreementMaxOrderByAggregateInput = {
+    id?: SortOrder
+    key?: SortOrder
+    title?: SortOrder
+    body?: SortOrder
+    version?: SortOrder
+    required?: SortOrder
+    status?: SortOrder
+    publishedAt?: SortOrder
+    retiredAt?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type EngineerAgreementMinOrderByAggregateInput = {
+    id?: SortOrder
+    key?: SortOrder
+    title?: SortOrder
+    body?: SortOrder
+    version?: SortOrder
+    required?: SortOrder
+    status?: SortOrder
+    publishedAt?: SortOrder
+    retiredAt?: SortOrder
+    createdById?: SortOrder
+    createdAt?: SortOrder
+  }
+
+  export type EngineerAgreementSumOrderByAggregateInput = {
+    version?: SortOrder
+  }
+
+  export type EngineerAgreementScalarRelationFilter = {
+    is?: EngineerAgreementWhereInput
+    isNot?: EngineerAgreementWhereInput
+  }
+
+  export type EngineerAgreementAcceptanceProfileIdAgreementIdCompoundUniqueInput = {
+    profileId: string
+    agreementId: string
+  }
+
+  export type EngineerAgreementAcceptanceCountOrderByAggregateInput = {
+    id?: SortOrder
+    profileId?: SortOrder
+    agreementId?: SortOrder
+    agreementKey?: SortOrder
+    title?: SortOrder
+    version?: SortOrder
+    bodyHash?: SortOrder
+    acceptedByName?: SortOrder
+    acceptedAt?: SortOrder
+  }
+
+  export type EngineerAgreementAcceptanceAvgOrderByAggregateInput = {
+    version?: SortOrder
+  }
+
+  export type EngineerAgreementAcceptanceMaxOrderByAggregateInput = {
+    id?: SortOrder
+    profileId?: SortOrder
+    agreementId?: SortOrder
+    agreementKey?: SortOrder
+    title?: SortOrder
+    version?: SortOrder
+    bodyHash?: SortOrder
+    acceptedByName?: SortOrder
+    acceptedAt?: SortOrder
+  }
+
+  export type EngineerAgreementAcceptanceMinOrderByAggregateInput = {
+    id?: SortOrder
+    profileId?: SortOrder
+    agreementId?: SortOrder
+    agreementKey?: SortOrder
+    title?: SortOrder
+    version?: SortOrder
+    bodyHash?: SortOrder
+    acceptedByName?: SortOrder
+    acceptedAt?: SortOrder
+  }
+
+  export type EngineerAgreementAcceptanceSumOrderByAggregateInput = {
+    version?: SortOrder
+  }
+
+  export type EngineerInterviewCountOrderByAggregateInput = {
+    id?: SortOrder
+    profileId?: SortOrder
+    startsAt?: SortOrder
+    durationMinutes?: SortOrder
+    mode?: SortOrder
+    details?: SortOrder
+    status?: SortOrder
+    proposedById?: SortOrder
+    proposedAt?: SortOrder
+    respondedAt?: SortOrder
+    cancelledAt?: SortOrder
+    cancelReason?: SortOrder
+    completedAt?: SortOrder
+    outcomeNote?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EngineerInterviewAvgOrderByAggregateInput = {
+    durationMinutes?: SortOrder
+  }
+
+  export type EngineerInterviewMaxOrderByAggregateInput = {
+    id?: SortOrder
+    profileId?: SortOrder
+    startsAt?: SortOrder
+    durationMinutes?: SortOrder
+    mode?: SortOrder
+    details?: SortOrder
+    status?: SortOrder
+    proposedById?: SortOrder
+    proposedAt?: SortOrder
+    respondedAt?: SortOrder
+    cancelledAt?: SortOrder
+    cancelReason?: SortOrder
+    completedAt?: SortOrder
+    outcomeNote?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EngineerInterviewMinOrderByAggregateInput = {
+    id?: SortOrder
+    profileId?: SortOrder
+    startsAt?: SortOrder
+    durationMinutes?: SortOrder
+    mode?: SortOrder
+    details?: SortOrder
+    status?: SortOrder
+    proposedById?: SortOrder
+    proposedAt?: SortOrder
+    respondedAt?: SortOrder
+    cancelledAt?: SortOrder
+    cancelReason?: SortOrder
+    completedAt?: SortOrder
+    outcomeNote?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type EngineerInterviewSumOrderByAggregateInput = {
+    durationMinutes?: SortOrder
   }
 
   export type SkillCatalogueItemScalarRelationFilter = {
@@ -265402,11 +275350,21 @@ export namespace Prisma {
     none?: CustomerInvoiceWhereInput
   }
 
+  export type FieldReportSigningLinkListRelationFilter = {
+    every?: FieldReportSigningLinkWhereInput
+    some?: FieldReportSigningLinkWhereInput
+    none?: FieldReportSigningLinkWhereInput
+  }
+
   export type FieldJobEventOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
   export type CustomerInvoiceOrderByRelationAggregateInput = {
+    _count?: SortOrder
+  }
+
+  export type FieldReportSigningLinkOrderByRelationAggregateInput = {
     _count?: SortOrder
   }
 
@@ -265424,6 +275382,7 @@ export namespace Prisma {
     durationMinutes?: SortOrder
     payPence?: SortOrder
     travelPence?: SortOrder
+    engineersRequired?: SortOrder
     customerName?: SortOrder
     siteAddress?: SortOrder
     contactName?: SortOrder
@@ -265443,6 +275402,7 @@ export namespace Prisma {
     durationMinutes?: SortOrder
     payPence?: SortOrder
     travelPence?: SortOrder
+    engineersRequired?: SortOrder
   }
 
   export type FieldJobMaxOrderByAggregateInput = {
@@ -265459,6 +275419,7 @@ export namespace Prisma {
     durationMinutes?: SortOrder
     payPence?: SortOrder
     travelPence?: SortOrder
+    engineersRequired?: SortOrder
     customerName?: SortOrder
     siteAddress?: SortOrder
     contactName?: SortOrder
@@ -265487,6 +275448,7 @@ export namespace Prisma {
     durationMinutes?: SortOrder
     payPence?: SortOrder
     travelPence?: SortOrder
+    engineersRequired?: SortOrder
     customerName?: SortOrder
     siteAddress?: SortOrder
     contactName?: SortOrder
@@ -265506,6 +275468,7 @@ export namespace Prisma {
     durationMinutes?: SortOrder
     payPence?: SortOrder
     travelPence?: SortOrder
+    engineersRequired?: SortOrder
   }
 
   export type FieldJobScalarRelationFilter = {
@@ -265536,6 +275499,11 @@ export namespace Prisma {
   export type FieldJobEarningNullableScalarRelationFilter = {
     is?: FieldJobEarningWhereInput | null
     isNot?: FieldJobEarningWhereInput | null
+  }
+
+  export type FieldJobAssignmentNullableScalarRelationFilter = {
+    is?: FieldJobAssignmentWhereInput | null
+    isNot?: FieldJobAssignmentWhereInput | null
   }
 
   export type FieldJobOfferCountOrderByAggregateInput = {
@@ -265586,6 +275554,78 @@ export namespace Prisma {
   }
 
   export type FieldJobOfferSumOrderByAggregateInput = {
+    payPence?: SortOrder
+    travelPence?: SortOrder
+  }
+
+  export type FieldJobOfferNullableScalarRelationFilter = {
+    is?: FieldJobOfferWhereInput | null
+    isNot?: FieldJobOfferWhereInput | null
+  }
+
+  export type FieldJobAssignmentCountOrderByAggregateInput = {
+    id?: SortOrder
+    jobId?: SortOrder
+    profileId?: SortOrder
+    offerId?: SortOrder
+    engineerName?: SortOrder
+    status?: SortOrder
+    payPence?: SortOrder
+    travelPence?: SortOrder
+    acceptedAt?: SortOrder
+    statusChangedAt?: SortOrder
+    completedAt?: SortOrder
+    releasedAt?: SortOrder
+    releasedReason?: SortOrder
+    anonymisedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FieldJobAssignmentAvgOrderByAggregateInput = {
+    payPence?: SortOrder
+    travelPence?: SortOrder
+  }
+
+  export type FieldJobAssignmentMaxOrderByAggregateInput = {
+    id?: SortOrder
+    jobId?: SortOrder
+    profileId?: SortOrder
+    offerId?: SortOrder
+    engineerName?: SortOrder
+    status?: SortOrder
+    payPence?: SortOrder
+    travelPence?: SortOrder
+    acceptedAt?: SortOrder
+    statusChangedAt?: SortOrder
+    completedAt?: SortOrder
+    releasedAt?: SortOrder
+    releasedReason?: SortOrder
+    anonymisedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FieldJobAssignmentMinOrderByAggregateInput = {
+    id?: SortOrder
+    jobId?: SortOrder
+    profileId?: SortOrder
+    offerId?: SortOrder
+    engineerName?: SortOrder
+    status?: SortOrder
+    payPence?: SortOrder
+    travelPence?: SortOrder
+    acceptedAt?: SortOrder
+    statusChangedAt?: SortOrder
+    completedAt?: SortOrder
+    releasedAt?: SortOrder
+    releasedReason?: SortOrder
+    anonymisedAt?: SortOrder
+    createdAt?: SortOrder
+    updatedAt?: SortOrder
+  }
+
+  export type FieldJobAssignmentSumOrderByAggregateInput = {
     payPence?: SortOrder
     travelPence?: SortOrder
   }
@@ -265642,6 +275682,7 @@ export namespace Prisma {
     jobId?: SortOrder
     version?: SortOrder
     profileId?: SortOrder
+    assignmentId?: SortOrder
     engineerName?: SortOrder
     outcome?: SortOrder
     workDone?: SortOrder
@@ -265670,6 +275711,7 @@ export namespace Prisma {
     jobId?: SortOrder
     version?: SortOrder
     profileId?: SortOrder
+    assignmentId?: SortOrder
     engineerName?: SortOrder
     outcome?: SortOrder
     workDone?: SortOrder
@@ -265693,6 +275735,7 @@ export namespace Prisma {
     jobId?: SortOrder
     version?: SortOrder
     profileId?: SortOrder
+    assignmentId?: SortOrder
     engineerName?: SortOrder
     outcome?: SortOrder
     workDone?: SortOrder
@@ -265713,6 +275756,59 @@ export namespace Prisma {
 
   export type FieldJobReportSumOrderByAggregateInput = {
     version?: SortOrder
+  }
+
+  export type FieldJobReportScalarRelationFilter = {
+    is?: FieldJobReportWhereInput
+    isNot?: FieldJobReportWhereInput
+  }
+
+  export type FieldReportSigningLinkCountOrderByAggregateInput = {
+    id?: SortOrder
+    reportId?: SortOrder
+    jobId?: SortOrder
+    tokenHash?: SortOrder
+    expiresAt?: SortOrder
+    createdById?: SortOrder
+    createdByKind?: SortOrder
+    createdAt?: SortOrder
+    revokedAt?: SortOrder
+    signedAt?: SortOrder
+    signerName?: SortOrder
+    signaturePng?: SortOrder
+    anonymisedAt?: SortOrder
+  }
+
+  export type FieldReportSigningLinkMaxOrderByAggregateInput = {
+    id?: SortOrder
+    reportId?: SortOrder
+    jobId?: SortOrder
+    tokenHash?: SortOrder
+    expiresAt?: SortOrder
+    createdById?: SortOrder
+    createdByKind?: SortOrder
+    createdAt?: SortOrder
+    revokedAt?: SortOrder
+    signedAt?: SortOrder
+    signerName?: SortOrder
+    signaturePng?: SortOrder
+    anonymisedAt?: SortOrder
+  }
+
+  export type FieldReportSigningLinkMinOrderByAggregateInput = {
+    id?: SortOrder
+    reportId?: SortOrder
+    jobId?: SortOrder
+    tokenHash?: SortOrder
+    expiresAt?: SortOrder
+    createdById?: SortOrder
+    createdByKind?: SortOrder
+    createdAt?: SortOrder
+    revokedAt?: SortOrder
+    signedAt?: SortOrder
+    signerName?: SortOrder
+    signaturePng?: SortOrder
+    anonymisedAt?: SortOrder
   }
 
   export type FieldJobReportNullableScalarRelationFilter = {
@@ -265790,11 +275886,6 @@ export namespace Prisma {
     sizeBytes?: SortOrder
     width?: SortOrder
     height?: SortOrder
-  }
-
-  export type FieldJobOfferNullableScalarRelationFilter = {
-    is?: FieldJobOfferWhereInput | null
-    isNot?: FieldJobOfferWhereInput | null
   }
 
   export type FieldJobExpenseNullableScalarRelationFilter = {
@@ -267372,6 +277463,7 @@ export namespace Prisma {
     availabilityWeightBp?: SortOrder
     qualityWeightBp?: SortOrder
     commercialWeightBp?: SortOrder
+    slaAlertUserIds?: SortOrder
     updatedById?: SortOrder
     updatedAt?: SortOrder
   }
@@ -274389,6 +284481,13 @@ export namespace Prisma {
     connect?: FieldJobPhotoWhereUniqueInput | FieldJobPhotoWhereUniqueInput[]
   }
 
+  export type FieldJobAssignmentCreateNestedManyWithoutProfileInput = {
+    create?: XOR<FieldJobAssignmentCreateWithoutProfileInput, FieldJobAssignmentUncheckedCreateWithoutProfileInput> | FieldJobAssignmentCreateWithoutProfileInput[] | FieldJobAssignmentUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: FieldJobAssignmentCreateOrConnectWithoutProfileInput | FieldJobAssignmentCreateOrConnectWithoutProfileInput[]
+    createMany?: FieldJobAssignmentCreateManyProfileInputEnvelope
+    connect?: FieldJobAssignmentWhereUniqueInput | FieldJobAssignmentWhereUniqueInput[]
+  }
+
   export type FieldJobEarningCreateNestedManyWithoutProfileInput = {
     create?: XOR<FieldJobEarningCreateWithoutProfileInput, FieldJobEarningUncheckedCreateWithoutProfileInput> | FieldJobEarningCreateWithoutProfileInput[] | FieldJobEarningUncheckedCreateWithoutProfileInput[]
     connectOrCreate?: FieldJobEarningCreateOrConnectWithoutProfileInput | FieldJobEarningCreateOrConnectWithoutProfileInput[]
@@ -274415,6 +284514,27 @@ export namespace Prisma {
     connectOrCreate?: EngineerInvoiceCreateOrConnectWithoutProfileInput | EngineerInvoiceCreateOrConnectWithoutProfileInput[]
     createMany?: EngineerInvoiceCreateManyProfileInputEnvelope
     connect?: EngineerInvoiceWhereUniqueInput | EngineerInvoiceWhereUniqueInput[]
+  }
+
+  export type EngineerReferenceCreateNestedManyWithoutProfileInput = {
+    create?: XOR<EngineerReferenceCreateWithoutProfileInput, EngineerReferenceUncheckedCreateWithoutProfileInput> | EngineerReferenceCreateWithoutProfileInput[] | EngineerReferenceUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: EngineerReferenceCreateOrConnectWithoutProfileInput | EngineerReferenceCreateOrConnectWithoutProfileInput[]
+    createMany?: EngineerReferenceCreateManyProfileInputEnvelope
+    connect?: EngineerReferenceWhereUniqueInput | EngineerReferenceWhereUniqueInput[]
+  }
+
+  export type EngineerAgreementAcceptanceCreateNestedManyWithoutProfileInput = {
+    create?: XOR<EngineerAgreementAcceptanceCreateWithoutProfileInput, EngineerAgreementAcceptanceUncheckedCreateWithoutProfileInput> | EngineerAgreementAcceptanceCreateWithoutProfileInput[] | EngineerAgreementAcceptanceUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: EngineerAgreementAcceptanceCreateOrConnectWithoutProfileInput | EngineerAgreementAcceptanceCreateOrConnectWithoutProfileInput[]
+    createMany?: EngineerAgreementAcceptanceCreateManyProfileInputEnvelope
+    connect?: EngineerAgreementAcceptanceWhereUniqueInput | EngineerAgreementAcceptanceWhereUniqueInput[]
+  }
+
+  export type EngineerInterviewCreateNestedManyWithoutProfileInput = {
+    create?: XOR<EngineerInterviewCreateWithoutProfileInput, EngineerInterviewUncheckedCreateWithoutProfileInput> | EngineerInterviewCreateWithoutProfileInput[] | EngineerInterviewUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: EngineerInterviewCreateOrConnectWithoutProfileInput | EngineerInterviewCreateOrConnectWithoutProfileInput[]
+    createMany?: EngineerInterviewCreateManyProfileInputEnvelope
+    connect?: EngineerInterviewWhereUniqueInput | EngineerInterviewWhereUniqueInput[]
   }
 
   export type EngineerSkillUncheckedCreateNestedManyWithoutProfileInput = {
@@ -274473,6 +284593,13 @@ export namespace Prisma {
     connect?: FieldJobPhotoWhereUniqueInput | FieldJobPhotoWhereUniqueInput[]
   }
 
+  export type FieldJobAssignmentUncheckedCreateNestedManyWithoutProfileInput = {
+    create?: XOR<FieldJobAssignmentCreateWithoutProfileInput, FieldJobAssignmentUncheckedCreateWithoutProfileInput> | FieldJobAssignmentCreateWithoutProfileInput[] | FieldJobAssignmentUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: FieldJobAssignmentCreateOrConnectWithoutProfileInput | FieldJobAssignmentCreateOrConnectWithoutProfileInput[]
+    createMany?: FieldJobAssignmentCreateManyProfileInputEnvelope
+    connect?: FieldJobAssignmentWhereUniqueInput | FieldJobAssignmentWhereUniqueInput[]
+  }
+
   export type FieldJobEarningUncheckedCreateNestedManyWithoutProfileInput = {
     create?: XOR<FieldJobEarningCreateWithoutProfileInput, FieldJobEarningUncheckedCreateWithoutProfileInput> | FieldJobEarningCreateWithoutProfileInput[] | FieldJobEarningUncheckedCreateWithoutProfileInput[]
     connectOrCreate?: FieldJobEarningCreateOrConnectWithoutProfileInput | FieldJobEarningCreateOrConnectWithoutProfileInput[]
@@ -274499,6 +284626,27 @@ export namespace Prisma {
     connectOrCreate?: EngineerInvoiceCreateOrConnectWithoutProfileInput | EngineerInvoiceCreateOrConnectWithoutProfileInput[]
     createMany?: EngineerInvoiceCreateManyProfileInputEnvelope
     connect?: EngineerInvoiceWhereUniqueInput | EngineerInvoiceWhereUniqueInput[]
+  }
+
+  export type EngineerReferenceUncheckedCreateNestedManyWithoutProfileInput = {
+    create?: XOR<EngineerReferenceCreateWithoutProfileInput, EngineerReferenceUncheckedCreateWithoutProfileInput> | EngineerReferenceCreateWithoutProfileInput[] | EngineerReferenceUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: EngineerReferenceCreateOrConnectWithoutProfileInput | EngineerReferenceCreateOrConnectWithoutProfileInput[]
+    createMany?: EngineerReferenceCreateManyProfileInputEnvelope
+    connect?: EngineerReferenceWhereUniqueInput | EngineerReferenceWhereUniqueInput[]
+  }
+
+  export type EngineerAgreementAcceptanceUncheckedCreateNestedManyWithoutProfileInput = {
+    create?: XOR<EngineerAgreementAcceptanceCreateWithoutProfileInput, EngineerAgreementAcceptanceUncheckedCreateWithoutProfileInput> | EngineerAgreementAcceptanceCreateWithoutProfileInput[] | EngineerAgreementAcceptanceUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: EngineerAgreementAcceptanceCreateOrConnectWithoutProfileInput | EngineerAgreementAcceptanceCreateOrConnectWithoutProfileInput[]
+    createMany?: EngineerAgreementAcceptanceCreateManyProfileInputEnvelope
+    connect?: EngineerAgreementAcceptanceWhereUniqueInput | EngineerAgreementAcceptanceWhereUniqueInput[]
+  }
+
+  export type EngineerInterviewUncheckedCreateNestedManyWithoutProfileInput = {
+    create?: XOR<EngineerInterviewCreateWithoutProfileInput, EngineerInterviewUncheckedCreateWithoutProfileInput> | EngineerInterviewCreateWithoutProfileInput[] | EngineerInterviewUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: EngineerInterviewCreateOrConnectWithoutProfileInput | EngineerInterviewCreateOrConnectWithoutProfileInput[]
+    createMany?: EngineerInterviewCreateManyProfileInputEnvelope
+    connect?: EngineerInterviewWhereUniqueInput | EngineerInterviewWhereUniqueInput[]
   }
 
   export type UserUpdateOneRequiredWithoutEngineerProfileNestedInput = {
@@ -274621,6 +284769,20 @@ export namespace Prisma {
     deleteMany?: FieldJobPhotoScalarWhereInput | FieldJobPhotoScalarWhereInput[]
   }
 
+  export type FieldJobAssignmentUpdateManyWithoutProfileNestedInput = {
+    create?: XOR<FieldJobAssignmentCreateWithoutProfileInput, FieldJobAssignmentUncheckedCreateWithoutProfileInput> | FieldJobAssignmentCreateWithoutProfileInput[] | FieldJobAssignmentUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: FieldJobAssignmentCreateOrConnectWithoutProfileInput | FieldJobAssignmentCreateOrConnectWithoutProfileInput[]
+    upsert?: FieldJobAssignmentUpsertWithWhereUniqueWithoutProfileInput | FieldJobAssignmentUpsertWithWhereUniqueWithoutProfileInput[]
+    createMany?: FieldJobAssignmentCreateManyProfileInputEnvelope
+    set?: FieldJobAssignmentWhereUniqueInput | FieldJobAssignmentWhereUniqueInput[]
+    disconnect?: FieldJobAssignmentWhereUniqueInput | FieldJobAssignmentWhereUniqueInput[]
+    delete?: FieldJobAssignmentWhereUniqueInput | FieldJobAssignmentWhereUniqueInput[]
+    connect?: FieldJobAssignmentWhereUniqueInput | FieldJobAssignmentWhereUniqueInput[]
+    update?: FieldJobAssignmentUpdateWithWhereUniqueWithoutProfileInput | FieldJobAssignmentUpdateWithWhereUniqueWithoutProfileInput[]
+    updateMany?: FieldJobAssignmentUpdateManyWithWhereWithoutProfileInput | FieldJobAssignmentUpdateManyWithWhereWithoutProfileInput[]
+    deleteMany?: FieldJobAssignmentScalarWhereInput | FieldJobAssignmentScalarWhereInput[]
+  }
+
   export type FieldJobEarningUpdateManyWithoutProfileNestedInput = {
     create?: XOR<FieldJobEarningCreateWithoutProfileInput, FieldJobEarningUncheckedCreateWithoutProfileInput> | FieldJobEarningCreateWithoutProfileInput[] | FieldJobEarningUncheckedCreateWithoutProfileInput[]
     connectOrCreate?: FieldJobEarningCreateOrConnectWithoutProfileInput | FieldJobEarningCreateOrConnectWithoutProfileInput[]
@@ -274675,6 +284837,48 @@ export namespace Prisma {
     update?: EngineerInvoiceUpdateWithWhereUniqueWithoutProfileInput | EngineerInvoiceUpdateWithWhereUniqueWithoutProfileInput[]
     updateMany?: EngineerInvoiceUpdateManyWithWhereWithoutProfileInput | EngineerInvoiceUpdateManyWithWhereWithoutProfileInput[]
     deleteMany?: EngineerInvoiceScalarWhereInput | EngineerInvoiceScalarWhereInput[]
+  }
+
+  export type EngineerReferenceUpdateManyWithoutProfileNestedInput = {
+    create?: XOR<EngineerReferenceCreateWithoutProfileInput, EngineerReferenceUncheckedCreateWithoutProfileInput> | EngineerReferenceCreateWithoutProfileInput[] | EngineerReferenceUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: EngineerReferenceCreateOrConnectWithoutProfileInput | EngineerReferenceCreateOrConnectWithoutProfileInput[]
+    upsert?: EngineerReferenceUpsertWithWhereUniqueWithoutProfileInput | EngineerReferenceUpsertWithWhereUniqueWithoutProfileInput[]
+    createMany?: EngineerReferenceCreateManyProfileInputEnvelope
+    set?: EngineerReferenceWhereUniqueInput | EngineerReferenceWhereUniqueInput[]
+    disconnect?: EngineerReferenceWhereUniqueInput | EngineerReferenceWhereUniqueInput[]
+    delete?: EngineerReferenceWhereUniqueInput | EngineerReferenceWhereUniqueInput[]
+    connect?: EngineerReferenceWhereUniqueInput | EngineerReferenceWhereUniqueInput[]
+    update?: EngineerReferenceUpdateWithWhereUniqueWithoutProfileInput | EngineerReferenceUpdateWithWhereUniqueWithoutProfileInput[]
+    updateMany?: EngineerReferenceUpdateManyWithWhereWithoutProfileInput | EngineerReferenceUpdateManyWithWhereWithoutProfileInput[]
+    deleteMany?: EngineerReferenceScalarWhereInput | EngineerReferenceScalarWhereInput[]
+  }
+
+  export type EngineerAgreementAcceptanceUpdateManyWithoutProfileNestedInput = {
+    create?: XOR<EngineerAgreementAcceptanceCreateWithoutProfileInput, EngineerAgreementAcceptanceUncheckedCreateWithoutProfileInput> | EngineerAgreementAcceptanceCreateWithoutProfileInput[] | EngineerAgreementAcceptanceUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: EngineerAgreementAcceptanceCreateOrConnectWithoutProfileInput | EngineerAgreementAcceptanceCreateOrConnectWithoutProfileInput[]
+    upsert?: EngineerAgreementAcceptanceUpsertWithWhereUniqueWithoutProfileInput | EngineerAgreementAcceptanceUpsertWithWhereUniqueWithoutProfileInput[]
+    createMany?: EngineerAgreementAcceptanceCreateManyProfileInputEnvelope
+    set?: EngineerAgreementAcceptanceWhereUniqueInput | EngineerAgreementAcceptanceWhereUniqueInput[]
+    disconnect?: EngineerAgreementAcceptanceWhereUniqueInput | EngineerAgreementAcceptanceWhereUniqueInput[]
+    delete?: EngineerAgreementAcceptanceWhereUniqueInput | EngineerAgreementAcceptanceWhereUniqueInput[]
+    connect?: EngineerAgreementAcceptanceWhereUniqueInput | EngineerAgreementAcceptanceWhereUniqueInput[]
+    update?: EngineerAgreementAcceptanceUpdateWithWhereUniqueWithoutProfileInput | EngineerAgreementAcceptanceUpdateWithWhereUniqueWithoutProfileInput[]
+    updateMany?: EngineerAgreementAcceptanceUpdateManyWithWhereWithoutProfileInput | EngineerAgreementAcceptanceUpdateManyWithWhereWithoutProfileInput[]
+    deleteMany?: EngineerAgreementAcceptanceScalarWhereInput | EngineerAgreementAcceptanceScalarWhereInput[]
+  }
+
+  export type EngineerInterviewUpdateManyWithoutProfileNestedInput = {
+    create?: XOR<EngineerInterviewCreateWithoutProfileInput, EngineerInterviewUncheckedCreateWithoutProfileInput> | EngineerInterviewCreateWithoutProfileInput[] | EngineerInterviewUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: EngineerInterviewCreateOrConnectWithoutProfileInput | EngineerInterviewCreateOrConnectWithoutProfileInput[]
+    upsert?: EngineerInterviewUpsertWithWhereUniqueWithoutProfileInput | EngineerInterviewUpsertWithWhereUniqueWithoutProfileInput[]
+    createMany?: EngineerInterviewCreateManyProfileInputEnvelope
+    set?: EngineerInterviewWhereUniqueInput | EngineerInterviewWhereUniqueInput[]
+    disconnect?: EngineerInterviewWhereUniqueInput | EngineerInterviewWhereUniqueInput[]
+    delete?: EngineerInterviewWhereUniqueInput | EngineerInterviewWhereUniqueInput[]
+    connect?: EngineerInterviewWhereUniqueInput | EngineerInterviewWhereUniqueInput[]
+    update?: EngineerInterviewUpdateWithWhereUniqueWithoutProfileInput | EngineerInterviewUpdateWithWhereUniqueWithoutProfileInput[]
+    updateMany?: EngineerInterviewUpdateManyWithWhereWithoutProfileInput | EngineerInterviewUpdateManyWithWhereWithoutProfileInput[]
+    deleteMany?: EngineerInterviewScalarWhereInput | EngineerInterviewScalarWhereInput[]
   }
 
   export type EngineerSkillUncheckedUpdateManyWithoutProfileNestedInput = {
@@ -274789,6 +284993,20 @@ export namespace Prisma {
     deleteMany?: FieldJobPhotoScalarWhereInput | FieldJobPhotoScalarWhereInput[]
   }
 
+  export type FieldJobAssignmentUncheckedUpdateManyWithoutProfileNestedInput = {
+    create?: XOR<FieldJobAssignmentCreateWithoutProfileInput, FieldJobAssignmentUncheckedCreateWithoutProfileInput> | FieldJobAssignmentCreateWithoutProfileInput[] | FieldJobAssignmentUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: FieldJobAssignmentCreateOrConnectWithoutProfileInput | FieldJobAssignmentCreateOrConnectWithoutProfileInput[]
+    upsert?: FieldJobAssignmentUpsertWithWhereUniqueWithoutProfileInput | FieldJobAssignmentUpsertWithWhereUniqueWithoutProfileInput[]
+    createMany?: FieldJobAssignmentCreateManyProfileInputEnvelope
+    set?: FieldJobAssignmentWhereUniqueInput | FieldJobAssignmentWhereUniqueInput[]
+    disconnect?: FieldJobAssignmentWhereUniqueInput | FieldJobAssignmentWhereUniqueInput[]
+    delete?: FieldJobAssignmentWhereUniqueInput | FieldJobAssignmentWhereUniqueInput[]
+    connect?: FieldJobAssignmentWhereUniqueInput | FieldJobAssignmentWhereUniqueInput[]
+    update?: FieldJobAssignmentUpdateWithWhereUniqueWithoutProfileInput | FieldJobAssignmentUpdateWithWhereUniqueWithoutProfileInput[]
+    updateMany?: FieldJobAssignmentUpdateManyWithWhereWithoutProfileInput | FieldJobAssignmentUpdateManyWithWhereWithoutProfileInput[]
+    deleteMany?: FieldJobAssignmentScalarWhereInput | FieldJobAssignmentScalarWhereInput[]
+  }
+
   export type FieldJobEarningUncheckedUpdateManyWithoutProfileNestedInput = {
     create?: XOR<FieldJobEarningCreateWithoutProfileInput, FieldJobEarningUncheckedCreateWithoutProfileInput> | FieldJobEarningCreateWithoutProfileInput[] | FieldJobEarningUncheckedCreateWithoutProfileInput[]
     connectOrCreate?: FieldJobEarningCreateOrConnectWithoutProfileInput | FieldJobEarningCreateOrConnectWithoutProfileInput[]
@@ -274843,6 +285061,146 @@ export namespace Prisma {
     update?: EngineerInvoiceUpdateWithWhereUniqueWithoutProfileInput | EngineerInvoiceUpdateWithWhereUniqueWithoutProfileInput[]
     updateMany?: EngineerInvoiceUpdateManyWithWhereWithoutProfileInput | EngineerInvoiceUpdateManyWithWhereWithoutProfileInput[]
     deleteMany?: EngineerInvoiceScalarWhereInput | EngineerInvoiceScalarWhereInput[]
+  }
+
+  export type EngineerReferenceUncheckedUpdateManyWithoutProfileNestedInput = {
+    create?: XOR<EngineerReferenceCreateWithoutProfileInput, EngineerReferenceUncheckedCreateWithoutProfileInput> | EngineerReferenceCreateWithoutProfileInput[] | EngineerReferenceUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: EngineerReferenceCreateOrConnectWithoutProfileInput | EngineerReferenceCreateOrConnectWithoutProfileInput[]
+    upsert?: EngineerReferenceUpsertWithWhereUniqueWithoutProfileInput | EngineerReferenceUpsertWithWhereUniqueWithoutProfileInput[]
+    createMany?: EngineerReferenceCreateManyProfileInputEnvelope
+    set?: EngineerReferenceWhereUniqueInput | EngineerReferenceWhereUniqueInput[]
+    disconnect?: EngineerReferenceWhereUniqueInput | EngineerReferenceWhereUniqueInput[]
+    delete?: EngineerReferenceWhereUniqueInput | EngineerReferenceWhereUniqueInput[]
+    connect?: EngineerReferenceWhereUniqueInput | EngineerReferenceWhereUniqueInput[]
+    update?: EngineerReferenceUpdateWithWhereUniqueWithoutProfileInput | EngineerReferenceUpdateWithWhereUniqueWithoutProfileInput[]
+    updateMany?: EngineerReferenceUpdateManyWithWhereWithoutProfileInput | EngineerReferenceUpdateManyWithWhereWithoutProfileInput[]
+    deleteMany?: EngineerReferenceScalarWhereInput | EngineerReferenceScalarWhereInput[]
+  }
+
+  export type EngineerAgreementAcceptanceUncheckedUpdateManyWithoutProfileNestedInput = {
+    create?: XOR<EngineerAgreementAcceptanceCreateWithoutProfileInput, EngineerAgreementAcceptanceUncheckedCreateWithoutProfileInput> | EngineerAgreementAcceptanceCreateWithoutProfileInput[] | EngineerAgreementAcceptanceUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: EngineerAgreementAcceptanceCreateOrConnectWithoutProfileInput | EngineerAgreementAcceptanceCreateOrConnectWithoutProfileInput[]
+    upsert?: EngineerAgreementAcceptanceUpsertWithWhereUniqueWithoutProfileInput | EngineerAgreementAcceptanceUpsertWithWhereUniqueWithoutProfileInput[]
+    createMany?: EngineerAgreementAcceptanceCreateManyProfileInputEnvelope
+    set?: EngineerAgreementAcceptanceWhereUniqueInput | EngineerAgreementAcceptanceWhereUniqueInput[]
+    disconnect?: EngineerAgreementAcceptanceWhereUniqueInput | EngineerAgreementAcceptanceWhereUniqueInput[]
+    delete?: EngineerAgreementAcceptanceWhereUniqueInput | EngineerAgreementAcceptanceWhereUniqueInput[]
+    connect?: EngineerAgreementAcceptanceWhereUniqueInput | EngineerAgreementAcceptanceWhereUniqueInput[]
+    update?: EngineerAgreementAcceptanceUpdateWithWhereUniqueWithoutProfileInput | EngineerAgreementAcceptanceUpdateWithWhereUniqueWithoutProfileInput[]
+    updateMany?: EngineerAgreementAcceptanceUpdateManyWithWhereWithoutProfileInput | EngineerAgreementAcceptanceUpdateManyWithWhereWithoutProfileInput[]
+    deleteMany?: EngineerAgreementAcceptanceScalarWhereInput | EngineerAgreementAcceptanceScalarWhereInput[]
+  }
+
+  export type EngineerInterviewUncheckedUpdateManyWithoutProfileNestedInput = {
+    create?: XOR<EngineerInterviewCreateWithoutProfileInput, EngineerInterviewUncheckedCreateWithoutProfileInput> | EngineerInterviewCreateWithoutProfileInput[] | EngineerInterviewUncheckedCreateWithoutProfileInput[]
+    connectOrCreate?: EngineerInterviewCreateOrConnectWithoutProfileInput | EngineerInterviewCreateOrConnectWithoutProfileInput[]
+    upsert?: EngineerInterviewUpsertWithWhereUniqueWithoutProfileInput | EngineerInterviewUpsertWithWhereUniqueWithoutProfileInput[]
+    createMany?: EngineerInterviewCreateManyProfileInputEnvelope
+    set?: EngineerInterviewWhereUniqueInput | EngineerInterviewWhereUniqueInput[]
+    disconnect?: EngineerInterviewWhereUniqueInput | EngineerInterviewWhereUniqueInput[]
+    delete?: EngineerInterviewWhereUniqueInput | EngineerInterviewWhereUniqueInput[]
+    connect?: EngineerInterviewWhereUniqueInput | EngineerInterviewWhereUniqueInput[]
+    update?: EngineerInterviewUpdateWithWhereUniqueWithoutProfileInput | EngineerInterviewUpdateWithWhereUniqueWithoutProfileInput[]
+    updateMany?: EngineerInterviewUpdateManyWithWhereWithoutProfileInput | EngineerInterviewUpdateManyWithWhereWithoutProfileInput[]
+    deleteMany?: EngineerInterviewScalarWhereInput | EngineerInterviewScalarWhereInput[]
+  }
+
+  export type EngineerProfileCreateNestedOneWithoutReferenceInput = {
+    create?: XOR<EngineerProfileCreateWithoutReferenceInput, EngineerProfileUncheckedCreateWithoutReferenceInput>
+    connectOrCreate?: EngineerProfileCreateOrConnectWithoutReferenceInput
+    connect?: EngineerProfileWhereUniqueInput
+  }
+
+  export type EngineerProfileUpdateOneRequiredWithoutReferenceNestedInput = {
+    create?: XOR<EngineerProfileCreateWithoutReferenceInput, EngineerProfileUncheckedCreateWithoutReferenceInput>
+    connectOrCreate?: EngineerProfileCreateOrConnectWithoutReferenceInput
+    upsert?: EngineerProfileUpsertWithoutReferenceInput
+    connect?: EngineerProfileWhereUniqueInput
+    update?: XOR<XOR<EngineerProfileUpdateToOneWithWhereWithoutReferenceInput, EngineerProfileUpdateWithoutReferenceInput>, EngineerProfileUncheckedUpdateWithoutReferenceInput>
+  }
+
+  export type EngineerAgreementAcceptanceCreateNestedManyWithoutAgreementInput = {
+    create?: XOR<EngineerAgreementAcceptanceCreateWithoutAgreementInput, EngineerAgreementAcceptanceUncheckedCreateWithoutAgreementInput> | EngineerAgreementAcceptanceCreateWithoutAgreementInput[] | EngineerAgreementAcceptanceUncheckedCreateWithoutAgreementInput[]
+    connectOrCreate?: EngineerAgreementAcceptanceCreateOrConnectWithoutAgreementInput | EngineerAgreementAcceptanceCreateOrConnectWithoutAgreementInput[]
+    createMany?: EngineerAgreementAcceptanceCreateManyAgreementInputEnvelope
+    connect?: EngineerAgreementAcceptanceWhereUniqueInput | EngineerAgreementAcceptanceWhereUniqueInput[]
+  }
+
+  export type EngineerAgreementAcceptanceUncheckedCreateNestedManyWithoutAgreementInput = {
+    create?: XOR<EngineerAgreementAcceptanceCreateWithoutAgreementInput, EngineerAgreementAcceptanceUncheckedCreateWithoutAgreementInput> | EngineerAgreementAcceptanceCreateWithoutAgreementInput[] | EngineerAgreementAcceptanceUncheckedCreateWithoutAgreementInput[]
+    connectOrCreate?: EngineerAgreementAcceptanceCreateOrConnectWithoutAgreementInput | EngineerAgreementAcceptanceCreateOrConnectWithoutAgreementInput[]
+    createMany?: EngineerAgreementAcceptanceCreateManyAgreementInputEnvelope
+    connect?: EngineerAgreementAcceptanceWhereUniqueInput | EngineerAgreementAcceptanceWhereUniqueInput[]
+  }
+
+  export type EngineerAgreementAcceptanceUpdateManyWithoutAgreementNestedInput = {
+    create?: XOR<EngineerAgreementAcceptanceCreateWithoutAgreementInput, EngineerAgreementAcceptanceUncheckedCreateWithoutAgreementInput> | EngineerAgreementAcceptanceCreateWithoutAgreementInput[] | EngineerAgreementAcceptanceUncheckedCreateWithoutAgreementInput[]
+    connectOrCreate?: EngineerAgreementAcceptanceCreateOrConnectWithoutAgreementInput | EngineerAgreementAcceptanceCreateOrConnectWithoutAgreementInput[]
+    upsert?: EngineerAgreementAcceptanceUpsertWithWhereUniqueWithoutAgreementInput | EngineerAgreementAcceptanceUpsertWithWhereUniqueWithoutAgreementInput[]
+    createMany?: EngineerAgreementAcceptanceCreateManyAgreementInputEnvelope
+    set?: EngineerAgreementAcceptanceWhereUniqueInput | EngineerAgreementAcceptanceWhereUniqueInput[]
+    disconnect?: EngineerAgreementAcceptanceWhereUniqueInput | EngineerAgreementAcceptanceWhereUniqueInput[]
+    delete?: EngineerAgreementAcceptanceWhereUniqueInput | EngineerAgreementAcceptanceWhereUniqueInput[]
+    connect?: EngineerAgreementAcceptanceWhereUniqueInput | EngineerAgreementAcceptanceWhereUniqueInput[]
+    update?: EngineerAgreementAcceptanceUpdateWithWhereUniqueWithoutAgreementInput | EngineerAgreementAcceptanceUpdateWithWhereUniqueWithoutAgreementInput[]
+    updateMany?: EngineerAgreementAcceptanceUpdateManyWithWhereWithoutAgreementInput | EngineerAgreementAcceptanceUpdateManyWithWhereWithoutAgreementInput[]
+    deleteMany?: EngineerAgreementAcceptanceScalarWhereInput | EngineerAgreementAcceptanceScalarWhereInput[]
+  }
+
+  export type EngineerAgreementAcceptanceUncheckedUpdateManyWithoutAgreementNestedInput = {
+    create?: XOR<EngineerAgreementAcceptanceCreateWithoutAgreementInput, EngineerAgreementAcceptanceUncheckedCreateWithoutAgreementInput> | EngineerAgreementAcceptanceCreateWithoutAgreementInput[] | EngineerAgreementAcceptanceUncheckedCreateWithoutAgreementInput[]
+    connectOrCreate?: EngineerAgreementAcceptanceCreateOrConnectWithoutAgreementInput | EngineerAgreementAcceptanceCreateOrConnectWithoutAgreementInput[]
+    upsert?: EngineerAgreementAcceptanceUpsertWithWhereUniqueWithoutAgreementInput | EngineerAgreementAcceptanceUpsertWithWhereUniqueWithoutAgreementInput[]
+    createMany?: EngineerAgreementAcceptanceCreateManyAgreementInputEnvelope
+    set?: EngineerAgreementAcceptanceWhereUniqueInput | EngineerAgreementAcceptanceWhereUniqueInput[]
+    disconnect?: EngineerAgreementAcceptanceWhereUniqueInput | EngineerAgreementAcceptanceWhereUniqueInput[]
+    delete?: EngineerAgreementAcceptanceWhereUniqueInput | EngineerAgreementAcceptanceWhereUniqueInput[]
+    connect?: EngineerAgreementAcceptanceWhereUniqueInput | EngineerAgreementAcceptanceWhereUniqueInput[]
+    update?: EngineerAgreementAcceptanceUpdateWithWhereUniqueWithoutAgreementInput | EngineerAgreementAcceptanceUpdateWithWhereUniqueWithoutAgreementInput[]
+    updateMany?: EngineerAgreementAcceptanceUpdateManyWithWhereWithoutAgreementInput | EngineerAgreementAcceptanceUpdateManyWithWhereWithoutAgreementInput[]
+    deleteMany?: EngineerAgreementAcceptanceScalarWhereInput | EngineerAgreementAcceptanceScalarWhereInput[]
+  }
+
+  export type EngineerProfileCreateNestedOneWithoutAgreementAcceptanceInput = {
+    create?: XOR<EngineerProfileCreateWithoutAgreementAcceptanceInput, EngineerProfileUncheckedCreateWithoutAgreementAcceptanceInput>
+    connectOrCreate?: EngineerProfileCreateOrConnectWithoutAgreementAcceptanceInput
+    connect?: EngineerProfileWhereUniqueInput
+  }
+
+  export type EngineerAgreementCreateNestedOneWithoutAcceptancesInput = {
+    create?: XOR<EngineerAgreementCreateWithoutAcceptancesInput, EngineerAgreementUncheckedCreateWithoutAcceptancesInput>
+    connectOrCreate?: EngineerAgreementCreateOrConnectWithoutAcceptancesInput
+    connect?: EngineerAgreementWhereUniqueInput
+  }
+
+  export type EngineerProfileUpdateOneRequiredWithoutAgreementAcceptanceNestedInput = {
+    create?: XOR<EngineerProfileCreateWithoutAgreementAcceptanceInput, EngineerProfileUncheckedCreateWithoutAgreementAcceptanceInput>
+    connectOrCreate?: EngineerProfileCreateOrConnectWithoutAgreementAcceptanceInput
+    upsert?: EngineerProfileUpsertWithoutAgreementAcceptanceInput
+    connect?: EngineerProfileWhereUniqueInput
+    update?: XOR<XOR<EngineerProfileUpdateToOneWithWhereWithoutAgreementAcceptanceInput, EngineerProfileUpdateWithoutAgreementAcceptanceInput>, EngineerProfileUncheckedUpdateWithoutAgreementAcceptanceInput>
+  }
+
+  export type EngineerAgreementUpdateOneRequiredWithoutAcceptancesNestedInput = {
+    create?: XOR<EngineerAgreementCreateWithoutAcceptancesInput, EngineerAgreementUncheckedCreateWithoutAcceptancesInput>
+    connectOrCreate?: EngineerAgreementCreateOrConnectWithoutAcceptancesInput
+    upsert?: EngineerAgreementUpsertWithoutAcceptancesInput
+    connect?: EngineerAgreementWhereUniqueInput
+    update?: XOR<XOR<EngineerAgreementUpdateToOneWithWhereWithoutAcceptancesInput, EngineerAgreementUpdateWithoutAcceptancesInput>, EngineerAgreementUncheckedUpdateWithoutAcceptancesInput>
+  }
+
+  export type EngineerProfileCreateNestedOneWithoutInterviewInput = {
+    create?: XOR<EngineerProfileCreateWithoutInterviewInput, EngineerProfileUncheckedCreateWithoutInterviewInput>
+    connectOrCreate?: EngineerProfileCreateOrConnectWithoutInterviewInput
+    connect?: EngineerProfileWhereUniqueInput
+  }
+
+  export type EngineerProfileUpdateOneRequiredWithoutInterviewNestedInput = {
+    create?: XOR<EngineerProfileCreateWithoutInterviewInput, EngineerProfileUncheckedCreateWithoutInterviewInput>
+    connectOrCreate?: EngineerProfileCreateOrConnectWithoutInterviewInput
+    upsert?: EngineerProfileUpsertWithoutInterviewInput
+    connect?: EngineerProfileWhereUniqueInput
+    update?: XOR<XOR<EngineerProfileUpdateToOneWithWhereWithoutInterviewInput, EngineerProfileUpdateWithoutInterviewInput>, EngineerProfileUncheckedUpdateWithoutInterviewInput>
   }
 
   export type EngineerProfileCreateNestedOneWithoutSkillInput = {
@@ -274935,6 +285293,13 @@ export namespace Prisma {
     connect?: FieldJobOfferWhereUniqueInput | FieldJobOfferWhereUniqueInput[]
   }
 
+  export type FieldJobAssignmentCreateNestedManyWithoutJobInput = {
+    create?: XOR<FieldJobAssignmentCreateWithoutJobInput, FieldJobAssignmentUncheckedCreateWithoutJobInput> | FieldJobAssignmentCreateWithoutJobInput[] | FieldJobAssignmentUncheckedCreateWithoutJobInput[]
+    connectOrCreate?: FieldJobAssignmentCreateOrConnectWithoutJobInput | FieldJobAssignmentCreateOrConnectWithoutJobInput[]
+    createMany?: FieldJobAssignmentCreateManyJobInputEnvelope
+    connect?: FieldJobAssignmentWhereUniqueInput | FieldJobAssignmentWhereUniqueInput[]
+  }
+
   export type FieldJobEventCreateNestedManyWithoutJobInput = {
     create?: XOR<FieldJobEventCreateWithoutJobInput, FieldJobEventUncheckedCreateWithoutJobInput> | FieldJobEventCreateWithoutJobInput[] | FieldJobEventUncheckedCreateWithoutJobInput[]
     connectOrCreate?: FieldJobEventCreateOrConnectWithoutJobInput | FieldJobEventCreateOrConnectWithoutJobInput[]
@@ -275002,6 +285367,13 @@ export namespace Prisma {
     connect?: CustomerInvoiceWhereUniqueInput | CustomerInvoiceWhereUniqueInput[]
   }
 
+  export type FieldReportSigningLinkCreateNestedManyWithoutJobInput = {
+    create?: XOR<FieldReportSigningLinkCreateWithoutJobInput, FieldReportSigningLinkUncheckedCreateWithoutJobInput> | FieldReportSigningLinkCreateWithoutJobInput[] | FieldReportSigningLinkUncheckedCreateWithoutJobInput[]
+    connectOrCreate?: FieldReportSigningLinkCreateOrConnectWithoutJobInput | FieldReportSigningLinkCreateOrConnectWithoutJobInput[]
+    createMany?: FieldReportSigningLinkCreateManyJobInputEnvelope
+    connect?: FieldReportSigningLinkWhereUniqueInput | FieldReportSigningLinkWhereUniqueInput[]
+  }
+
   export type FieldJobSkillUncheckedCreateNestedManyWithoutJobInput = {
     create?: XOR<FieldJobSkillCreateWithoutJobInput, FieldJobSkillUncheckedCreateWithoutJobInput> | FieldJobSkillCreateWithoutJobInput[] | FieldJobSkillUncheckedCreateWithoutJobInput[]
     connectOrCreate?: FieldJobSkillCreateOrConnectWithoutJobInput | FieldJobSkillCreateOrConnectWithoutJobInput[]
@@ -275014,6 +285386,13 @@ export namespace Prisma {
     connectOrCreate?: FieldJobOfferCreateOrConnectWithoutJobInput | FieldJobOfferCreateOrConnectWithoutJobInput[]
     createMany?: FieldJobOfferCreateManyJobInputEnvelope
     connect?: FieldJobOfferWhereUniqueInput | FieldJobOfferWhereUniqueInput[]
+  }
+
+  export type FieldJobAssignmentUncheckedCreateNestedManyWithoutJobInput = {
+    create?: XOR<FieldJobAssignmentCreateWithoutJobInput, FieldJobAssignmentUncheckedCreateWithoutJobInput> | FieldJobAssignmentCreateWithoutJobInput[] | FieldJobAssignmentUncheckedCreateWithoutJobInput[]
+    connectOrCreate?: FieldJobAssignmentCreateOrConnectWithoutJobInput | FieldJobAssignmentCreateOrConnectWithoutJobInput[]
+    createMany?: FieldJobAssignmentCreateManyJobInputEnvelope
+    connect?: FieldJobAssignmentWhereUniqueInput | FieldJobAssignmentWhereUniqueInput[]
   }
 
   export type FieldJobEventUncheckedCreateNestedManyWithoutJobInput = {
@@ -275083,6 +285462,13 @@ export namespace Prisma {
     connect?: CustomerInvoiceWhereUniqueInput | CustomerInvoiceWhereUniqueInput[]
   }
 
+  export type FieldReportSigningLinkUncheckedCreateNestedManyWithoutJobInput = {
+    create?: XOR<FieldReportSigningLinkCreateWithoutJobInput, FieldReportSigningLinkUncheckedCreateWithoutJobInput> | FieldReportSigningLinkCreateWithoutJobInput[] | FieldReportSigningLinkUncheckedCreateWithoutJobInput[]
+    connectOrCreate?: FieldReportSigningLinkCreateOrConnectWithoutJobInput | FieldReportSigningLinkCreateOrConnectWithoutJobInput[]
+    createMany?: FieldReportSigningLinkCreateManyJobInputEnvelope
+    connect?: FieldReportSigningLinkWhereUniqueInput | FieldReportSigningLinkWhereUniqueInput[]
+  }
+
   export type EngineerProfileUpdateOneWithoutJobNestedInput = {
     create?: XOR<EngineerProfileCreateWithoutJobInput, EngineerProfileUncheckedCreateWithoutJobInput>
     connectOrCreate?: EngineerProfileCreateOrConnectWithoutJobInput
@@ -275119,6 +285505,20 @@ export namespace Prisma {
     update?: FieldJobOfferUpdateWithWhereUniqueWithoutJobInput | FieldJobOfferUpdateWithWhereUniqueWithoutJobInput[]
     updateMany?: FieldJobOfferUpdateManyWithWhereWithoutJobInput | FieldJobOfferUpdateManyWithWhereWithoutJobInput[]
     deleteMany?: FieldJobOfferScalarWhereInput | FieldJobOfferScalarWhereInput[]
+  }
+
+  export type FieldJobAssignmentUpdateManyWithoutJobNestedInput = {
+    create?: XOR<FieldJobAssignmentCreateWithoutJobInput, FieldJobAssignmentUncheckedCreateWithoutJobInput> | FieldJobAssignmentCreateWithoutJobInput[] | FieldJobAssignmentUncheckedCreateWithoutJobInput[]
+    connectOrCreate?: FieldJobAssignmentCreateOrConnectWithoutJobInput | FieldJobAssignmentCreateOrConnectWithoutJobInput[]
+    upsert?: FieldJobAssignmentUpsertWithWhereUniqueWithoutJobInput | FieldJobAssignmentUpsertWithWhereUniqueWithoutJobInput[]
+    createMany?: FieldJobAssignmentCreateManyJobInputEnvelope
+    set?: FieldJobAssignmentWhereUniqueInput | FieldJobAssignmentWhereUniqueInput[]
+    disconnect?: FieldJobAssignmentWhereUniqueInput | FieldJobAssignmentWhereUniqueInput[]
+    delete?: FieldJobAssignmentWhereUniqueInput | FieldJobAssignmentWhereUniqueInput[]
+    connect?: FieldJobAssignmentWhereUniqueInput | FieldJobAssignmentWhereUniqueInput[]
+    update?: FieldJobAssignmentUpdateWithWhereUniqueWithoutJobInput | FieldJobAssignmentUpdateWithWhereUniqueWithoutJobInput[]
+    updateMany?: FieldJobAssignmentUpdateManyWithWhereWithoutJobInput | FieldJobAssignmentUpdateManyWithWhereWithoutJobInput[]
+    deleteMany?: FieldJobAssignmentScalarWhereInput | FieldJobAssignmentScalarWhereInput[]
   }
 
   export type FieldJobEventUpdateManyWithoutJobNestedInput = {
@@ -275249,6 +285649,20 @@ export namespace Prisma {
     deleteMany?: CustomerInvoiceScalarWhereInput | CustomerInvoiceScalarWhereInput[]
   }
 
+  export type FieldReportSigningLinkUpdateManyWithoutJobNestedInput = {
+    create?: XOR<FieldReportSigningLinkCreateWithoutJobInput, FieldReportSigningLinkUncheckedCreateWithoutJobInput> | FieldReportSigningLinkCreateWithoutJobInput[] | FieldReportSigningLinkUncheckedCreateWithoutJobInput[]
+    connectOrCreate?: FieldReportSigningLinkCreateOrConnectWithoutJobInput | FieldReportSigningLinkCreateOrConnectWithoutJobInput[]
+    upsert?: FieldReportSigningLinkUpsertWithWhereUniqueWithoutJobInput | FieldReportSigningLinkUpsertWithWhereUniqueWithoutJobInput[]
+    createMany?: FieldReportSigningLinkCreateManyJobInputEnvelope
+    set?: FieldReportSigningLinkWhereUniqueInput | FieldReportSigningLinkWhereUniqueInput[]
+    disconnect?: FieldReportSigningLinkWhereUniqueInput | FieldReportSigningLinkWhereUniqueInput[]
+    delete?: FieldReportSigningLinkWhereUniqueInput | FieldReportSigningLinkWhereUniqueInput[]
+    connect?: FieldReportSigningLinkWhereUniqueInput | FieldReportSigningLinkWhereUniqueInput[]
+    update?: FieldReportSigningLinkUpdateWithWhereUniqueWithoutJobInput | FieldReportSigningLinkUpdateWithWhereUniqueWithoutJobInput[]
+    updateMany?: FieldReportSigningLinkUpdateManyWithWhereWithoutJobInput | FieldReportSigningLinkUpdateManyWithWhereWithoutJobInput[]
+    deleteMany?: FieldReportSigningLinkScalarWhereInput | FieldReportSigningLinkScalarWhereInput[]
+  }
+
   export type FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput = {
     create?: XOR<FieldJobSkillCreateWithoutJobInput, FieldJobSkillUncheckedCreateWithoutJobInput> | FieldJobSkillCreateWithoutJobInput[] | FieldJobSkillUncheckedCreateWithoutJobInput[]
     connectOrCreate?: FieldJobSkillCreateOrConnectWithoutJobInput | FieldJobSkillCreateOrConnectWithoutJobInput[]
@@ -275275,6 +285689,20 @@ export namespace Prisma {
     update?: FieldJobOfferUpdateWithWhereUniqueWithoutJobInput | FieldJobOfferUpdateWithWhereUniqueWithoutJobInput[]
     updateMany?: FieldJobOfferUpdateManyWithWhereWithoutJobInput | FieldJobOfferUpdateManyWithWhereWithoutJobInput[]
     deleteMany?: FieldJobOfferScalarWhereInput | FieldJobOfferScalarWhereInput[]
+  }
+
+  export type FieldJobAssignmentUncheckedUpdateManyWithoutJobNestedInput = {
+    create?: XOR<FieldJobAssignmentCreateWithoutJobInput, FieldJobAssignmentUncheckedCreateWithoutJobInput> | FieldJobAssignmentCreateWithoutJobInput[] | FieldJobAssignmentUncheckedCreateWithoutJobInput[]
+    connectOrCreate?: FieldJobAssignmentCreateOrConnectWithoutJobInput | FieldJobAssignmentCreateOrConnectWithoutJobInput[]
+    upsert?: FieldJobAssignmentUpsertWithWhereUniqueWithoutJobInput | FieldJobAssignmentUpsertWithWhereUniqueWithoutJobInput[]
+    createMany?: FieldJobAssignmentCreateManyJobInputEnvelope
+    set?: FieldJobAssignmentWhereUniqueInput | FieldJobAssignmentWhereUniqueInput[]
+    disconnect?: FieldJobAssignmentWhereUniqueInput | FieldJobAssignmentWhereUniqueInput[]
+    delete?: FieldJobAssignmentWhereUniqueInput | FieldJobAssignmentWhereUniqueInput[]
+    connect?: FieldJobAssignmentWhereUniqueInput | FieldJobAssignmentWhereUniqueInput[]
+    update?: FieldJobAssignmentUpdateWithWhereUniqueWithoutJobInput | FieldJobAssignmentUpdateWithWhereUniqueWithoutJobInput[]
+    updateMany?: FieldJobAssignmentUpdateManyWithWhereWithoutJobInput | FieldJobAssignmentUpdateManyWithWhereWithoutJobInput[]
+    deleteMany?: FieldJobAssignmentScalarWhereInput | FieldJobAssignmentScalarWhereInput[]
   }
 
   export type FieldJobEventUncheckedUpdateManyWithoutJobNestedInput = {
@@ -275405,6 +285833,20 @@ export namespace Prisma {
     deleteMany?: CustomerInvoiceScalarWhereInput | CustomerInvoiceScalarWhereInput[]
   }
 
+  export type FieldReportSigningLinkUncheckedUpdateManyWithoutJobNestedInput = {
+    create?: XOR<FieldReportSigningLinkCreateWithoutJobInput, FieldReportSigningLinkUncheckedCreateWithoutJobInput> | FieldReportSigningLinkCreateWithoutJobInput[] | FieldReportSigningLinkUncheckedCreateWithoutJobInput[]
+    connectOrCreate?: FieldReportSigningLinkCreateOrConnectWithoutJobInput | FieldReportSigningLinkCreateOrConnectWithoutJobInput[]
+    upsert?: FieldReportSigningLinkUpsertWithWhereUniqueWithoutJobInput | FieldReportSigningLinkUpsertWithWhereUniqueWithoutJobInput[]
+    createMany?: FieldReportSigningLinkCreateManyJobInputEnvelope
+    set?: FieldReportSigningLinkWhereUniqueInput | FieldReportSigningLinkWhereUniqueInput[]
+    disconnect?: FieldReportSigningLinkWhereUniqueInput | FieldReportSigningLinkWhereUniqueInput[]
+    delete?: FieldReportSigningLinkWhereUniqueInput | FieldReportSigningLinkWhereUniqueInput[]
+    connect?: FieldReportSigningLinkWhereUniqueInput | FieldReportSigningLinkWhereUniqueInput[]
+    update?: FieldReportSigningLinkUpdateWithWhereUniqueWithoutJobInput | FieldReportSigningLinkUpdateWithWhereUniqueWithoutJobInput[]
+    updateMany?: FieldReportSigningLinkUpdateManyWithWhereWithoutJobInput | FieldReportSigningLinkUpdateManyWithWhereWithoutJobInput[]
+    deleteMany?: FieldReportSigningLinkScalarWhereInput | FieldReportSigningLinkScalarWhereInput[]
+  }
+
   export type FieldJobCreateNestedOneWithoutSkillInput = {
     create?: XOR<FieldJobCreateWithoutSkillInput, FieldJobUncheckedCreateWithoutSkillInput>
     connectOrCreate?: FieldJobCreateOrConnectWithoutSkillInput
@@ -275451,10 +285893,22 @@ export namespace Prisma {
     connect?: FieldJobEarningWhereUniqueInput
   }
 
+  export type FieldJobAssignmentCreateNestedOneWithoutOfferInput = {
+    create?: XOR<FieldJobAssignmentCreateWithoutOfferInput, FieldJobAssignmentUncheckedCreateWithoutOfferInput>
+    connectOrCreate?: FieldJobAssignmentCreateOrConnectWithoutOfferInput
+    connect?: FieldJobAssignmentWhereUniqueInput
+  }
+
   export type FieldJobEarningUncheckedCreateNestedOneWithoutOfferInput = {
     create?: XOR<FieldJobEarningCreateWithoutOfferInput, FieldJobEarningUncheckedCreateWithoutOfferInput>
     connectOrCreate?: FieldJobEarningCreateOrConnectWithoutOfferInput
     connect?: FieldJobEarningWhereUniqueInput
+  }
+
+  export type FieldJobAssignmentUncheckedCreateNestedOneWithoutOfferInput = {
+    create?: XOR<FieldJobAssignmentCreateWithoutOfferInput, FieldJobAssignmentUncheckedCreateWithoutOfferInput>
+    connectOrCreate?: FieldJobAssignmentCreateOrConnectWithoutOfferInput
+    connect?: FieldJobAssignmentWhereUniqueInput
   }
 
   export type FieldJobUpdateOneRequiredWithoutOfferNestedInput = {
@@ -275483,6 +285937,16 @@ export namespace Prisma {
     update?: XOR<XOR<FieldJobEarningUpdateToOneWithWhereWithoutOfferInput, FieldJobEarningUpdateWithoutOfferInput>, FieldJobEarningUncheckedUpdateWithoutOfferInput>
   }
 
+  export type FieldJobAssignmentUpdateOneWithoutOfferNestedInput = {
+    create?: XOR<FieldJobAssignmentCreateWithoutOfferInput, FieldJobAssignmentUncheckedCreateWithoutOfferInput>
+    connectOrCreate?: FieldJobAssignmentCreateOrConnectWithoutOfferInput
+    upsert?: FieldJobAssignmentUpsertWithoutOfferInput
+    disconnect?: FieldJobAssignmentWhereInput | boolean
+    delete?: FieldJobAssignmentWhereInput | boolean
+    connect?: FieldJobAssignmentWhereUniqueInput
+    update?: XOR<XOR<FieldJobAssignmentUpdateToOneWithWhereWithoutOfferInput, FieldJobAssignmentUpdateWithoutOfferInput>, FieldJobAssignmentUncheckedUpdateWithoutOfferInput>
+  }
+
   export type FieldJobEarningUncheckedUpdateOneWithoutOfferNestedInput = {
     create?: XOR<FieldJobEarningCreateWithoutOfferInput, FieldJobEarningUncheckedCreateWithoutOfferInput>
     connectOrCreate?: FieldJobEarningCreateOrConnectWithoutOfferInput
@@ -275491,6 +285955,104 @@ export namespace Prisma {
     delete?: FieldJobEarningWhereInput | boolean
     connect?: FieldJobEarningWhereUniqueInput
     update?: XOR<XOR<FieldJobEarningUpdateToOneWithWhereWithoutOfferInput, FieldJobEarningUpdateWithoutOfferInput>, FieldJobEarningUncheckedUpdateWithoutOfferInput>
+  }
+
+  export type FieldJobAssignmentUncheckedUpdateOneWithoutOfferNestedInput = {
+    create?: XOR<FieldJobAssignmentCreateWithoutOfferInput, FieldJobAssignmentUncheckedCreateWithoutOfferInput>
+    connectOrCreate?: FieldJobAssignmentCreateOrConnectWithoutOfferInput
+    upsert?: FieldJobAssignmentUpsertWithoutOfferInput
+    disconnect?: FieldJobAssignmentWhereInput | boolean
+    delete?: FieldJobAssignmentWhereInput | boolean
+    connect?: FieldJobAssignmentWhereUniqueInput
+    update?: XOR<XOR<FieldJobAssignmentUpdateToOneWithWhereWithoutOfferInput, FieldJobAssignmentUpdateWithoutOfferInput>, FieldJobAssignmentUncheckedUpdateWithoutOfferInput>
+  }
+
+  export type FieldJobCreateNestedOneWithoutAssignmentInput = {
+    create?: XOR<FieldJobCreateWithoutAssignmentInput, FieldJobUncheckedCreateWithoutAssignmentInput>
+    connectOrCreate?: FieldJobCreateOrConnectWithoutAssignmentInput
+    connect?: FieldJobWhereUniqueInput
+  }
+
+  export type EngineerProfileCreateNestedOneWithoutAssignmentInput = {
+    create?: XOR<EngineerProfileCreateWithoutAssignmentInput, EngineerProfileUncheckedCreateWithoutAssignmentInput>
+    connectOrCreate?: EngineerProfileCreateOrConnectWithoutAssignmentInput
+    connect?: EngineerProfileWhereUniqueInput
+  }
+
+  export type FieldJobOfferCreateNestedOneWithoutAssignmentInput = {
+    create?: XOR<FieldJobOfferCreateWithoutAssignmentInput, FieldJobOfferUncheckedCreateWithoutAssignmentInput>
+    connectOrCreate?: FieldJobOfferCreateOrConnectWithoutAssignmentInput
+    connect?: FieldJobOfferWhereUniqueInput
+  }
+
+  export type FieldJobReportCreateNestedManyWithoutAssignmentInput = {
+    create?: XOR<FieldJobReportCreateWithoutAssignmentInput, FieldJobReportUncheckedCreateWithoutAssignmentInput> | FieldJobReportCreateWithoutAssignmentInput[] | FieldJobReportUncheckedCreateWithoutAssignmentInput[]
+    connectOrCreate?: FieldJobReportCreateOrConnectWithoutAssignmentInput | FieldJobReportCreateOrConnectWithoutAssignmentInput[]
+    createMany?: FieldJobReportCreateManyAssignmentInputEnvelope
+    connect?: FieldJobReportWhereUniqueInput | FieldJobReportWhereUniqueInput[]
+  }
+
+  export type FieldJobReportUncheckedCreateNestedManyWithoutAssignmentInput = {
+    create?: XOR<FieldJobReportCreateWithoutAssignmentInput, FieldJobReportUncheckedCreateWithoutAssignmentInput> | FieldJobReportCreateWithoutAssignmentInput[] | FieldJobReportUncheckedCreateWithoutAssignmentInput[]
+    connectOrCreate?: FieldJobReportCreateOrConnectWithoutAssignmentInput | FieldJobReportCreateOrConnectWithoutAssignmentInput[]
+    createMany?: FieldJobReportCreateManyAssignmentInputEnvelope
+    connect?: FieldJobReportWhereUniqueInput | FieldJobReportWhereUniqueInput[]
+  }
+
+  export type FieldJobUpdateOneRequiredWithoutAssignmentNestedInput = {
+    create?: XOR<FieldJobCreateWithoutAssignmentInput, FieldJobUncheckedCreateWithoutAssignmentInput>
+    connectOrCreate?: FieldJobCreateOrConnectWithoutAssignmentInput
+    upsert?: FieldJobUpsertWithoutAssignmentInput
+    connect?: FieldJobWhereUniqueInput
+    update?: XOR<XOR<FieldJobUpdateToOneWithWhereWithoutAssignmentInput, FieldJobUpdateWithoutAssignmentInput>, FieldJobUncheckedUpdateWithoutAssignmentInput>
+  }
+
+  export type EngineerProfileUpdateOneWithoutAssignmentNestedInput = {
+    create?: XOR<EngineerProfileCreateWithoutAssignmentInput, EngineerProfileUncheckedCreateWithoutAssignmentInput>
+    connectOrCreate?: EngineerProfileCreateOrConnectWithoutAssignmentInput
+    upsert?: EngineerProfileUpsertWithoutAssignmentInput
+    disconnect?: EngineerProfileWhereInput | boolean
+    delete?: EngineerProfileWhereInput | boolean
+    connect?: EngineerProfileWhereUniqueInput
+    update?: XOR<XOR<EngineerProfileUpdateToOneWithWhereWithoutAssignmentInput, EngineerProfileUpdateWithoutAssignmentInput>, EngineerProfileUncheckedUpdateWithoutAssignmentInput>
+  }
+
+  export type FieldJobOfferUpdateOneWithoutAssignmentNestedInput = {
+    create?: XOR<FieldJobOfferCreateWithoutAssignmentInput, FieldJobOfferUncheckedCreateWithoutAssignmentInput>
+    connectOrCreate?: FieldJobOfferCreateOrConnectWithoutAssignmentInput
+    upsert?: FieldJobOfferUpsertWithoutAssignmentInput
+    disconnect?: FieldJobOfferWhereInput | boolean
+    delete?: FieldJobOfferWhereInput | boolean
+    connect?: FieldJobOfferWhereUniqueInput
+    update?: XOR<XOR<FieldJobOfferUpdateToOneWithWhereWithoutAssignmentInput, FieldJobOfferUpdateWithoutAssignmentInput>, FieldJobOfferUncheckedUpdateWithoutAssignmentInput>
+  }
+
+  export type FieldJobReportUpdateManyWithoutAssignmentNestedInput = {
+    create?: XOR<FieldJobReportCreateWithoutAssignmentInput, FieldJobReportUncheckedCreateWithoutAssignmentInput> | FieldJobReportCreateWithoutAssignmentInput[] | FieldJobReportUncheckedCreateWithoutAssignmentInput[]
+    connectOrCreate?: FieldJobReportCreateOrConnectWithoutAssignmentInput | FieldJobReportCreateOrConnectWithoutAssignmentInput[]
+    upsert?: FieldJobReportUpsertWithWhereUniqueWithoutAssignmentInput | FieldJobReportUpsertWithWhereUniqueWithoutAssignmentInput[]
+    createMany?: FieldJobReportCreateManyAssignmentInputEnvelope
+    set?: FieldJobReportWhereUniqueInput | FieldJobReportWhereUniqueInput[]
+    disconnect?: FieldJobReportWhereUniqueInput | FieldJobReportWhereUniqueInput[]
+    delete?: FieldJobReportWhereUniqueInput | FieldJobReportWhereUniqueInput[]
+    connect?: FieldJobReportWhereUniqueInput | FieldJobReportWhereUniqueInput[]
+    update?: FieldJobReportUpdateWithWhereUniqueWithoutAssignmentInput | FieldJobReportUpdateWithWhereUniqueWithoutAssignmentInput[]
+    updateMany?: FieldJobReportUpdateManyWithWhereWithoutAssignmentInput | FieldJobReportUpdateManyWithWhereWithoutAssignmentInput[]
+    deleteMany?: FieldJobReportScalarWhereInput | FieldJobReportScalarWhereInput[]
+  }
+
+  export type FieldJobReportUncheckedUpdateManyWithoutAssignmentNestedInput = {
+    create?: XOR<FieldJobReportCreateWithoutAssignmentInput, FieldJobReportUncheckedCreateWithoutAssignmentInput> | FieldJobReportCreateWithoutAssignmentInput[] | FieldJobReportUncheckedCreateWithoutAssignmentInput[]
+    connectOrCreate?: FieldJobReportCreateOrConnectWithoutAssignmentInput | FieldJobReportCreateOrConnectWithoutAssignmentInput[]
+    upsert?: FieldJobReportUpsertWithWhereUniqueWithoutAssignmentInput | FieldJobReportUpsertWithWhereUniqueWithoutAssignmentInput[]
+    createMany?: FieldJobReportCreateManyAssignmentInputEnvelope
+    set?: FieldJobReportWhereUniqueInput | FieldJobReportWhereUniqueInput[]
+    disconnect?: FieldJobReportWhereUniqueInput | FieldJobReportWhereUniqueInput[]
+    delete?: FieldJobReportWhereUniqueInput | FieldJobReportWhereUniqueInput[]
+    connect?: FieldJobReportWhereUniqueInput | FieldJobReportWhereUniqueInput[]
+    update?: FieldJobReportUpdateWithWhereUniqueWithoutAssignmentInput | FieldJobReportUpdateWithWhereUniqueWithoutAssignmentInput[]
+    updateMany?: FieldJobReportUpdateManyWithWhereWithoutAssignmentInput | FieldJobReportUpdateManyWithWhereWithoutAssignmentInput[]
+    deleteMany?: FieldJobReportScalarWhereInput | FieldJobReportScalarWhereInput[]
   }
 
   export type FieldJobCreateNestedOneWithoutEventInput = {
@@ -275519,6 +286081,12 @@ export namespace Prisma {
     connect?: EngineerProfileWhereUniqueInput
   }
 
+  export type FieldJobAssignmentCreateNestedOneWithoutReportInput = {
+    create?: XOR<FieldJobAssignmentCreateWithoutReportInput, FieldJobAssignmentUncheckedCreateWithoutReportInput>
+    connectOrCreate?: FieldJobAssignmentCreateOrConnectWithoutReportInput
+    connect?: FieldJobAssignmentWhereUniqueInput
+  }
+
   export type FieldJobPhotoCreateNestedManyWithoutReportInput = {
     create?: XOR<FieldJobPhotoCreateWithoutReportInput, FieldJobPhotoUncheckedCreateWithoutReportInput> | FieldJobPhotoCreateWithoutReportInput[] | FieldJobPhotoUncheckedCreateWithoutReportInput[]
     connectOrCreate?: FieldJobPhotoCreateOrConnectWithoutReportInput | FieldJobPhotoCreateOrConnectWithoutReportInput[]
@@ -275526,11 +286094,25 @@ export namespace Prisma {
     connect?: FieldJobPhotoWhereUniqueInput | FieldJobPhotoWhereUniqueInput[]
   }
 
+  export type FieldReportSigningLinkCreateNestedManyWithoutReportInput = {
+    create?: XOR<FieldReportSigningLinkCreateWithoutReportInput, FieldReportSigningLinkUncheckedCreateWithoutReportInput> | FieldReportSigningLinkCreateWithoutReportInput[] | FieldReportSigningLinkUncheckedCreateWithoutReportInput[]
+    connectOrCreate?: FieldReportSigningLinkCreateOrConnectWithoutReportInput | FieldReportSigningLinkCreateOrConnectWithoutReportInput[]
+    createMany?: FieldReportSigningLinkCreateManyReportInputEnvelope
+    connect?: FieldReportSigningLinkWhereUniqueInput | FieldReportSigningLinkWhereUniqueInput[]
+  }
+
   export type FieldJobPhotoUncheckedCreateNestedManyWithoutReportInput = {
     create?: XOR<FieldJobPhotoCreateWithoutReportInput, FieldJobPhotoUncheckedCreateWithoutReportInput> | FieldJobPhotoCreateWithoutReportInput[] | FieldJobPhotoUncheckedCreateWithoutReportInput[]
     connectOrCreate?: FieldJobPhotoCreateOrConnectWithoutReportInput | FieldJobPhotoCreateOrConnectWithoutReportInput[]
     createMany?: FieldJobPhotoCreateManyReportInputEnvelope
     connect?: FieldJobPhotoWhereUniqueInput | FieldJobPhotoWhereUniqueInput[]
+  }
+
+  export type FieldReportSigningLinkUncheckedCreateNestedManyWithoutReportInput = {
+    create?: XOR<FieldReportSigningLinkCreateWithoutReportInput, FieldReportSigningLinkUncheckedCreateWithoutReportInput> | FieldReportSigningLinkCreateWithoutReportInput[] | FieldReportSigningLinkUncheckedCreateWithoutReportInput[]
+    connectOrCreate?: FieldReportSigningLinkCreateOrConnectWithoutReportInput | FieldReportSigningLinkCreateOrConnectWithoutReportInput[]
+    createMany?: FieldReportSigningLinkCreateManyReportInputEnvelope
+    connect?: FieldReportSigningLinkWhereUniqueInput | FieldReportSigningLinkWhereUniqueInput[]
   }
 
   export type FieldJobUpdateOneRequiredWithoutReportNestedInput = {
@@ -275551,6 +286133,16 @@ export namespace Prisma {
     update?: XOR<XOR<EngineerProfileUpdateToOneWithWhereWithoutJobReportInput, EngineerProfileUpdateWithoutJobReportInput>, EngineerProfileUncheckedUpdateWithoutJobReportInput>
   }
 
+  export type FieldJobAssignmentUpdateOneWithoutReportNestedInput = {
+    create?: XOR<FieldJobAssignmentCreateWithoutReportInput, FieldJobAssignmentUncheckedCreateWithoutReportInput>
+    connectOrCreate?: FieldJobAssignmentCreateOrConnectWithoutReportInput
+    upsert?: FieldJobAssignmentUpsertWithoutReportInput
+    disconnect?: FieldJobAssignmentWhereInput | boolean
+    delete?: FieldJobAssignmentWhereInput | boolean
+    connect?: FieldJobAssignmentWhereUniqueInput
+    update?: XOR<XOR<FieldJobAssignmentUpdateToOneWithWhereWithoutReportInput, FieldJobAssignmentUpdateWithoutReportInput>, FieldJobAssignmentUncheckedUpdateWithoutReportInput>
+  }
+
   export type FieldJobPhotoUpdateManyWithoutReportNestedInput = {
     create?: XOR<FieldJobPhotoCreateWithoutReportInput, FieldJobPhotoUncheckedCreateWithoutReportInput> | FieldJobPhotoCreateWithoutReportInput[] | FieldJobPhotoUncheckedCreateWithoutReportInput[]
     connectOrCreate?: FieldJobPhotoCreateOrConnectWithoutReportInput | FieldJobPhotoCreateOrConnectWithoutReportInput[]
@@ -275565,6 +286157,20 @@ export namespace Prisma {
     deleteMany?: FieldJobPhotoScalarWhereInput | FieldJobPhotoScalarWhereInput[]
   }
 
+  export type FieldReportSigningLinkUpdateManyWithoutReportNestedInput = {
+    create?: XOR<FieldReportSigningLinkCreateWithoutReportInput, FieldReportSigningLinkUncheckedCreateWithoutReportInput> | FieldReportSigningLinkCreateWithoutReportInput[] | FieldReportSigningLinkUncheckedCreateWithoutReportInput[]
+    connectOrCreate?: FieldReportSigningLinkCreateOrConnectWithoutReportInput | FieldReportSigningLinkCreateOrConnectWithoutReportInput[]
+    upsert?: FieldReportSigningLinkUpsertWithWhereUniqueWithoutReportInput | FieldReportSigningLinkUpsertWithWhereUniqueWithoutReportInput[]
+    createMany?: FieldReportSigningLinkCreateManyReportInputEnvelope
+    set?: FieldReportSigningLinkWhereUniqueInput | FieldReportSigningLinkWhereUniqueInput[]
+    disconnect?: FieldReportSigningLinkWhereUniqueInput | FieldReportSigningLinkWhereUniqueInput[]
+    delete?: FieldReportSigningLinkWhereUniqueInput | FieldReportSigningLinkWhereUniqueInput[]
+    connect?: FieldReportSigningLinkWhereUniqueInput | FieldReportSigningLinkWhereUniqueInput[]
+    update?: FieldReportSigningLinkUpdateWithWhereUniqueWithoutReportInput | FieldReportSigningLinkUpdateWithWhereUniqueWithoutReportInput[]
+    updateMany?: FieldReportSigningLinkUpdateManyWithWhereWithoutReportInput | FieldReportSigningLinkUpdateManyWithWhereWithoutReportInput[]
+    deleteMany?: FieldReportSigningLinkScalarWhereInput | FieldReportSigningLinkScalarWhereInput[]
+  }
+
   export type FieldJobPhotoUncheckedUpdateManyWithoutReportNestedInput = {
     create?: XOR<FieldJobPhotoCreateWithoutReportInput, FieldJobPhotoUncheckedCreateWithoutReportInput> | FieldJobPhotoCreateWithoutReportInput[] | FieldJobPhotoUncheckedCreateWithoutReportInput[]
     connectOrCreate?: FieldJobPhotoCreateOrConnectWithoutReportInput | FieldJobPhotoCreateOrConnectWithoutReportInput[]
@@ -275577,6 +286183,48 @@ export namespace Prisma {
     update?: FieldJobPhotoUpdateWithWhereUniqueWithoutReportInput | FieldJobPhotoUpdateWithWhereUniqueWithoutReportInput[]
     updateMany?: FieldJobPhotoUpdateManyWithWhereWithoutReportInput | FieldJobPhotoUpdateManyWithWhereWithoutReportInput[]
     deleteMany?: FieldJobPhotoScalarWhereInput | FieldJobPhotoScalarWhereInput[]
+  }
+
+  export type FieldReportSigningLinkUncheckedUpdateManyWithoutReportNestedInput = {
+    create?: XOR<FieldReportSigningLinkCreateWithoutReportInput, FieldReportSigningLinkUncheckedCreateWithoutReportInput> | FieldReportSigningLinkCreateWithoutReportInput[] | FieldReportSigningLinkUncheckedCreateWithoutReportInput[]
+    connectOrCreate?: FieldReportSigningLinkCreateOrConnectWithoutReportInput | FieldReportSigningLinkCreateOrConnectWithoutReportInput[]
+    upsert?: FieldReportSigningLinkUpsertWithWhereUniqueWithoutReportInput | FieldReportSigningLinkUpsertWithWhereUniqueWithoutReportInput[]
+    createMany?: FieldReportSigningLinkCreateManyReportInputEnvelope
+    set?: FieldReportSigningLinkWhereUniqueInput | FieldReportSigningLinkWhereUniqueInput[]
+    disconnect?: FieldReportSigningLinkWhereUniqueInput | FieldReportSigningLinkWhereUniqueInput[]
+    delete?: FieldReportSigningLinkWhereUniqueInput | FieldReportSigningLinkWhereUniqueInput[]
+    connect?: FieldReportSigningLinkWhereUniqueInput | FieldReportSigningLinkWhereUniqueInput[]
+    update?: FieldReportSigningLinkUpdateWithWhereUniqueWithoutReportInput | FieldReportSigningLinkUpdateWithWhereUniqueWithoutReportInput[]
+    updateMany?: FieldReportSigningLinkUpdateManyWithWhereWithoutReportInput | FieldReportSigningLinkUpdateManyWithWhereWithoutReportInput[]
+    deleteMany?: FieldReportSigningLinkScalarWhereInput | FieldReportSigningLinkScalarWhereInput[]
+  }
+
+  export type FieldJobReportCreateNestedOneWithoutSigningLinkInput = {
+    create?: XOR<FieldJobReportCreateWithoutSigningLinkInput, FieldJobReportUncheckedCreateWithoutSigningLinkInput>
+    connectOrCreate?: FieldJobReportCreateOrConnectWithoutSigningLinkInput
+    connect?: FieldJobReportWhereUniqueInput
+  }
+
+  export type FieldJobCreateNestedOneWithoutSigningLinkInput = {
+    create?: XOR<FieldJobCreateWithoutSigningLinkInput, FieldJobUncheckedCreateWithoutSigningLinkInput>
+    connectOrCreate?: FieldJobCreateOrConnectWithoutSigningLinkInput
+    connect?: FieldJobWhereUniqueInput
+  }
+
+  export type FieldJobReportUpdateOneRequiredWithoutSigningLinkNestedInput = {
+    create?: XOR<FieldJobReportCreateWithoutSigningLinkInput, FieldJobReportUncheckedCreateWithoutSigningLinkInput>
+    connectOrCreate?: FieldJobReportCreateOrConnectWithoutSigningLinkInput
+    upsert?: FieldJobReportUpsertWithoutSigningLinkInput
+    connect?: FieldJobReportWhereUniqueInput
+    update?: XOR<XOR<FieldJobReportUpdateToOneWithWhereWithoutSigningLinkInput, FieldJobReportUpdateWithoutSigningLinkInput>, FieldJobReportUncheckedUpdateWithoutSigningLinkInput>
+  }
+
+  export type FieldJobUpdateOneRequiredWithoutSigningLinkNestedInput = {
+    create?: XOR<FieldJobCreateWithoutSigningLinkInput, FieldJobUncheckedCreateWithoutSigningLinkInput>
+    connectOrCreate?: FieldJobCreateOrConnectWithoutSigningLinkInput
+    upsert?: FieldJobUpsertWithoutSigningLinkInput
+    connect?: FieldJobWhereUniqueInput
+    update?: XOR<XOR<FieldJobUpdateToOneWithWhereWithoutSigningLinkInput, FieldJobUpdateWithoutSigningLinkInput>, FieldJobUncheckedUpdateWithoutSigningLinkInput>
   }
 
   export type FieldJobCreateNestedOneWithoutPhotoInput = {
@@ -277422,6 +288070,15 @@ export namespace Prisma {
     delete?: RateCardVersionWhereInput | boolean
     connect?: RateCardVersionWhereUniqueInput
     update?: XOR<XOR<RateCardVersionUpdateToOneWithWhereWithoutEngineerCommercialInput, RateCardVersionUpdateWithoutEngineerCommercialInput>, RateCardVersionUncheckedUpdateWithoutEngineerCommercialInput>
+  }
+
+  export type FieldMatchingSettingCreateslaAlertUserIdsInput = {
+    set: string[]
+  }
+
+  export type FieldMatchingSettingUpdateslaAlertUserIdsInput = {
+    set?: string[]
+    push?: string | string[]
   }
 
   export type FieldSlaPolicyCreateworkingDaysInput = {
@@ -286108,10 +296765,14 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferCreateNestedManyWithoutProfileInput
     JobReport?: FieldJobReportCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningCreateNestedManyWithoutProfileInput
     Expense?: FieldJobExpenseCreateNestedManyWithoutProfileInput
     Conversation?: EngineerConversationCreateNestedManyWithoutProfileInput
     Invoice?: EngineerInvoiceCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileUncheckedCreateWithoutUserInput = {
@@ -286157,10 +296818,14 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUncheckedCreateNestedManyWithoutProfileInput
     JobReport?: FieldJobReportUncheckedCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoUncheckedCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutProfileInput
     Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutProfileInput
     Conversation?: EngineerConversationUncheckedCreateNestedManyWithoutProfileInput
     Invoice?: EngineerInvoiceUncheckedCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceUncheckedCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileCreateOrConnectWithoutUserInput = {
@@ -286424,10 +297089,14 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUpdateManyWithoutProfileNestedInput
     JobReport?: FieldJobReportUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutProfileNestedInput
     Expense?: FieldJobExpenseUpdateManyWithoutProfileNestedInput
     Conversation?: EngineerConversationUpdateManyWithoutProfileNestedInput
     Invoice?: EngineerInvoiceUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileUncheckedUpdateWithoutUserInput = {
@@ -286473,10 +297142,14 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUncheckedUpdateManyWithoutProfileNestedInput
     JobReport?: FieldJobReportUncheckedUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUncheckedUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutProfileNestedInput
     Expense?: FieldJobExpenseUncheckedUpdateManyWithoutProfileNestedInput
     Conversation?: EngineerConversationUncheckedUpdateManyWithoutProfileNestedInput
     Invoice?: EngineerInvoiceUncheckedUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUncheckedUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerPushDeviceUpsertWithWhereUniqueWithoutUserInput = {
@@ -298526,6 +309199,7 @@ export namespace Prisma {
     durationMinutes: number
     payPence: number
     travelPence?: number
+    engineersRequired?: number
     customerName: string
     siteAddress: string
     contactName?: string | null
@@ -298539,6 +309213,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     Skill?: FieldJobSkillCreateNestedManyWithoutJobInput
     Offer?: FieldJobOfferCreateNestedManyWithoutJobInput
+    Assignment?: FieldJobAssignmentCreateNestedManyWithoutJobInput
     Event?: FieldJobEventCreateNestedManyWithoutJobInput
     Report?: FieldJobReportCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningCreateNestedManyWithoutJobInput
@@ -298549,6 +309224,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialCreateNestedOneWithoutJobInput
     Sla?: FieldJobSlaCreateNestedOneWithoutJobInput
     CustomerInvoice?: CustomerInvoiceCreateNestedManyWithoutJobInput
+    SigningLink?: FieldReportSigningLinkCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateWithoutEngineerInput = {
@@ -298565,6 +309241,7 @@ export namespace Prisma {
     durationMinutes: number
     payPence: number
     travelPence?: number
+    engineersRequired?: number
     customerName: string
     siteAddress: string
     contactName?: string | null
@@ -298578,6 +309255,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     Skill?: FieldJobSkillUncheckedCreateNestedManyWithoutJobInput
     Offer?: FieldJobOfferUncheckedCreateNestedManyWithoutJobInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedManyWithoutJobInput
     Event?: FieldJobEventUncheckedCreateNestedManyWithoutJobInput
     Report?: FieldJobReportUncheckedCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutJobInput
@@ -298588,6 +309266,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUncheckedCreateNestedOneWithoutJobInput
     Sla?: FieldJobSlaUncheckedCreateNestedOneWithoutJobInput
     CustomerInvoice?: CustomerInvoiceUncheckedCreateNestedManyWithoutJobInput
+    SigningLink?: FieldReportSigningLinkUncheckedCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobCreateOrConnectWithoutEngineerInput = {
@@ -298612,6 +309291,7 @@ export namespace Prisma {
     createdAt?: Date | string
     Job: FieldJobCreateNestedOneWithoutOfferInput
     Earning?: FieldJobEarningCreateNestedOneWithoutOfferInput
+    Assignment?: FieldJobAssignmentCreateNestedOneWithoutOfferInput
   }
 
   export type FieldJobOfferUncheckedCreateWithoutProfileInput = {
@@ -298626,6 +309306,7 @@ export namespace Prisma {
     offeredById: string
     createdAt?: Date | string
     Earning?: FieldJobEarningUncheckedCreateNestedOneWithoutOfferInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedOneWithoutOfferInput
   }
 
   export type FieldJobOfferCreateOrConnectWithoutProfileInput = {
@@ -298659,13 +309340,16 @@ export namespace Prisma {
     anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Job: FieldJobCreateNestedOneWithoutReportInput
+    Assignment?: FieldJobAssignmentCreateNestedOneWithoutReportInput
     Photo?: FieldJobPhotoCreateNestedManyWithoutReportInput
+    SigningLink?: FieldReportSigningLinkCreateNestedManyWithoutReportInput
   }
 
   export type FieldJobReportUncheckedCreateWithoutProfileInput = {
     id: string
     jobId: string
     version: number
+    assignmentId?: string | null
     engineerName: string
     outcome: string
     workDone: string
@@ -298684,6 +309368,7 @@ export namespace Prisma {
     anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Photo?: FieldJobPhotoUncheckedCreateNestedManyWithoutReportInput
+    SigningLink?: FieldReportSigningLinkUncheckedCreateNestedManyWithoutReportInput
   }
 
   export type FieldJobReportCreateOrConnectWithoutProfileInput = {
@@ -298741,6 +309426,54 @@ export namespace Prisma {
 
   export type FieldJobPhotoCreateManyProfileInputEnvelope = {
     data: FieldJobPhotoCreateManyProfileInput | FieldJobPhotoCreateManyProfileInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type FieldJobAssignmentCreateWithoutProfileInput = {
+    id: string
+    engineerName: string
+    status?: string
+    payPence: number
+    travelPence?: number
+    acceptedAt?: Date | string
+    statusChangedAt?: Date | string
+    completedAt?: Date | string | null
+    releasedAt?: Date | string | null
+    releasedReason?: string | null
+    anonymisedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Job: FieldJobCreateNestedOneWithoutAssignmentInput
+    Offer?: FieldJobOfferCreateNestedOneWithoutAssignmentInput
+    Report?: FieldJobReportCreateNestedManyWithoutAssignmentInput
+  }
+
+  export type FieldJobAssignmentUncheckedCreateWithoutProfileInput = {
+    id: string
+    jobId: string
+    offerId?: string | null
+    engineerName: string
+    status?: string
+    payPence: number
+    travelPence?: number
+    acceptedAt?: Date | string
+    statusChangedAt?: Date | string
+    completedAt?: Date | string | null
+    releasedAt?: Date | string | null
+    releasedReason?: string | null
+    anonymisedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Report?: FieldJobReportUncheckedCreateNestedManyWithoutAssignmentInput
+  }
+
+  export type FieldJobAssignmentCreateOrConnectWithoutProfileInput = {
+    where: FieldJobAssignmentWhereUniqueInput
+    create: XOR<FieldJobAssignmentCreateWithoutProfileInput, FieldJobAssignmentUncheckedCreateWithoutProfileInput>
+  }
+
+  export type FieldJobAssignmentCreateManyProfileInputEnvelope = {
+    data: FieldJobAssignmentCreateManyProfileInput | FieldJobAssignmentCreateManyProfileInput[]
     skipDuplicates?: boolean
   }
 
@@ -298937,6 +309670,122 @@ export namespace Prisma {
 
   export type EngineerInvoiceCreateManyProfileInputEnvelope = {
     data: EngineerInvoiceCreateManyProfileInput | EngineerInvoiceCreateManyProfileInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type EngineerReferenceCreateWithoutProfileInput = {
+    id: string
+    name: string
+    organisation: string
+    relationship: string
+    email?: string | null
+    phone?: string | null
+    status?: string
+    checkedAt?: Date | string | null
+    checkedById?: string | null
+    checkedHow?: string | null
+    createdAt?: Date | string
+  }
+
+  export type EngineerReferenceUncheckedCreateWithoutProfileInput = {
+    id: string
+    name: string
+    organisation: string
+    relationship: string
+    email?: string | null
+    phone?: string | null
+    status?: string
+    checkedAt?: Date | string | null
+    checkedById?: string | null
+    checkedHow?: string | null
+    createdAt?: Date | string
+  }
+
+  export type EngineerReferenceCreateOrConnectWithoutProfileInput = {
+    where: EngineerReferenceWhereUniqueInput
+    create: XOR<EngineerReferenceCreateWithoutProfileInput, EngineerReferenceUncheckedCreateWithoutProfileInput>
+  }
+
+  export type EngineerReferenceCreateManyProfileInputEnvelope = {
+    data: EngineerReferenceCreateManyProfileInput | EngineerReferenceCreateManyProfileInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type EngineerAgreementAcceptanceCreateWithoutProfileInput = {
+    id: string
+    agreementKey: string
+    title: string
+    version: number
+    bodyHash: string
+    acceptedByName: string
+    acceptedAt?: Date | string
+    Agreement: EngineerAgreementCreateNestedOneWithoutAcceptancesInput
+  }
+
+  export type EngineerAgreementAcceptanceUncheckedCreateWithoutProfileInput = {
+    id: string
+    agreementId: string
+    agreementKey: string
+    title: string
+    version: number
+    bodyHash: string
+    acceptedByName: string
+    acceptedAt?: Date | string
+  }
+
+  export type EngineerAgreementAcceptanceCreateOrConnectWithoutProfileInput = {
+    where: EngineerAgreementAcceptanceWhereUniqueInput
+    create: XOR<EngineerAgreementAcceptanceCreateWithoutProfileInput, EngineerAgreementAcceptanceUncheckedCreateWithoutProfileInput>
+  }
+
+  export type EngineerAgreementAcceptanceCreateManyProfileInputEnvelope = {
+    data: EngineerAgreementAcceptanceCreateManyProfileInput | EngineerAgreementAcceptanceCreateManyProfileInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type EngineerInterviewCreateWithoutProfileInput = {
+    id: string
+    startsAt: Date | string
+    durationMinutes?: number
+    mode?: string
+    details?: string | null
+    status?: string
+    proposedById: string
+    proposedAt?: Date | string
+    respondedAt?: Date | string | null
+    cancelledAt?: Date | string | null
+    cancelReason?: string | null
+    completedAt?: Date | string | null
+    outcomeNote?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EngineerInterviewUncheckedCreateWithoutProfileInput = {
+    id: string
+    startsAt: Date | string
+    durationMinutes?: number
+    mode?: string
+    details?: string | null
+    status?: string
+    proposedById: string
+    proposedAt?: Date | string
+    respondedAt?: Date | string | null
+    cancelledAt?: Date | string | null
+    cancelReason?: string | null
+    completedAt?: Date | string | null
+    outcomeNote?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type EngineerInterviewCreateOrConnectWithoutProfileInput = {
+    where: EngineerInterviewWhereUniqueInput
+    create: XOR<EngineerInterviewCreateWithoutProfileInput, EngineerInterviewUncheckedCreateWithoutProfileInput>
+  }
+
+  export type EngineerInterviewCreateManyProfileInputEnvelope = {
+    data: EngineerInterviewCreateManyProfileInput | EngineerInterviewCreateManyProfileInput[]
     skipDuplicates?: boolean
   }
 
@@ -299149,6 +309998,7 @@ export namespace Prisma {
     durationMinutes?: IntFilter<"FieldJob"> | number
     payPence?: IntFilter<"FieldJob"> | number
     travelPence?: IntFilter<"FieldJob"> | number
+    engineersRequired?: IntFilter<"FieldJob"> | number
     customerName?: StringFilter<"FieldJob"> | string
     siteAddress?: StringFilter<"FieldJob"> | string
     contactName?: StringNullableFilter<"FieldJob"> | string | null
@@ -299220,6 +310070,7 @@ export namespace Prisma {
     jobId?: StringFilter<"FieldJobReport"> | string
     version?: IntFilter<"FieldJobReport"> | number
     profileId?: StringNullableFilter<"FieldJobReport"> | string | null
+    assignmentId?: StringNullableFilter<"FieldJobReport"> | string | null
     engineerName?: StringFilter<"FieldJobReport"> | string
     outcome?: StringFilter<"FieldJobReport"> | string
     workDone?: StringFilter<"FieldJobReport"> | string
@@ -299276,6 +310127,44 @@ export namespace Prisma {
     removedById?: StringNullableFilter<"FieldJobPhoto"> | string | null
     removeReason?: StringNullableFilter<"FieldJobPhoto"> | string | null
     anonymisedAt?: DateTimeNullableFilter<"FieldJobPhoto"> | Date | string | null
+  }
+
+  export type FieldJobAssignmentUpsertWithWhereUniqueWithoutProfileInput = {
+    where: FieldJobAssignmentWhereUniqueInput
+    update: XOR<FieldJobAssignmentUpdateWithoutProfileInput, FieldJobAssignmentUncheckedUpdateWithoutProfileInput>
+    create: XOR<FieldJobAssignmentCreateWithoutProfileInput, FieldJobAssignmentUncheckedCreateWithoutProfileInput>
+  }
+
+  export type FieldJobAssignmentUpdateWithWhereUniqueWithoutProfileInput = {
+    where: FieldJobAssignmentWhereUniqueInput
+    data: XOR<FieldJobAssignmentUpdateWithoutProfileInput, FieldJobAssignmentUncheckedUpdateWithoutProfileInput>
+  }
+
+  export type FieldJobAssignmentUpdateManyWithWhereWithoutProfileInput = {
+    where: FieldJobAssignmentScalarWhereInput
+    data: XOR<FieldJobAssignmentUpdateManyMutationInput, FieldJobAssignmentUncheckedUpdateManyWithoutProfileInput>
+  }
+
+  export type FieldJobAssignmentScalarWhereInput = {
+    AND?: FieldJobAssignmentScalarWhereInput | FieldJobAssignmentScalarWhereInput[]
+    OR?: FieldJobAssignmentScalarWhereInput[]
+    NOT?: FieldJobAssignmentScalarWhereInput | FieldJobAssignmentScalarWhereInput[]
+    id?: StringFilter<"FieldJobAssignment"> | string
+    jobId?: StringFilter<"FieldJobAssignment"> | string
+    profileId?: StringNullableFilter<"FieldJobAssignment"> | string | null
+    offerId?: StringNullableFilter<"FieldJobAssignment"> | string | null
+    engineerName?: StringFilter<"FieldJobAssignment"> | string
+    status?: StringFilter<"FieldJobAssignment"> | string
+    payPence?: IntFilter<"FieldJobAssignment"> | number
+    travelPence?: IntFilter<"FieldJobAssignment"> | number
+    acceptedAt?: DateTimeFilter<"FieldJobAssignment"> | Date | string
+    statusChangedAt?: DateTimeFilter<"FieldJobAssignment"> | Date | string
+    completedAt?: DateTimeNullableFilter<"FieldJobAssignment"> | Date | string | null
+    releasedAt?: DateTimeNullableFilter<"FieldJobAssignment"> | Date | string | null
+    releasedReason?: StringNullableFilter<"FieldJobAssignment"> | string | null
+    anonymisedAt?: DateTimeNullableFilter<"FieldJobAssignment"> | Date | string | null
+    createdAt?: DateTimeFilter<"FieldJobAssignment"> | Date | string
+    updatedAt?: DateTimeFilter<"FieldJobAssignment"> | Date | string
   }
 
   export type FieldJobEarningUpsertWithWhereUniqueWithoutProfileInput = {
@@ -299432,6 +310321,913 @@ export namespace Prisma {
     createdAt?: DateTimeFilter<"EngineerInvoice"> | Date | string
   }
 
+  export type EngineerReferenceUpsertWithWhereUniqueWithoutProfileInput = {
+    where: EngineerReferenceWhereUniqueInput
+    update: XOR<EngineerReferenceUpdateWithoutProfileInput, EngineerReferenceUncheckedUpdateWithoutProfileInput>
+    create: XOR<EngineerReferenceCreateWithoutProfileInput, EngineerReferenceUncheckedCreateWithoutProfileInput>
+  }
+
+  export type EngineerReferenceUpdateWithWhereUniqueWithoutProfileInput = {
+    where: EngineerReferenceWhereUniqueInput
+    data: XOR<EngineerReferenceUpdateWithoutProfileInput, EngineerReferenceUncheckedUpdateWithoutProfileInput>
+  }
+
+  export type EngineerReferenceUpdateManyWithWhereWithoutProfileInput = {
+    where: EngineerReferenceScalarWhereInput
+    data: XOR<EngineerReferenceUpdateManyMutationInput, EngineerReferenceUncheckedUpdateManyWithoutProfileInput>
+  }
+
+  export type EngineerReferenceScalarWhereInput = {
+    AND?: EngineerReferenceScalarWhereInput | EngineerReferenceScalarWhereInput[]
+    OR?: EngineerReferenceScalarWhereInput[]
+    NOT?: EngineerReferenceScalarWhereInput | EngineerReferenceScalarWhereInput[]
+    id?: StringFilter<"EngineerReference"> | string
+    profileId?: StringFilter<"EngineerReference"> | string
+    name?: StringFilter<"EngineerReference"> | string
+    organisation?: StringFilter<"EngineerReference"> | string
+    relationship?: StringFilter<"EngineerReference"> | string
+    email?: StringNullableFilter<"EngineerReference"> | string | null
+    phone?: StringNullableFilter<"EngineerReference"> | string | null
+    status?: StringFilter<"EngineerReference"> | string
+    checkedAt?: DateTimeNullableFilter<"EngineerReference"> | Date | string | null
+    checkedById?: StringNullableFilter<"EngineerReference"> | string | null
+    checkedHow?: StringNullableFilter<"EngineerReference"> | string | null
+    createdAt?: DateTimeFilter<"EngineerReference"> | Date | string
+  }
+
+  export type EngineerAgreementAcceptanceUpsertWithWhereUniqueWithoutProfileInput = {
+    where: EngineerAgreementAcceptanceWhereUniqueInput
+    update: XOR<EngineerAgreementAcceptanceUpdateWithoutProfileInput, EngineerAgreementAcceptanceUncheckedUpdateWithoutProfileInput>
+    create: XOR<EngineerAgreementAcceptanceCreateWithoutProfileInput, EngineerAgreementAcceptanceUncheckedCreateWithoutProfileInput>
+  }
+
+  export type EngineerAgreementAcceptanceUpdateWithWhereUniqueWithoutProfileInput = {
+    where: EngineerAgreementAcceptanceWhereUniqueInput
+    data: XOR<EngineerAgreementAcceptanceUpdateWithoutProfileInput, EngineerAgreementAcceptanceUncheckedUpdateWithoutProfileInput>
+  }
+
+  export type EngineerAgreementAcceptanceUpdateManyWithWhereWithoutProfileInput = {
+    where: EngineerAgreementAcceptanceScalarWhereInput
+    data: XOR<EngineerAgreementAcceptanceUpdateManyMutationInput, EngineerAgreementAcceptanceUncheckedUpdateManyWithoutProfileInput>
+  }
+
+  export type EngineerAgreementAcceptanceScalarWhereInput = {
+    AND?: EngineerAgreementAcceptanceScalarWhereInput | EngineerAgreementAcceptanceScalarWhereInput[]
+    OR?: EngineerAgreementAcceptanceScalarWhereInput[]
+    NOT?: EngineerAgreementAcceptanceScalarWhereInput | EngineerAgreementAcceptanceScalarWhereInput[]
+    id?: StringFilter<"EngineerAgreementAcceptance"> | string
+    profileId?: StringFilter<"EngineerAgreementAcceptance"> | string
+    agreementId?: StringFilter<"EngineerAgreementAcceptance"> | string
+    agreementKey?: StringFilter<"EngineerAgreementAcceptance"> | string
+    title?: StringFilter<"EngineerAgreementAcceptance"> | string
+    version?: IntFilter<"EngineerAgreementAcceptance"> | number
+    bodyHash?: StringFilter<"EngineerAgreementAcceptance"> | string
+    acceptedByName?: StringFilter<"EngineerAgreementAcceptance"> | string
+    acceptedAt?: DateTimeFilter<"EngineerAgreementAcceptance"> | Date | string
+  }
+
+  export type EngineerInterviewUpsertWithWhereUniqueWithoutProfileInput = {
+    where: EngineerInterviewWhereUniqueInput
+    update: XOR<EngineerInterviewUpdateWithoutProfileInput, EngineerInterviewUncheckedUpdateWithoutProfileInput>
+    create: XOR<EngineerInterviewCreateWithoutProfileInput, EngineerInterviewUncheckedCreateWithoutProfileInput>
+  }
+
+  export type EngineerInterviewUpdateWithWhereUniqueWithoutProfileInput = {
+    where: EngineerInterviewWhereUniqueInput
+    data: XOR<EngineerInterviewUpdateWithoutProfileInput, EngineerInterviewUncheckedUpdateWithoutProfileInput>
+  }
+
+  export type EngineerInterviewUpdateManyWithWhereWithoutProfileInput = {
+    where: EngineerInterviewScalarWhereInput
+    data: XOR<EngineerInterviewUpdateManyMutationInput, EngineerInterviewUncheckedUpdateManyWithoutProfileInput>
+  }
+
+  export type EngineerInterviewScalarWhereInput = {
+    AND?: EngineerInterviewScalarWhereInput | EngineerInterviewScalarWhereInput[]
+    OR?: EngineerInterviewScalarWhereInput[]
+    NOT?: EngineerInterviewScalarWhereInput | EngineerInterviewScalarWhereInput[]
+    id?: StringFilter<"EngineerInterview"> | string
+    profileId?: StringFilter<"EngineerInterview"> | string
+    startsAt?: DateTimeFilter<"EngineerInterview"> | Date | string
+    durationMinutes?: IntFilter<"EngineerInterview"> | number
+    mode?: StringFilter<"EngineerInterview"> | string
+    details?: StringNullableFilter<"EngineerInterview"> | string | null
+    status?: StringFilter<"EngineerInterview"> | string
+    proposedById?: StringFilter<"EngineerInterview"> | string
+    proposedAt?: DateTimeFilter<"EngineerInterview"> | Date | string
+    respondedAt?: DateTimeNullableFilter<"EngineerInterview"> | Date | string | null
+    cancelledAt?: DateTimeNullableFilter<"EngineerInterview"> | Date | string | null
+    cancelReason?: StringNullableFilter<"EngineerInterview"> | string | null
+    completedAt?: DateTimeNullableFilter<"EngineerInterview"> | Date | string | null
+    outcomeNote?: StringNullableFilter<"EngineerInterview"> | string | null
+    createdAt?: DateTimeFilter<"EngineerInterview"> | Date | string
+    updatedAt?: DateTimeFilter<"EngineerInterview"> | Date | string
+  }
+
+  export type EngineerProfileCreateWithoutReferenceInput = {
+    id: string
+    status?: string
+    statusChangedAt?: Date | string
+    submittedAt?: Date | string | null
+    phone: string
+    country?: string
+    professionalTitle?: string | null
+    yearsExperience?: number | null
+    summary?: string | null
+    town?: string | null
+    postcodeDistrict?: string | null
+    travelRadiusMiles?: number | null
+    ownTransport?: boolean
+    overnightTravel?: boolean
+    availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
+    engagementPreference?: string | null
+    expectedHourlyPence?: number | null
+    expectedDailyPence?: number | null
+    vatRegistered?: boolean
+    businessName?: string | null
+    companyNumber?: string | null
+    engagementClass?: string | null
+    engagementClassNote?: string | null
+    engagementClassById?: string | null
+    engagementClassAt?: Date | string | null
+    privacyAcceptedAt: Date | string
+    privacyVersionHash: string
+    remindersOff?: boolean
+    appInstalledAt?: Date | string | null
+    appStandaloneSeenAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    User: UserCreateNestedOneWithoutEngineerProfileInput
+    Skill?: EngineerSkillCreateNestedManyWithoutProfileInput
+    Document?: EngineerDocumentCreateNestedManyWithoutProfileInput
+    Certification?: EngineerCertificationCreateNestedManyWithoutProfileInput
+    History?: EngineerStatusHistoryCreateNestedManyWithoutProfileInput
+    Job?: FieldJobCreateNestedManyWithoutEngineerInput
+    JobOffer?: FieldJobOfferCreateNestedManyWithoutProfileInput
+    JobReport?: FieldJobReportCreateNestedManyWithoutProfileInput
+    JobPhoto?: FieldJobPhotoCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentCreateNestedManyWithoutProfileInput
+    Earning?: FieldJobEarningCreateNestedManyWithoutProfileInput
+    Expense?: FieldJobExpenseCreateNestedManyWithoutProfileInput
+    Conversation?: EngineerConversationCreateNestedManyWithoutProfileInput
+    Invoice?: EngineerInvoiceCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewCreateNestedManyWithoutProfileInput
+  }
+
+  export type EngineerProfileUncheckedCreateWithoutReferenceInput = {
+    id: string
+    userId: string
+    status?: string
+    statusChangedAt?: Date | string
+    submittedAt?: Date | string | null
+    phone: string
+    country?: string
+    professionalTitle?: string | null
+    yearsExperience?: number | null
+    summary?: string | null
+    town?: string | null
+    postcodeDistrict?: string | null
+    travelRadiusMiles?: number | null
+    ownTransport?: boolean
+    overnightTravel?: boolean
+    availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
+    engagementPreference?: string | null
+    expectedHourlyPence?: number | null
+    expectedDailyPence?: number | null
+    vatRegistered?: boolean
+    businessName?: string | null
+    companyNumber?: string | null
+    engagementClass?: string | null
+    engagementClassNote?: string | null
+    engagementClassById?: string | null
+    engagementClassAt?: Date | string | null
+    privacyAcceptedAt: Date | string
+    privacyVersionHash: string
+    remindersOff?: boolean
+    appInstalledAt?: Date | string | null
+    appStandaloneSeenAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Skill?: EngineerSkillUncheckedCreateNestedManyWithoutProfileInput
+    Document?: EngineerDocumentUncheckedCreateNestedManyWithoutProfileInput
+    Certification?: EngineerCertificationUncheckedCreateNestedManyWithoutProfileInput
+    History?: EngineerStatusHistoryUncheckedCreateNestedManyWithoutProfileInput
+    Job?: FieldJobUncheckedCreateNestedManyWithoutEngineerInput
+    JobOffer?: FieldJobOfferUncheckedCreateNestedManyWithoutProfileInput
+    JobReport?: FieldJobReportUncheckedCreateNestedManyWithoutProfileInput
+    JobPhoto?: FieldJobPhotoUncheckedCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedManyWithoutProfileInput
+    Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutProfileInput
+    Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutProfileInput
+    Conversation?: EngineerConversationUncheckedCreateNestedManyWithoutProfileInput
+    Invoice?: EngineerInvoiceUncheckedCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewUncheckedCreateNestedManyWithoutProfileInput
+  }
+
+  export type EngineerProfileCreateOrConnectWithoutReferenceInput = {
+    where: EngineerProfileWhereUniqueInput
+    create: XOR<EngineerProfileCreateWithoutReferenceInput, EngineerProfileUncheckedCreateWithoutReferenceInput>
+  }
+
+  export type EngineerProfileUpsertWithoutReferenceInput = {
+    update: XOR<EngineerProfileUpdateWithoutReferenceInput, EngineerProfileUncheckedUpdateWithoutReferenceInput>
+    create: XOR<EngineerProfileCreateWithoutReferenceInput, EngineerProfileUncheckedCreateWithoutReferenceInput>
+    where?: EngineerProfileWhereInput
+  }
+
+  export type EngineerProfileUpdateToOneWithWhereWithoutReferenceInput = {
+    where?: EngineerProfileWhereInput
+    data: XOR<EngineerProfileUpdateWithoutReferenceInput, EngineerProfileUncheckedUpdateWithoutReferenceInput>
+  }
+
+  export type EngineerProfileUpdateWithoutReferenceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    statusChangedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    submittedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    phone?: StringFieldUpdateOperationsInput | string
+    country?: StringFieldUpdateOperationsInput | string
+    professionalTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    yearsExperience?: NullableIntFieldUpdateOperationsInput | number | null
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    town?: NullableStringFieldUpdateOperationsInput | string | null
+    postcodeDistrict?: NullableStringFieldUpdateOperationsInput | string | null
+    travelRadiusMiles?: NullableIntFieldUpdateOperationsInput | number | null
+    ownTransport?: BoolFieldUpdateOperationsInput | boolean
+    overnightTravel?: BoolFieldUpdateOperationsInput | boolean
+    availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
+    expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
+    expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
+    vatRegistered?: BoolFieldUpdateOperationsInput | boolean
+    businessName?: NullableStringFieldUpdateOperationsInput | string | null
+    companyNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClass?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClassNote?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClassById?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClassAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    privacyAcceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    privacyVersionHash?: StringFieldUpdateOperationsInput | string
+    remindersOff?: BoolFieldUpdateOperationsInput | boolean
+    appInstalledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    appStandaloneSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    User?: UserUpdateOneRequiredWithoutEngineerProfileNestedInput
+    Skill?: EngineerSkillUpdateManyWithoutProfileNestedInput
+    Document?: EngineerDocumentUpdateManyWithoutProfileNestedInput
+    Certification?: EngineerCertificationUpdateManyWithoutProfileNestedInput
+    History?: EngineerStatusHistoryUpdateManyWithoutProfileNestedInput
+    Job?: FieldJobUpdateManyWithoutEngineerNestedInput
+    JobOffer?: FieldJobOfferUpdateManyWithoutProfileNestedInput
+    JobReport?: FieldJobReportUpdateManyWithoutProfileNestedInput
+    JobPhoto?: FieldJobPhotoUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUpdateManyWithoutProfileNestedInput
+    Earning?: FieldJobEarningUpdateManyWithoutProfileNestedInput
+    Expense?: FieldJobExpenseUpdateManyWithoutProfileNestedInput
+    Conversation?: EngineerConversationUpdateManyWithoutProfileNestedInput
+    Invoice?: EngineerInvoiceUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUpdateManyWithoutProfileNestedInput
+  }
+
+  export type EngineerProfileUncheckedUpdateWithoutReferenceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    statusChangedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    submittedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    phone?: StringFieldUpdateOperationsInput | string
+    country?: StringFieldUpdateOperationsInput | string
+    professionalTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    yearsExperience?: NullableIntFieldUpdateOperationsInput | number | null
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    town?: NullableStringFieldUpdateOperationsInput | string | null
+    postcodeDistrict?: NullableStringFieldUpdateOperationsInput | string | null
+    travelRadiusMiles?: NullableIntFieldUpdateOperationsInput | number | null
+    ownTransport?: BoolFieldUpdateOperationsInput | boolean
+    overnightTravel?: BoolFieldUpdateOperationsInput | boolean
+    availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
+    expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
+    expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
+    vatRegistered?: BoolFieldUpdateOperationsInput | boolean
+    businessName?: NullableStringFieldUpdateOperationsInput | string | null
+    companyNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClass?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClassNote?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClassById?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClassAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    privacyAcceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    privacyVersionHash?: StringFieldUpdateOperationsInput | string
+    remindersOff?: BoolFieldUpdateOperationsInput | boolean
+    appInstalledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    appStandaloneSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Skill?: EngineerSkillUncheckedUpdateManyWithoutProfileNestedInput
+    Document?: EngineerDocumentUncheckedUpdateManyWithoutProfileNestedInput
+    Certification?: EngineerCertificationUncheckedUpdateManyWithoutProfileNestedInput
+    History?: EngineerStatusHistoryUncheckedUpdateManyWithoutProfileNestedInput
+    Job?: FieldJobUncheckedUpdateManyWithoutEngineerNestedInput
+    JobOffer?: FieldJobOfferUncheckedUpdateManyWithoutProfileNestedInput
+    JobReport?: FieldJobReportUncheckedUpdateManyWithoutProfileNestedInput
+    JobPhoto?: FieldJobPhotoUncheckedUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateManyWithoutProfileNestedInput
+    Earning?: FieldJobEarningUncheckedUpdateManyWithoutProfileNestedInput
+    Expense?: FieldJobExpenseUncheckedUpdateManyWithoutProfileNestedInput
+    Conversation?: EngineerConversationUncheckedUpdateManyWithoutProfileNestedInput
+    Invoice?: EngineerInvoiceUncheckedUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUncheckedUpdateManyWithoutProfileNestedInput
+  }
+
+  export type EngineerAgreementAcceptanceCreateWithoutAgreementInput = {
+    id: string
+    agreementKey: string
+    title: string
+    version: number
+    bodyHash: string
+    acceptedByName: string
+    acceptedAt?: Date | string
+    Profile: EngineerProfileCreateNestedOneWithoutAgreementAcceptanceInput
+  }
+
+  export type EngineerAgreementAcceptanceUncheckedCreateWithoutAgreementInput = {
+    id: string
+    profileId: string
+    agreementKey: string
+    title: string
+    version: number
+    bodyHash: string
+    acceptedByName: string
+    acceptedAt?: Date | string
+  }
+
+  export type EngineerAgreementAcceptanceCreateOrConnectWithoutAgreementInput = {
+    where: EngineerAgreementAcceptanceWhereUniqueInput
+    create: XOR<EngineerAgreementAcceptanceCreateWithoutAgreementInput, EngineerAgreementAcceptanceUncheckedCreateWithoutAgreementInput>
+  }
+
+  export type EngineerAgreementAcceptanceCreateManyAgreementInputEnvelope = {
+    data: EngineerAgreementAcceptanceCreateManyAgreementInput | EngineerAgreementAcceptanceCreateManyAgreementInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type EngineerAgreementAcceptanceUpsertWithWhereUniqueWithoutAgreementInput = {
+    where: EngineerAgreementAcceptanceWhereUniqueInput
+    update: XOR<EngineerAgreementAcceptanceUpdateWithoutAgreementInput, EngineerAgreementAcceptanceUncheckedUpdateWithoutAgreementInput>
+    create: XOR<EngineerAgreementAcceptanceCreateWithoutAgreementInput, EngineerAgreementAcceptanceUncheckedCreateWithoutAgreementInput>
+  }
+
+  export type EngineerAgreementAcceptanceUpdateWithWhereUniqueWithoutAgreementInput = {
+    where: EngineerAgreementAcceptanceWhereUniqueInput
+    data: XOR<EngineerAgreementAcceptanceUpdateWithoutAgreementInput, EngineerAgreementAcceptanceUncheckedUpdateWithoutAgreementInput>
+  }
+
+  export type EngineerAgreementAcceptanceUpdateManyWithWhereWithoutAgreementInput = {
+    where: EngineerAgreementAcceptanceScalarWhereInput
+    data: XOR<EngineerAgreementAcceptanceUpdateManyMutationInput, EngineerAgreementAcceptanceUncheckedUpdateManyWithoutAgreementInput>
+  }
+
+  export type EngineerProfileCreateWithoutAgreementAcceptanceInput = {
+    id: string
+    status?: string
+    statusChangedAt?: Date | string
+    submittedAt?: Date | string | null
+    phone: string
+    country?: string
+    professionalTitle?: string | null
+    yearsExperience?: number | null
+    summary?: string | null
+    town?: string | null
+    postcodeDistrict?: string | null
+    travelRadiusMiles?: number | null
+    ownTransport?: boolean
+    overnightTravel?: boolean
+    availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
+    engagementPreference?: string | null
+    expectedHourlyPence?: number | null
+    expectedDailyPence?: number | null
+    vatRegistered?: boolean
+    businessName?: string | null
+    companyNumber?: string | null
+    engagementClass?: string | null
+    engagementClassNote?: string | null
+    engagementClassById?: string | null
+    engagementClassAt?: Date | string | null
+    privacyAcceptedAt: Date | string
+    privacyVersionHash: string
+    remindersOff?: boolean
+    appInstalledAt?: Date | string | null
+    appStandaloneSeenAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    User: UserCreateNestedOneWithoutEngineerProfileInput
+    Skill?: EngineerSkillCreateNestedManyWithoutProfileInput
+    Document?: EngineerDocumentCreateNestedManyWithoutProfileInput
+    Certification?: EngineerCertificationCreateNestedManyWithoutProfileInput
+    History?: EngineerStatusHistoryCreateNestedManyWithoutProfileInput
+    Job?: FieldJobCreateNestedManyWithoutEngineerInput
+    JobOffer?: FieldJobOfferCreateNestedManyWithoutProfileInput
+    JobReport?: FieldJobReportCreateNestedManyWithoutProfileInput
+    JobPhoto?: FieldJobPhotoCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentCreateNestedManyWithoutProfileInput
+    Earning?: FieldJobEarningCreateNestedManyWithoutProfileInput
+    Expense?: FieldJobExpenseCreateNestedManyWithoutProfileInput
+    Conversation?: EngineerConversationCreateNestedManyWithoutProfileInput
+    Invoice?: EngineerInvoiceCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewCreateNestedManyWithoutProfileInput
+  }
+
+  export type EngineerProfileUncheckedCreateWithoutAgreementAcceptanceInput = {
+    id: string
+    userId: string
+    status?: string
+    statusChangedAt?: Date | string
+    submittedAt?: Date | string | null
+    phone: string
+    country?: string
+    professionalTitle?: string | null
+    yearsExperience?: number | null
+    summary?: string | null
+    town?: string | null
+    postcodeDistrict?: string | null
+    travelRadiusMiles?: number | null
+    ownTransport?: boolean
+    overnightTravel?: boolean
+    availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
+    engagementPreference?: string | null
+    expectedHourlyPence?: number | null
+    expectedDailyPence?: number | null
+    vatRegistered?: boolean
+    businessName?: string | null
+    companyNumber?: string | null
+    engagementClass?: string | null
+    engagementClassNote?: string | null
+    engagementClassById?: string | null
+    engagementClassAt?: Date | string | null
+    privacyAcceptedAt: Date | string
+    privacyVersionHash: string
+    remindersOff?: boolean
+    appInstalledAt?: Date | string | null
+    appStandaloneSeenAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Skill?: EngineerSkillUncheckedCreateNestedManyWithoutProfileInput
+    Document?: EngineerDocumentUncheckedCreateNestedManyWithoutProfileInput
+    Certification?: EngineerCertificationUncheckedCreateNestedManyWithoutProfileInput
+    History?: EngineerStatusHistoryUncheckedCreateNestedManyWithoutProfileInput
+    Job?: FieldJobUncheckedCreateNestedManyWithoutEngineerInput
+    JobOffer?: FieldJobOfferUncheckedCreateNestedManyWithoutProfileInput
+    JobReport?: FieldJobReportUncheckedCreateNestedManyWithoutProfileInput
+    JobPhoto?: FieldJobPhotoUncheckedCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedManyWithoutProfileInput
+    Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutProfileInput
+    Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutProfileInput
+    Conversation?: EngineerConversationUncheckedCreateNestedManyWithoutProfileInput
+    Invoice?: EngineerInvoiceUncheckedCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceUncheckedCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewUncheckedCreateNestedManyWithoutProfileInput
+  }
+
+  export type EngineerProfileCreateOrConnectWithoutAgreementAcceptanceInput = {
+    where: EngineerProfileWhereUniqueInput
+    create: XOR<EngineerProfileCreateWithoutAgreementAcceptanceInput, EngineerProfileUncheckedCreateWithoutAgreementAcceptanceInput>
+  }
+
+  export type EngineerAgreementCreateWithoutAcceptancesInput = {
+    id: string
+    key: string
+    title: string
+    body: string
+    version?: number
+    required?: boolean
+    status?: string
+    publishedAt?: Date | string | null
+    retiredAt?: Date | string | null
+    createdById: string
+    createdAt?: Date | string
+  }
+
+  export type EngineerAgreementUncheckedCreateWithoutAcceptancesInput = {
+    id: string
+    key: string
+    title: string
+    body: string
+    version?: number
+    required?: boolean
+    status?: string
+    publishedAt?: Date | string | null
+    retiredAt?: Date | string | null
+    createdById: string
+    createdAt?: Date | string
+  }
+
+  export type EngineerAgreementCreateOrConnectWithoutAcceptancesInput = {
+    where: EngineerAgreementWhereUniqueInput
+    create: XOR<EngineerAgreementCreateWithoutAcceptancesInput, EngineerAgreementUncheckedCreateWithoutAcceptancesInput>
+  }
+
+  export type EngineerProfileUpsertWithoutAgreementAcceptanceInput = {
+    update: XOR<EngineerProfileUpdateWithoutAgreementAcceptanceInput, EngineerProfileUncheckedUpdateWithoutAgreementAcceptanceInput>
+    create: XOR<EngineerProfileCreateWithoutAgreementAcceptanceInput, EngineerProfileUncheckedCreateWithoutAgreementAcceptanceInput>
+    where?: EngineerProfileWhereInput
+  }
+
+  export type EngineerProfileUpdateToOneWithWhereWithoutAgreementAcceptanceInput = {
+    where?: EngineerProfileWhereInput
+    data: XOR<EngineerProfileUpdateWithoutAgreementAcceptanceInput, EngineerProfileUncheckedUpdateWithoutAgreementAcceptanceInput>
+  }
+
+  export type EngineerProfileUpdateWithoutAgreementAcceptanceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    statusChangedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    submittedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    phone?: StringFieldUpdateOperationsInput | string
+    country?: StringFieldUpdateOperationsInput | string
+    professionalTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    yearsExperience?: NullableIntFieldUpdateOperationsInput | number | null
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    town?: NullableStringFieldUpdateOperationsInput | string | null
+    postcodeDistrict?: NullableStringFieldUpdateOperationsInput | string | null
+    travelRadiusMiles?: NullableIntFieldUpdateOperationsInput | number | null
+    ownTransport?: BoolFieldUpdateOperationsInput | boolean
+    overnightTravel?: BoolFieldUpdateOperationsInput | boolean
+    availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
+    expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
+    expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
+    vatRegistered?: BoolFieldUpdateOperationsInput | boolean
+    businessName?: NullableStringFieldUpdateOperationsInput | string | null
+    companyNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClass?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClassNote?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClassById?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClassAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    privacyAcceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    privacyVersionHash?: StringFieldUpdateOperationsInput | string
+    remindersOff?: BoolFieldUpdateOperationsInput | boolean
+    appInstalledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    appStandaloneSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    User?: UserUpdateOneRequiredWithoutEngineerProfileNestedInput
+    Skill?: EngineerSkillUpdateManyWithoutProfileNestedInput
+    Document?: EngineerDocumentUpdateManyWithoutProfileNestedInput
+    Certification?: EngineerCertificationUpdateManyWithoutProfileNestedInput
+    History?: EngineerStatusHistoryUpdateManyWithoutProfileNestedInput
+    Job?: FieldJobUpdateManyWithoutEngineerNestedInput
+    JobOffer?: FieldJobOfferUpdateManyWithoutProfileNestedInput
+    JobReport?: FieldJobReportUpdateManyWithoutProfileNestedInput
+    JobPhoto?: FieldJobPhotoUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUpdateManyWithoutProfileNestedInput
+    Earning?: FieldJobEarningUpdateManyWithoutProfileNestedInput
+    Expense?: FieldJobExpenseUpdateManyWithoutProfileNestedInput
+    Conversation?: EngineerConversationUpdateManyWithoutProfileNestedInput
+    Invoice?: EngineerInvoiceUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUpdateManyWithoutProfileNestedInput
+  }
+
+  export type EngineerProfileUncheckedUpdateWithoutAgreementAcceptanceInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    statusChangedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    submittedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    phone?: StringFieldUpdateOperationsInput | string
+    country?: StringFieldUpdateOperationsInput | string
+    professionalTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    yearsExperience?: NullableIntFieldUpdateOperationsInput | number | null
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    town?: NullableStringFieldUpdateOperationsInput | string | null
+    postcodeDistrict?: NullableStringFieldUpdateOperationsInput | string | null
+    travelRadiusMiles?: NullableIntFieldUpdateOperationsInput | number | null
+    ownTransport?: BoolFieldUpdateOperationsInput | boolean
+    overnightTravel?: BoolFieldUpdateOperationsInput | boolean
+    availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
+    expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
+    expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
+    vatRegistered?: BoolFieldUpdateOperationsInput | boolean
+    businessName?: NullableStringFieldUpdateOperationsInput | string | null
+    companyNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClass?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClassNote?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClassById?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClassAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    privacyAcceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    privacyVersionHash?: StringFieldUpdateOperationsInput | string
+    remindersOff?: BoolFieldUpdateOperationsInput | boolean
+    appInstalledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    appStandaloneSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Skill?: EngineerSkillUncheckedUpdateManyWithoutProfileNestedInput
+    Document?: EngineerDocumentUncheckedUpdateManyWithoutProfileNestedInput
+    Certification?: EngineerCertificationUncheckedUpdateManyWithoutProfileNestedInput
+    History?: EngineerStatusHistoryUncheckedUpdateManyWithoutProfileNestedInput
+    Job?: FieldJobUncheckedUpdateManyWithoutEngineerNestedInput
+    JobOffer?: FieldJobOfferUncheckedUpdateManyWithoutProfileNestedInput
+    JobReport?: FieldJobReportUncheckedUpdateManyWithoutProfileNestedInput
+    JobPhoto?: FieldJobPhotoUncheckedUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateManyWithoutProfileNestedInput
+    Earning?: FieldJobEarningUncheckedUpdateManyWithoutProfileNestedInput
+    Expense?: FieldJobExpenseUncheckedUpdateManyWithoutProfileNestedInput
+    Conversation?: EngineerConversationUncheckedUpdateManyWithoutProfileNestedInput
+    Invoice?: EngineerInvoiceUncheckedUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUncheckedUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUncheckedUpdateManyWithoutProfileNestedInput
+  }
+
+  export type EngineerAgreementUpsertWithoutAcceptancesInput = {
+    update: XOR<EngineerAgreementUpdateWithoutAcceptancesInput, EngineerAgreementUncheckedUpdateWithoutAcceptancesInput>
+    create: XOR<EngineerAgreementCreateWithoutAcceptancesInput, EngineerAgreementUncheckedCreateWithoutAcceptancesInput>
+    where?: EngineerAgreementWhereInput
+  }
+
+  export type EngineerAgreementUpdateToOneWithWhereWithoutAcceptancesInput = {
+    where?: EngineerAgreementWhereInput
+    data: XOR<EngineerAgreementUpdateWithoutAcceptancesInput, EngineerAgreementUncheckedUpdateWithoutAcceptancesInput>
+  }
+
+  export type EngineerAgreementUpdateWithoutAcceptancesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    required?: BoolFieldUpdateOperationsInput | boolean
+    status?: StringFieldUpdateOperationsInput | string
+    publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    retiredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EngineerAgreementUncheckedUpdateWithoutAcceptancesInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    key?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    body?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    required?: BoolFieldUpdateOperationsInput | boolean
+    status?: StringFieldUpdateOperationsInput | string
+    publishedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    retiredAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EngineerProfileCreateWithoutInterviewInput = {
+    id: string
+    status?: string
+    statusChangedAt?: Date | string
+    submittedAt?: Date | string | null
+    phone: string
+    country?: string
+    professionalTitle?: string | null
+    yearsExperience?: number | null
+    summary?: string | null
+    town?: string | null
+    postcodeDistrict?: string | null
+    travelRadiusMiles?: number | null
+    ownTransport?: boolean
+    overnightTravel?: boolean
+    availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
+    engagementPreference?: string | null
+    expectedHourlyPence?: number | null
+    expectedDailyPence?: number | null
+    vatRegistered?: boolean
+    businessName?: string | null
+    companyNumber?: string | null
+    engagementClass?: string | null
+    engagementClassNote?: string | null
+    engagementClassById?: string | null
+    engagementClassAt?: Date | string | null
+    privacyAcceptedAt: Date | string
+    privacyVersionHash: string
+    remindersOff?: boolean
+    appInstalledAt?: Date | string | null
+    appStandaloneSeenAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    User: UserCreateNestedOneWithoutEngineerProfileInput
+    Skill?: EngineerSkillCreateNestedManyWithoutProfileInput
+    Document?: EngineerDocumentCreateNestedManyWithoutProfileInput
+    Certification?: EngineerCertificationCreateNestedManyWithoutProfileInput
+    History?: EngineerStatusHistoryCreateNestedManyWithoutProfileInput
+    Job?: FieldJobCreateNestedManyWithoutEngineerInput
+    JobOffer?: FieldJobOfferCreateNestedManyWithoutProfileInput
+    JobReport?: FieldJobReportCreateNestedManyWithoutProfileInput
+    JobPhoto?: FieldJobPhotoCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentCreateNestedManyWithoutProfileInput
+    Earning?: FieldJobEarningCreateNestedManyWithoutProfileInput
+    Expense?: FieldJobExpenseCreateNestedManyWithoutProfileInput
+    Conversation?: EngineerConversationCreateNestedManyWithoutProfileInput
+    Invoice?: EngineerInvoiceCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceCreateNestedManyWithoutProfileInput
+  }
+
+  export type EngineerProfileUncheckedCreateWithoutInterviewInput = {
+    id: string
+    userId: string
+    status?: string
+    statusChangedAt?: Date | string
+    submittedAt?: Date | string | null
+    phone: string
+    country?: string
+    professionalTitle?: string | null
+    yearsExperience?: number | null
+    summary?: string | null
+    town?: string | null
+    postcodeDistrict?: string | null
+    travelRadiusMiles?: number | null
+    ownTransport?: boolean
+    overnightTravel?: boolean
+    availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
+    engagementPreference?: string | null
+    expectedHourlyPence?: number | null
+    expectedDailyPence?: number | null
+    vatRegistered?: boolean
+    businessName?: string | null
+    companyNumber?: string | null
+    engagementClass?: string | null
+    engagementClassNote?: string | null
+    engagementClassById?: string | null
+    engagementClassAt?: Date | string | null
+    privacyAcceptedAt: Date | string
+    privacyVersionHash: string
+    remindersOff?: boolean
+    appInstalledAt?: Date | string | null
+    appStandaloneSeenAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Skill?: EngineerSkillUncheckedCreateNestedManyWithoutProfileInput
+    Document?: EngineerDocumentUncheckedCreateNestedManyWithoutProfileInput
+    Certification?: EngineerCertificationUncheckedCreateNestedManyWithoutProfileInput
+    History?: EngineerStatusHistoryUncheckedCreateNestedManyWithoutProfileInput
+    Job?: FieldJobUncheckedCreateNestedManyWithoutEngineerInput
+    JobOffer?: FieldJobOfferUncheckedCreateNestedManyWithoutProfileInput
+    JobReport?: FieldJobReportUncheckedCreateNestedManyWithoutProfileInput
+    JobPhoto?: FieldJobPhotoUncheckedCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedManyWithoutProfileInput
+    Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutProfileInput
+    Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutProfileInput
+    Conversation?: EngineerConversationUncheckedCreateNestedManyWithoutProfileInput
+    Invoice?: EngineerInvoiceUncheckedCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceUncheckedCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedCreateNestedManyWithoutProfileInput
+  }
+
+  export type EngineerProfileCreateOrConnectWithoutInterviewInput = {
+    where: EngineerProfileWhereUniqueInput
+    create: XOR<EngineerProfileCreateWithoutInterviewInput, EngineerProfileUncheckedCreateWithoutInterviewInput>
+  }
+
+  export type EngineerProfileUpsertWithoutInterviewInput = {
+    update: XOR<EngineerProfileUpdateWithoutInterviewInput, EngineerProfileUncheckedUpdateWithoutInterviewInput>
+    create: XOR<EngineerProfileCreateWithoutInterviewInput, EngineerProfileUncheckedCreateWithoutInterviewInput>
+    where?: EngineerProfileWhereInput
+  }
+
+  export type EngineerProfileUpdateToOneWithWhereWithoutInterviewInput = {
+    where?: EngineerProfileWhereInput
+    data: XOR<EngineerProfileUpdateWithoutInterviewInput, EngineerProfileUncheckedUpdateWithoutInterviewInput>
+  }
+
+  export type EngineerProfileUpdateWithoutInterviewInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    statusChangedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    submittedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    phone?: StringFieldUpdateOperationsInput | string
+    country?: StringFieldUpdateOperationsInput | string
+    professionalTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    yearsExperience?: NullableIntFieldUpdateOperationsInput | number | null
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    town?: NullableStringFieldUpdateOperationsInput | string | null
+    postcodeDistrict?: NullableStringFieldUpdateOperationsInput | string | null
+    travelRadiusMiles?: NullableIntFieldUpdateOperationsInput | number | null
+    ownTransport?: BoolFieldUpdateOperationsInput | boolean
+    overnightTravel?: BoolFieldUpdateOperationsInput | boolean
+    availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
+    expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
+    expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
+    vatRegistered?: BoolFieldUpdateOperationsInput | boolean
+    businessName?: NullableStringFieldUpdateOperationsInput | string | null
+    companyNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClass?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClassNote?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClassById?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClassAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    privacyAcceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    privacyVersionHash?: StringFieldUpdateOperationsInput | string
+    remindersOff?: BoolFieldUpdateOperationsInput | boolean
+    appInstalledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    appStandaloneSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    User?: UserUpdateOneRequiredWithoutEngineerProfileNestedInput
+    Skill?: EngineerSkillUpdateManyWithoutProfileNestedInput
+    Document?: EngineerDocumentUpdateManyWithoutProfileNestedInput
+    Certification?: EngineerCertificationUpdateManyWithoutProfileNestedInput
+    History?: EngineerStatusHistoryUpdateManyWithoutProfileNestedInput
+    Job?: FieldJobUpdateManyWithoutEngineerNestedInput
+    JobOffer?: FieldJobOfferUpdateManyWithoutProfileNestedInput
+    JobReport?: FieldJobReportUpdateManyWithoutProfileNestedInput
+    JobPhoto?: FieldJobPhotoUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUpdateManyWithoutProfileNestedInput
+    Earning?: FieldJobEarningUpdateManyWithoutProfileNestedInput
+    Expense?: FieldJobExpenseUpdateManyWithoutProfileNestedInput
+    Conversation?: EngineerConversationUpdateManyWithoutProfileNestedInput
+    Invoice?: EngineerInvoiceUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUpdateManyWithoutProfileNestedInput
+  }
+
+  export type EngineerProfileUncheckedUpdateWithoutInterviewInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    statusChangedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    submittedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    phone?: StringFieldUpdateOperationsInput | string
+    country?: StringFieldUpdateOperationsInput | string
+    professionalTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    yearsExperience?: NullableIntFieldUpdateOperationsInput | number | null
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    town?: NullableStringFieldUpdateOperationsInput | string | null
+    postcodeDistrict?: NullableStringFieldUpdateOperationsInput | string | null
+    travelRadiusMiles?: NullableIntFieldUpdateOperationsInput | number | null
+    ownTransport?: BoolFieldUpdateOperationsInput | boolean
+    overnightTravel?: BoolFieldUpdateOperationsInput | boolean
+    availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
+    expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
+    expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
+    vatRegistered?: BoolFieldUpdateOperationsInput | boolean
+    businessName?: NullableStringFieldUpdateOperationsInput | string | null
+    companyNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClass?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClassNote?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClassById?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClassAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    privacyAcceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    privacyVersionHash?: StringFieldUpdateOperationsInput | string
+    remindersOff?: BoolFieldUpdateOperationsInput | boolean
+    appInstalledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    appStandaloneSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Skill?: EngineerSkillUncheckedUpdateManyWithoutProfileNestedInput
+    Document?: EngineerDocumentUncheckedUpdateManyWithoutProfileNestedInput
+    Certification?: EngineerCertificationUncheckedUpdateManyWithoutProfileNestedInput
+    History?: EngineerStatusHistoryUncheckedUpdateManyWithoutProfileNestedInput
+    Job?: FieldJobUncheckedUpdateManyWithoutEngineerNestedInput
+    JobOffer?: FieldJobOfferUncheckedUpdateManyWithoutProfileNestedInput
+    JobReport?: FieldJobReportUncheckedUpdateManyWithoutProfileNestedInput
+    JobPhoto?: FieldJobPhotoUncheckedUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateManyWithoutProfileNestedInput
+    Earning?: FieldJobEarningUncheckedUpdateManyWithoutProfileNestedInput
+    Expense?: FieldJobExpenseUncheckedUpdateManyWithoutProfileNestedInput
+    Conversation?: EngineerConversationUncheckedUpdateManyWithoutProfileNestedInput
+    Invoice?: EngineerInvoiceUncheckedUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUncheckedUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedUpdateManyWithoutProfileNestedInput
+  }
+
   export type EngineerProfileCreateWithoutSkillInput = {
     id: string
     status?: string
@@ -299475,10 +311271,14 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferCreateNestedManyWithoutProfileInput
     JobReport?: FieldJobReportCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningCreateNestedManyWithoutProfileInput
     Expense?: FieldJobExpenseCreateNestedManyWithoutProfileInput
     Conversation?: EngineerConversationCreateNestedManyWithoutProfileInput
     Invoice?: EngineerInvoiceCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileUncheckedCreateWithoutSkillInput = {
@@ -299524,10 +311324,14 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUncheckedCreateNestedManyWithoutProfileInput
     JobReport?: FieldJobReportUncheckedCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoUncheckedCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutProfileInput
     Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutProfileInput
     Conversation?: EngineerConversationUncheckedCreateNestedManyWithoutProfileInput
     Invoice?: EngineerInvoiceUncheckedCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceUncheckedCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileCreateOrConnectWithoutSkillInput = {
@@ -299616,10 +311420,14 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUpdateManyWithoutProfileNestedInput
     JobReport?: FieldJobReportUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutProfileNestedInput
     Expense?: FieldJobExpenseUpdateManyWithoutProfileNestedInput
     Conversation?: EngineerConversationUpdateManyWithoutProfileNestedInput
     Invoice?: EngineerInvoiceUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileUncheckedUpdateWithoutSkillInput = {
@@ -299665,10 +311473,14 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUncheckedUpdateManyWithoutProfileNestedInput
     JobReport?: FieldJobReportUncheckedUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUncheckedUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutProfileNestedInput
     Expense?: FieldJobExpenseUncheckedUpdateManyWithoutProfileNestedInput
     Conversation?: EngineerConversationUncheckedUpdateManyWithoutProfileNestedInput
     Invoice?: EngineerInvoiceUncheckedUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUncheckedUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type SkillCatalogueItemUpsertWithoutEngineerInput = {
@@ -299747,10 +311559,14 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferCreateNestedManyWithoutProfileInput
     JobReport?: FieldJobReportCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningCreateNestedManyWithoutProfileInput
     Expense?: FieldJobExpenseCreateNestedManyWithoutProfileInput
     Conversation?: EngineerConversationCreateNestedManyWithoutProfileInput
     Invoice?: EngineerInvoiceCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileUncheckedCreateWithoutDocumentInput = {
@@ -299796,10 +311612,14 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUncheckedCreateNestedManyWithoutProfileInput
     JobReport?: FieldJobReportUncheckedCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoUncheckedCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutProfileInput
     Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutProfileInput
     Conversation?: EngineerConversationUncheckedCreateNestedManyWithoutProfileInput
     Invoice?: EngineerInvoiceUncheckedCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceUncheckedCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileCreateOrConnectWithoutDocumentInput = {
@@ -299861,10 +311681,14 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUpdateManyWithoutProfileNestedInput
     JobReport?: FieldJobReportUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutProfileNestedInput
     Expense?: FieldJobExpenseUpdateManyWithoutProfileNestedInput
     Conversation?: EngineerConversationUpdateManyWithoutProfileNestedInput
     Invoice?: EngineerInvoiceUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileUncheckedUpdateWithoutDocumentInput = {
@@ -299910,10 +311734,14 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUncheckedUpdateManyWithoutProfileNestedInput
     JobReport?: FieldJobReportUncheckedUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUncheckedUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutProfileNestedInput
     Expense?: FieldJobExpenseUncheckedUpdateManyWithoutProfileNestedInput
     Conversation?: EngineerConversationUncheckedUpdateManyWithoutProfileNestedInput
     Invoice?: EngineerInvoiceUncheckedUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUncheckedUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileCreateWithoutCertificationInput = {
@@ -299959,10 +311787,14 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferCreateNestedManyWithoutProfileInput
     JobReport?: FieldJobReportCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningCreateNestedManyWithoutProfileInput
     Expense?: FieldJobExpenseCreateNestedManyWithoutProfileInput
     Conversation?: EngineerConversationCreateNestedManyWithoutProfileInput
     Invoice?: EngineerInvoiceCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileUncheckedCreateWithoutCertificationInput = {
@@ -300008,10 +311840,14 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUncheckedCreateNestedManyWithoutProfileInput
     JobReport?: FieldJobReportUncheckedCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoUncheckedCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutProfileInput
     Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutProfileInput
     Conversation?: EngineerConversationUncheckedCreateNestedManyWithoutProfileInput
     Invoice?: EngineerInvoiceUncheckedCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceUncheckedCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileCreateOrConnectWithoutCertificationInput = {
@@ -300073,10 +311909,14 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUpdateManyWithoutProfileNestedInput
     JobReport?: FieldJobReportUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutProfileNestedInput
     Expense?: FieldJobExpenseUpdateManyWithoutProfileNestedInput
     Conversation?: EngineerConversationUpdateManyWithoutProfileNestedInput
     Invoice?: EngineerInvoiceUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileUncheckedUpdateWithoutCertificationInput = {
@@ -300122,10 +311962,14 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUncheckedUpdateManyWithoutProfileNestedInput
     JobReport?: FieldJobReportUncheckedUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUncheckedUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutProfileNestedInput
     Expense?: FieldJobExpenseUncheckedUpdateManyWithoutProfileNestedInput
     Conversation?: EngineerConversationUncheckedUpdateManyWithoutProfileNestedInput
     Invoice?: EngineerInvoiceUncheckedUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUncheckedUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileCreateWithoutHistoryInput = {
@@ -300171,10 +312015,14 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferCreateNestedManyWithoutProfileInput
     JobReport?: FieldJobReportCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningCreateNestedManyWithoutProfileInput
     Expense?: FieldJobExpenseCreateNestedManyWithoutProfileInput
     Conversation?: EngineerConversationCreateNestedManyWithoutProfileInput
     Invoice?: EngineerInvoiceCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileUncheckedCreateWithoutHistoryInput = {
@@ -300220,10 +312068,14 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUncheckedCreateNestedManyWithoutProfileInput
     JobReport?: FieldJobReportUncheckedCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoUncheckedCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutProfileInput
     Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutProfileInput
     Conversation?: EngineerConversationUncheckedCreateNestedManyWithoutProfileInput
     Invoice?: EngineerInvoiceUncheckedCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceUncheckedCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileCreateOrConnectWithoutHistoryInput = {
@@ -300285,10 +312137,14 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUpdateManyWithoutProfileNestedInput
     JobReport?: FieldJobReportUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutProfileNestedInput
     Expense?: FieldJobExpenseUpdateManyWithoutProfileNestedInput
     Conversation?: EngineerConversationUpdateManyWithoutProfileNestedInput
     Invoice?: EngineerInvoiceUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileUncheckedUpdateWithoutHistoryInput = {
@@ -300334,10 +312190,14 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUncheckedUpdateManyWithoutProfileNestedInput
     JobReport?: FieldJobReportUncheckedUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUncheckedUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutProfileNestedInput
     Expense?: FieldJobExpenseUncheckedUpdateManyWithoutProfileNestedInput
     Conversation?: EngineerConversationUncheckedUpdateManyWithoutProfileNestedInput
     Invoice?: EngineerInvoiceUncheckedUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUncheckedUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileCreateWithoutJobInput = {
@@ -300383,10 +312243,14 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferCreateNestedManyWithoutProfileInput
     JobReport?: FieldJobReportCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningCreateNestedManyWithoutProfileInput
     Expense?: FieldJobExpenseCreateNestedManyWithoutProfileInput
     Conversation?: EngineerConversationCreateNestedManyWithoutProfileInput
     Invoice?: EngineerInvoiceCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileUncheckedCreateWithoutJobInput = {
@@ -300432,10 +312296,14 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUncheckedCreateNestedManyWithoutProfileInput
     JobReport?: FieldJobReportUncheckedCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoUncheckedCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutProfileInput
     Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutProfileInput
     Conversation?: EngineerConversationUncheckedCreateNestedManyWithoutProfileInput
     Invoice?: EngineerInvoiceUncheckedCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceUncheckedCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileCreateOrConnectWithoutJobInput = {
@@ -300473,6 +312341,7 @@ export namespace Prisma {
     createdAt?: Date | string
     Profile: EngineerProfileCreateNestedOneWithoutJobOfferInput
     Earning?: FieldJobEarningCreateNestedOneWithoutOfferInput
+    Assignment?: FieldJobAssignmentCreateNestedOneWithoutOfferInput
   }
 
   export type FieldJobOfferUncheckedCreateWithoutJobInput = {
@@ -300487,6 +312356,7 @@ export namespace Prisma {
     offeredById: string
     createdAt?: Date | string
     Earning?: FieldJobEarningUncheckedCreateNestedOneWithoutOfferInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedOneWithoutOfferInput
   }
 
   export type FieldJobOfferCreateOrConnectWithoutJobInput = {
@@ -300496,6 +312366,54 @@ export namespace Prisma {
 
   export type FieldJobOfferCreateManyJobInputEnvelope = {
     data: FieldJobOfferCreateManyJobInput | FieldJobOfferCreateManyJobInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type FieldJobAssignmentCreateWithoutJobInput = {
+    id: string
+    engineerName: string
+    status?: string
+    payPence: number
+    travelPence?: number
+    acceptedAt?: Date | string
+    statusChangedAt?: Date | string
+    completedAt?: Date | string | null
+    releasedAt?: Date | string | null
+    releasedReason?: string | null
+    anonymisedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Profile?: EngineerProfileCreateNestedOneWithoutAssignmentInput
+    Offer?: FieldJobOfferCreateNestedOneWithoutAssignmentInput
+    Report?: FieldJobReportCreateNestedManyWithoutAssignmentInput
+  }
+
+  export type FieldJobAssignmentUncheckedCreateWithoutJobInput = {
+    id: string
+    profileId?: string | null
+    offerId?: string | null
+    engineerName: string
+    status?: string
+    payPence: number
+    travelPence?: number
+    acceptedAt?: Date | string
+    statusChangedAt?: Date | string
+    completedAt?: Date | string | null
+    releasedAt?: Date | string | null
+    releasedReason?: string | null
+    anonymisedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Report?: FieldJobReportUncheckedCreateNestedManyWithoutAssignmentInput
+  }
+
+  export type FieldJobAssignmentCreateOrConnectWithoutJobInput = {
+    where: FieldJobAssignmentWhereUniqueInput
+    create: XOR<FieldJobAssignmentCreateWithoutJobInput, FieldJobAssignmentUncheckedCreateWithoutJobInput>
+  }
+
+  export type FieldJobAssignmentCreateManyJobInputEnvelope = {
+    data: FieldJobAssignmentCreateManyJobInput | FieldJobAssignmentCreateManyJobInput[]
     skipDuplicates?: boolean
   }
 
@@ -300556,13 +312474,16 @@ export namespace Prisma {
     anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Profile?: EngineerProfileCreateNestedOneWithoutJobReportInput
+    Assignment?: FieldJobAssignmentCreateNestedOneWithoutReportInput
     Photo?: FieldJobPhotoCreateNestedManyWithoutReportInput
+    SigningLink?: FieldReportSigningLinkCreateNestedManyWithoutReportInput
   }
 
   export type FieldJobReportUncheckedCreateWithoutJobInput = {
     id: string
     version: number
     profileId?: string | null
+    assignmentId?: string | null
     engineerName: string
     outcome: string
     workDone: string
@@ -300581,6 +312502,7 @@ export namespace Prisma {
     anonymisedAt?: Date | string | null
     createdAt?: Date | string
     Photo?: FieldJobPhotoUncheckedCreateNestedManyWithoutReportInput
+    SigningLink?: FieldReportSigningLinkUncheckedCreateNestedManyWithoutReportInput
   }
 
   export type FieldJobReportCreateOrConnectWithoutJobInput = {
@@ -301026,6 +312948,46 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type FieldReportSigningLinkCreateWithoutJobInput = {
+    id: string
+    tokenHash: string
+    expiresAt: Date | string
+    createdById: string
+    createdByKind: string
+    createdAt?: Date | string
+    revokedAt?: Date | string | null
+    signedAt?: Date | string | null
+    signerName?: string | null
+    signaturePng?: string | null
+    anonymisedAt?: Date | string | null
+    Report: FieldJobReportCreateNestedOneWithoutSigningLinkInput
+  }
+
+  export type FieldReportSigningLinkUncheckedCreateWithoutJobInput = {
+    id: string
+    reportId: string
+    tokenHash: string
+    expiresAt: Date | string
+    createdById: string
+    createdByKind: string
+    createdAt?: Date | string
+    revokedAt?: Date | string | null
+    signedAt?: Date | string | null
+    signerName?: string | null
+    signaturePng?: string | null
+    anonymisedAt?: Date | string | null
+  }
+
+  export type FieldReportSigningLinkCreateOrConnectWithoutJobInput = {
+    where: FieldReportSigningLinkWhereUniqueInput
+    create: XOR<FieldReportSigningLinkCreateWithoutJobInput, FieldReportSigningLinkUncheckedCreateWithoutJobInput>
+  }
+
+  export type FieldReportSigningLinkCreateManyJobInputEnvelope = {
+    data: FieldReportSigningLinkCreateManyJobInput | FieldReportSigningLinkCreateManyJobInput[]
+    skipDuplicates?: boolean
+  }
+
   export type EngineerProfileUpsertWithoutJobInput = {
     update: XOR<EngineerProfileUpdateWithoutJobInput, EngineerProfileUncheckedUpdateWithoutJobInput>
     create: XOR<EngineerProfileCreateWithoutJobInput, EngineerProfileUncheckedCreateWithoutJobInput>
@@ -301080,10 +313042,14 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUpdateManyWithoutProfileNestedInput
     JobReport?: FieldJobReportUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutProfileNestedInput
     Expense?: FieldJobExpenseUpdateManyWithoutProfileNestedInput
     Conversation?: EngineerConversationUpdateManyWithoutProfileNestedInput
     Invoice?: EngineerInvoiceUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileUncheckedUpdateWithoutJobInput = {
@@ -301129,10 +313095,14 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUncheckedUpdateManyWithoutProfileNestedInput
     JobReport?: FieldJobReportUncheckedUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUncheckedUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutProfileNestedInput
     Expense?: FieldJobExpenseUncheckedUpdateManyWithoutProfileNestedInput
     Conversation?: EngineerConversationUncheckedUpdateManyWithoutProfileNestedInput
     Invoice?: EngineerInvoiceUncheckedUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUncheckedUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type FieldJobSkillUpsertWithWhereUniqueWithoutJobInput = {
@@ -301165,6 +313135,22 @@ export namespace Prisma {
   export type FieldJobOfferUpdateManyWithWhereWithoutJobInput = {
     where: FieldJobOfferScalarWhereInput
     data: XOR<FieldJobOfferUpdateManyMutationInput, FieldJobOfferUncheckedUpdateManyWithoutJobInput>
+  }
+
+  export type FieldJobAssignmentUpsertWithWhereUniqueWithoutJobInput = {
+    where: FieldJobAssignmentWhereUniqueInput
+    update: XOR<FieldJobAssignmentUpdateWithoutJobInput, FieldJobAssignmentUncheckedUpdateWithoutJobInput>
+    create: XOR<FieldJobAssignmentCreateWithoutJobInput, FieldJobAssignmentUncheckedCreateWithoutJobInput>
+  }
+
+  export type FieldJobAssignmentUpdateWithWhereUniqueWithoutJobInput = {
+    where: FieldJobAssignmentWhereUniqueInput
+    data: XOR<FieldJobAssignmentUpdateWithoutJobInput, FieldJobAssignmentUncheckedUpdateWithoutJobInput>
+  }
+
+  export type FieldJobAssignmentUpdateManyWithWhereWithoutJobInput = {
+    where: FieldJobAssignmentScalarWhereInput
+    data: XOR<FieldJobAssignmentUpdateManyMutationInput, FieldJobAssignmentUncheckedUpdateManyWithoutJobInput>
   }
 
   export type FieldJobEventUpsertWithWhereUniqueWithoutJobInput = {
@@ -301511,6 +313497,41 @@ export namespace Prisma {
     updatedAt?: DateTimeFilter<"CustomerInvoice"> | Date | string
   }
 
+  export type FieldReportSigningLinkUpsertWithWhereUniqueWithoutJobInput = {
+    where: FieldReportSigningLinkWhereUniqueInput
+    update: XOR<FieldReportSigningLinkUpdateWithoutJobInput, FieldReportSigningLinkUncheckedUpdateWithoutJobInput>
+    create: XOR<FieldReportSigningLinkCreateWithoutJobInput, FieldReportSigningLinkUncheckedCreateWithoutJobInput>
+  }
+
+  export type FieldReportSigningLinkUpdateWithWhereUniqueWithoutJobInput = {
+    where: FieldReportSigningLinkWhereUniqueInput
+    data: XOR<FieldReportSigningLinkUpdateWithoutJobInput, FieldReportSigningLinkUncheckedUpdateWithoutJobInput>
+  }
+
+  export type FieldReportSigningLinkUpdateManyWithWhereWithoutJobInput = {
+    where: FieldReportSigningLinkScalarWhereInput
+    data: XOR<FieldReportSigningLinkUpdateManyMutationInput, FieldReportSigningLinkUncheckedUpdateManyWithoutJobInput>
+  }
+
+  export type FieldReportSigningLinkScalarWhereInput = {
+    AND?: FieldReportSigningLinkScalarWhereInput | FieldReportSigningLinkScalarWhereInput[]
+    OR?: FieldReportSigningLinkScalarWhereInput[]
+    NOT?: FieldReportSigningLinkScalarWhereInput | FieldReportSigningLinkScalarWhereInput[]
+    id?: StringFilter<"FieldReportSigningLink"> | string
+    reportId?: StringFilter<"FieldReportSigningLink"> | string
+    jobId?: StringFilter<"FieldReportSigningLink"> | string
+    tokenHash?: StringFilter<"FieldReportSigningLink"> | string
+    expiresAt?: DateTimeFilter<"FieldReportSigningLink"> | Date | string
+    createdById?: StringFilter<"FieldReportSigningLink"> | string
+    createdByKind?: StringFilter<"FieldReportSigningLink"> | string
+    createdAt?: DateTimeFilter<"FieldReportSigningLink"> | Date | string
+    revokedAt?: DateTimeNullableFilter<"FieldReportSigningLink"> | Date | string | null
+    signedAt?: DateTimeNullableFilter<"FieldReportSigningLink"> | Date | string | null
+    signerName?: StringNullableFilter<"FieldReportSigningLink"> | string | null
+    signaturePng?: StringNullableFilter<"FieldReportSigningLink"> | string | null
+    anonymisedAt?: DateTimeNullableFilter<"FieldReportSigningLink"> | Date | string | null
+  }
+
   export type FieldJobCreateWithoutSkillInput = {
     id: string
     number?: number
@@ -301525,6 +313546,7 @@ export namespace Prisma {
     durationMinutes: number
     payPence: number
     travelPence?: number
+    engineersRequired?: number
     customerName: string
     siteAddress: string
     contactName?: string | null
@@ -301538,6 +313560,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     Engineer?: EngineerProfileCreateNestedOneWithoutJobInput
     Offer?: FieldJobOfferCreateNestedManyWithoutJobInput
+    Assignment?: FieldJobAssignmentCreateNestedManyWithoutJobInput
     Event?: FieldJobEventCreateNestedManyWithoutJobInput
     Report?: FieldJobReportCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningCreateNestedManyWithoutJobInput
@@ -301548,6 +313571,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialCreateNestedOneWithoutJobInput
     Sla?: FieldJobSlaCreateNestedOneWithoutJobInput
     CustomerInvoice?: CustomerInvoiceCreateNestedManyWithoutJobInput
+    SigningLink?: FieldReportSigningLinkCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateWithoutSkillInput = {
@@ -301564,6 +313588,7 @@ export namespace Prisma {
     durationMinutes: number
     payPence: number
     travelPence?: number
+    engineersRequired?: number
     customerName: string
     siteAddress: string
     contactName?: string | null
@@ -301577,6 +313602,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     Offer?: FieldJobOfferUncheckedCreateNestedManyWithoutJobInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedManyWithoutJobInput
     Event?: FieldJobEventUncheckedCreateNestedManyWithoutJobInput
     Report?: FieldJobReportUncheckedCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutJobInput
@@ -301587,6 +313613,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUncheckedCreateNestedOneWithoutJobInput
     Sla?: FieldJobSlaUncheckedCreateNestedOneWithoutJobInput
     CustomerInvoice?: CustomerInvoiceUncheckedCreateNestedManyWithoutJobInput
+    SigningLink?: FieldReportSigningLinkUncheckedCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobCreateOrConnectWithoutSkillInput = {
@@ -301645,6 +313672,7 @@ export namespace Prisma {
     durationMinutes?: IntFieldUpdateOperationsInput | number
     payPence?: IntFieldUpdateOperationsInput | number
     travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
     customerName?: StringFieldUpdateOperationsInput | string
     siteAddress?: StringFieldUpdateOperationsInput | string
     contactName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -301658,6 +313686,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Engineer?: EngineerProfileUpdateOneWithoutJobNestedInput
     Offer?: FieldJobOfferUpdateManyWithoutJobNestedInput
+    Assignment?: FieldJobAssignmentUpdateManyWithoutJobNestedInput
     Event?: FieldJobEventUpdateManyWithoutJobNestedInput
     Report?: FieldJobReportUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutJobNestedInput
@@ -301668,6 +313697,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUpdateOneWithoutJobNestedInput
     Sla?: FieldJobSlaUpdateOneWithoutJobNestedInput
     CustomerInvoice?: CustomerInvoiceUpdateManyWithoutJobNestedInput
+    SigningLink?: FieldReportSigningLinkUpdateManyWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateWithoutSkillInput = {
@@ -301684,6 +313714,7 @@ export namespace Prisma {
     durationMinutes?: IntFieldUpdateOperationsInput | number
     payPence?: IntFieldUpdateOperationsInput | number
     travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
     customerName?: StringFieldUpdateOperationsInput | string
     siteAddress?: StringFieldUpdateOperationsInput | string
     contactName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -301697,6 +313728,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Offer?: FieldJobOfferUncheckedUpdateManyWithoutJobNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateManyWithoutJobNestedInput
     Event?: FieldJobEventUncheckedUpdateManyWithoutJobNestedInput
     Report?: FieldJobReportUncheckedUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutJobNestedInput
@@ -301707,6 +313739,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUncheckedUpdateOneWithoutJobNestedInput
     Sla?: FieldJobSlaUncheckedUpdateOneWithoutJobNestedInput
     CustomerInvoice?: CustomerInvoiceUncheckedUpdateManyWithoutJobNestedInput
+    SigningLink?: FieldReportSigningLinkUncheckedUpdateManyWithoutJobNestedInput
   }
 
   export type SkillCatalogueItemUpsertWithoutJobInput = {
@@ -301756,6 +313789,7 @@ export namespace Prisma {
     durationMinutes: number
     payPence: number
     travelPence?: number
+    engineersRequired?: number
     customerName: string
     siteAddress: string
     contactName?: string | null
@@ -301769,6 +313803,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     Engineer?: EngineerProfileCreateNestedOneWithoutJobInput
     Skill?: FieldJobSkillCreateNestedManyWithoutJobInput
+    Assignment?: FieldJobAssignmentCreateNestedManyWithoutJobInput
     Event?: FieldJobEventCreateNestedManyWithoutJobInput
     Report?: FieldJobReportCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningCreateNestedManyWithoutJobInput
@@ -301779,6 +313814,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialCreateNestedOneWithoutJobInput
     Sla?: FieldJobSlaCreateNestedOneWithoutJobInput
     CustomerInvoice?: CustomerInvoiceCreateNestedManyWithoutJobInput
+    SigningLink?: FieldReportSigningLinkCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateWithoutOfferInput = {
@@ -301795,6 +313831,7 @@ export namespace Prisma {
     durationMinutes: number
     payPence: number
     travelPence?: number
+    engineersRequired?: number
     customerName: string
     siteAddress: string
     contactName?: string | null
@@ -301808,6 +313845,7 @@ export namespace Prisma {
     createdAt?: Date | string
     updatedAt?: Date | string
     Skill?: FieldJobSkillUncheckedCreateNestedManyWithoutJobInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedManyWithoutJobInput
     Event?: FieldJobEventUncheckedCreateNestedManyWithoutJobInput
     Report?: FieldJobReportUncheckedCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutJobInput
@@ -301818,6 +313856,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUncheckedCreateNestedOneWithoutJobInput
     Sla?: FieldJobSlaUncheckedCreateNestedOneWithoutJobInput
     CustomerInvoice?: CustomerInvoiceUncheckedCreateNestedManyWithoutJobInput
+    SigningLink?: FieldReportSigningLinkUncheckedCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobCreateOrConnectWithoutOfferInput = {
@@ -301868,10 +313907,14 @@ export namespace Prisma {
     Job?: FieldJobCreateNestedManyWithoutEngineerInput
     JobReport?: FieldJobReportCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningCreateNestedManyWithoutProfileInput
     Expense?: FieldJobExpenseCreateNestedManyWithoutProfileInput
     Conversation?: EngineerConversationCreateNestedManyWithoutProfileInput
     Invoice?: EngineerInvoiceCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileUncheckedCreateWithoutJobOfferInput = {
@@ -301917,10 +313960,14 @@ export namespace Prisma {
     Job?: FieldJobUncheckedCreateNestedManyWithoutEngineerInput
     JobReport?: FieldJobReportUncheckedCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoUncheckedCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutProfileInput
     Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutProfileInput
     Conversation?: EngineerConversationUncheckedCreateNestedManyWithoutProfileInput
     Invoice?: EngineerInvoiceUncheckedCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceUncheckedCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileCreateOrConnectWithoutJobOfferInput = {
@@ -301971,6 +314018,49 @@ export namespace Prisma {
     create: XOR<FieldJobEarningCreateWithoutOfferInput, FieldJobEarningUncheckedCreateWithoutOfferInput>
   }
 
+  export type FieldJobAssignmentCreateWithoutOfferInput = {
+    id: string
+    engineerName: string
+    status?: string
+    payPence: number
+    travelPence?: number
+    acceptedAt?: Date | string
+    statusChangedAt?: Date | string
+    completedAt?: Date | string | null
+    releasedAt?: Date | string | null
+    releasedReason?: string | null
+    anonymisedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Job: FieldJobCreateNestedOneWithoutAssignmentInput
+    Profile?: EngineerProfileCreateNestedOneWithoutAssignmentInput
+    Report?: FieldJobReportCreateNestedManyWithoutAssignmentInput
+  }
+
+  export type FieldJobAssignmentUncheckedCreateWithoutOfferInput = {
+    id: string
+    jobId: string
+    profileId?: string | null
+    engineerName: string
+    status?: string
+    payPence: number
+    travelPence?: number
+    acceptedAt?: Date | string
+    statusChangedAt?: Date | string
+    completedAt?: Date | string | null
+    releasedAt?: Date | string | null
+    releasedReason?: string | null
+    anonymisedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Report?: FieldJobReportUncheckedCreateNestedManyWithoutAssignmentInput
+  }
+
+  export type FieldJobAssignmentCreateOrConnectWithoutOfferInput = {
+    where: FieldJobAssignmentWhereUniqueInput
+    create: XOR<FieldJobAssignmentCreateWithoutOfferInput, FieldJobAssignmentUncheckedCreateWithoutOfferInput>
+  }
+
   export type FieldJobUpsertWithoutOfferInput = {
     update: XOR<FieldJobUpdateWithoutOfferInput, FieldJobUncheckedUpdateWithoutOfferInput>
     create: XOR<FieldJobCreateWithoutOfferInput, FieldJobUncheckedCreateWithoutOfferInput>
@@ -301995,6 +314085,7 @@ export namespace Prisma {
     durationMinutes?: IntFieldUpdateOperationsInput | number
     payPence?: IntFieldUpdateOperationsInput | number
     travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
     customerName?: StringFieldUpdateOperationsInput | string
     siteAddress?: StringFieldUpdateOperationsInput | string
     contactName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -302008,6 +314099,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Engineer?: EngineerProfileUpdateOneWithoutJobNestedInput
     Skill?: FieldJobSkillUpdateManyWithoutJobNestedInput
+    Assignment?: FieldJobAssignmentUpdateManyWithoutJobNestedInput
     Event?: FieldJobEventUpdateManyWithoutJobNestedInput
     Report?: FieldJobReportUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutJobNestedInput
@@ -302018,6 +314110,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUpdateOneWithoutJobNestedInput
     Sla?: FieldJobSlaUpdateOneWithoutJobNestedInput
     CustomerInvoice?: CustomerInvoiceUpdateManyWithoutJobNestedInput
+    SigningLink?: FieldReportSigningLinkUpdateManyWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateWithoutOfferInput = {
@@ -302034,6 +314127,7 @@ export namespace Prisma {
     durationMinutes?: IntFieldUpdateOperationsInput | number
     payPence?: IntFieldUpdateOperationsInput | number
     travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
     customerName?: StringFieldUpdateOperationsInput | string
     siteAddress?: StringFieldUpdateOperationsInput | string
     contactName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -302047,6 +314141,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Skill?: FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateManyWithoutJobNestedInput
     Event?: FieldJobEventUncheckedUpdateManyWithoutJobNestedInput
     Report?: FieldJobReportUncheckedUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutJobNestedInput
@@ -302057,6 +314152,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUncheckedUpdateOneWithoutJobNestedInput
     Sla?: FieldJobSlaUncheckedUpdateOneWithoutJobNestedInput
     CustomerInvoice?: CustomerInvoiceUncheckedUpdateManyWithoutJobNestedInput
+    SigningLink?: FieldReportSigningLinkUncheckedUpdateManyWithoutJobNestedInput
   }
 
   export type EngineerProfileUpsertWithoutJobOfferInput = {
@@ -302113,10 +314209,14 @@ export namespace Prisma {
     Job?: FieldJobUpdateManyWithoutEngineerNestedInput
     JobReport?: FieldJobReportUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutProfileNestedInput
     Expense?: FieldJobExpenseUpdateManyWithoutProfileNestedInput
     Conversation?: EngineerConversationUpdateManyWithoutProfileNestedInput
     Invoice?: EngineerInvoiceUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileUncheckedUpdateWithoutJobOfferInput = {
@@ -302162,10 +314262,14 @@ export namespace Prisma {
     Job?: FieldJobUncheckedUpdateManyWithoutEngineerNestedInput
     JobReport?: FieldJobReportUncheckedUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUncheckedUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutProfileNestedInput
     Expense?: FieldJobExpenseUncheckedUpdateManyWithoutProfileNestedInput
     Conversation?: EngineerConversationUncheckedUpdateManyWithoutProfileNestedInput
     Invoice?: EngineerInvoiceUncheckedUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUncheckedUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type FieldJobEarningUpsertWithoutOfferInput = {
@@ -302217,7 +314321,56 @@ export namespace Prisma {
     InvoiceLine?: EngineerInvoiceLineUncheckedUpdateManyWithoutEarningNestedInput
   }
 
-  export type FieldJobCreateWithoutEventInput = {
+  export type FieldJobAssignmentUpsertWithoutOfferInput = {
+    update: XOR<FieldJobAssignmentUpdateWithoutOfferInput, FieldJobAssignmentUncheckedUpdateWithoutOfferInput>
+    create: XOR<FieldJobAssignmentCreateWithoutOfferInput, FieldJobAssignmentUncheckedCreateWithoutOfferInput>
+    where?: FieldJobAssignmentWhereInput
+  }
+
+  export type FieldJobAssignmentUpdateToOneWithWhereWithoutOfferInput = {
+    where?: FieldJobAssignmentWhereInput
+    data: XOR<FieldJobAssignmentUpdateWithoutOfferInput, FieldJobAssignmentUncheckedUpdateWithoutOfferInput>
+  }
+
+  export type FieldJobAssignmentUpdateWithoutOfferInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    engineerName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    payPence?: IntFieldUpdateOperationsInput | number
+    travelPence?: IntFieldUpdateOperationsInput | number
+    acceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    statusChangedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    releasedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    releasedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Job?: FieldJobUpdateOneRequiredWithoutAssignmentNestedInput
+    Profile?: EngineerProfileUpdateOneWithoutAssignmentNestedInput
+    Report?: FieldJobReportUpdateManyWithoutAssignmentNestedInput
+  }
+
+  export type FieldJobAssignmentUncheckedUpdateWithoutOfferInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    profileId?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    payPence?: IntFieldUpdateOperationsInput | number
+    travelPence?: IntFieldUpdateOperationsInput | number
+    acceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    statusChangedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    releasedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    releasedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Report?: FieldJobReportUncheckedUpdateManyWithoutAssignmentNestedInput
+  }
+
+  export type FieldJobCreateWithoutAssignmentInput = {
     id: string
     number?: number
     status?: string
@@ -302231,6 +314384,7 @@ export namespace Prisma {
     durationMinutes: number
     payPence: number
     travelPence?: number
+    engineersRequired?: number
     customerName: string
     siteAddress: string
     contactName?: string | null
@@ -302245,6 +314399,7 @@ export namespace Prisma {
     Engineer?: EngineerProfileCreateNestedOneWithoutJobInput
     Skill?: FieldJobSkillCreateNestedManyWithoutJobInput
     Offer?: FieldJobOfferCreateNestedManyWithoutJobInput
+    Event?: FieldJobEventCreateNestedManyWithoutJobInput
     Report?: FieldJobReportCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningCreateNestedManyWithoutJobInput
     Photo?: FieldJobPhotoCreateNestedManyWithoutJobInput
@@ -302254,6 +314409,572 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialCreateNestedOneWithoutJobInput
     Sla?: FieldJobSlaCreateNestedOneWithoutJobInput
     CustomerInvoice?: CustomerInvoiceCreateNestedManyWithoutJobInput
+    SigningLink?: FieldReportSigningLinkCreateNestedManyWithoutJobInput
+  }
+
+  export type FieldJobUncheckedCreateWithoutAssignmentInput = {
+    id: string
+    number?: number
+    status?: string
+    title: string
+    description: string
+    requirements?: string | null
+    terms: string
+    town: string
+    postcodeDistrict: string
+    startsAt: Date | string
+    durationMinutes: number
+    payPence: number
+    travelPence?: number
+    engineersRequired?: number
+    customerName: string
+    siteAddress: string
+    contactName?: string | null
+    contactPhone?: string | null
+    instructions?: string | null
+    internalNote?: string | null
+    engineerId?: string | null
+    engineerName?: string | null
+    createdById: string
+    anonymisedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Skill?: FieldJobSkillUncheckedCreateNestedManyWithoutJobInput
+    Offer?: FieldJobOfferUncheckedCreateNestedManyWithoutJobInput
+    Event?: FieldJobEventUncheckedCreateNestedManyWithoutJobInput
+    Report?: FieldJobReportUncheckedCreateNestedManyWithoutJobInput
+    Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutJobInput
+    Photo?: FieldJobPhotoUncheckedCreateNestedManyWithoutJobInput
+    Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutJobInput
+    Conversation?: EngineerConversationUncheckedCreateNestedManyWithoutJobInput
+    WorkOrder?: PartnerWorkOrderUncheckedCreateNestedOneWithoutJobInput
+    Commercial?: FieldJobCommercialUncheckedCreateNestedOneWithoutJobInput
+    Sla?: FieldJobSlaUncheckedCreateNestedOneWithoutJobInput
+    CustomerInvoice?: CustomerInvoiceUncheckedCreateNestedManyWithoutJobInput
+    SigningLink?: FieldReportSigningLinkUncheckedCreateNestedManyWithoutJobInput
+  }
+
+  export type FieldJobCreateOrConnectWithoutAssignmentInput = {
+    where: FieldJobWhereUniqueInput
+    create: XOR<FieldJobCreateWithoutAssignmentInput, FieldJobUncheckedCreateWithoutAssignmentInput>
+  }
+
+  export type EngineerProfileCreateWithoutAssignmentInput = {
+    id: string
+    status?: string
+    statusChangedAt?: Date | string
+    submittedAt?: Date | string | null
+    phone: string
+    country?: string
+    professionalTitle?: string | null
+    yearsExperience?: number | null
+    summary?: string | null
+    town?: string | null
+    postcodeDistrict?: string | null
+    travelRadiusMiles?: number | null
+    ownTransport?: boolean
+    overnightTravel?: boolean
+    availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
+    engagementPreference?: string | null
+    expectedHourlyPence?: number | null
+    expectedDailyPence?: number | null
+    vatRegistered?: boolean
+    businessName?: string | null
+    companyNumber?: string | null
+    engagementClass?: string | null
+    engagementClassNote?: string | null
+    engagementClassById?: string | null
+    engagementClassAt?: Date | string | null
+    privacyAcceptedAt: Date | string
+    privacyVersionHash: string
+    remindersOff?: boolean
+    appInstalledAt?: Date | string | null
+    appStandaloneSeenAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    User: UserCreateNestedOneWithoutEngineerProfileInput
+    Skill?: EngineerSkillCreateNestedManyWithoutProfileInput
+    Document?: EngineerDocumentCreateNestedManyWithoutProfileInput
+    Certification?: EngineerCertificationCreateNestedManyWithoutProfileInput
+    History?: EngineerStatusHistoryCreateNestedManyWithoutProfileInput
+    Job?: FieldJobCreateNestedManyWithoutEngineerInput
+    JobOffer?: FieldJobOfferCreateNestedManyWithoutProfileInput
+    JobReport?: FieldJobReportCreateNestedManyWithoutProfileInput
+    JobPhoto?: FieldJobPhotoCreateNestedManyWithoutProfileInput
+    Earning?: FieldJobEarningCreateNestedManyWithoutProfileInput
+    Expense?: FieldJobExpenseCreateNestedManyWithoutProfileInput
+    Conversation?: EngineerConversationCreateNestedManyWithoutProfileInput
+    Invoice?: EngineerInvoiceCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewCreateNestedManyWithoutProfileInput
+  }
+
+  export type EngineerProfileUncheckedCreateWithoutAssignmentInput = {
+    id: string
+    userId: string
+    status?: string
+    statusChangedAt?: Date | string
+    submittedAt?: Date | string | null
+    phone: string
+    country?: string
+    professionalTitle?: string | null
+    yearsExperience?: number | null
+    summary?: string | null
+    town?: string | null
+    postcodeDistrict?: string | null
+    travelRadiusMiles?: number | null
+    ownTransport?: boolean
+    overnightTravel?: boolean
+    availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: Date | string | null
+    engagementPreference?: string | null
+    expectedHourlyPence?: number | null
+    expectedDailyPence?: number | null
+    vatRegistered?: boolean
+    businessName?: string | null
+    companyNumber?: string | null
+    engagementClass?: string | null
+    engagementClassNote?: string | null
+    engagementClassById?: string | null
+    engagementClassAt?: Date | string | null
+    privacyAcceptedAt: Date | string
+    privacyVersionHash: string
+    remindersOff?: boolean
+    appInstalledAt?: Date | string | null
+    appStandaloneSeenAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Skill?: EngineerSkillUncheckedCreateNestedManyWithoutProfileInput
+    Document?: EngineerDocumentUncheckedCreateNestedManyWithoutProfileInput
+    Certification?: EngineerCertificationUncheckedCreateNestedManyWithoutProfileInput
+    History?: EngineerStatusHistoryUncheckedCreateNestedManyWithoutProfileInput
+    Job?: FieldJobUncheckedCreateNestedManyWithoutEngineerInput
+    JobOffer?: FieldJobOfferUncheckedCreateNestedManyWithoutProfileInput
+    JobReport?: FieldJobReportUncheckedCreateNestedManyWithoutProfileInput
+    JobPhoto?: FieldJobPhotoUncheckedCreateNestedManyWithoutProfileInput
+    Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutProfileInput
+    Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutProfileInput
+    Conversation?: EngineerConversationUncheckedCreateNestedManyWithoutProfileInput
+    Invoice?: EngineerInvoiceUncheckedCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceUncheckedCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewUncheckedCreateNestedManyWithoutProfileInput
+  }
+
+  export type EngineerProfileCreateOrConnectWithoutAssignmentInput = {
+    where: EngineerProfileWhereUniqueInput
+    create: XOR<EngineerProfileCreateWithoutAssignmentInput, EngineerProfileUncheckedCreateWithoutAssignmentInput>
+  }
+
+  export type FieldJobOfferCreateWithoutAssignmentInput = {
+    id: string
+    status?: string
+    payPence: number
+    travelPence: number
+    expiresAt: Date | string
+    respondedAt?: Date | string | null
+    declineReason?: string | null
+    offeredById: string
+    createdAt?: Date | string
+    Job: FieldJobCreateNestedOneWithoutOfferInput
+    Profile: EngineerProfileCreateNestedOneWithoutJobOfferInput
+    Earning?: FieldJobEarningCreateNestedOneWithoutOfferInput
+  }
+
+  export type FieldJobOfferUncheckedCreateWithoutAssignmentInput = {
+    id: string
+    jobId: string
+    profileId: string
+    status?: string
+    payPence: number
+    travelPence: number
+    expiresAt: Date | string
+    respondedAt?: Date | string | null
+    declineReason?: string | null
+    offeredById: string
+    createdAt?: Date | string
+    Earning?: FieldJobEarningUncheckedCreateNestedOneWithoutOfferInput
+  }
+
+  export type FieldJobOfferCreateOrConnectWithoutAssignmentInput = {
+    where: FieldJobOfferWhereUniqueInput
+    create: XOR<FieldJobOfferCreateWithoutAssignmentInput, FieldJobOfferUncheckedCreateWithoutAssignmentInput>
+  }
+
+  export type FieldJobReportCreateWithoutAssignmentInput = {
+    id: string
+    version: number
+    engineerName: string
+    outcome: string
+    workDone: string
+    findings?: string | null
+    equipment?: string | null
+    materials?: string | null
+    testing?: string | null
+    outstanding?: string | null
+    acknowledgedBy?: string | null
+    signaturePng?: string | null
+    answers?: JsonNullValueInput | InputJsonValue
+    status?: string
+    reviewNote?: string | null
+    reviewedById?: string | null
+    reviewedAt?: Date | string | null
+    anonymisedAt?: Date | string | null
+    createdAt?: Date | string
+    Job: FieldJobCreateNestedOneWithoutReportInput
+    Profile?: EngineerProfileCreateNestedOneWithoutJobReportInput
+    Photo?: FieldJobPhotoCreateNestedManyWithoutReportInput
+    SigningLink?: FieldReportSigningLinkCreateNestedManyWithoutReportInput
+  }
+
+  export type FieldJobReportUncheckedCreateWithoutAssignmentInput = {
+    id: string
+    jobId: string
+    version: number
+    profileId?: string | null
+    engineerName: string
+    outcome: string
+    workDone: string
+    findings?: string | null
+    equipment?: string | null
+    materials?: string | null
+    testing?: string | null
+    outstanding?: string | null
+    acknowledgedBy?: string | null
+    signaturePng?: string | null
+    answers?: JsonNullValueInput | InputJsonValue
+    status?: string
+    reviewNote?: string | null
+    reviewedById?: string | null
+    reviewedAt?: Date | string | null
+    anonymisedAt?: Date | string | null
+    createdAt?: Date | string
+    Photo?: FieldJobPhotoUncheckedCreateNestedManyWithoutReportInput
+    SigningLink?: FieldReportSigningLinkUncheckedCreateNestedManyWithoutReportInput
+  }
+
+  export type FieldJobReportCreateOrConnectWithoutAssignmentInput = {
+    where: FieldJobReportWhereUniqueInput
+    create: XOR<FieldJobReportCreateWithoutAssignmentInput, FieldJobReportUncheckedCreateWithoutAssignmentInput>
+  }
+
+  export type FieldJobReportCreateManyAssignmentInputEnvelope = {
+    data: FieldJobReportCreateManyAssignmentInput | FieldJobReportCreateManyAssignmentInput[]
+    skipDuplicates?: boolean
+  }
+
+  export type FieldJobUpsertWithoutAssignmentInput = {
+    update: XOR<FieldJobUpdateWithoutAssignmentInput, FieldJobUncheckedUpdateWithoutAssignmentInput>
+    create: XOR<FieldJobCreateWithoutAssignmentInput, FieldJobUncheckedCreateWithoutAssignmentInput>
+    where?: FieldJobWhereInput
+  }
+
+  export type FieldJobUpdateToOneWithWhereWithoutAssignmentInput = {
+    where?: FieldJobWhereInput
+    data: XOR<FieldJobUpdateWithoutAssignmentInput, FieldJobUncheckedUpdateWithoutAssignmentInput>
+  }
+
+  export type FieldJobUpdateWithoutAssignmentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    requirements?: NullableStringFieldUpdateOperationsInput | string | null
+    terms?: StringFieldUpdateOperationsInput | string
+    town?: StringFieldUpdateOperationsInput | string
+    postcodeDistrict?: StringFieldUpdateOperationsInput | string
+    startsAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    durationMinutes?: IntFieldUpdateOperationsInput | number
+    payPence?: IntFieldUpdateOperationsInput | number
+    travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
+    customerName?: StringFieldUpdateOperationsInput | string
+    siteAddress?: StringFieldUpdateOperationsInput | string
+    contactName?: NullableStringFieldUpdateOperationsInput | string | null
+    contactPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    instructions?: NullableStringFieldUpdateOperationsInput | string | null
+    internalNote?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerName?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Engineer?: EngineerProfileUpdateOneWithoutJobNestedInput
+    Skill?: FieldJobSkillUpdateManyWithoutJobNestedInput
+    Offer?: FieldJobOfferUpdateManyWithoutJobNestedInput
+    Event?: FieldJobEventUpdateManyWithoutJobNestedInput
+    Report?: FieldJobReportUpdateManyWithoutJobNestedInput
+    Earning?: FieldJobEarningUpdateManyWithoutJobNestedInput
+    Photo?: FieldJobPhotoUpdateManyWithoutJobNestedInput
+    Expense?: FieldJobExpenseUpdateManyWithoutJobNestedInput
+    Conversation?: EngineerConversationUpdateManyWithoutJobNestedInput
+    WorkOrder?: PartnerWorkOrderUpdateOneWithoutJobNestedInput
+    Commercial?: FieldJobCommercialUpdateOneWithoutJobNestedInput
+    Sla?: FieldJobSlaUpdateOneWithoutJobNestedInput
+    CustomerInvoice?: CustomerInvoiceUpdateManyWithoutJobNestedInput
+    SigningLink?: FieldReportSigningLinkUpdateManyWithoutJobNestedInput
+  }
+
+  export type FieldJobUncheckedUpdateWithoutAssignmentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    number?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    requirements?: NullableStringFieldUpdateOperationsInput | string | null
+    terms?: StringFieldUpdateOperationsInput | string
+    town?: StringFieldUpdateOperationsInput | string
+    postcodeDistrict?: StringFieldUpdateOperationsInput | string
+    startsAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    durationMinutes?: IntFieldUpdateOperationsInput | number
+    payPence?: IntFieldUpdateOperationsInput | number
+    travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
+    customerName?: StringFieldUpdateOperationsInput | string
+    siteAddress?: StringFieldUpdateOperationsInput | string
+    contactName?: NullableStringFieldUpdateOperationsInput | string | null
+    contactPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    instructions?: NullableStringFieldUpdateOperationsInput | string | null
+    internalNote?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerId?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerName?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Skill?: FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput
+    Offer?: FieldJobOfferUncheckedUpdateManyWithoutJobNestedInput
+    Event?: FieldJobEventUncheckedUpdateManyWithoutJobNestedInput
+    Report?: FieldJobReportUncheckedUpdateManyWithoutJobNestedInput
+    Earning?: FieldJobEarningUncheckedUpdateManyWithoutJobNestedInput
+    Photo?: FieldJobPhotoUncheckedUpdateManyWithoutJobNestedInput
+    Expense?: FieldJobExpenseUncheckedUpdateManyWithoutJobNestedInput
+    Conversation?: EngineerConversationUncheckedUpdateManyWithoutJobNestedInput
+    WorkOrder?: PartnerWorkOrderUncheckedUpdateOneWithoutJobNestedInput
+    Commercial?: FieldJobCommercialUncheckedUpdateOneWithoutJobNestedInput
+    Sla?: FieldJobSlaUncheckedUpdateOneWithoutJobNestedInput
+    CustomerInvoice?: CustomerInvoiceUncheckedUpdateManyWithoutJobNestedInput
+    SigningLink?: FieldReportSigningLinkUncheckedUpdateManyWithoutJobNestedInput
+  }
+
+  export type EngineerProfileUpsertWithoutAssignmentInput = {
+    update: XOR<EngineerProfileUpdateWithoutAssignmentInput, EngineerProfileUncheckedUpdateWithoutAssignmentInput>
+    create: XOR<EngineerProfileCreateWithoutAssignmentInput, EngineerProfileUncheckedCreateWithoutAssignmentInput>
+    where?: EngineerProfileWhereInput
+  }
+
+  export type EngineerProfileUpdateToOneWithWhereWithoutAssignmentInput = {
+    where?: EngineerProfileWhereInput
+    data: XOR<EngineerProfileUpdateWithoutAssignmentInput, EngineerProfileUncheckedUpdateWithoutAssignmentInput>
+  }
+
+  export type EngineerProfileUpdateWithoutAssignmentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    statusChangedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    submittedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    phone?: StringFieldUpdateOperationsInput | string
+    country?: StringFieldUpdateOperationsInput | string
+    professionalTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    yearsExperience?: NullableIntFieldUpdateOperationsInput | number | null
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    town?: NullableStringFieldUpdateOperationsInput | string | null
+    postcodeDistrict?: NullableStringFieldUpdateOperationsInput | string | null
+    travelRadiusMiles?: NullableIntFieldUpdateOperationsInput | number | null
+    ownTransport?: BoolFieldUpdateOperationsInput | boolean
+    overnightTravel?: BoolFieldUpdateOperationsInput | boolean
+    availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
+    expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
+    expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
+    vatRegistered?: BoolFieldUpdateOperationsInput | boolean
+    businessName?: NullableStringFieldUpdateOperationsInput | string | null
+    companyNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClass?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClassNote?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClassById?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClassAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    privacyAcceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    privacyVersionHash?: StringFieldUpdateOperationsInput | string
+    remindersOff?: BoolFieldUpdateOperationsInput | boolean
+    appInstalledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    appStandaloneSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    User?: UserUpdateOneRequiredWithoutEngineerProfileNestedInput
+    Skill?: EngineerSkillUpdateManyWithoutProfileNestedInput
+    Document?: EngineerDocumentUpdateManyWithoutProfileNestedInput
+    Certification?: EngineerCertificationUpdateManyWithoutProfileNestedInput
+    History?: EngineerStatusHistoryUpdateManyWithoutProfileNestedInput
+    Job?: FieldJobUpdateManyWithoutEngineerNestedInput
+    JobOffer?: FieldJobOfferUpdateManyWithoutProfileNestedInput
+    JobReport?: FieldJobReportUpdateManyWithoutProfileNestedInput
+    JobPhoto?: FieldJobPhotoUpdateManyWithoutProfileNestedInput
+    Earning?: FieldJobEarningUpdateManyWithoutProfileNestedInput
+    Expense?: FieldJobExpenseUpdateManyWithoutProfileNestedInput
+    Conversation?: EngineerConversationUpdateManyWithoutProfileNestedInput
+    Invoice?: EngineerInvoiceUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUpdateManyWithoutProfileNestedInput
+  }
+
+  export type EngineerProfileUncheckedUpdateWithoutAssignmentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    userId?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    statusChangedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    submittedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    phone?: StringFieldUpdateOperationsInput | string
+    country?: StringFieldUpdateOperationsInput | string
+    professionalTitle?: NullableStringFieldUpdateOperationsInput | string | null
+    yearsExperience?: NullableIntFieldUpdateOperationsInput | number | null
+    summary?: NullableStringFieldUpdateOperationsInput | string | null
+    town?: NullableStringFieldUpdateOperationsInput | string | null
+    postcodeDistrict?: NullableStringFieldUpdateOperationsInput | string | null
+    travelRadiusMiles?: NullableIntFieldUpdateOperationsInput | number | null
+    ownTransport?: BoolFieldUpdateOperationsInput | boolean
+    overnightTravel?: BoolFieldUpdateOperationsInput | boolean
+    availability?: JsonNullValueInput | InputJsonValue
+    pushPrefs?: JsonNullValueInput | InputJsonValue
+    locationClearedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    engagementPreference?: NullableStringFieldUpdateOperationsInput | string | null
+    expectedHourlyPence?: NullableIntFieldUpdateOperationsInput | number | null
+    expectedDailyPence?: NullableIntFieldUpdateOperationsInput | number | null
+    vatRegistered?: BoolFieldUpdateOperationsInput | boolean
+    businessName?: NullableStringFieldUpdateOperationsInput | string | null
+    companyNumber?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClass?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClassNote?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClassById?: NullableStringFieldUpdateOperationsInput | string | null
+    engagementClassAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    privacyAcceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    privacyVersionHash?: StringFieldUpdateOperationsInput | string
+    remindersOff?: BoolFieldUpdateOperationsInput | boolean
+    appInstalledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    appStandaloneSeenAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Skill?: EngineerSkillUncheckedUpdateManyWithoutProfileNestedInput
+    Document?: EngineerDocumentUncheckedUpdateManyWithoutProfileNestedInput
+    Certification?: EngineerCertificationUncheckedUpdateManyWithoutProfileNestedInput
+    History?: EngineerStatusHistoryUncheckedUpdateManyWithoutProfileNestedInput
+    Job?: FieldJobUncheckedUpdateManyWithoutEngineerNestedInput
+    JobOffer?: FieldJobOfferUncheckedUpdateManyWithoutProfileNestedInput
+    JobReport?: FieldJobReportUncheckedUpdateManyWithoutProfileNestedInput
+    JobPhoto?: FieldJobPhotoUncheckedUpdateManyWithoutProfileNestedInput
+    Earning?: FieldJobEarningUncheckedUpdateManyWithoutProfileNestedInput
+    Expense?: FieldJobExpenseUncheckedUpdateManyWithoutProfileNestedInput
+    Conversation?: EngineerConversationUncheckedUpdateManyWithoutProfileNestedInput
+    Invoice?: EngineerInvoiceUncheckedUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUncheckedUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUncheckedUpdateManyWithoutProfileNestedInput
+  }
+
+  export type FieldJobOfferUpsertWithoutAssignmentInput = {
+    update: XOR<FieldJobOfferUpdateWithoutAssignmentInput, FieldJobOfferUncheckedUpdateWithoutAssignmentInput>
+    create: XOR<FieldJobOfferCreateWithoutAssignmentInput, FieldJobOfferUncheckedCreateWithoutAssignmentInput>
+    where?: FieldJobOfferWhereInput
+  }
+
+  export type FieldJobOfferUpdateToOneWithWhereWithoutAssignmentInput = {
+    where?: FieldJobOfferWhereInput
+    data: XOR<FieldJobOfferUpdateWithoutAssignmentInput, FieldJobOfferUncheckedUpdateWithoutAssignmentInput>
+  }
+
+  export type FieldJobOfferUpdateWithoutAssignmentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    payPence?: IntFieldUpdateOperationsInput | number
+    travelPence?: IntFieldUpdateOperationsInput | number
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    respondedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    declineReason?: NullableStringFieldUpdateOperationsInput | string | null
+    offeredById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Job?: FieldJobUpdateOneRequiredWithoutOfferNestedInput
+    Profile?: EngineerProfileUpdateOneRequiredWithoutJobOfferNestedInput
+    Earning?: FieldJobEarningUpdateOneWithoutOfferNestedInput
+  }
+
+  export type FieldJobOfferUncheckedUpdateWithoutAssignmentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    profileId?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    payPence?: IntFieldUpdateOperationsInput | number
+    travelPence?: IntFieldUpdateOperationsInput | number
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    respondedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    declineReason?: NullableStringFieldUpdateOperationsInput | string | null
+    offeredById?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Earning?: FieldJobEarningUncheckedUpdateOneWithoutOfferNestedInput
+  }
+
+  export type FieldJobReportUpsertWithWhereUniqueWithoutAssignmentInput = {
+    where: FieldJobReportWhereUniqueInput
+    update: XOR<FieldJobReportUpdateWithoutAssignmentInput, FieldJobReportUncheckedUpdateWithoutAssignmentInput>
+    create: XOR<FieldJobReportCreateWithoutAssignmentInput, FieldJobReportUncheckedCreateWithoutAssignmentInput>
+  }
+
+  export type FieldJobReportUpdateWithWhereUniqueWithoutAssignmentInput = {
+    where: FieldJobReportWhereUniqueInput
+    data: XOR<FieldJobReportUpdateWithoutAssignmentInput, FieldJobReportUncheckedUpdateWithoutAssignmentInput>
+  }
+
+  export type FieldJobReportUpdateManyWithWhereWithoutAssignmentInput = {
+    where: FieldJobReportScalarWhereInput
+    data: XOR<FieldJobReportUpdateManyMutationInput, FieldJobReportUncheckedUpdateManyWithoutAssignmentInput>
+  }
+
+  export type FieldJobCreateWithoutEventInput = {
+    id: string
+    number?: number
+    status?: string
+    title: string
+    description: string
+    requirements?: string | null
+    terms: string
+    town: string
+    postcodeDistrict: string
+    startsAt: Date | string
+    durationMinutes: number
+    payPence: number
+    travelPence?: number
+    engineersRequired?: number
+    customerName: string
+    siteAddress: string
+    contactName?: string | null
+    contactPhone?: string | null
+    instructions?: string | null
+    internalNote?: string | null
+    engineerName?: string | null
+    createdById: string
+    anonymisedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Engineer?: EngineerProfileCreateNestedOneWithoutJobInput
+    Skill?: FieldJobSkillCreateNestedManyWithoutJobInput
+    Offer?: FieldJobOfferCreateNestedManyWithoutJobInput
+    Assignment?: FieldJobAssignmentCreateNestedManyWithoutJobInput
+    Report?: FieldJobReportCreateNestedManyWithoutJobInput
+    Earning?: FieldJobEarningCreateNestedManyWithoutJobInput
+    Photo?: FieldJobPhotoCreateNestedManyWithoutJobInput
+    Expense?: FieldJobExpenseCreateNestedManyWithoutJobInput
+    Conversation?: EngineerConversationCreateNestedManyWithoutJobInput
+    WorkOrder?: PartnerWorkOrderCreateNestedOneWithoutJobInput
+    Commercial?: FieldJobCommercialCreateNestedOneWithoutJobInput
+    Sla?: FieldJobSlaCreateNestedOneWithoutJobInput
+    CustomerInvoice?: CustomerInvoiceCreateNestedManyWithoutJobInput
+    SigningLink?: FieldReportSigningLinkCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateWithoutEventInput = {
@@ -302270,6 +314991,7 @@ export namespace Prisma {
     durationMinutes: number
     payPence: number
     travelPence?: number
+    engineersRequired?: number
     customerName: string
     siteAddress: string
     contactName?: string | null
@@ -302284,6 +315006,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     Skill?: FieldJobSkillUncheckedCreateNestedManyWithoutJobInput
     Offer?: FieldJobOfferUncheckedCreateNestedManyWithoutJobInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedManyWithoutJobInput
     Report?: FieldJobReportUncheckedCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutJobInput
     Photo?: FieldJobPhotoUncheckedCreateNestedManyWithoutJobInput
@@ -302293,6 +315016,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUncheckedCreateNestedOneWithoutJobInput
     Sla?: FieldJobSlaUncheckedCreateNestedOneWithoutJobInput
     CustomerInvoice?: CustomerInvoiceUncheckedCreateNestedManyWithoutJobInput
+    SigningLink?: FieldReportSigningLinkUncheckedCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobCreateOrConnectWithoutEventInput = {
@@ -302324,6 +315048,7 @@ export namespace Prisma {
     durationMinutes?: IntFieldUpdateOperationsInput | number
     payPence?: IntFieldUpdateOperationsInput | number
     travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
     customerName?: StringFieldUpdateOperationsInput | string
     siteAddress?: StringFieldUpdateOperationsInput | string
     contactName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -302338,6 +315063,7 @@ export namespace Prisma {
     Engineer?: EngineerProfileUpdateOneWithoutJobNestedInput
     Skill?: FieldJobSkillUpdateManyWithoutJobNestedInput
     Offer?: FieldJobOfferUpdateManyWithoutJobNestedInput
+    Assignment?: FieldJobAssignmentUpdateManyWithoutJobNestedInput
     Report?: FieldJobReportUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutJobNestedInput
     Photo?: FieldJobPhotoUpdateManyWithoutJobNestedInput
@@ -302347,6 +315073,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUpdateOneWithoutJobNestedInput
     Sla?: FieldJobSlaUpdateOneWithoutJobNestedInput
     CustomerInvoice?: CustomerInvoiceUpdateManyWithoutJobNestedInput
+    SigningLink?: FieldReportSigningLinkUpdateManyWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateWithoutEventInput = {
@@ -302363,6 +315090,7 @@ export namespace Prisma {
     durationMinutes?: IntFieldUpdateOperationsInput | number
     payPence?: IntFieldUpdateOperationsInput | number
     travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
     customerName?: StringFieldUpdateOperationsInput | string
     siteAddress?: StringFieldUpdateOperationsInput | string
     contactName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -302377,6 +315105,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Skill?: FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput
     Offer?: FieldJobOfferUncheckedUpdateManyWithoutJobNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateManyWithoutJobNestedInput
     Report?: FieldJobReportUncheckedUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutJobNestedInput
     Photo?: FieldJobPhotoUncheckedUpdateManyWithoutJobNestedInput
@@ -302386,6 +315115,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUncheckedUpdateOneWithoutJobNestedInput
     Sla?: FieldJobSlaUncheckedUpdateOneWithoutJobNestedInput
     CustomerInvoice?: CustomerInvoiceUncheckedUpdateManyWithoutJobNestedInput
+    SigningLink?: FieldReportSigningLinkUncheckedUpdateManyWithoutJobNestedInput
   }
 
   export type FieldJobCreateWithoutReportInput = {
@@ -302402,6 +315132,7 @@ export namespace Prisma {
     durationMinutes: number
     payPence: number
     travelPence?: number
+    engineersRequired?: number
     customerName: string
     siteAddress: string
     contactName?: string | null
@@ -302416,6 +315147,7 @@ export namespace Prisma {
     Engineer?: EngineerProfileCreateNestedOneWithoutJobInput
     Skill?: FieldJobSkillCreateNestedManyWithoutJobInput
     Offer?: FieldJobOfferCreateNestedManyWithoutJobInput
+    Assignment?: FieldJobAssignmentCreateNestedManyWithoutJobInput
     Event?: FieldJobEventCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningCreateNestedManyWithoutJobInput
     Photo?: FieldJobPhotoCreateNestedManyWithoutJobInput
@@ -302425,6 +315157,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialCreateNestedOneWithoutJobInput
     Sla?: FieldJobSlaCreateNestedOneWithoutJobInput
     CustomerInvoice?: CustomerInvoiceCreateNestedManyWithoutJobInput
+    SigningLink?: FieldReportSigningLinkCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateWithoutReportInput = {
@@ -302441,6 +315174,7 @@ export namespace Prisma {
     durationMinutes: number
     payPence: number
     travelPence?: number
+    engineersRequired?: number
     customerName: string
     siteAddress: string
     contactName?: string | null
@@ -302455,6 +315189,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     Skill?: FieldJobSkillUncheckedCreateNestedManyWithoutJobInput
     Offer?: FieldJobOfferUncheckedCreateNestedManyWithoutJobInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedManyWithoutJobInput
     Event?: FieldJobEventUncheckedCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutJobInput
     Photo?: FieldJobPhotoUncheckedCreateNestedManyWithoutJobInput
@@ -302464,6 +315199,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUncheckedCreateNestedOneWithoutJobInput
     Sla?: FieldJobSlaUncheckedCreateNestedOneWithoutJobInput
     CustomerInvoice?: CustomerInvoiceUncheckedCreateNestedManyWithoutJobInput
+    SigningLink?: FieldReportSigningLinkUncheckedCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobCreateOrConnectWithoutReportInput = {
@@ -302514,10 +315250,14 @@ export namespace Prisma {
     Job?: FieldJobCreateNestedManyWithoutEngineerInput
     JobOffer?: FieldJobOfferCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningCreateNestedManyWithoutProfileInput
     Expense?: FieldJobExpenseCreateNestedManyWithoutProfileInput
     Conversation?: EngineerConversationCreateNestedManyWithoutProfileInput
     Invoice?: EngineerInvoiceCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileUncheckedCreateWithoutJobReportInput = {
@@ -302563,15 +315303,62 @@ export namespace Prisma {
     Job?: FieldJobUncheckedCreateNestedManyWithoutEngineerInput
     JobOffer?: FieldJobOfferUncheckedCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoUncheckedCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutProfileInput
     Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutProfileInput
     Conversation?: EngineerConversationUncheckedCreateNestedManyWithoutProfileInput
     Invoice?: EngineerInvoiceUncheckedCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceUncheckedCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileCreateOrConnectWithoutJobReportInput = {
     where: EngineerProfileWhereUniqueInput
     create: XOR<EngineerProfileCreateWithoutJobReportInput, EngineerProfileUncheckedCreateWithoutJobReportInput>
+  }
+
+  export type FieldJobAssignmentCreateWithoutReportInput = {
+    id: string
+    engineerName: string
+    status?: string
+    payPence: number
+    travelPence?: number
+    acceptedAt?: Date | string
+    statusChangedAt?: Date | string
+    completedAt?: Date | string | null
+    releasedAt?: Date | string | null
+    releasedReason?: string | null
+    anonymisedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Job: FieldJobCreateNestedOneWithoutAssignmentInput
+    Profile?: EngineerProfileCreateNestedOneWithoutAssignmentInput
+    Offer?: FieldJobOfferCreateNestedOneWithoutAssignmentInput
+  }
+
+  export type FieldJobAssignmentUncheckedCreateWithoutReportInput = {
+    id: string
+    jobId: string
+    profileId?: string | null
+    offerId?: string | null
+    engineerName: string
+    status?: string
+    payPence: number
+    travelPence?: number
+    acceptedAt?: Date | string
+    statusChangedAt?: Date | string
+    completedAt?: Date | string | null
+    releasedAt?: Date | string | null
+    releasedReason?: string | null
+    anonymisedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+  }
+
+  export type FieldJobAssignmentCreateOrConnectWithoutReportInput = {
+    where: FieldJobAssignmentWhereUniqueInput
+    create: XOR<FieldJobAssignmentCreateWithoutReportInput, FieldJobAssignmentUncheckedCreateWithoutReportInput>
   }
 
   export type FieldJobPhotoCreateWithoutReportInput = {
@@ -302622,6 +315409,46 @@ export namespace Prisma {
     skipDuplicates?: boolean
   }
 
+  export type FieldReportSigningLinkCreateWithoutReportInput = {
+    id: string
+    tokenHash: string
+    expiresAt: Date | string
+    createdById: string
+    createdByKind: string
+    createdAt?: Date | string
+    revokedAt?: Date | string | null
+    signedAt?: Date | string | null
+    signerName?: string | null
+    signaturePng?: string | null
+    anonymisedAt?: Date | string | null
+    Job: FieldJobCreateNestedOneWithoutSigningLinkInput
+  }
+
+  export type FieldReportSigningLinkUncheckedCreateWithoutReportInput = {
+    id: string
+    jobId: string
+    tokenHash: string
+    expiresAt: Date | string
+    createdById: string
+    createdByKind: string
+    createdAt?: Date | string
+    revokedAt?: Date | string | null
+    signedAt?: Date | string | null
+    signerName?: string | null
+    signaturePng?: string | null
+    anonymisedAt?: Date | string | null
+  }
+
+  export type FieldReportSigningLinkCreateOrConnectWithoutReportInput = {
+    where: FieldReportSigningLinkWhereUniqueInput
+    create: XOR<FieldReportSigningLinkCreateWithoutReportInput, FieldReportSigningLinkUncheckedCreateWithoutReportInput>
+  }
+
+  export type FieldReportSigningLinkCreateManyReportInputEnvelope = {
+    data: FieldReportSigningLinkCreateManyReportInput | FieldReportSigningLinkCreateManyReportInput[]
+    skipDuplicates?: boolean
+  }
+
   export type FieldJobUpsertWithoutReportInput = {
     update: XOR<FieldJobUpdateWithoutReportInput, FieldJobUncheckedUpdateWithoutReportInput>
     create: XOR<FieldJobCreateWithoutReportInput, FieldJobUncheckedCreateWithoutReportInput>
@@ -302646,6 +315473,7 @@ export namespace Prisma {
     durationMinutes?: IntFieldUpdateOperationsInput | number
     payPence?: IntFieldUpdateOperationsInput | number
     travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
     customerName?: StringFieldUpdateOperationsInput | string
     siteAddress?: StringFieldUpdateOperationsInput | string
     contactName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -302660,6 +315488,7 @@ export namespace Prisma {
     Engineer?: EngineerProfileUpdateOneWithoutJobNestedInput
     Skill?: FieldJobSkillUpdateManyWithoutJobNestedInput
     Offer?: FieldJobOfferUpdateManyWithoutJobNestedInput
+    Assignment?: FieldJobAssignmentUpdateManyWithoutJobNestedInput
     Event?: FieldJobEventUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutJobNestedInput
     Photo?: FieldJobPhotoUpdateManyWithoutJobNestedInput
@@ -302669,6 +315498,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUpdateOneWithoutJobNestedInput
     Sla?: FieldJobSlaUpdateOneWithoutJobNestedInput
     CustomerInvoice?: CustomerInvoiceUpdateManyWithoutJobNestedInput
+    SigningLink?: FieldReportSigningLinkUpdateManyWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateWithoutReportInput = {
@@ -302685,6 +315515,7 @@ export namespace Prisma {
     durationMinutes?: IntFieldUpdateOperationsInput | number
     payPence?: IntFieldUpdateOperationsInput | number
     travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
     customerName?: StringFieldUpdateOperationsInput | string
     siteAddress?: StringFieldUpdateOperationsInput | string
     contactName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -302699,6 +315530,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Skill?: FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput
     Offer?: FieldJobOfferUncheckedUpdateManyWithoutJobNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateManyWithoutJobNestedInput
     Event?: FieldJobEventUncheckedUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutJobNestedInput
     Photo?: FieldJobPhotoUncheckedUpdateManyWithoutJobNestedInput
@@ -302708,6 +315540,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUncheckedUpdateOneWithoutJobNestedInput
     Sla?: FieldJobSlaUncheckedUpdateOneWithoutJobNestedInput
     CustomerInvoice?: CustomerInvoiceUncheckedUpdateManyWithoutJobNestedInput
+    SigningLink?: FieldReportSigningLinkUncheckedUpdateManyWithoutJobNestedInput
   }
 
   export type EngineerProfileUpsertWithoutJobReportInput = {
@@ -302764,10 +315597,14 @@ export namespace Prisma {
     Job?: FieldJobUpdateManyWithoutEngineerNestedInput
     JobOffer?: FieldJobOfferUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutProfileNestedInput
     Expense?: FieldJobExpenseUpdateManyWithoutProfileNestedInput
     Conversation?: EngineerConversationUpdateManyWithoutProfileNestedInput
     Invoice?: EngineerInvoiceUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileUncheckedUpdateWithoutJobReportInput = {
@@ -302813,10 +315650,63 @@ export namespace Prisma {
     Job?: FieldJobUncheckedUpdateManyWithoutEngineerNestedInput
     JobOffer?: FieldJobOfferUncheckedUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUncheckedUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutProfileNestedInput
     Expense?: FieldJobExpenseUncheckedUpdateManyWithoutProfileNestedInput
     Conversation?: EngineerConversationUncheckedUpdateManyWithoutProfileNestedInput
     Invoice?: EngineerInvoiceUncheckedUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUncheckedUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUncheckedUpdateManyWithoutProfileNestedInput
+  }
+
+  export type FieldJobAssignmentUpsertWithoutReportInput = {
+    update: XOR<FieldJobAssignmentUpdateWithoutReportInput, FieldJobAssignmentUncheckedUpdateWithoutReportInput>
+    create: XOR<FieldJobAssignmentCreateWithoutReportInput, FieldJobAssignmentUncheckedCreateWithoutReportInput>
+    where?: FieldJobAssignmentWhereInput
+  }
+
+  export type FieldJobAssignmentUpdateToOneWithWhereWithoutReportInput = {
+    where?: FieldJobAssignmentWhereInput
+    data: XOR<FieldJobAssignmentUpdateWithoutReportInput, FieldJobAssignmentUncheckedUpdateWithoutReportInput>
+  }
+
+  export type FieldJobAssignmentUpdateWithoutReportInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    engineerName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    payPence?: IntFieldUpdateOperationsInput | number
+    travelPence?: IntFieldUpdateOperationsInput | number
+    acceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    statusChangedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    releasedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    releasedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Job?: FieldJobUpdateOneRequiredWithoutAssignmentNestedInput
+    Profile?: EngineerProfileUpdateOneWithoutAssignmentNestedInput
+    Offer?: FieldJobOfferUpdateOneWithoutAssignmentNestedInput
+  }
+
+  export type FieldJobAssignmentUncheckedUpdateWithoutReportInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    profileId?: NullableStringFieldUpdateOperationsInput | string | null
+    offerId?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    payPence?: IntFieldUpdateOperationsInput | number
+    travelPence?: IntFieldUpdateOperationsInput | number
+    acceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    statusChangedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    releasedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    releasedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type FieldJobPhotoUpsertWithWhereUniqueWithoutReportInput = {
@@ -302835,7 +315725,80 @@ export namespace Prisma {
     data: XOR<FieldJobPhotoUpdateManyMutationInput, FieldJobPhotoUncheckedUpdateManyWithoutReportInput>
   }
 
-  export type FieldJobCreateWithoutPhotoInput = {
+  export type FieldReportSigningLinkUpsertWithWhereUniqueWithoutReportInput = {
+    where: FieldReportSigningLinkWhereUniqueInput
+    update: XOR<FieldReportSigningLinkUpdateWithoutReportInput, FieldReportSigningLinkUncheckedUpdateWithoutReportInput>
+    create: XOR<FieldReportSigningLinkCreateWithoutReportInput, FieldReportSigningLinkUncheckedCreateWithoutReportInput>
+  }
+
+  export type FieldReportSigningLinkUpdateWithWhereUniqueWithoutReportInput = {
+    where: FieldReportSigningLinkWhereUniqueInput
+    data: XOR<FieldReportSigningLinkUpdateWithoutReportInput, FieldReportSigningLinkUncheckedUpdateWithoutReportInput>
+  }
+
+  export type FieldReportSigningLinkUpdateManyWithWhereWithoutReportInput = {
+    where: FieldReportSigningLinkScalarWhereInput
+    data: XOR<FieldReportSigningLinkUpdateManyMutationInput, FieldReportSigningLinkUncheckedUpdateManyWithoutReportInput>
+  }
+
+  export type FieldJobReportCreateWithoutSigningLinkInput = {
+    id: string
+    version: number
+    engineerName: string
+    outcome: string
+    workDone: string
+    findings?: string | null
+    equipment?: string | null
+    materials?: string | null
+    testing?: string | null
+    outstanding?: string | null
+    acknowledgedBy?: string | null
+    signaturePng?: string | null
+    answers?: JsonNullValueInput | InputJsonValue
+    status?: string
+    reviewNote?: string | null
+    reviewedById?: string | null
+    reviewedAt?: Date | string | null
+    anonymisedAt?: Date | string | null
+    createdAt?: Date | string
+    Job: FieldJobCreateNestedOneWithoutReportInput
+    Profile?: EngineerProfileCreateNestedOneWithoutJobReportInput
+    Assignment?: FieldJobAssignmentCreateNestedOneWithoutReportInput
+    Photo?: FieldJobPhotoCreateNestedManyWithoutReportInput
+  }
+
+  export type FieldJobReportUncheckedCreateWithoutSigningLinkInput = {
+    id: string
+    jobId: string
+    version: number
+    profileId?: string | null
+    assignmentId?: string | null
+    engineerName: string
+    outcome: string
+    workDone: string
+    findings?: string | null
+    equipment?: string | null
+    materials?: string | null
+    testing?: string | null
+    outstanding?: string | null
+    acknowledgedBy?: string | null
+    signaturePng?: string | null
+    answers?: JsonNullValueInput | InputJsonValue
+    status?: string
+    reviewNote?: string | null
+    reviewedById?: string | null
+    reviewedAt?: Date | string | null
+    anonymisedAt?: Date | string | null
+    createdAt?: Date | string
+    Photo?: FieldJobPhotoUncheckedCreateNestedManyWithoutReportInput
+  }
+
+  export type FieldJobReportCreateOrConnectWithoutSigningLinkInput = {
+    where: FieldJobReportWhereUniqueInput
+    create: XOR<FieldJobReportCreateWithoutSigningLinkInput, FieldJobReportUncheckedCreateWithoutSigningLinkInput>
+  }
+
+  export type FieldJobCreateWithoutSigningLinkInput = {
     id: string
     number?: number
     status?: string
@@ -302849,6 +315812,7 @@ export namespace Prisma {
     durationMinutes: number
     payPence: number
     travelPence?: number
+    engineersRequired?: number
     customerName: string
     siteAddress: string
     contactName?: string | null
@@ -302863,6 +315827,253 @@ export namespace Prisma {
     Engineer?: EngineerProfileCreateNestedOneWithoutJobInput
     Skill?: FieldJobSkillCreateNestedManyWithoutJobInput
     Offer?: FieldJobOfferCreateNestedManyWithoutJobInput
+    Assignment?: FieldJobAssignmentCreateNestedManyWithoutJobInput
+    Event?: FieldJobEventCreateNestedManyWithoutJobInput
+    Report?: FieldJobReportCreateNestedManyWithoutJobInput
+    Earning?: FieldJobEarningCreateNestedManyWithoutJobInput
+    Photo?: FieldJobPhotoCreateNestedManyWithoutJobInput
+    Expense?: FieldJobExpenseCreateNestedManyWithoutJobInput
+    Conversation?: EngineerConversationCreateNestedManyWithoutJobInput
+    WorkOrder?: PartnerWorkOrderCreateNestedOneWithoutJobInput
+    Commercial?: FieldJobCommercialCreateNestedOneWithoutJobInput
+    Sla?: FieldJobSlaCreateNestedOneWithoutJobInput
+    CustomerInvoice?: CustomerInvoiceCreateNestedManyWithoutJobInput
+  }
+
+  export type FieldJobUncheckedCreateWithoutSigningLinkInput = {
+    id: string
+    number?: number
+    status?: string
+    title: string
+    description: string
+    requirements?: string | null
+    terms: string
+    town: string
+    postcodeDistrict: string
+    startsAt: Date | string
+    durationMinutes: number
+    payPence: number
+    travelPence?: number
+    engineersRequired?: number
+    customerName: string
+    siteAddress: string
+    contactName?: string | null
+    contactPhone?: string | null
+    instructions?: string | null
+    internalNote?: string | null
+    engineerId?: string | null
+    engineerName?: string | null
+    createdById: string
+    anonymisedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Skill?: FieldJobSkillUncheckedCreateNestedManyWithoutJobInput
+    Offer?: FieldJobOfferUncheckedCreateNestedManyWithoutJobInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedManyWithoutJobInput
+    Event?: FieldJobEventUncheckedCreateNestedManyWithoutJobInput
+    Report?: FieldJobReportUncheckedCreateNestedManyWithoutJobInput
+    Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutJobInput
+    Photo?: FieldJobPhotoUncheckedCreateNestedManyWithoutJobInput
+    Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutJobInput
+    Conversation?: EngineerConversationUncheckedCreateNestedManyWithoutJobInput
+    WorkOrder?: PartnerWorkOrderUncheckedCreateNestedOneWithoutJobInput
+    Commercial?: FieldJobCommercialUncheckedCreateNestedOneWithoutJobInput
+    Sla?: FieldJobSlaUncheckedCreateNestedOneWithoutJobInput
+    CustomerInvoice?: CustomerInvoiceUncheckedCreateNestedManyWithoutJobInput
+  }
+
+  export type FieldJobCreateOrConnectWithoutSigningLinkInput = {
+    where: FieldJobWhereUniqueInput
+    create: XOR<FieldJobCreateWithoutSigningLinkInput, FieldJobUncheckedCreateWithoutSigningLinkInput>
+  }
+
+  export type FieldJobReportUpsertWithoutSigningLinkInput = {
+    update: XOR<FieldJobReportUpdateWithoutSigningLinkInput, FieldJobReportUncheckedUpdateWithoutSigningLinkInput>
+    create: XOR<FieldJobReportCreateWithoutSigningLinkInput, FieldJobReportUncheckedCreateWithoutSigningLinkInput>
+    where?: FieldJobReportWhereInput
+  }
+
+  export type FieldJobReportUpdateToOneWithWhereWithoutSigningLinkInput = {
+    where?: FieldJobReportWhereInput
+    data: XOR<FieldJobReportUpdateWithoutSigningLinkInput, FieldJobReportUncheckedUpdateWithoutSigningLinkInput>
+  }
+
+  export type FieldJobReportUpdateWithoutSigningLinkInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    engineerName?: StringFieldUpdateOperationsInput | string
+    outcome?: StringFieldUpdateOperationsInput | string
+    workDone?: StringFieldUpdateOperationsInput | string
+    findings?: NullableStringFieldUpdateOperationsInput | string | null
+    equipment?: NullableStringFieldUpdateOperationsInput | string | null
+    materials?: NullableStringFieldUpdateOperationsInput | string | null
+    testing?: NullableStringFieldUpdateOperationsInput | string | null
+    outstanding?: NullableStringFieldUpdateOperationsInput | string | null
+    acknowledgedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    signaturePng?: NullableStringFieldUpdateOperationsInput | string | null
+    answers?: JsonNullValueInput | InputJsonValue
+    status?: StringFieldUpdateOperationsInput | string
+    reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Job?: FieldJobUpdateOneRequiredWithoutReportNestedInput
+    Profile?: EngineerProfileUpdateOneWithoutJobReportNestedInput
+    Assignment?: FieldJobAssignmentUpdateOneWithoutReportNestedInput
+    Photo?: FieldJobPhotoUpdateManyWithoutReportNestedInput
+  }
+
+  export type FieldJobReportUncheckedUpdateWithoutSigningLinkInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    profileId?: NullableStringFieldUpdateOperationsInput | string | null
+    assignmentId?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerName?: StringFieldUpdateOperationsInput | string
+    outcome?: StringFieldUpdateOperationsInput | string
+    workDone?: StringFieldUpdateOperationsInput | string
+    findings?: NullableStringFieldUpdateOperationsInput | string | null
+    equipment?: NullableStringFieldUpdateOperationsInput | string | null
+    materials?: NullableStringFieldUpdateOperationsInput | string | null
+    testing?: NullableStringFieldUpdateOperationsInput | string | null
+    outstanding?: NullableStringFieldUpdateOperationsInput | string | null
+    acknowledgedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    signaturePng?: NullableStringFieldUpdateOperationsInput | string | null
+    answers?: JsonNullValueInput | InputJsonValue
+    status?: StringFieldUpdateOperationsInput | string
+    reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Photo?: FieldJobPhotoUncheckedUpdateManyWithoutReportNestedInput
+  }
+
+  export type FieldJobUpsertWithoutSigningLinkInput = {
+    update: XOR<FieldJobUpdateWithoutSigningLinkInput, FieldJobUncheckedUpdateWithoutSigningLinkInput>
+    create: XOR<FieldJobCreateWithoutSigningLinkInput, FieldJobUncheckedCreateWithoutSigningLinkInput>
+    where?: FieldJobWhereInput
+  }
+
+  export type FieldJobUpdateToOneWithWhereWithoutSigningLinkInput = {
+    where?: FieldJobWhereInput
+    data: XOR<FieldJobUpdateWithoutSigningLinkInput, FieldJobUncheckedUpdateWithoutSigningLinkInput>
+  }
+
+  export type FieldJobUpdateWithoutSigningLinkInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    requirements?: NullableStringFieldUpdateOperationsInput | string | null
+    terms?: StringFieldUpdateOperationsInput | string
+    town?: StringFieldUpdateOperationsInput | string
+    postcodeDistrict?: StringFieldUpdateOperationsInput | string
+    startsAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    durationMinutes?: IntFieldUpdateOperationsInput | number
+    payPence?: IntFieldUpdateOperationsInput | number
+    travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
+    customerName?: StringFieldUpdateOperationsInput | string
+    siteAddress?: StringFieldUpdateOperationsInput | string
+    contactName?: NullableStringFieldUpdateOperationsInput | string | null
+    contactPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    instructions?: NullableStringFieldUpdateOperationsInput | string | null
+    internalNote?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerName?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Engineer?: EngineerProfileUpdateOneWithoutJobNestedInput
+    Skill?: FieldJobSkillUpdateManyWithoutJobNestedInput
+    Offer?: FieldJobOfferUpdateManyWithoutJobNestedInput
+    Assignment?: FieldJobAssignmentUpdateManyWithoutJobNestedInput
+    Event?: FieldJobEventUpdateManyWithoutJobNestedInput
+    Report?: FieldJobReportUpdateManyWithoutJobNestedInput
+    Earning?: FieldJobEarningUpdateManyWithoutJobNestedInput
+    Photo?: FieldJobPhotoUpdateManyWithoutJobNestedInput
+    Expense?: FieldJobExpenseUpdateManyWithoutJobNestedInput
+    Conversation?: EngineerConversationUpdateManyWithoutJobNestedInput
+    WorkOrder?: PartnerWorkOrderUpdateOneWithoutJobNestedInput
+    Commercial?: FieldJobCommercialUpdateOneWithoutJobNestedInput
+    Sla?: FieldJobSlaUpdateOneWithoutJobNestedInput
+    CustomerInvoice?: CustomerInvoiceUpdateManyWithoutJobNestedInput
+  }
+
+  export type FieldJobUncheckedUpdateWithoutSigningLinkInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    number?: IntFieldUpdateOperationsInput | number
+    status?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    description?: StringFieldUpdateOperationsInput | string
+    requirements?: NullableStringFieldUpdateOperationsInput | string | null
+    terms?: StringFieldUpdateOperationsInput | string
+    town?: StringFieldUpdateOperationsInput | string
+    postcodeDistrict?: StringFieldUpdateOperationsInput | string
+    startsAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    durationMinutes?: IntFieldUpdateOperationsInput | number
+    payPence?: IntFieldUpdateOperationsInput | number
+    travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
+    customerName?: StringFieldUpdateOperationsInput | string
+    siteAddress?: StringFieldUpdateOperationsInput | string
+    contactName?: NullableStringFieldUpdateOperationsInput | string | null
+    contactPhone?: NullableStringFieldUpdateOperationsInput | string | null
+    instructions?: NullableStringFieldUpdateOperationsInput | string | null
+    internalNote?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerId?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerName?: NullableStringFieldUpdateOperationsInput | string | null
+    createdById?: StringFieldUpdateOperationsInput | string
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Skill?: FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput
+    Offer?: FieldJobOfferUncheckedUpdateManyWithoutJobNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateManyWithoutJobNestedInput
+    Event?: FieldJobEventUncheckedUpdateManyWithoutJobNestedInput
+    Report?: FieldJobReportUncheckedUpdateManyWithoutJobNestedInput
+    Earning?: FieldJobEarningUncheckedUpdateManyWithoutJobNestedInput
+    Photo?: FieldJobPhotoUncheckedUpdateManyWithoutJobNestedInput
+    Expense?: FieldJobExpenseUncheckedUpdateManyWithoutJobNestedInput
+    Conversation?: EngineerConversationUncheckedUpdateManyWithoutJobNestedInput
+    WorkOrder?: PartnerWorkOrderUncheckedUpdateOneWithoutJobNestedInput
+    Commercial?: FieldJobCommercialUncheckedUpdateOneWithoutJobNestedInput
+    Sla?: FieldJobSlaUncheckedUpdateOneWithoutJobNestedInput
+    CustomerInvoice?: CustomerInvoiceUncheckedUpdateManyWithoutJobNestedInput
+  }
+
+  export type FieldJobCreateWithoutPhotoInput = {
+    id: string
+    number?: number
+    status?: string
+    title: string
+    description: string
+    requirements?: string | null
+    terms: string
+    town: string
+    postcodeDistrict: string
+    startsAt: Date | string
+    durationMinutes: number
+    payPence: number
+    travelPence?: number
+    engineersRequired?: number
+    customerName: string
+    siteAddress: string
+    contactName?: string | null
+    contactPhone?: string | null
+    instructions?: string | null
+    internalNote?: string | null
+    engineerName?: string | null
+    createdById: string
+    anonymisedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
+    Engineer?: EngineerProfileCreateNestedOneWithoutJobInput
+    Skill?: FieldJobSkillCreateNestedManyWithoutJobInput
+    Offer?: FieldJobOfferCreateNestedManyWithoutJobInput
+    Assignment?: FieldJobAssignmentCreateNestedManyWithoutJobInput
     Event?: FieldJobEventCreateNestedManyWithoutJobInput
     Report?: FieldJobReportCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningCreateNestedManyWithoutJobInput
@@ -302872,6 +316083,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialCreateNestedOneWithoutJobInput
     Sla?: FieldJobSlaCreateNestedOneWithoutJobInput
     CustomerInvoice?: CustomerInvoiceCreateNestedManyWithoutJobInput
+    SigningLink?: FieldReportSigningLinkCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateWithoutPhotoInput = {
@@ -302888,6 +316100,7 @@ export namespace Prisma {
     durationMinutes: number
     payPence: number
     travelPence?: number
+    engineersRequired?: number
     customerName: string
     siteAddress: string
     contactName?: string | null
@@ -302902,6 +316115,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     Skill?: FieldJobSkillUncheckedCreateNestedManyWithoutJobInput
     Offer?: FieldJobOfferUncheckedCreateNestedManyWithoutJobInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedManyWithoutJobInput
     Event?: FieldJobEventUncheckedCreateNestedManyWithoutJobInput
     Report?: FieldJobReportUncheckedCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutJobInput
@@ -302911,6 +316125,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUncheckedCreateNestedOneWithoutJobInput
     Sla?: FieldJobSlaUncheckedCreateNestedOneWithoutJobInput
     CustomerInvoice?: CustomerInvoiceUncheckedCreateNestedManyWithoutJobInput
+    SigningLink?: FieldReportSigningLinkUncheckedCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobCreateOrConnectWithoutPhotoInput = {
@@ -302940,6 +316155,8 @@ export namespace Prisma {
     createdAt?: Date | string
     Job: FieldJobCreateNestedOneWithoutReportInput
     Profile?: EngineerProfileCreateNestedOneWithoutJobReportInput
+    Assignment?: FieldJobAssignmentCreateNestedOneWithoutReportInput
+    SigningLink?: FieldReportSigningLinkCreateNestedManyWithoutReportInput
   }
 
   export type FieldJobReportUncheckedCreateWithoutPhotoInput = {
@@ -302947,6 +316164,7 @@ export namespace Prisma {
     jobId: string
     version: number
     profileId?: string | null
+    assignmentId?: string | null
     engineerName: string
     outcome: string
     workDone: string
@@ -302964,6 +316182,7 @@ export namespace Prisma {
     reviewedAt?: Date | string | null
     anonymisedAt?: Date | string | null
     createdAt?: Date | string
+    SigningLink?: FieldReportSigningLinkUncheckedCreateNestedManyWithoutReportInput
   }
 
   export type FieldJobReportCreateOrConnectWithoutPhotoInput = {
@@ -303014,10 +316233,14 @@ export namespace Prisma {
     Job?: FieldJobCreateNestedManyWithoutEngineerInput
     JobOffer?: FieldJobOfferCreateNestedManyWithoutProfileInput
     JobReport?: FieldJobReportCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningCreateNestedManyWithoutProfileInput
     Expense?: FieldJobExpenseCreateNestedManyWithoutProfileInput
     Conversation?: EngineerConversationCreateNestedManyWithoutProfileInput
     Invoice?: EngineerInvoiceCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileUncheckedCreateWithoutJobPhotoInput = {
@@ -303063,10 +316286,14 @@ export namespace Prisma {
     Job?: FieldJobUncheckedCreateNestedManyWithoutEngineerInput
     JobOffer?: FieldJobOfferUncheckedCreateNestedManyWithoutProfileInput
     JobReport?: FieldJobReportUncheckedCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutProfileInput
     Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutProfileInput
     Conversation?: EngineerConversationUncheckedCreateNestedManyWithoutProfileInput
     Invoice?: EngineerInvoiceUncheckedCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceUncheckedCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileCreateOrConnectWithoutJobPhotoInput = {
@@ -303098,6 +316325,7 @@ export namespace Prisma {
     durationMinutes?: IntFieldUpdateOperationsInput | number
     payPence?: IntFieldUpdateOperationsInput | number
     travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
     customerName?: StringFieldUpdateOperationsInput | string
     siteAddress?: StringFieldUpdateOperationsInput | string
     contactName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -303112,6 +316340,7 @@ export namespace Prisma {
     Engineer?: EngineerProfileUpdateOneWithoutJobNestedInput
     Skill?: FieldJobSkillUpdateManyWithoutJobNestedInput
     Offer?: FieldJobOfferUpdateManyWithoutJobNestedInput
+    Assignment?: FieldJobAssignmentUpdateManyWithoutJobNestedInput
     Event?: FieldJobEventUpdateManyWithoutJobNestedInput
     Report?: FieldJobReportUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutJobNestedInput
@@ -303121,6 +316350,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUpdateOneWithoutJobNestedInput
     Sla?: FieldJobSlaUpdateOneWithoutJobNestedInput
     CustomerInvoice?: CustomerInvoiceUpdateManyWithoutJobNestedInput
+    SigningLink?: FieldReportSigningLinkUpdateManyWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateWithoutPhotoInput = {
@@ -303137,6 +316367,7 @@ export namespace Prisma {
     durationMinutes?: IntFieldUpdateOperationsInput | number
     payPence?: IntFieldUpdateOperationsInput | number
     travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
     customerName?: StringFieldUpdateOperationsInput | string
     siteAddress?: StringFieldUpdateOperationsInput | string
     contactName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -303151,6 +316382,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Skill?: FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput
     Offer?: FieldJobOfferUncheckedUpdateManyWithoutJobNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateManyWithoutJobNestedInput
     Event?: FieldJobEventUncheckedUpdateManyWithoutJobNestedInput
     Report?: FieldJobReportUncheckedUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutJobNestedInput
@@ -303160,6 +316392,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUncheckedUpdateOneWithoutJobNestedInput
     Sla?: FieldJobSlaUncheckedUpdateOneWithoutJobNestedInput
     CustomerInvoice?: CustomerInvoiceUncheckedUpdateManyWithoutJobNestedInput
+    SigningLink?: FieldReportSigningLinkUncheckedUpdateManyWithoutJobNestedInput
   }
 
   export type FieldJobReportUpsertWithoutPhotoInput = {
@@ -303195,6 +316428,8 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Job?: FieldJobUpdateOneRequiredWithoutReportNestedInput
     Profile?: EngineerProfileUpdateOneWithoutJobReportNestedInput
+    Assignment?: FieldJobAssignmentUpdateOneWithoutReportNestedInput
+    SigningLink?: FieldReportSigningLinkUpdateManyWithoutReportNestedInput
   }
 
   export type FieldJobReportUncheckedUpdateWithoutPhotoInput = {
@@ -303202,6 +316437,7 @@ export namespace Prisma {
     jobId?: StringFieldUpdateOperationsInput | string
     version?: IntFieldUpdateOperationsInput | number
     profileId?: NullableStringFieldUpdateOperationsInput | string | null
+    assignmentId?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: StringFieldUpdateOperationsInput | string
     outcome?: StringFieldUpdateOperationsInput | string
     workDone?: StringFieldUpdateOperationsInput | string
@@ -303219,6 +316455,7 @@ export namespace Prisma {
     reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    SigningLink?: FieldReportSigningLinkUncheckedUpdateManyWithoutReportNestedInput
   }
 
   export type EngineerProfileUpsertWithoutJobPhotoInput = {
@@ -303275,10 +316512,14 @@ export namespace Prisma {
     Job?: FieldJobUpdateManyWithoutEngineerNestedInput
     JobOffer?: FieldJobOfferUpdateManyWithoutProfileNestedInput
     JobReport?: FieldJobReportUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutProfileNestedInput
     Expense?: FieldJobExpenseUpdateManyWithoutProfileNestedInput
     Conversation?: EngineerConversationUpdateManyWithoutProfileNestedInput
     Invoice?: EngineerInvoiceUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileUncheckedUpdateWithoutJobPhotoInput = {
@@ -303324,10 +316565,14 @@ export namespace Prisma {
     Job?: FieldJobUncheckedUpdateManyWithoutEngineerNestedInput
     JobOffer?: FieldJobOfferUncheckedUpdateManyWithoutProfileNestedInput
     JobReport?: FieldJobReportUncheckedUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutProfileNestedInput
     Expense?: FieldJobExpenseUncheckedUpdateManyWithoutProfileNestedInput
     Conversation?: EngineerConversationUncheckedUpdateManyWithoutProfileNestedInput
     Invoice?: EngineerInvoiceUncheckedUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUncheckedUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type FieldJobCreateWithoutEarningInput = {
@@ -303344,6 +316589,7 @@ export namespace Prisma {
     durationMinutes: number
     payPence: number
     travelPence?: number
+    engineersRequired?: number
     customerName: string
     siteAddress: string
     contactName?: string | null
@@ -303358,6 +316604,7 @@ export namespace Prisma {
     Engineer?: EngineerProfileCreateNestedOneWithoutJobInput
     Skill?: FieldJobSkillCreateNestedManyWithoutJobInput
     Offer?: FieldJobOfferCreateNestedManyWithoutJobInput
+    Assignment?: FieldJobAssignmentCreateNestedManyWithoutJobInput
     Event?: FieldJobEventCreateNestedManyWithoutJobInput
     Report?: FieldJobReportCreateNestedManyWithoutJobInput
     Photo?: FieldJobPhotoCreateNestedManyWithoutJobInput
@@ -303367,6 +316614,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialCreateNestedOneWithoutJobInput
     Sla?: FieldJobSlaCreateNestedOneWithoutJobInput
     CustomerInvoice?: CustomerInvoiceCreateNestedManyWithoutJobInput
+    SigningLink?: FieldReportSigningLinkCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateWithoutEarningInput = {
@@ -303383,6 +316631,7 @@ export namespace Prisma {
     durationMinutes: number
     payPence: number
     travelPence?: number
+    engineersRequired?: number
     customerName: string
     siteAddress: string
     contactName?: string | null
@@ -303397,6 +316646,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     Skill?: FieldJobSkillUncheckedCreateNestedManyWithoutJobInput
     Offer?: FieldJobOfferUncheckedCreateNestedManyWithoutJobInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedManyWithoutJobInput
     Event?: FieldJobEventUncheckedCreateNestedManyWithoutJobInput
     Report?: FieldJobReportUncheckedCreateNestedManyWithoutJobInput
     Photo?: FieldJobPhotoUncheckedCreateNestedManyWithoutJobInput
@@ -303406,6 +316656,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUncheckedCreateNestedOneWithoutJobInput
     Sla?: FieldJobSlaUncheckedCreateNestedOneWithoutJobInput
     CustomerInvoice?: CustomerInvoiceUncheckedCreateNestedManyWithoutJobInput
+    SigningLink?: FieldReportSigningLinkUncheckedCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobCreateOrConnectWithoutEarningInput = {
@@ -303425,6 +316676,7 @@ export namespace Prisma {
     createdAt?: Date | string
     Job: FieldJobCreateNestedOneWithoutOfferInput
     Profile: EngineerProfileCreateNestedOneWithoutJobOfferInput
+    Assignment?: FieldJobAssignmentCreateNestedOneWithoutOfferInput
   }
 
   export type FieldJobOfferUncheckedCreateWithoutEarningInput = {
@@ -303439,6 +316691,7 @@ export namespace Prisma {
     declineReason?: string | null
     offeredById: string
     createdAt?: Date | string
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedOneWithoutOfferInput
   }
 
   export type FieldJobOfferCreateOrConnectWithoutEarningInput = {
@@ -303490,9 +316743,13 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferCreateNestedManyWithoutProfileInput
     JobReport?: FieldJobReportCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentCreateNestedManyWithoutProfileInput
     Expense?: FieldJobExpenseCreateNestedManyWithoutProfileInput
     Conversation?: EngineerConversationCreateNestedManyWithoutProfileInput
     Invoice?: EngineerInvoiceCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileUncheckedCreateWithoutEarningInput = {
@@ -303539,9 +316796,13 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUncheckedCreateNestedManyWithoutProfileInput
     JobReport?: FieldJobReportUncheckedCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoUncheckedCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedManyWithoutProfileInput
     Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutProfileInput
     Conversation?: EngineerConversationUncheckedCreateNestedManyWithoutProfileInput
     Invoice?: EngineerInvoiceUncheckedCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceUncheckedCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileCreateOrConnectWithoutEarningInput = {
@@ -303654,6 +316915,7 @@ export namespace Prisma {
     durationMinutes?: IntFieldUpdateOperationsInput | number
     payPence?: IntFieldUpdateOperationsInput | number
     travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
     customerName?: StringFieldUpdateOperationsInput | string
     siteAddress?: StringFieldUpdateOperationsInput | string
     contactName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -303668,6 +316930,7 @@ export namespace Prisma {
     Engineer?: EngineerProfileUpdateOneWithoutJobNestedInput
     Skill?: FieldJobSkillUpdateManyWithoutJobNestedInput
     Offer?: FieldJobOfferUpdateManyWithoutJobNestedInput
+    Assignment?: FieldJobAssignmentUpdateManyWithoutJobNestedInput
     Event?: FieldJobEventUpdateManyWithoutJobNestedInput
     Report?: FieldJobReportUpdateManyWithoutJobNestedInput
     Photo?: FieldJobPhotoUpdateManyWithoutJobNestedInput
@@ -303677,6 +316940,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUpdateOneWithoutJobNestedInput
     Sla?: FieldJobSlaUpdateOneWithoutJobNestedInput
     CustomerInvoice?: CustomerInvoiceUpdateManyWithoutJobNestedInput
+    SigningLink?: FieldReportSigningLinkUpdateManyWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateWithoutEarningInput = {
@@ -303693,6 +316957,7 @@ export namespace Prisma {
     durationMinutes?: IntFieldUpdateOperationsInput | number
     payPence?: IntFieldUpdateOperationsInput | number
     travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
     customerName?: StringFieldUpdateOperationsInput | string
     siteAddress?: StringFieldUpdateOperationsInput | string
     contactName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -303707,6 +316972,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Skill?: FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput
     Offer?: FieldJobOfferUncheckedUpdateManyWithoutJobNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateManyWithoutJobNestedInput
     Event?: FieldJobEventUncheckedUpdateManyWithoutJobNestedInput
     Report?: FieldJobReportUncheckedUpdateManyWithoutJobNestedInput
     Photo?: FieldJobPhotoUncheckedUpdateManyWithoutJobNestedInput
@@ -303716,6 +316982,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUncheckedUpdateOneWithoutJobNestedInput
     Sla?: FieldJobSlaUncheckedUpdateOneWithoutJobNestedInput
     CustomerInvoice?: CustomerInvoiceUncheckedUpdateManyWithoutJobNestedInput
+    SigningLink?: FieldReportSigningLinkUncheckedUpdateManyWithoutJobNestedInput
   }
 
   export type FieldJobOfferUpsertWithoutEarningInput = {
@@ -303741,6 +317008,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Job?: FieldJobUpdateOneRequiredWithoutOfferNestedInput
     Profile?: EngineerProfileUpdateOneRequiredWithoutJobOfferNestedInput
+    Assignment?: FieldJobAssignmentUpdateOneWithoutOfferNestedInput
   }
 
   export type FieldJobOfferUncheckedUpdateWithoutEarningInput = {
@@ -303755,6 +317023,7 @@ export namespace Prisma {
     declineReason?: NullableStringFieldUpdateOperationsInput | string | null
     offeredById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Assignment?: FieldJobAssignmentUncheckedUpdateOneWithoutOfferNestedInput
   }
 
   export type EngineerProfileUpsertWithoutEarningInput = {
@@ -303812,9 +317081,13 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUpdateManyWithoutProfileNestedInput
     JobReport?: FieldJobReportUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUpdateManyWithoutProfileNestedInput
     Expense?: FieldJobExpenseUpdateManyWithoutProfileNestedInput
     Conversation?: EngineerConversationUpdateManyWithoutProfileNestedInput
     Invoice?: EngineerInvoiceUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileUncheckedUpdateWithoutEarningInput = {
@@ -303861,9 +317134,13 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUncheckedUpdateManyWithoutProfileNestedInput
     JobReport?: FieldJobReportUncheckedUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUncheckedUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateManyWithoutProfileNestedInput
     Expense?: FieldJobExpenseUncheckedUpdateManyWithoutProfileNestedInput
     Conversation?: EngineerConversationUncheckedUpdateManyWithoutProfileNestedInput
     Invoice?: EngineerInvoiceUncheckedUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUncheckedUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type FieldJobExpenseUpsertWithoutEarningInput = {
@@ -303967,6 +317244,7 @@ export namespace Prisma {
     durationMinutes: number
     payPence: number
     travelPence?: number
+    engineersRequired?: number
     customerName: string
     siteAddress: string
     contactName?: string | null
@@ -303981,6 +317259,7 @@ export namespace Prisma {
     Engineer?: EngineerProfileCreateNestedOneWithoutJobInput
     Skill?: FieldJobSkillCreateNestedManyWithoutJobInput
     Offer?: FieldJobOfferCreateNestedManyWithoutJobInput
+    Assignment?: FieldJobAssignmentCreateNestedManyWithoutJobInput
     Event?: FieldJobEventCreateNestedManyWithoutJobInput
     Report?: FieldJobReportCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningCreateNestedManyWithoutJobInput
@@ -303990,6 +317269,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialCreateNestedOneWithoutJobInput
     Sla?: FieldJobSlaCreateNestedOneWithoutJobInput
     CustomerInvoice?: CustomerInvoiceCreateNestedManyWithoutJobInput
+    SigningLink?: FieldReportSigningLinkCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateWithoutExpenseInput = {
@@ -304006,6 +317286,7 @@ export namespace Prisma {
     durationMinutes: number
     payPence: number
     travelPence?: number
+    engineersRequired?: number
     customerName: string
     siteAddress: string
     contactName?: string | null
@@ -304020,6 +317301,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     Skill?: FieldJobSkillUncheckedCreateNestedManyWithoutJobInput
     Offer?: FieldJobOfferUncheckedCreateNestedManyWithoutJobInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedManyWithoutJobInput
     Event?: FieldJobEventUncheckedCreateNestedManyWithoutJobInput
     Report?: FieldJobReportUncheckedCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutJobInput
@@ -304029,6 +317311,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUncheckedCreateNestedOneWithoutJobInput
     Sla?: FieldJobSlaUncheckedCreateNestedOneWithoutJobInput
     CustomerInvoice?: CustomerInvoiceUncheckedCreateNestedManyWithoutJobInput
+    SigningLink?: FieldReportSigningLinkUncheckedCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobCreateOrConnectWithoutExpenseInput = {
@@ -304080,9 +317363,13 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferCreateNestedManyWithoutProfileInput
     JobReport?: FieldJobReportCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningCreateNestedManyWithoutProfileInput
     Conversation?: EngineerConversationCreateNestedManyWithoutProfileInput
     Invoice?: EngineerInvoiceCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileUncheckedCreateWithoutExpenseInput = {
@@ -304129,9 +317416,13 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUncheckedCreateNestedManyWithoutProfileInput
     JobReport?: FieldJobReportUncheckedCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoUncheckedCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutProfileInput
     Conversation?: EngineerConversationUncheckedCreateNestedManyWithoutProfileInput
     Invoice?: EngineerInvoiceUncheckedCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceUncheckedCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileCreateOrConnectWithoutExpenseInput = {
@@ -304206,6 +317497,7 @@ export namespace Prisma {
     durationMinutes?: IntFieldUpdateOperationsInput | number
     payPence?: IntFieldUpdateOperationsInput | number
     travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
     customerName?: StringFieldUpdateOperationsInput | string
     siteAddress?: StringFieldUpdateOperationsInput | string
     contactName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -304220,6 +317512,7 @@ export namespace Prisma {
     Engineer?: EngineerProfileUpdateOneWithoutJobNestedInput
     Skill?: FieldJobSkillUpdateManyWithoutJobNestedInput
     Offer?: FieldJobOfferUpdateManyWithoutJobNestedInput
+    Assignment?: FieldJobAssignmentUpdateManyWithoutJobNestedInput
     Event?: FieldJobEventUpdateManyWithoutJobNestedInput
     Report?: FieldJobReportUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutJobNestedInput
@@ -304229,6 +317522,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUpdateOneWithoutJobNestedInput
     Sla?: FieldJobSlaUpdateOneWithoutJobNestedInput
     CustomerInvoice?: CustomerInvoiceUpdateManyWithoutJobNestedInput
+    SigningLink?: FieldReportSigningLinkUpdateManyWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateWithoutExpenseInput = {
@@ -304245,6 +317539,7 @@ export namespace Prisma {
     durationMinutes?: IntFieldUpdateOperationsInput | number
     payPence?: IntFieldUpdateOperationsInput | number
     travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
     customerName?: StringFieldUpdateOperationsInput | string
     siteAddress?: StringFieldUpdateOperationsInput | string
     contactName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -304259,6 +317554,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Skill?: FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput
     Offer?: FieldJobOfferUncheckedUpdateManyWithoutJobNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateManyWithoutJobNestedInput
     Event?: FieldJobEventUncheckedUpdateManyWithoutJobNestedInput
     Report?: FieldJobReportUncheckedUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutJobNestedInput
@@ -304268,6 +317564,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUncheckedUpdateOneWithoutJobNestedInput
     Sla?: FieldJobSlaUncheckedUpdateOneWithoutJobNestedInput
     CustomerInvoice?: CustomerInvoiceUncheckedUpdateManyWithoutJobNestedInput
+    SigningLink?: FieldReportSigningLinkUncheckedUpdateManyWithoutJobNestedInput
   }
 
   export type EngineerProfileUpsertWithoutExpenseInput = {
@@ -304325,9 +317622,13 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUpdateManyWithoutProfileNestedInput
     JobReport?: FieldJobReportUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutProfileNestedInput
     Conversation?: EngineerConversationUpdateManyWithoutProfileNestedInput
     Invoice?: EngineerInvoiceUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileUncheckedUpdateWithoutExpenseInput = {
@@ -304374,9 +317675,13 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUncheckedUpdateManyWithoutProfileNestedInput
     JobReport?: FieldJobReportUncheckedUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUncheckedUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutProfileNestedInput
     Conversation?: EngineerConversationUncheckedUpdateManyWithoutProfileNestedInput
     Invoice?: EngineerInvoiceUncheckedUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUncheckedUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type FieldJobEarningUpsertWithoutExpenseInput = {
@@ -304472,9 +317777,13 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferCreateNestedManyWithoutProfileInput
     JobReport?: FieldJobReportCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningCreateNestedManyWithoutProfileInput
     Expense?: FieldJobExpenseCreateNestedManyWithoutProfileInput
     Conversation?: EngineerConversationCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileUncheckedCreateWithoutInvoiceInput = {
@@ -304521,9 +317830,13 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUncheckedCreateNestedManyWithoutProfileInput
     JobReport?: FieldJobReportUncheckedCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoUncheckedCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutProfileInput
     Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutProfileInput
     Conversation?: EngineerConversationUncheckedCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceUncheckedCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileCreateOrConnectWithoutInvoiceInput = {
@@ -304616,9 +317929,13 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUpdateManyWithoutProfileNestedInput
     JobReport?: FieldJobReportUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutProfileNestedInput
     Expense?: FieldJobExpenseUpdateManyWithoutProfileNestedInput
     Conversation?: EngineerConversationUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileUncheckedUpdateWithoutInvoiceInput = {
@@ -304665,9 +317982,13 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUncheckedUpdateManyWithoutProfileNestedInput
     JobReport?: FieldJobReportUncheckedUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUncheckedUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutProfileNestedInput
     Expense?: FieldJobExpenseUncheckedUpdateManyWithoutProfileNestedInput
     Conversation?: EngineerConversationUncheckedUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUncheckedUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerInvoiceLineUpsertWithWhereUniqueWithoutInvoiceInput = {
@@ -304934,9 +318255,13 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferCreateNestedManyWithoutProfileInput
     JobReport?: FieldJobReportCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningCreateNestedManyWithoutProfileInput
     Expense?: FieldJobExpenseCreateNestedManyWithoutProfileInput
     Invoice?: EngineerInvoiceCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileUncheckedCreateWithoutConversationInput = {
@@ -304983,9 +318308,13 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUncheckedCreateNestedManyWithoutProfileInput
     JobReport?: FieldJobReportUncheckedCreateNestedManyWithoutProfileInput
     JobPhoto?: FieldJobPhotoUncheckedCreateNestedManyWithoutProfileInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedManyWithoutProfileInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutProfileInput
     Expense?: FieldJobExpenseUncheckedCreateNestedManyWithoutProfileInput
     Invoice?: EngineerInvoiceUncheckedCreateNestedManyWithoutProfileInput
+    Reference?: EngineerReferenceUncheckedCreateNestedManyWithoutProfileInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedCreateNestedManyWithoutProfileInput
+    Interview?: EngineerInterviewUncheckedCreateNestedManyWithoutProfileInput
   }
 
   export type EngineerProfileCreateOrConnectWithoutConversationInput = {
@@ -305007,6 +318336,7 @@ export namespace Prisma {
     durationMinutes: number
     payPence: number
     travelPence?: number
+    engineersRequired?: number
     customerName: string
     siteAddress: string
     contactName?: string | null
@@ -305021,6 +318351,7 @@ export namespace Prisma {
     Engineer?: EngineerProfileCreateNestedOneWithoutJobInput
     Skill?: FieldJobSkillCreateNestedManyWithoutJobInput
     Offer?: FieldJobOfferCreateNestedManyWithoutJobInput
+    Assignment?: FieldJobAssignmentCreateNestedManyWithoutJobInput
     Event?: FieldJobEventCreateNestedManyWithoutJobInput
     Report?: FieldJobReportCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningCreateNestedManyWithoutJobInput
@@ -305030,6 +318361,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialCreateNestedOneWithoutJobInput
     Sla?: FieldJobSlaCreateNestedOneWithoutJobInput
     CustomerInvoice?: CustomerInvoiceCreateNestedManyWithoutJobInput
+    SigningLink?: FieldReportSigningLinkCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateWithoutConversationInput = {
@@ -305046,6 +318378,7 @@ export namespace Prisma {
     durationMinutes: number
     payPence: number
     travelPence?: number
+    engineersRequired?: number
     customerName: string
     siteAddress: string
     contactName?: string | null
@@ -305060,6 +318393,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     Skill?: FieldJobSkillUncheckedCreateNestedManyWithoutJobInput
     Offer?: FieldJobOfferUncheckedCreateNestedManyWithoutJobInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedManyWithoutJobInput
     Event?: FieldJobEventUncheckedCreateNestedManyWithoutJobInput
     Report?: FieldJobReportUncheckedCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutJobInput
@@ -305069,6 +318403,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUncheckedCreateNestedOneWithoutJobInput
     Sla?: FieldJobSlaUncheckedCreateNestedOneWithoutJobInput
     CustomerInvoice?: CustomerInvoiceUncheckedCreateNestedManyWithoutJobInput
+    SigningLink?: FieldReportSigningLinkUncheckedCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobCreateOrConnectWithoutConversationInput = {
@@ -305163,9 +318498,13 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUpdateManyWithoutProfileNestedInput
     JobReport?: FieldJobReportUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutProfileNestedInput
     Expense?: FieldJobExpenseUpdateManyWithoutProfileNestedInput
     Invoice?: EngineerInvoiceUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUpdateManyWithoutProfileNestedInput
   }
 
   export type EngineerProfileUncheckedUpdateWithoutConversationInput = {
@@ -305212,9 +318551,13 @@ export namespace Prisma {
     JobOffer?: FieldJobOfferUncheckedUpdateManyWithoutProfileNestedInput
     JobReport?: FieldJobReportUncheckedUpdateManyWithoutProfileNestedInput
     JobPhoto?: FieldJobPhotoUncheckedUpdateManyWithoutProfileNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateManyWithoutProfileNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutProfileNestedInput
     Expense?: FieldJobExpenseUncheckedUpdateManyWithoutProfileNestedInput
     Invoice?: EngineerInvoiceUncheckedUpdateManyWithoutProfileNestedInput
+    Reference?: EngineerReferenceUncheckedUpdateManyWithoutProfileNestedInput
+    AgreementAcceptance?: EngineerAgreementAcceptanceUncheckedUpdateManyWithoutProfileNestedInput
+    Interview?: EngineerInterviewUncheckedUpdateManyWithoutProfileNestedInput
   }
 
   export type FieldJobUpsertWithoutConversationInput = {
@@ -305241,6 +318584,7 @@ export namespace Prisma {
     durationMinutes?: IntFieldUpdateOperationsInput | number
     payPence?: IntFieldUpdateOperationsInput | number
     travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
     customerName?: StringFieldUpdateOperationsInput | string
     siteAddress?: StringFieldUpdateOperationsInput | string
     contactName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -305255,6 +318599,7 @@ export namespace Prisma {
     Engineer?: EngineerProfileUpdateOneWithoutJobNestedInput
     Skill?: FieldJobSkillUpdateManyWithoutJobNestedInput
     Offer?: FieldJobOfferUpdateManyWithoutJobNestedInput
+    Assignment?: FieldJobAssignmentUpdateManyWithoutJobNestedInput
     Event?: FieldJobEventUpdateManyWithoutJobNestedInput
     Report?: FieldJobReportUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutJobNestedInput
@@ -305264,6 +318609,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUpdateOneWithoutJobNestedInput
     Sla?: FieldJobSlaUpdateOneWithoutJobNestedInput
     CustomerInvoice?: CustomerInvoiceUpdateManyWithoutJobNestedInput
+    SigningLink?: FieldReportSigningLinkUpdateManyWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateWithoutConversationInput = {
@@ -305280,6 +318626,7 @@ export namespace Prisma {
     durationMinutes?: IntFieldUpdateOperationsInput | number
     payPence?: IntFieldUpdateOperationsInput | number
     travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
     customerName?: StringFieldUpdateOperationsInput | string
     siteAddress?: StringFieldUpdateOperationsInput | string
     contactName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -305294,6 +318641,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Skill?: FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput
     Offer?: FieldJobOfferUncheckedUpdateManyWithoutJobNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateManyWithoutJobNestedInput
     Event?: FieldJobEventUncheckedUpdateManyWithoutJobNestedInput
     Report?: FieldJobReportUncheckedUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutJobNestedInput
@@ -305303,6 +318651,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUncheckedUpdateOneWithoutJobNestedInput
     Sla?: FieldJobSlaUncheckedUpdateOneWithoutJobNestedInput
     CustomerInvoice?: CustomerInvoiceUncheckedUpdateManyWithoutJobNestedInput
+    SigningLink?: FieldReportSigningLinkUncheckedUpdateManyWithoutJobNestedInput
   }
 
   export type EngineerMessageUpsertWithWhereUniqueWithoutConversationInput = {
@@ -307254,6 +320603,7 @@ export namespace Prisma {
     durationMinutes: number
     payPence: number
     travelPence?: number
+    engineersRequired?: number
     customerName: string
     siteAddress: string
     contactName?: string | null
@@ -307268,6 +320618,7 @@ export namespace Prisma {
     Engineer?: EngineerProfileCreateNestedOneWithoutJobInput
     Skill?: FieldJobSkillCreateNestedManyWithoutJobInput
     Offer?: FieldJobOfferCreateNestedManyWithoutJobInput
+    Assignment?: FieldJobAssignmentCreateNestedManyWithoutJobInput
     Event?: FieldJobEventCreateNestedManyWithoutJobInput
     Report?: FieldJobReportCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningCreateNestedManyWithoutJobInput
@@ -307277,6 +320628,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialCreateNestedOneWithoutJobInput
     Sla?: FieldJobSlaCreateNestedOneWithoutJobInput
     CustomerInvoice?: CustomerInvoiceCreateNestedManyWithoutJobInput
+    SigningLink?: FieldReportSigningLinkCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateWithoutWorkOrderInput = {
@@ -307293,6 +320645,7 @@ export namespace Prisma {
     durationMinutes: number
     payPence: number
     travelPence?: number
+    engineersRequired?: number
     customerName: string
     siteAddress: string
     contactName?: string | null
@@ -307307,6 +320660,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     Skill?: FieldJobSkillUncheckedCreateNestedManyWithoutJobInput
     Offer?: FieldJobOfferUncheckedCreateNestedManyWithoutJobInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedManyWithoutJobInput
     Event?: FieldJobEventUncheckedCreateNestedManyWithoutJobInput
     Report?: FieldJobReportUncheckedCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutJobInput
@@ -307316,6 +320670,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUncheckedCreateNestedOneWithoutJobInput
     Sla?: FieldJobSlaUncheckedCreateNestedOneWithoutJobInput
     CustomerInvoice?: CustomerInvoiceUncheckedCreateNestedManyWithoutJobInput
+    SigningLink?: FieldReportSigningLinkUncheckedCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobCreateOrConnectWithoutWorkOrderInput = {
@@ -307722,6 +321077,7 @@ export namespace Prisma {
     durationMinutes?: IntFieldUpdateOperationsInput | number
     payPence?: IntFieldUpdateOperationsInput | number
     travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
     customerName?: StringFieldUpdateOperationsInput | string
     siteAddress?: StringFieldUpdateOperationsInput | string
     contactName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -307736,6 +321092,7 @@ export namespace Prisma {
     Engineer?: EngineerProfileUpdateOneWithoutJobNestedInput
     Skill?: FieldJobSkillUpdateManyWithoutJobNestedInput
     Offer?: FieldJobOfferUpdateManyWithoutJobNestedInput
+    Assignment?: FieldJobAssignmentUpdateManyWithoutJobNestedInput
     Event?: FieldJobEventUpdateManyWithoutJobNestedInput
     Report?: FieldJobReportUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutJobNestedInput
@@ -307745,6 +321102,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUpdateOneWithoutJobNestedInput
     Sla?: FieldJobSlaUpdateOneWithoutJobNestedInput
     CustomerInvoice?: CustomerInvoiceUpdateManyWithoutJobNestedInput
+    SigningLink?: FieldReportSigningLinkUpdateManyWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateWithoutWorkOrderInput = {
@@ -307761,6 +321119,7 @@ export namespace Prisma {
     durationMinutes?: IntFieldUpdateOperationsInput | number
     payPence?: IntFieldUpdateOperationsInput | number
     travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
     customerName?: StringFieldUpdateOperationsInput | string
     siteAddress?: StringFieldUpdateOperationsInput | string
     contactName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -307775,6 +321134,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Skill?: FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput
     Offer?: FieldJobOfferUncheckedUpdateManyWithoutJobNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateManyWithoutJobNestedInput
     Event?: FieldJobEventUncheckedUpdateManyWithoutJobNestedInput
     Report?: FieldJobReportUncheckedUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutJobNestedInput
@@ -307784,6 +321144,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUncheckedUpdateOneWithoutJobNestedInput
     Sla?: FieldJobSlaUncheckedUpdateOneWithoutJobNestedInput
     CustomerInvoice?: CustomerInvoiceUncheckedUpdateManyWithoutJobNestedInput
+    SigningLink?: FieldReportSigningLinkUncheckedUpdateManyWithoutJobNestedInput
   }
 
   export type WorkOrderQuotationUpsertWithWhereUniqueWithoutWorkOrderInput = {
@@ -309943,6 +323304,7 @@ export namespace Prisma {
     durationMinutes: number
     payPence: number
     travelPence?: number
+    engineersRequired?: number
     customerName: string
     siteAddress: string
     contactName?: string | null
@@ -309957,6 +323319,7 @@ export namespace Prisma {
     Engineer?: EngineerProfileCreateNestedOneWithoutJobInput
     Skill?: FieldJobSkillCreateNestedManyWithoutJobInput
     Offer?: FieldJobOfferCreateNestedManyWithoutJobInput
+    Assignment?: FieldJobAssignmentCreateNestedManyWithoutJobInput
     Event?: FieldJobEventCreateNestedManyWithoutJobInput
     Report?: FieldJobReportCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningCreateNestedManyWithoutJobInput
@@ -309966,6 +323329,7 @@ export namespace Prisma {
     WorkOrder?: PartnerWorkOrderCreateNestedOneWithoutJobInput
     Sla?: FieldJobSlaCreateNestedOneWithoutJobInput
     CustomerInvoice?: CustomerInvoiceCreateNestedManyWithoutJobInput
+    SigningLink?: FieldReportSigningLinkCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateWithoutCommercialInput = {
@@ -309982,6 +323346,7 @@ export namespace Prisma {
     durationMinutes: number
     payPence: number
     travelPence?: number
+    engineersRequired?: number
     customerName: string
     siteAddress: string
     contactName?: string | null
@@ -309996,6 +323361,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     Skill?: FieldJobSkillUncheckedCreateNestedManyWithoutJobInput
     Offer?: FieldJobOfferUncheckedCreateNestedManyWithoutJobInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedManyWithoutJobInput
     Event?: FieldJobEventUncheckedCreateNestedManyWithoutJobInput
     Report?: FieldJobReportUncheckedCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutJobInput
@@ -310005,6 +323371,7 @@ export namespace Prisma {
     WorkOrder?: PartnerWorkOrderUncheckedCreateNestedOneWithoutJobInput
     Sla?: FieldJobSlaUncheckedCreateNestedOneWithoutJobInput
     CustomerInvoice?: CustomerInvoiceUncheckedCreateNestedManyWithoutJobInput
+    SigningLink?: FieldReportSigningLinkUncheckedCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobCreateOrConnectWithoutCommercialInput = {
@@ -310284,6 +323651,7 @@ export namespace Prisma {
     durationMinutes?: IntFieldUpdateOperationsInput | number
     payPence?: IntFieldUpdateOperationsInput | number
     travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
     customerName?: StringFieldUpdateOperationsInput | string
     siteAddress?: StringFieldUpdateOperationsInput | string
     contactName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -310298,6 +323666,7 @@ export namespace Prisma {
     Engineer?: EngineerProfileUpdateOneWithoutJobNestedInput
     Skill?: FieldJobSkillUpdateManyWithoutJobNestedInput
     Offer?: FieldJobOfferUpdateManyWithoutJobNestedInput
+    Assignment?: FieldJobAssignmentUpdateManyWithoutJobNestedInput
     Event?: FieldJobEventUpdateManyWithoutJobNestedInput
     Report?: FieldJobReportUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutJobNestedInput
@@ -310307,6 +323676,7 @@ export namespace Prisma {
     WorkOrder?: PartnerWorkOrderUpdateOneWithoutJobNestedInput
     Sla?: FieldJobSlaUpdateOneWithoutJobNestedInput
     CustomerInvoice?: CustomerInvoiceUpdateManyWithoutJobNestedInput
+    SigningLink?: FieldReportSigningLinkUpdateManyWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateWithoutCommercialInput = {
@@ -310323,6 +323693,7 @@ export namespace Prisma {
     durationMinutes?: IntFieldUpdateOperationsInput | number
     payPence?: IntFieldUpdateOperationsInput | number
     travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
     customerName?: StringFieldUpdateOperationsInput | string
     siteAddress?: StringFieldUpdateOperationsInput | string
     contactName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -310337,6 +323708,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Skill?: FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput
     Offer?: FieldJobOfferUncheckedUpdateManyWithoutJobNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateManyWithoutJobNestedInput
     Event?: FieldJobEventUncheckedUpdateManyWithoutJobNestedInput
     Report?: FieldJobReportUncheckedUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutJobNestedInput
@@ -310346,6 +323718,7 @@ export namespace Prisma {
     WorkOrder?: PartnerWorkOrderUncheckedUpdateOneWithoutJobNestedInput
     Sla?: FieldJobSlaUncheckedUpdateOneWithoutJobNestedInput
     CustomerInvoice?: CustomerInvoiceUncheckedUpdateManyWithoutJobNestedInput
+    SigningLink?: FieldReportSigningLinkUncheckedUpdateManyWithoutJobNestedInput
   }
 
   export type PartnerOrganisationUpsertWithoutCommercialInput = {
@@ -311035,6 +324408,7 @@ export namespace Prisma {
     durationMinutes: number
     payPence: number
     travelPence?: number
+    engineersRequired?: number
     customerName: string
     siteAddress: string
     contactName?: string | null
@@ -311049,6 +324423,7 @@ export namespace Prisma {
     Engineer?: EngineerProfileCreateNestedOneWithoutJobInput
     Skill?: FieldJobSkillCreateNestedManyWithoutJobInput
     Offer?: FieldJobOfferCreateNestedManyWithoutJobInput
+    Assignment?: FieldJobAssignmentCreateNestedManyWithoutJobInput
     Event?: FieldJobEventCreateNestedManyWithoutJobInput
     Report?: FieldJobReportCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningCreateNestedManyWithoutJobInput
@@ -311058,6 +324433,7 @@ export namespace Prisma {
     WorkOrder?: PartnerWorkOrderCreateNestedOneWithoutJobInput
     Commercial?: FieldJobCommercialCreateNestedOneWithoutJobInput
     CustomerInvoice?: CustomerInvoiceCreateNestedManyWithoutJobInput
+    SigningLink?: FieldReportSigningLinkCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateWithoutSlaInput = {
@@ -311074,6 +324450,7 @@ export namespace Prisma {
     durationMinutes: number
     payPence: number
     travelPence?: number
+    engineersRequired?: number
     customerName: string
     siteAddress: string
     contactName?: string | null
@@ -311088,6 +324465,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     Skill?: FieldJobSkillUncheckedCreateNestedManyWithoutJobInput
     Offer?: FieldJobOfferUncheckedCreateNestedManyWithoutJobInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedManyWithoutJobInput
     Event?: FieldJobEventUncheckedCreateNestedManyWithoutJobInput
     Report?: FieldJobReportUncheckedCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutJobInput
@@ -311097,6 +324475,7 @@ export namespace Prisma {
     WorkOrder?: PartnerWorkOrderUncheckedCreateNestedOneWithoutJobInput
     Commercial?: FieldJobCommercialUncheckedCreateNestedOneWithoutJobInput
     CustomerInvoice?: CustomerInvoiceUncheckedCreateNestedManyWithoutJobInput
+    SigningLink?: FieldReportSigningLinkUncheckedCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobCreateOrConnectWithoutSlaInput = {
@@ -311185,6 +324564,7 @@ export namespace Prisma {
     durationMinutes?: IntFieldUpdateOperationsInput | number
     payPence?: IntFieldUpdateOperationsInput | number
     travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
     customerName?: StringFieldUpdateOperationsInput | string
     siteAddress?: StringFieldUpdateOperationsInput | string
     contactName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -311199,6 +324579,7 @@ export namespace Prisma {
     Engineer?: EngineerProfileUpdateOneWithoutJobNestedInput
     Skill?: FieldJobSkillUpdateManyWithoutJobNestedInput
     Offer?: FieldJobOfferUpdateManyWithoutJobNestedInput
+    Assignment?: FieldJobAssignmentUpdateManyWithoutJobNestedInput
     Event?: FieldJobEventUpdateManyWithoutJobNestedInput
     Report?: FieldJobReportUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutJobNestedInput
@@ -311208,6 +324589,7 @@ export namespace Prisma {
     WorkOrder?: PartnerWorkOrderUpdateOneWithoutJobNestedInput
     Commercial?: FieldJobCommercialUpdateOneWithoutJobNestedInput
     CustomerInvoice?: CustomerInvoiceUpdateManyWithoutJobNestedInput
+    SigningLink?: FieldReportSigningLinkUpdateManyWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateWithoutSlaInput = {
@@ -311224,6 +324606,7 @@ export namespace Prisma {
     durationMinutes?: IntFieldUpdateOperationsInput | number
     payPence?: IntFieldUpdateOperationsInput | number
     travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
     customerName?: StringFieldUpdateOperationsInput | string
     siteAddress?: StringFieldUpdateOperationsInput | string
     contactName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -311238,6 +324621,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Skill?: FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput
     Offer?: FieldJobOfferUncheckedUpdateManyWithoutJobNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateManyWithoutJobNestedInput
     Event?: FieldJobEventUncheckedUpdateManyWithoutJobNestedInput
     Report?: FieldJobReportUncheckedUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutJobNestedInput
@@ -311247,6 +324631,7 @@ export namespace Prisma {
     WorkOrder?: PartnerWorkOrderUncheckedUpdateOneWithoutJobNestedInput
     Commercial?: FieldJobCommercialUncheckedUpdateOneWithoutJobNestedInput
     CustomerInvoice?: CustomerInvoiceUncheckedUpdateManyWithoutJobNestedInput
+    SigningLink?: FieldReportSigningLinkUncheckedUpdateManyWithoutJobNestedInput
   }
 
   export type PartnerOrganisationCreateWithoutCustomerInvoiceInput = {
@@ -311391,6 +324776,7 @@ export namespace Prisma {
     durationMinutes: number
     payPence: number
     travelPence?: number
+    engineersRequired?: number
     customerName: string
     siteAddress: string
     contactName?: string | null
@@ -311405,6 +324791,7 @@ export namespace Prisma {
     Engineer?: EngineerProfileCreateNestedOneWithoutJobInput
     Skill?: FieldJobSkillCreateNestedManyWithoutJobInput
     Offer?: FieldJobOfferCreateNestedManyWithoutJobInput
+    Assignment?: FieldJobAssignmentCreateNestedManyWithoutJobInput
     Event?: FieldJobEventCreateNestedManyWithoutJobInput
     Report?: FieldJobReportCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningCreateNestedManyWithoutJobInput
@@ -311414,6 +324801,7 @@ export namespace Prisma {
     WorkOrder?: PartnerWorkOrderCreateNestedOneWithoutJobInput
     Commercial?: FieldJobCommercialCreateNestedOneWithoutJobInput
     Sla?: FieldJobSlaCreateNestedOneWithoutJobInput
+    SigningLink?: FieldReportSigningLinkCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobUncheckedCreateWithoutCustomerInvoiceInput = {
@@ -311430,6 +324818,7 @@ export namespace Prisma {
     durationMinutes: number
     payPence: number
     travelPence?: number
+    engineersRequired?: number
     customerName: string
     siteAddress: string
     contactName?: string | null
@@ -311444,6 +324833,7 @@ export namespace Prisma {
     updatedAt?: Date | string
     Skill?: FieldJobSkillUncheckedCreateNestedManyWithoutJobInput
     Offer?: FieldJobOfferUncheckedCreateNestedManyWithoutJobInput
+    Assignment?: FieldJobAssignmentUncheckedCreateNestedManyWithoutJobInput
     Event?: FieldJobEventUncheckedCreateNestedManyWithoutJobInput
     Report?: FieldJobReportUncheckedCreateNestedManyWithoutJobInput
     Earning?: FieldJobEarningUncheckedCreateNestedManyWithoutJobInput
@@ -311453,6 +324843,7 @@ export namespace Prisma {
     WorkOrder?: PartnerWorkOrderUncheckedCreateNestedOneWithoutJobInput
     Commercial?: FieldJobCommercialUncheckedCreateNestedOneWithoutJobInput
     Sla?: FieldJobSlaUncheckedCreateNestedOneWithoutJobInput
+    SigningLink?: FieldReportSigningLinkUncheckedCreateNestedManyWithoutJobInput
   }
 
   export type FieldJobCreateOrConnectWithoutCustomerInvoiceInput = {
@@ -311836,6 +325227,7 @@ export namespace Prisma {
     durationMinutes?: IntFieldUpdateOperationsInput | number
     payPence?: IntFieldUpdateOperationsInput | number
     travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
     customerName?: StringFieldUpdateOperationsInput | string
     siteAddress?: StringFieldUpdateOperationsInput | string
     contactName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -311850,6 +325242,7 @@ export namespace Prisma {
     Engineer?: EngineerProfileUpdateOneWithoutJobNestedInput
     Skill?: FieldJobSkillUpdateManyWithoutJobNestedInput
     Offer?: FieldJobOfferUpdateManyWithoutJobNestedInput
+    Assignment?: FieldJobAssignmentUpdateManyWithoutJobNestedInput
     Event?: FieldJobEventUpdateManyWithoutJobNestedInput
     Report?: FieldJobReportUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutJobNestedInput
@@ -311859,6 +325252,7 @@ export namespace Prisma {
     WorkOrder?: PartnerWorkOrderUpdateOneWithoutJobNestedInput
     Commercial?: FieldJobCommercialUpdateOneWithoutJobNestedInput
     Sla?: FieldJobSlaUpdateOneWithoutJobNestedInput
+    SigningLink?: FieldReportSigningLinkUpdateManyWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateWithoutCustomerInvoiceInput = {
@@ -311875,6 +325269,7 @@ export namespace Prisma {
     durationMinutes?: IntFieldUpdateOperationsInput | number
     payPence?: IntFieldUpdateOperationsInput | number
     travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
     customerName?: StringFieldUpdateOperationsInput | string
     siteAddress?: StringFieldUpdateOperationsInput | string
     contactName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -311889,6 +325284,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Skill?: FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput
     Offer?: FieldJobOfferUncheckedUpdateManyWithoutJobNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateManyWithoutJobNestedInput
     Event?: FieldJobEventUncheckedUpdateManyWithoutJobNestedInput
     Report?: FieldJobReportUncheckedUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutJobNestedInput
@@ -311898,6 +325294,7 @@ export namespace Prisma {
     WorkOrder?: PartnerWorkOrderUncheckedUpdateOneWithoutJobNestedInput
     Commercial?: FieldJobCommercialUncheckedUpdateOneWithoutJobNestedInput
     Sla?: FieldJobSlaUncheckedUpdateOneWithoutJobNestedInput
+    SigningLink?: FieldReportSigningLinkUncheckedUpdateManyWithoutJobNestedInput
   }
 
   export type WorkOrderQuotationUpsertWithoutCustomerInvoiceInput = {
@@ -318414,6 +331811,7 @@ export namespace Prisma {
     durationMinutes: number
     payPence: number
     travelPence?: number
+    engineersRequired?: number
     customerName: string
     siteAddress: string
     contactName?: string | null
@@ -318444,6 +331842,7 @@ export namespace Prisma {
     id: string
     jobId: string
     version: number
+    assignmentId?: string | null
     engineerName: string
     outcome: string
     workDone: string
@@ -318480,6 +331879,24 @@ export namespace Prisma {
     removedById?: string | null
     removeReason?: string | null
     anonymisedAt?: Date | string | null
+  }
+
+  export type FieldJobAssignmentCreateManyProfileInput = {
+    id: string
+    jobId: string
+    offerId?: string | null
+    engineerName: string
+    status?: string
+    payPence: number
+    travelPence?: number
+    acceptedAt?: Date | string
+    statusChangedAt?: Date | string
+    completedAt?: Date | string | null
+    releasedAt?: Date | string | null
+    releasedReason?: string | null
+    anonymisedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
   }
 
   export type FieldJobEarningCreateManyProfileInput = {
@@ -318554,6 +331971,49 @@ export namespace Prisma {
     paidReference?: string | null
     paidById?: string | null
     createdAt?: Date | string
+  }
+
+  export type EngineerReferenceCreateManyProfileInput = {
+    id: string
+    name: string
+    organisation: string
+    relationship: string
+    email?: string | null
+    phone?: string | null
+    status?: string
+    checkedAt?: Date | string | null
+    checkedById?: string | null
+    checkedHow?: string | null
+    createdAt?: Date | string
+  }
+
+  export type EngineerAgreementAcceptanceCreateManyProfileInput = {
+    id: string
+    agreementId: string
+    agreementKey: string
+    title: string
+    version: number
+    bodyHash: string
+    acceptedByName: string
+    acceptedAt?: Date | string
+  }
+
+  export type EngineerInterviewCreateManyProfileInput = {
+    id: string
+    startsAt: Date | string
+    durationMinutes?: number
+    mode?: string
+    details?: string | null
+    status?: string
+    proposedById: string
+    proposedAt?: Date | string
+    respondedAt?: Date | string | null
+    cancelledAt?: Date | string | null
+    cancelReason?: string | null
+    completedAt?: Date | string | null
+    outcomeNote?: string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
   }
 
   export type EngineerSkillUpdateWithoutProfileInput = {
@@ -318722,6 +332182,7 @@ export namespace Prisma {
     durationMinutes?: IntFieldUpdateOperationsInput | number
     payPence?: IntFieldUpdateOperationsInput | number
     travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
     customerName?: StringFieldUpdateOperationsInput | string
     siteAddress?: StringFieldUpdateOperationsInput | string
     contactName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -318735,6 +332196,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Skill?: FieldJobSkillUpdateManyWithoutJobNestedInput
     Offer?: FieldJobOfferUpdateManyWithoutJobNestedInput
+    Assignment?: FieldJobAssignmentUpdateManyWithoutJobNestedInput
     Event?: FieldJobEventUpdateManyWithoutJobNestedInput
     Report?: FieldJobReportUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUpdateManyWithoutJobNestedInput
@@ -318745,6 +332207,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUpdateOneWithoutJobNestedInput
     Sla?: FieldJobSlaUpdateOneWithoutJobNestedInput
     CustomerInvoice?: CustomerInvoiceUpdateManyWithoutJobNestedInput
+    SigningLink?: FieldReportSigningLinkUpdateManyWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateWithoutEngineerInput = {
@@ -318761,6 +332224,7 @@ export namespace Prisma {
     durationMinutes?: IntFieldUpdateOperationsInput | number
     payPence?: IntFieldUpdateOperationsInput | number
     travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
     customerName?: StringFieldUpdateOperationsInput | string
     siteAddress?: StringFieldUpdateOperationsInput | string
     contactName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -318774,6 +332238,7 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Skill?: FieldJobSkillUncheckedUpdateManyWithoutJobNestedInput
     Offer?: FieldJobOfferUncheckedUpdateManyWithoutJobNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateManyWithoutJobNestedInput
     Event?: FieldJobEventUncheckedUpdateManyWithoutJobNestedInput
     Report?: FieldJobReportUncheckedUpdateManyWithoutJobNestedInput
     Earning?: FieldJobEarningUncheckedUpdateManyWithoutJobNestedInput
@@ -318784,6 +332249,7 @@ export namespace Prisma {
     Commercial?: FieldJobCommercialUncheckedUpdateOneWithoutJobNestedInput
     Sla?: FieldJobSlaUncheckedUpdateOneWithoutJobNestedInput
     CustomerInvoice?: CustomerInvoiceUncheckedUpdateManyWithoutJobNestedInput
+    SigningLink?: FieldReportSigningLinkUncheckedUpdateManyWithoutJobNestedInput
   }
 
   export type FieldJobUncheckedUpdateManyWithoutEngineerInput = {
@@ -318800,6 +332266,7 @@ export namespace Prisma {
     durationMinutes?: IntFieldUpdateOperationsInput | number
     payPence?: IntFieldUpdateOperationsInput | number
     travelPence?: IntFieldUpdateOperationsInput | number
+    engineersRequired?: IntFieldUpdateOperationsInput | number
     customerName?: StringFieldUpdateOperationsInput | string
     siteAddress?: StringFieldUpdateOperationsInput | string
     contactName?: NullableStringFieldUpdateOperationsInput | string | null
@@ -318825,6 +332292,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Job?: FieldJobUpdateOneRequiredWithoutOfferNestedInput
     Earning?: FieldJobEarningUpdateOneWithoutOfferNestedInput
+    Assignment?: FieldJobAssignmentUpdateOneWithoutOfferNestedInput
   }
 
   export type FieldJobOfferUncheckedUpdateWithoutProfileInput = {
@@ -318839,6 +332307,7 @@ export namespace Prisma {
     offeredById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Earning?: FieldJobEarningUncheckedUpdateOneWithoutOfferNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateOneWithoutOfferNestedInput
   }
 
   export type FieldJobOfferUncheckedUpdateManyWithoutProfileInput = {
@@ -318875,13 +332344,16 @@ export namespace Prisma {
     anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Job?: FieldJobUpdateOneRequiredWithoutReportNestedInput
+    Assignment?: FieldJobAssignmentUpdateOneWithoutReportNestedInput
     Photo?: FieldJobPhotoUpdateManyWithoutReportNestedInput
+    SigningLink?: FieldReportSigningLinkUpdateManyWithoutReportNestedInput
   }
 
   export type FieldJobReportUncheckedUpdateWithoutProfileInput = {
     id?: StringFieldUpdateOperationsInput | string
     jobId?: StringFieldUpdateOperationsInput | string
     version?: IntFieldUpdateOperationsInput | number
+    assignmentId?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: StringFieldUpdateOperationsInput | string
     outcome?: StringFieldUpdateOperationsInput | string
     workDone?: StringFieldUpdateOperationsInput | string
@@ -318900,12 +332372,14 @@ export namespace Prisma {
     anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Photo?: FieldJobPhotoUncheckedUpdateManyWithoutReportNestedInput
+    SigningLink?: FieldReportSigningLinkUncheckedUpdateManyWithoutReportNestedInput
   }
 
   export type FieldJobReportUncheckedUpdateManyWithoutProfileInput = {
     id?: StringFieldUpdateOperationsInput | string
     jobId?: StringFieldUpdateOperationsInput | string
     version?: IntFieldUpdateOperationsInput | number
+    assignmentId?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: StringFieldUpdateOperationsInput | string
     outcome?: StringFieldUpdateOperationsInput | string
     workDone?: StringFieldUpdateOperationsInput | string
@@ -318980,6 +332454,62 @@ export namespace Prisma {
     removedById?: NullableStringFieldUpdateOperationsInput | string | null
     removeReason?: NullableStringFieldUpdateOperationsInput | string | null
     anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type FieldJobAssignmentUpdateWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    engineerName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    payPence?: IntFieldUpdateOperationsInput | number
+    travelPence?: IntFieldUpdateOperationsInput | number
+    acceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    statusChangedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    releasedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    releasedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Job?: FieldJobUpdateOneRequiredWithoutAssignmentNestedInput
+    Offer?: FieldJobOfferUpdateOneWithoutAssignmentNestedInput
+    Report?: FieldJobReportUpdateManyWithoutAssignmentNestedInput
+  }
+
+  export type FieldJobAssignmentUncheckedUpdateWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    offerId?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    payPence?: IntFieldUpdateOperationsInput | number
+    travelPence?: IntFieldUpdateOperationsInput | number
+    acceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    statusChangedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    releasedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    releasedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Report?: FieldJobReportUncheckedUpdateManyWithoutAssignmentNestedInput
+  }
+
+  export type FieldJobAssignmentUncheckedUpdateManyWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    offerId?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    payPence?: IntFieldUpdateOperationsInput | number
+    travelPence?: IntFieldUpdateOperationsInput | number
+    acceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    statusChangedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    releasedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    releasedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type FieldJobEarningUpdateWithoutProfileInput = {
@@ -319212,6 +332742,179 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type EngineerReferenceUpdateWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    organisation?: StringFieldUpdateOperationsInput | string
+    relationship?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    checkedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    checkedById?: NullableStringFieldUpdateOperationsInput | string | null
+    checkedHow?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EngineerReferenceUncheckedUpdateWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    organisation?: StringFieldUpdateOperationsInput | string
+    relationship?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    checkedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    checkedById?: NullableStringFieldUpdateOperationsInput | string | null
+    checkedHow?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EngineerReferenceUncheckedUpdateManyWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    name?: StringFieldUpdateOperationsInput | string
+    organisation?: StringFieldUpdateOperationsInput | string
+    relationship?: StringFieldUpdateOperationsInput | string
+    email?: NullableStringFieldUpdateOperationsInput | string | null
+    phone?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    checkedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    checkedById?: NullableStringFieldUpdateOperationsInput | string | null
+    checkedHow?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EngineerAgreementAcceptanceUpdateWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    agreementKey?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    bodyHash?: StringFieldUpdateOperationsInput | string
+    acceptedByName?: StringFieldUpdateOperationsInput | string
+    acceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Agreement?: EngineerAgreementUpdateOneRequiredWithoutAcceptancesNestedInput
+  }
+
+  export type EngineerAgreementAcceptanceUncheckedUpdateWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    agreementId?: StringFieldUpdateOperationsInput | string
+    agreementKey?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    bodyHash?: StringFieldUpdateOperationsInput | string
+    acceptedByName?: StringFieldUpdateOperationsInput | string
+    acceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EngineerAgreementAcceptanceUncheckedUpdateManyWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    agreementId?: StringFieldUpdateOperationsInput | string
+    agreementKey?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    bodyHash?: StringFieldUpdateOperationsInput | string
+    acceptedByName?: StringFieldUpdateOperationsInput | string
+    acceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EngineerInterviewUpdateWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    startsAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    durationMinutes?: IntFieldUpdateOperationsInput | number
+    mode?: StringFieldUpdateOperationsInput | string
+    details?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    proposedById?: StringFieldUpdateOperationsInput | string
+    proposedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    respondedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelReason?: NullableStringFieldUpdateOperationsInput | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    outcomeNote?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EngineerInterviewUncheckedUpdateWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    startsAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    durationMinutes?: IntFieldUpdateOperationsInput | number
+    mode?: StringFieldUpdateOperationsInput | string
+    details?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    proposedById?: StringFieldUpdateOperationsInput | string
+    proposedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    respondedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelReason?: NullableStringFieldUpdateOperationsInput | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    outcomeNote?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EngineerInterviewUncheckedUpdateManyWithoutProfileInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    startsAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    durationMinutes?: IntFieldUpdateOperationsInput | number
+    mode?: StringFieldUpdateOperationsInput | string
+    details?: NullableStringFieldUpdateOperationsInput | string | null
+    status?: StringFieldUpdateOperationsInput | string
+    proposedById?: StringFieldUpdateOperationsInput | string
+    proposedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    respondedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelledAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    cancelReason?: NullableStringFieldUpdateOperationsInput | string | null
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    outcomeNote?: NullableStringFieldUpdateOperationsInput | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EngineerAgreementAcceptanceCreateManyAgreementInput = {
+    id: string
+    profileId: string
+    agreementKey: string
+    title: string
+    version: number
+    bodyHash: string
+    acceptedByName: string
+    acceptedAt?: Date | string
+  }
+
+  export type EngineerAgreementAcceptanceUpdateWithoutAgreementInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    agreementKey?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    bodyHash?: StringFieldUpdateOperationsInput | string
+    acceptedByName?: StringFieldUpdateOperationsInput | string
+    acceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Profile?: EngineerProfileUpdateOneRequiredWithoutAgreementAcceptanceNestedInput
+  }
+
+  export type EngineerAgreementAcceptanceUncheckedUpdateWithoutAgreementInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    profileId?: StringFieldUpdateOperationsInput | string
+    agreementKey?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    bodyHash?: StringFieldUpdateOperationsInput | string
+    acceptedByName?: StringFieldUpdateOperationsInput | string
+    acceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type EngineerAgreementAcceptanceUncheckedUpdateManyWithoutAgreementInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    profileId?: StringFieldUpdateOperationsInput | string
+    agreementKey?: StringFieldUpdateOperationsInput | string
+    title?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    bodyHash?: StringFieldUpdateOperationsInput | string
+    acceptedByName?: StringFieldUpdateOperationsInput | string
+    acceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type FieldJobSkillCreateManyJobInput = {
     skillId: string
   }
@@ -319227,6 +332930,24 @@ export namespace Prisma {
     declineReason?: string | null
     offeredById: string
     createdAt?: Date | string
+  }
+
+  export type FieldJobAssignmentCreateManyJobInput = {
+    id: string
+    profileId?: string | null
+    offerId?: string | null
+    engineerName: string
+    status?: string
+    payPence: number
+    travelPence?: number
+    acceptedAt?: Date | string
+    statusChangedAt?: Date | string
+    completedAt?: Date | string | null
+    releasedAt?: Date | string | null
+    releasedReason?: string | null
+    anonymisedAt?: Date | string | null
+    createdAt?: Date | string
+    updatedAt?: Date | string
   }
 
   export type FieldJobEventCreateManyJobInput = {
@@ -319246,6 +332967,7 @@ export namespace Prisma {
     id: string
     version: number
     profileId?: string | null
+    assignmentId?: string | null
     engineerName: string
     outcome: string
     workDone: string
@@ -319366,6 +333088,21 @@ export namespace Prisma {
     updatedAt?: Date | string
   }
 
+  export type FieldReportSigningLinkCreateManyJobInput = {
+    id: string
+    reportId: string
+    tokenHash: string
+    expiresAt: Date | string
+    createdById: string
+    createdByKind: string
+    createdAt?: Date | string
+    revokedAt?: Date | string | null
+    signedAt?: Date | string | null
+    signerName?: string | null
+    signaturePng?: string | null
+    anonymisedAt?: Date | string | null
+  }
+
   export type FieldJobSkillUpdateWithoutJobInput = {
     Skill?: SkillCatalogueItemUpdateOneRequiredWithoutJobNestedInput
   }
@@ -319390,6 +333127,7 @@ export namespace Prisma {
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Profile?: EngineerProfileUpdateOneRequiredWithoutJobOfferNestedInput
     Earning?: FieldJobEarningUpdateOneWithoutOfferNestedInput
+    Assignment?: FieldJobAssignmentUpdateOneWithoutOfferNestedInput
   }
 
   export type FieldJobOfferUncheckedUpdateWithoutJobInput = {
@@ -319404,6 +333142,7 @@ export namespace Prisma {
     offeredById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Earning?: FieldJobEarningUncheckedUpdateOneWithoutOfferNestedInput
+    Assignment?: FieldJobAssignmentUncheckedUpdateOneWithoutOfferNestedInput
   }
 
   export type FieldJobOfferUncheckedUpdateManyWithoutJobInput = {
@@ -319417,6 +333156,62 @@ export namespace Prisma {
     declineReason?: NullableStringFieldUpdateOperationsInput | string | null
     offeredById?: StringFieldUpdateOperationsInput | string
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
+  export type FieldJobAssignmentUpdateWithoutJobInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    engineerName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    payPence?: IntFieldUpdateOperationsInput | number
+    travelPence?: IntFieldUpdateOperationsInput | number
+    acceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    statusChangedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    releasedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    releasedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Profile?: EngineerProfileUpdateOneWithoutAssignmentNestedInput
+    Offer?: FieldJobOfferUpdateOneWithoutAssignmentNestedInput
+    Report?: FieldJobReportUpdateManyWithoutAssignmentNestedInput
+  }
+
+  export type FieldJobAssignmentUncheckedUpdateWithoutJobInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    profileId?: NullableStringFieldUpdateOperationsInput | string | null
+    offerId?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    payPence?: IntFieldUpdateOperationsInput | number
+    travelPence?: IntFieldUpdateOperationsInput | number
+    acceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    statusChangedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    releasedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    releasedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Report?: FieldJobReportUncheckedUpdateManyWithoutAssignmentNestedInput
+  }
+
+  export type FieldJobAssignmentUncheckedUpdateManyWithoutJobInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    profileId?: NullableStringFieldUpdateOperationsInput | string | null
+    offerId?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerName?: StringFieldUpdateOperationsInput | string
+    status?: StringFieldUpdateOperationsInput | string
+    payPence?: IntFieldUpdateOperationsInput | number
+    travelPence?: IntFieldUpdateOperationsInput | number
+    acceptedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    statusChangedAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    completedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    releasedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    releasedReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
   export type FieldJobEventUpdateWithoutJobInput = {
@@ -319479,13 +333274,16 @@ export namespace Prisma {
     anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Profile?: EngineerProfileUpdateOneWithoutJobReportNestedInput
+    Assignment?: FieldJobAssignmentUpdateOneWithoutReportNestedInput
     Photo?: FieldJobPhotoUpdateManyWithoutReportNestedInput
+    SigningLink?: FieldReportSigningLinkUpdateManyWithoutReportNestedInput
   }
 
   export type FieldJobReportUncheckedUpdateWithoutJobInput = {
     id?: StringFieldUpdateOperationsInput | string
     version?: IntFieldUpdateOperationsInput | number
     profileId?: NullableStringFieldUpdateOperationsInput | string | null
+    assignmentId?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: StringFieldUpdateOperationsInput | string
     outcome?: StringFieldUpdateOperationsInput | string
     workDone?: StringFieldUpdateOperationsInput | string
@@ -319504,12 +333302,14 @@ export namespace Prisma {
     anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     Photo?: FieldJobPhotoUncheckedUpdateManyWithoutReportNestedInput
+    SigningLink?: FieldReportSigningLinkUncheckedUpdateManyWithoutReportNestedInput
   }
 
   export type FieldJobReportUncheckedUpdateManyWithoutJobInput = {
     id?: StringFieldUpdateOperationsInput | string
     version?: IntFieldUpdateOperationsInput | number
     profileId?: NullableStringFieldUpdateOperationsInput | string | null
+    assignmentId?: NullableStringFieldUpdateOperationsInput | string | null
     engineerName?: StringFieldUpdateOperationsInput | string
     outcome?: StringFieldUpdateOperationsInput | string
     workDone?: StringFieldUpdateOperationsInput | string
@@ -319849,6 +333649,151 @@ export namespace Prisma {
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
 
+  export type FieldReportSigningLinkUpdateWithoutJobInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tokenHash?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdByKind?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    signedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    signerName?: NullableStringFieldUpdateOperationsInput | string | null
+    signaturePng?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    Report?: FieldJobReportUpdateOneRequiredWithoutSigningLinkNestedInput
+  }
+
+  export type FieldReportSigningLinkUncheckedUpdateWithoutJobInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reportId?: StringFieldUpdateOperationsInput | string
+    tokenHash?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdByKind?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    signedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    signerName?: NullableStringFieldUpdateOperationsInput | string | null
+    signaturePng?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type FieldReportSigningLinkUncheckedUpdateManyWithoutJobInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    reportId?: StringFieldUpdateOperationsInput | string
+    tokenHash?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdByKind?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    signedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    signerName?: NullableStringFieldUpdateOperationsInput | string | null
+    signaturePng?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type FieldJobReportCreateManyAssignmentInput = {
+    id: string
+    jobId: string
+    version: number
+    profileId?: string | null
+    engineerName: string
+    outcome: string
+    workDone: string
+    findings?: string | null
+    equipment?: string | null
+    materials?: string | null
+    testing?: string | null
+    outstanding?: string | null
+    acknowledgedBy?: string | null
+    signaturePng?: string | null
+    answers?: JsonNullValueInput | InputJsonValue
+    status?: string
+    reviewNote?: string | null
+    reviewedById?: string | null
+    reviewedAt?: Date | string | null
+    anonymisedAt?: Date | string | null
+    createdAt?: Date | string
+  }
+
+  export type FieldJobReportUpdateWithoutAssignmentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    engineerName?: StringFieldUpdateOperationsInput | string
+    outcome?: StringFieldUpdateOperationsInput | string
+    workDone?: StringFieldUpdateOperationsInput | string
+    findings?: NullableStringFieldUpdateOperationsInput | string | null
+    equipment?: NullableStringFieldUpdateOperationsInput | string | null
+    materials?: NullableStringFieldUpdateOperationsInput | string | null
+    testing?: NullableStringFieldUpdateOperationsInput | string | null
+    outstanding?: NullableStringFieldUpdateOperationsInput | string | null
+    acknowledgedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    signaturePng?: NullableStringFieldUpdateOperationsInput | string | null
+    answers?: JsonNullValueInput | InputJsonValue
+    status?: StringFieldUpdateOperationsInput | string
+    reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Job?: FieldJobUpdateOneRequiredWithoutReportNestedInput
+    Profile?: EngineerProfileUpdateOneWithoutJobReportNestedInput
+    Photo?: FieldJobPhotoUpdateManyWithoutReportNestedInput
+    SigningLink?: FieldReportSigningLinkUpdateManyWithoutReportNestedInput
+  }
+
+  export type FieldJobReportUncheckedUpdateWithoutAssignmentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    profileId?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerName?: StringFieldUpdateOperationsInput | string
+    outcome?: StringFieldUpdateOperationsInput | string
+    workDone?: StringFieldUpdateOperationsInput | string
+    findings?: NullableStringFieldUpdateOperationsInput | string | null
+    equipment?: NullableStringFieldUpdateOperationsInput | string | null
+    materials?: NullableStringFieldUpdateOperationsInput | string | null
+    testing?: NullableStringFieldUpdateOperationsInput | string | null
+    outstanding?: NullableStringFieldUpdateOperationsInput | string | null
+    acknowledgedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    signaturePng?: NullableStringFieldUpdateOperationsInput | string | null
+    answers?: JsonNullValueInput | InputJsonValue
+    status?: StringFieldUpdateOperationsInput | string
+    reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    Photo?: FieldJobPhotoUncheckedUpdateManyWithoutReportNestedInput
+    SigningLink?: FieldReportSigningLinkUncheckedUpdateManyWithoutReportNestedInput
+  }
+
+  export type FieldJobReportUncheckedUpdateManyWithoutAssignmentInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    version?: IntFieldUpdateOperationsInput | number
+    profileId?: NullableStringFieldUpdateOperationsInput | string | null
+    engineerName?: StringFieldUpdateOperationsInput | string
+    outcome?: StringFieldUpdateOperationsInput | string
+    workDone?: StringFieldUpdateOperationsInput | string
+    findings?: NullableStringFieldUpdateOperationsInput | string | null
+    equipment?: NullableStringFieldUpdateOperationsInput | string | null
+    materials?: NullableStringFieldUpdateOperationsInput | string | null
+    testing?: NullableStringFieldUpdateOperationsInput | string | null
+    outstanding?: NullableStringFieldUpdateOperationsInput | string | null
+    acknowledgedBy?: NullableStringFieldUpdateOperationsInput | string | null
+    signaturePng?: NullableStringFieldUpdateOperationsInput | string | null
+    answers?: JsonNullValueInput | InputJsonValue
+    status?: StringFieldUpdateOperationsInput | string
+    reviewNote?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedById?: NullableStringFieldUpdateOperationsInput | string | null
+    reviewedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+  }
+
   export type FieldJobPhotoCreateManyReportInput = {
     id: string
     jobId: string
@@ -319865,6 +333810,21 @@ export namespace Prisma {
     removedAt?: Date | string | null
     removedById?: string | null
     removeReason?: string | null
+    anonymisedAt?: Date | string | null
+  }
+
+  export type FieldReportSigningLinkCreateManyReportInput = {
+    id: string
+    jobId: string
+    tokenHash: string
+    expiresAt: Date | string
+    createdById: string
+    createdByKind: string
+    createdAt?: Date | string
+    revokedAt?: Date | string | null
+    signedAt?: Date | string | null
+    signerName?: string | null
+    signaturePng?: string | null
     anonymisedAt?: Date | string | null
   }
 
@@ -319922,6 +333882,51 @@ export namespace Prisma {
     removedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
     removedById?: NullableStringFieldUpdateOperationsInput | string | null
     removeReason?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type FieldReportSigningLinkUpdateWithoutReportInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    tokenHash?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdByKind?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    signedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    signerName?: NullableStringFieldUpdateOperationsInput | string | null
+    signaturePng?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    Job?: FieldJobUpdateOneRequiredWithoutSigningLinkNestedInput
+  }
+
+  export type FieldReportSigningLinkUncheckedUpdateWithoutReportInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    tokenHash?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdByKind?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    signedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    signerName?: NullableStringFieldUpdateOperationsInput | string | null
+    signaturePng?: NullableStringFieldUpdateOperationsInput | string | null
+    anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  }
+
+  export type FieldReportSigningLinkUncheckedUpdateManyWithoutReportInput = {
+    id?: StringFieldUpdateOperationsInput | string
+    jobId?: StringFieldUpdateOperationsInput | string
+    tokenHash?: StringFieldUpdateOperationsInput | string
+    expiresAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    createdById?: StringFieldUpdateOperationsInput | string
+    createdByKind?: StringFieldUpdateOperationsInput | string
+    createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
+    revokedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    signedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+    signerName?: NullableStringFieldUpdateOperationsInput | string | null
+    signaturePng?: NullableStringFieldUpdateOperationsInput | string | null
     anonymisedAt?: NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   }
 

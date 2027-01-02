@@ -38,7 +38,10 @@ export async function JobCommercialPanel({ jobId, status, role }: { jobId: strin
             <div className="flex justify-between gap-3"><dt className="text-slate-600">Customer charge (net)</dt><dd className="font-bold tabular-nums text-[#041635]">{money(c.customerChargePence)}</dd></div>
             <div className="flex justify-between gap-3"><dt className="text-slate-600">VAT at {c.vatRateBp / 100}%</dt><dd className="tabular-nums text-slate-700">{money(data.margin.vatPence)}</dd></div>
             <div className="flex justify-between gap-3 border-b border-slate-100 pb-1.5"><dt className="text-slate-600">Total invoice</dt><dd className="font-bold tabular-nums text-[#041635]">{money(data.margin.totalInvoicePence)}</dd></div>
-            <div className="flex justify-between gap-3"><dt className="text-slate-600">Engineer pay + travel</dt><dd className="tabular-nums text-slate-700">{money(data.payPence + data.travelPence)}</dd></div>
+            <div className="flex justify-between gap-3">
+              <dt className="text-slate-600">Engineer pay + travel{(data.engineersRequired ?? 1) > 1 ? ` × ${data.engineersRequired}` : ""}</dt>
+              <dd className="tabular-nums text-slate-700">{money((data.payPence + data.travelPence) * Math.max(1, data.engineersRequired ?? 1))}</dd>
+            </div>
             {data.approvedExpensesPence > 0 && <div className="flex justify-between gap-3"><dt className="text-slate-600">Approved expenses</dt><dd className="tabular-nums text-slate-700">{money(data.approvedExpensesPence)}</dd></div>}
             <div className="flex justify-between gap-3"><dt className="text-slate-600">Other direct costs</dt><dd className="tabular-nums text-slate-700">{money(c.otherDirectCostPence)}</dd></div>
             <div className="flex justify-between gap-3"><dt className="font-bold text-[#041635]">Contribution</dt><dd className="font-bold tabular-nums text-[#041635]">{money(data.margin.contributionPence)}</dd></div>

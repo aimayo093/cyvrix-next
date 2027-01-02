@@ -1,6 +1,6 @@
 # Privacy notice addition: engineers who register (draft for final legal and data protection review)
 
-**Status:** draft, updated 23 December 2026. This is the proposed management
+**Status:** draft, updated 2 January 2027 (signing-link wording added). This is the proposed management
 retention policy pending final legal and data protection review; it is not legal
 advice and does not record professional legal approval. Have it checked with the
 other items in `01-assessment.md` section 6 before publishing.
@@ -123,6 +123,12 @@ sell them to anyone.
 Our engineers may photograph the work they do at a partner's site. They are
 asked to keep people out of those photographs, and an administrator can delete a
 photograph. The photographs form part of the job record.
+
+If a customer signs a report through a single-use CYVRIX signing link, we hold
+the name they type, the drawn signature and the time of signing with that report
+version. The link token is stored only as a hash and expires after seven days;
+creating a new link cancels an unused one. Signing records are anonymised with
+the work record under the six-year proposed period above.
 
 How long we keep it: we keep partner records while the organisation is approved.
 After final closure of a work order, we keep the essential contractual service

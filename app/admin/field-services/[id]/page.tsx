@@ -7,25 +7,34 @@ import { card, field, label, pill, primaryButton, secondaryButton, when } from "
 import { PrivateRouteFallback } from "@/components/shared/PrivateRouteFallback";
 import { requireAdmin } from "@/lib/auth";
 import {
+  agreementFacts,
   approvalProblems,
   DAYS,
   deletionDue,
   DOCUMENT_KINDS,
   ENGAGEMENT_CLASSES,
   ENGAGEMENT_PREFERENCES,
+  INTERVIEW_MODES,
+  INTERVIEW_STATUS_LABEL,
   installState,
   nextStatuses,
   penceToPounds,
   readAvailability,
+  REFERENCE_STATUS_LABEL,
   SKILL_LEVELS,
   STATUS_LABEL,
   type DocumentKindKey,
   type EngineerStatus,
+  type InterviewMode,
   type SkillLevel,
 } from "@/lib/field-services/core";
 import {
+  cancelInterviewAction,
   changeStatusAction,
   checkCertificationAction,
+  checkReferenceAction,
+  completeInterviewAction,
+  proposeInterviewAction,
   recordEngagementClassAction,
   resendEmailAction,
   reviewDocumentAction,
@@ -50,6 +59,7 @@ export default function EngineerPage(props: Props) {
 }
 
 const day = (d: Date | null) => (d ? new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeZone: "UTC" }).format(d) : null);
+const londonTime = new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/London" });
 const h2 = "font-outfit text-lg font-black text-[#041635]";
 
 async function Content({ params, searchParams }: Props) {
@@ -68,16 +78,33 @@ async function Content({ params, searchParams }: Props) {
       Document: { orderBy: { createdAt: "desc" } },
       Certification: { orderBy: { createdAt: "asc" } },
       History: { orderBy: { createdAt: "desc" } },
+      Reference: { orderBy: { createdAt: "asc" } },
+      AgreementAcceptance: { orderBy: { acceptedAt: "desc" } },
+      Interview: { orderBy: { startsAt: "desc" } },
       Job: { orderBy: { startsAt: "desc" }, take: 20, select: { id: true, number: true, title: true, status: true, startsAt: true } },
     },
   });
   if (!p) notFound();
+  const publishedAgreements = await prisma.engineerAgreement.findMany({
+    where: { status: "published" },
+    orderBy: { key: "asc" },
+    select: { id: true, key: true, title: true, version: true, required: true },
+  });
+  const agreementState = agreementFacts(publishedAgreements, p.AgreementAcceptance.map((a) => a.agreementId));
 
   const staffIds = [...new Set([p.engagementClassById, ...p.History.map((h) => h.actorId)].filter((x): x is string => Boolean(x)))];
   const names = new Map((await prisma.user.findMany({ where: { id: { in: staffIds } }, select: { id: true, name: true, email: true } })).map((u) => [u.id, u.name ?? u.email]));
   const status = p.status as EngineerStatus;
   const moves = nextStatuses(status, "staff");
-  const problems = approvalProblems({ ...p, skills: p.Skill, documents: p.Document, certifications: p.Certification, emailVerified: Boolean(p.User.emailVerified) });
+  const problems = approvalProblems({
+    ...p,
+    skills: p.Skill,
+    documents: p.Document,
+    certifications: p.Certification,
+    references: p.Reference,
+    agreements: agreementState,
+    emailVerified: Boolean(p.User.emailVerified),
+  });
   const a = readAvailability(p.availability);
   const idField = <input type="hidden" name="profileId" value={p.id} />;
   const rate = [
@@ -208,6 +235,126 @@ async function Content({ params, searchParams }: Props) {
                   );
                 })}
               </ul>
+            )}
+          </section>
+
+          <section className={`${card} space-y-3`}>
+            <h2 className={h2}>References</h2>
+            <p className="text-sm text-slate-500">Two are needed to submit. Check them with the referee and say how; the engineer cannot remove one once it has been checked.</p>
+            {p.Reference.length === 0 ? <p className="text-sm text-slate-600">None given.</p> : (
+              <ul className="divide-y divide-slate-100 text-sm">
+                {p.Reference.map((r) => (
+                  <li key={r.id} className="space-y-2 py-3">
+                    <p>
+                      <span className="font-bold text-slate-800">{r.name}</span>{" "}
+                      <span className={`${pill} ${r.status === "verified" ? "bg-emerald-50 text-emerald-700" : r.status === "not_verified" ? "bg-rose-50 text-rose-700" : "bg-slate-100 text-slate-600"}`}>
+                        {REFERENCE_STATUS_LABEL[r.status as keyof typeof REFERENCE_STATUS_LABEL] ?? r.status}
+                      </span>
+                      <span className="block text-slate-500">{[r.relationship, r.organisation, r.email, r.phone].filter(Boolean).join(" · ")}</span>
+                      {r.checkedAt && <span className="block text-xs text-slate-500">Checked {when(r.checkedAt)}: {r.checkedHow}</span>}
+                    </p>
+                    <form action={checkReferenceAction} className="flex flex-wrap items-center gap-2">
+                      {idField}
+                      <input type="hidden" name="referenceId" value={r.id} />
+                      <input name="how" required minLength={5} maxLength={300} placeholder="How it was checked" aria-label={`How ${r.name} was checked`} className={`${field} w-64`} />
+                      <button name="result" value="verified" className={secondaryButton}>Verified<span className="sr-only">: {r.name}</span></button>
+                      <button name="result" value="not_verified" className={secondaryButton}>Could not verify<span className="sr-only"> {r.name}</span></button>
+                    </form>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+
+          <section className={`${card} space-y-3`}>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className={h2}>Agreements</h2>
+              <Link href="/admin/field-services?tab=agreements" className="text-sm font-bold text-[#0f5aab] hover:underline">Manage wording</Link>
+            </div>
+            {agreementState.length === 0 ? <p className="text-sm text-slate-600">No published agreements.</p> : (
+              <ul className="divide-y divide-slate-100 text-sm">
+                {agreementState.map((a) => {
+                  const record = p.AgreementAcceptance.find((x) => x.agreementId === a.id);
+                  return (
+                    <li key={a.id} className="py-2">
+                      <span className="font-bold text-slate-800">{a.title}</span>{" "}
+                      <span className={`${pill} ${a.accepted ? "bg-emerald-50 text-emerald-700" : a.required ? "bg-amber-50 text-amber-800" : "bg-slate-100 text-slate-600"}`}>
+                        {a.accepted ? "Accepted" : a.required ? "Not accepted — required" : "Not accepted"}
+                      </span>
+                      <span className="block text-xs text-slate-500">Version {a.version}{record ? ` · accepted by ${record.acceptedByName}, ${when(record.acceptedAt)}` : ""}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </section>
+
+          <section className={`${card} space-y-4`}>
+            <h2 className={h2}>Interviews</h2>
+            <p className="text-sm text-slate-500">Propose a time; the engineer accepts or declines it in their app. Times are shown in Europe/London.</p>
+            {p.Interview.length === 0 ? <p className="text-sm text-slate-600">No interviews yet.</p> : (
+              <ul className="divide-y divide-slate-100 text-sm">
+                {p.Interview.map((i) => (
+                  <li key={i.id} className="space-y-2 py-3">
+                    <p>
+                      <span className="font-bold text-slate-800">{londonTime.format(i.startsAt)}</span>{" "}
+                      <span className={`${pill} ${i.status === "scheduled" ? "bg-emerald-50 text-emerald-700" : i.status === "proposed" ? "bg-amber-50 text-amber-800" : i.status === "completed" ? "bg-slate-100 text-slate-700" : "bg-rose-50 text-rose-700"}`}>
+                        {INTERVIEW_STATUS_LABEL[i.status as keyof typeof INTERVIEW_STATUS_LABEL] ?? i.status}
+                      </span>
+                      <span className="block text-slate-500">
+                        {INTERVIEW_MODES[i.mode as InterviewMode] ?? i.mode} · {i.durationMinutes} minutes{i.details ? ` · ${i.details}` : ""}
+                      </span>
+                      {i.cancelReason && <span className="block text-xs text-slate-500">Cancelled: {i.cancelReason}</span>}
+                      {i.outcomeNote && <span className="block text-xs text-slate-500">Outcome: {i.outcomeNote}</span>}
+                    </p>
+                    {(i.status === "proposed" || i.status === "scheduled") && (
+                      <form action={cancelInterviewAction} className="flex flex-wrap items-center gap-2">
+                        {idField}
+                        <input type="hidden" name="interviewId" value={i.id} />
+                        <input name="reason" required minLength={5} maxLength={500} placeholder="Why it is cancelled" aria-label="Reason for cancelling" className={`${field} w-64`} />
+                        <button type="submit" className={secondaryButton}>Cancel interview</button>
+                      </form>
+                    )}
+                    {i.status === "scheduled" && (
+                      <form action={completeInterviewAction} className="flex flex-wrap items-center gap-2">
+                        {idField}
+                        <input type="hidden" name="interviewId" value={i.id} />
+                        <input name="note" required minLength={5} maxLength={500} placeholder="Outcome note" aria-label="Interview outcome" className={`${field} w-64`} />
+                        <button type="submit" className={secondaryButton}>Mark complete</button>
+                      </form>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {!["email_pending", "suspended", "rejected", "archived"].includes(status) && (
+              <form action={proposeInterviewAction} className="space-y-3 border-t border-slate-100 pt-4">
+                {idField}
+                <h3 className="text-sm font-bold text-slate-800">Propose an interview time</h3>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <div className="space-y-1">
+                    <label htmlFor="interview-starts" className={label}>Date and time (UK)</label>
+                    <input id="interview-starts" name="startsAt" type="datetime-local" required className={field} />
+                  </div>
+                  <div className="space-y-1">
+                    <label htmlFor="interview-duration" className={label}>Minutes</label>
+                    <select id="interview-duration" name="durationMinutes" defaultValue="30" className={field}>
+                      {[15, 30, 45, 60, 90, 120].map((m) => <option key={m} value={m}>{m}</option>)}
+                    </select>
+                  </div>
+                  <div className="space-y-1">
+                    <label htmlFor="interview-mode" className={label}>How</label>
+                    <select id="interview-mode" name="mode" required defaultValue="phone" className={field}>
+                      {Object.entries(INTERVIEW_MODES).map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+                    </select>
+                  </div>
+                  <div className="space-y-1">
+                    <label htmlFor="interview-details" className={label}>Details (optional)</label>
+                    <input id="interview-details" name="details" maxLength={500} placeholder="Number to call, link or place" className={field} />
+                  </div>
+                </div>
+                <button type="submit" className={secondaryButton}>Propose time</button>
+              </form>
             )}
           </section>
 

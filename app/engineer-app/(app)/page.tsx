@@ -7,6 +7,7 @@ import { QueryNotice } from "@/components/engineer/QueryNotice";
 import { AppLoading, cardClass, focusClass, primaryClass, secondaryClass, Tag, textLinkClass } from "@/components/engineer/ui";
 import { setAcceptingAction } from "@/lib/field-services/actions";
 import {
+  agreementFacts,
   applicationSections,
   canEditApplication,
   canEditAvailability,
@@ -18,6 +19,7 @@ import {
 import { heldJobs, openOffers, workSummary } from "@/lib/field-services/job-views";
 import { money } from "@/lib/field-services/jobs-core";
 import { requireEngineer, type EngineerRecord } from "@/lib/field-services/session";
+import { prisma } from "@/lib/prisma";
 
 export const metadata = { title: { absolute: "Cyvrix Engineer" } };
 
@@ -27,7 +29,7 @@ const NEXT: Record<EngineerStatus, string> = {
   submitted: "We have your application. A person will review it and email you.",
   under_review: "Someone at CYVRIX is reviewing your application.",
   info_requested: "We need something more. Read the note below, make your changes and submit again.",
-  assessment_required: "We will contact you to arrange a short conversation about your experience.",
+  assessment_required: "We would like to talk through your experience. Open Interviews in your application to see any proposed times.",
   conditionally_approved: "You are approved subject to the points below.",
   approved: "You are approved. When we have work that fits your skills and area, the offer appears here and we email you.",
   suspended: "Your account is suspended. Read the note below, or write to support@cyvrix.co.uk.",
@@ -74,7 +76,17 @@ async function Content() {
   const today = startOfToday();
   const dates = expiring(profile, today);
   const { accepting } = readAvailability(profile.availability);
-  const [summary, offers, held] = await Promise.all([workSummary(profile), openOffers(profile), heldJobs(profile)]);
+  const [summary, offers, held, published] = await Promise.all([
+    workSummary(profile),
+    openOffers(profile),
+    heldJobs(profile),
+    prisma.engineerAgreement.findMany({
+      where: { status: "published" },
+      orderBy: { key: "asc" },
+      select: { id: true, key: true, title: true, version: true, required: true },
+    }),
+  ]);
+  const agreements = agreementFacts(published, profile.AgreementAcceptance.map((a) => a.agreementId));
   /** Counted from the records. Nobody is rated yet, so that one says so. Never put example figures here. */
   const work = [
     { label: "This month", value: money(summary.monthPence).replace(/\.00$/, "") },
@@ -101,7 +113,7 @@ async function Content() {
       <QueryNotice />
 
       {canEditAvailability(status) && <Available on={accepting} approved={status === "approved"} />}
-      {(status !== "approved" || note) && <Application profile={profile} status={status} note={note} />}
+      {(status !== "approved" || note) && <Application profile={profile} status={status} note={note} agreements={agreements} />}
 
       <dl className="grid grid-cols-2 gap-2.5">
         {work.map((w) => (
@@ -199,8 +211,18 @@ function Available({ on, approved }: { on: boolean; approved: boolean }) {
   );
 }
 
-function Application({ profile, status, note }: { profile: EngineerRecord; status: EngineerStatus; note?: string | null }) {
-  const facts = { ...profile, skills: profile.Skill, documents: profile.Document, certifications: profile.Certification };
+function Application({
+  profile,
+  status,
+  note,
+  agreements,
+}: {
+  profile: EngineerRecord;
+  status: EngineerStatus;
+  note?: string | null;
+  agreements: ReturnType<typeof agreementFacts>;
+}) {
+  const facts = { ...profile, skills: profile.Skill, documents: profile.Document, certifications: profile.Certification, references: profile.Reference, agreements };
   const percent = completionPercent(facts);
   const left = applicationSections(facts).filter((s) => s.missing.length > 0);
   return (

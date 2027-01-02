@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { canReviewEngineers } from "@/lib/roles";
 import type { Verdict } from "./core";
 import { manage, offerTextProblem, onJobIDiscuss, type Staff } from "./jobs";
-import { jobNumberOf } from "./jobs-core";
+import { jobNumberOf, TAKEN_STATUSES } from "./jobs-core";
 import { canBeUrgent, canDiscuss, messageProblem, worthTelling } from "./messages-core";
 import { queueEmail } from "./outbox";
 import { fieldServicesEnabled } from "./switch";
@@ -68,7 +68,7 @@ async function answerers(tx: Tx, c: { id: string }, job: { createdById: string }
   return usual && admins.includes(usual) ? [usual] : admins;
 }
 
-async function fromEngineer(tx: Tx, me: { id: string; userId: string }, job: { id: string; createdById: string; engineerId: string | null; status: string } | null, m: NewMessage): Promise<Verdict> {
+async function fromEngineer(tx: Tx, me: { id: string; userId: string }, job: { id: string; createdById: string; engineerId: string | null; status: string; Assignment?: { profileId: string | null; status: string }[] } | null, m: NewMessage): Promise<Verdict> {
   const done = await already(tx, m, me.id, job?.id ?? null, me.userId);
   if (done) return done;
   const now = new Date();
@@ -129,7 +129,10 @@ export async function writeToEngineer(staff: Staff, profileId: string, jobId: st
     if (!canDiscuss(job.Offer.filter((o) => o.profileId === to.id), now)) return no("This engineer is not on the job and has no open offer for it. Write in their general conversation instead.");
     // The same rule as the offer itself: the customer and the site stay private until they accept.
     const hidden = { customerName: job.customerName, siteAddress: job.siteAddress, contactName: job.contactName, contactPhone: job.contactPhone, town: job.town };
-    if (job.engineerId !== to.id && offerTextProblem({ title: m.body, description: "", requirements: null, terms: "", ...hidden })) {
+    const holdsJob = job.Assignment.some((a) => a.profileId === to.id)
+      || job.Offer.some((o) => o.profileId === to.id && TAKEN_STATUSES.includes(o.status))
+      || (job.Assignment.length === 0 && job.engineerId === to.id);
+    if (!holdsJob && offerTextProblem({ title: m.body, description: "", requirements: null, terms: "", ...hidden })) {
       return no("This engineer does not have the job, and your message names the customer, the site or the contact. Take that out.");
     }
     return send(tx, to);
@@ -207,7 +210,7 @@ async function messages(conversationId: string | undefined, beforeId?: string) {
 export async function threadForEngineer(me: Viewer, jobId: string | null, before?: string, now = new Date()) {
   if (jobId && me.status !== "approved") return null;
   const [job, c] = await Promise.all([
-    jobId ? prisma.fieldJob.findUnique({ where: { id: jobId }, select: { ...JOB.select, status: true, engineerId: true, Offer: { where: { profileId: me.id }, select: { status: true, expiresAt: true } } } }) : null,
+    jobId ? prisma.fieldJob.findUnique({ where: { id: jobId }, select: { ...JOB.select, status: true, engineerId: true, Offer: { where: { profileId: me.id }, select: { status: true, expiresAt: true } }, Assignment: { where: { profileId: me.id }, select: { profileId: true, status: true } } } }) : null,
     prisma.engineerConversation.findFirst({ where: { profileId: me.id, jobId }, select: { id: true } }),
   ]);
   if (jobId && !job?.Offer.length) return null;
@@ -255,7 +258,7 @@ export const waitingConversations = () => prisma.engineerConversation.count({ wh
 export async function threadForStaff(profileId: string, jobId: string | null, before?: string, now = new Date()) {
   const [profile, job, c, others] = await Promise.all([
     prisma.engineerProfile.findUnique({ where: { id: profileId }, select: { id: true, status: true, User: { select: { name: true, email: true, active: true } } } }),
-    jobId ? prisma.fieldJob.findUnique({ where: { id: jobId }, select: { ...JOB.select, status: true, engineerId: true, Offer: { where: { profileId }, select: { status: true, expiresAt: true } } } }) : null,
+    jobId ? prisma.fieldJob.findUnique({ where: { id: jobId }, select: { ...JOB.select, status: true, engineerId: true, Offer: { where: { profileId }, select: { status: true, expiresAt: true } }, Assignment: { where: { profileId }, select: { profileId: true, status: true } } } }) : null,
     prisma.engineerConversation.findFirst({ where: { profileId, jobId }, select: { id: true, waitingSince: true, urgent: true } }),
     prisma.engineerConversation.findMany({ where: { profileId, ...(jobId ? { OR: [{ jobId: null }, { jobId: { not: jobId } }] } : { jobId: { not: null } }) }, orderBy: { lastMessageAt: "desc" }, take: 20, select: { id: true, jobId: true, waitingSince: true, Job: JOB } }),
   ]);

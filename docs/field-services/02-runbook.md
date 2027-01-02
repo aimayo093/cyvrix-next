@@ -17,8 +17,12 @@
    `20261219090000_close_public_api_roles`,
    `20261223120000_field_services_job_message_retention`,
    `20261223130000_field_services_conversation_engineer_name`,
-   `20261223160000_field_services_retention_policy` and
-   `20261223170000_field_services_retention_review_fixes`
+   `20261223160000_field_services_retention_policy`,
+   `20261223170000_field_services_retention_review_fixes`,
+   `20270102120000_field_services_references_interviews_agreements`,
+   `20270102130000_field_services_sla_alerts`,
+   `20270102140000_field_services_report_signing` and
+   `20270102150000_field_services_multi_engineer_jobs`
    (dry run first, then apply, with the founder's approval, as for every production
    migration). Apply each **before** deploying the code that uses it, and do not
    promote a branch in Vercel: Admin → Field services and the daily job read the
@@ -51,7 +55,13 @@
    `FREEAGENT_REDIRECT_URI` (plus `FREEAGENT_SANDBOX=true` while testing against
    the sandbox). Connect it from Customer billing; sending an invoice creates a
    Draft in FreeAgent and never emails the customer from CYVRIX. Set a service's
-   minimum report photos in Services if required. Do not publish rates, coverage or SLA claims on the public site.
+   minimum report photos in Services if required. In Agreements, publish any
+   reviewed agreement wording engineers must accept before approval (the system
+   does not write or legally review it). In Dispatch, choose the administrator
+   accounts that receive SLA warning and breach emails, or leave empty for none.
+   For multi-engineer jobs enter Engineers needed on the job form (default 1);
+   each accepted engineer gets their own assignment, report and pay. Do not
+   publish rates, coverage or SLA claims on the public site.
 5. For phone notifications (optional), make a key pair on your own computer with
    `npx web-push generate-vapid-keys` in this repository. In Vercel, set
    `VAPID_PUBLIC_KEY` and `VAPID_PRIVATE_KEY` for Production, the private one as
@@ -81,7 +91,11 @@
    the commercial snapshot, margin and SLA snapshot on the job page. Check the
    matching recommendations explain their scores. Test a service-specific
    report field, a customer signature and the Print / save PDF page as both
-   staff and partner. Then open Customer billing, create a draft invoice from
+   staff and partner. Test a customer signing link from the report page: open it
+   in a private window, sign, confirm the signed record shows on the report and
+   the link cannot be used twice. Test references, an interview proposal and an
+   agreement acceptance from a test engineer account, and a job needing two
+   engineers with two offers and two reports. Then open Customer billing, create a draft invoice from
    the work order's accepted quotation or completed job, check the partner
    payment terms and due date, issue it, print it as the partner finance user,
    raise and resolve a dispute, record a partial test payment, download the CSV
@@ -152,7 +166,10 @@ the `ENGINEER` role; end their sessions first.
 | Records must be preserved during a dispute, investigation, insurance claim, litigation, regulatory matter or overdue payment | Automatic retention is paused for matching records | Place a legal hold in Admin → Field services → Retention with the category and reason; release it with a reason when resolved. Unpaid issued invoices, open disputes, owed pay and claimed expenses hold automatically |
 | An engineer does not turn up, or is suspended during a job | A suspended engineer cannot see the site or go on | Open the job, then Take the job back, with what they are owed, and offer it again |
 | A job was accepted with the wrong pay or time | Accepted terms are fixed | Take the job back, correct it and offer it again |
-| Two people say they have the same job | Only one can: the job page names them | Tell the other that the offer had gone |
+| Two people say they have the same job | Only as many as Engineers needed can hold it; each has their own assignment, report and pay | Check Engineers on this job; the extra offer closes when places are full |
+| Several engineers are on a job and it needs cancelling | Cancelling is refused until they are taken off one at a time, so each person's pay is recorded | In End it early take each engineer off (recording what they are owed), then cancel the job |
+| A customer signing link will not open or sign | It expires after 7 days, is cancelled when a new link is created, and works once | Create a new link from the report page and send that one |
+| An SLA warning or breach email did not arrive | No recipients are configured, the job is paused/over, or the daily cron has not run yet | Choose recipients in Dispatch and press Check SLA alerts now; check Field services → Emails |
 | A photo shows a person, a password or customer data | It stays until someone removes it | Open the job, then Remove under the photo, with a reason. The file is deleted for good |
 | An expense was approved by mistake | It is owed, and the claim cannot be changed | Do not pay it or record it as paid. The admin has no undo, so have a developer correct the record |
 | An engineer gets no notifications | They may be off, blocked on the phone, or signed out. The emails still go | Field services → Emails shows "phone notification" rows and what happened. Ask them to turn it off and on in Profile |

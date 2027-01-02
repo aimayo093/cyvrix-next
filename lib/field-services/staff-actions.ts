@@ -4,12 +4,17 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth";
-import { ENGAGEMENT_CLASSES, STATUS_LABEL, type EngineerStatus, type Verdict } from "./core";
+import { ENGAGEMENT_CLASSES, INTERVIEW_MODES, STATUS_LABEL, type EngineerStatus, type Verdict } from "./core";
+import { londonToUtc } from "./jobs-core";
 import { drainQuietly } from "./outbox";
 import {
   addCatalogueSkill,
+  cancelInterview,
   changeStatus,
   checkCertification,
+  checkReference,
+  completeInterview,
+  proposeInterview,
   recordEngagementClass,
   resendEmail,
   reviewDocument,
@@ -71,6 +76,45 @@ export async function checkCertificationAction(fd: FormData) {
   const { id, path } = recordPath(fd);
   const status = text(fd, "result", 20) === "verified" ? "verified" : "not_verified";
   done(path, await checkCertification(who, id, text(fd, "certificationId", 64), status, text(fd, "how", 300)), "Certification check recorded.");
+}
+
+export async function checkReferenceAction(fd: FormData) {
+  const who = await reviewer();
+  const { id, path } = recordPath(fd);
+  const status = text(fd, "result", 20) === "verified" ? "verified" : "not_verified";
+  done(path, await checkReference(who, id, text(fd, "referenceId", 64), status, text(fd, "how", 300)), "Reference check recorded.");
+}
+
+export async function proposeInterviewAction(fd: FormData) {
+  const who = await reviewer();
+  const { id, path } = recordPath(fd);
+  const startsAt = londonToUtc(text(fd, "startsAt", 40));
+  if (!startsAt) return go(path, "error", "Enter a valid interview date and time.");
+  const durationMinutes = Number(text(fd, "durationMinutes", 10) || 30);
+  const mode = text(fd, "mode", 20);
+  if (!Object.hasOwn(INTERVIEW_MODES, mode)) return go(path, "error", "Choose phone, video or in person.");
+  const result = await proposeInterview(who, id, {
+    startsAt,
+    durationMinutes,
+    mode,
+    details: text(fd, "details", 500) || null,
+  });
+  if (result.ok) after(drainQuietly);
+  done(path, result, "Interview time proposed.");
+}
+
+export async function cancelInterviewAction(fd: FormData) {
+  const who = await reviewer();
+  const { id, path } = recordPath(fd);
+  const result = await cancelInterview(who, id, text(fd, "interviewId", 64), text(fd, "reason", 500) || null);
+  if (result.ok) after(drainQuietly);
+  done(path, result, "Interview cancelled.");
+}
+
+export async function completeInterviewAction(fd: FormData) {
+  const who = await reviewer();
+  const { id, path } = recordPath(fd);
+  done(path, await completeInterview(who, id, text(fd, "interviewId", 64), text(fd, "note", 500)), "Interview marked complete.");
 }
 
 export async function reviewDocumentAction(fd: FormData) {

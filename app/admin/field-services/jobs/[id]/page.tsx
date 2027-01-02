@@ -13,6 +13,7 @@ import { requireAdmin } from "@/lib/auth";
 import { penceToPounds } from "@/lib/field-services/core";
 import { candidatesFor } from "@/lib/field-services/jobs";
 import {
+  assignmentStatusLabel,
   durationText,
   eventText,
   EXPENSE_STATUS_LABEL,
@@ -52,11 +53,19 @@ export default function JobPage(props: Props) {
 
 const h2 = "font-outfit text-lg font-black text-[#041635]";
 const link = "font-bold text-[#0f5aab] hover:underline";
+function signingLinkStatus(latest: { revokedAt: Date | null; expiresAt: Date }) {
+  const now = Date.now();
+  return latest.revokedAt ? "Signing link cancelled" : latest.expiresAt.getTime() <= now ? "Signing link expired" : "Signing link created, not signed yet";
+}
 const include = {
   Skill: { include: { Skill: { select: { id: true, name: true, category: true } } } },
   Offer: { orderBy: { createdAt: "desc" }, include: { Profile: { select: { id: true, status: true, User: { select: { name: true, email: true } } } } } },
   Event: { orderBy: { createdAt: "desc" } },
-  Report: { orderBy: { version: "desc" } },
+  Assignment: { orderBy: { acceptedAt: "asc" } },
+  Report: {
+    orderBy: { version: "desc" },
+    include: { SigningLink: { orderBy: { createdAt: "desc" }, select: { signedAt: true, signerName: true, signaturePng: true, expiresAt: true, revokedAt: true, createdAt: true } } },
+  },
   Photo: { orderBy: { createdAt: "asc" } },
   Earning: { orderBy: { createdAt: "asc" } },
   Expense: { orderBy: { createdAt: "asc" } },
@@ -88,7 +97,9 @@ async function Content({ params, searchParams }: Props) {
   const status = job.status === "offered" && open.length === 0 ? "draft" : job.status;
   const held = HELD_STATUSES.includes(status);
   const over = status === "completed" || status === "cancelled";
-  const waiting = job.Report.find((r) => r.status === "submitted");
+  const activeAssignments = job.Assignment.filter((a) => HELD_STATUSES.includes(a.status));
+  const occupiedAssignments = job.Assignment.filter((a) => !["released", "cancelled"].includes(a.status));
+  const waiting = job.Report.filter((r) => r.status === "submitted");
   // With those an administrator removed, for the reason. One the engineer took back before sending is left out.
   const unsent = job.Photo.filter((p) => !p.reportId && (!p.removedAt || p.removeReason));
   const holder = job.Offer.find((o) => o.status === "accepted")?.Profile;
@@ -117,15 +128,16 @@ async function Content({ params, searchParams }: Props) {
 
       <div className="grid items-start gap-6 xl:grid-cols-[1fr_24rem]">
         <div className="space-y-6">
-          {waiting && <Review job={job} report={waiting} labels={answerLabels} />}
-          {status === "draft" && <OfferForm job={job} />}
+          {waiting.map((report) => <Review key={report.id} job={job} report={report} labels={answerLabels} />)}
+          {!over && occupiedAssignments.length < job.engineersRequired && <OfferForm job={job} />}
           {job.Offer.length > 0 && <Offers job={job} now={now} canWithdraw={open.length > 0} />}
+          {job.Assignment.length > 0 && <Assignments job={job} />}
           {status === "draft" ? (
             <EditJob job={job} />
           ) : (
             <Details job={job} />
           )}
-          {job.Report.filter((r) => r.id !== waiting?.id).map((r) => (
+          {job.Report.filter((r) => r.status !== "submitted").map((r) => (
             <section key={r.id} className={`${card} space-y-4`}><Report r={r} photos={job.Photo.filter((p) => p.reportId === r.id)} labels={answerLabels} jobId={job.id} /></section>
           ))}
           {unsent.length > 0 && (
@@ -156,7 +168,7 @@ async function Content({ params, searchParams }: Props) {
               <Link href="/admin/field-services?tab=earnings" className={link}>All earnings</Link>
             </section>
           )}
-          {!over && <End job={job} held={held} />}
+          {!over && <End job={job} active={activeAssignments} />}
         </aside>
       </div>
     </div>
@@ -219,7 +231,11 @@ async function OfferForm({ job }: { job: Job }) {
     <section className={`${card} space-y-4`} aria-labelledby="offer">
       <div>
         <h2 id="offer" className={h2}>Offer this job</h2>
-        <p className="mt-1 text-sm text-slate-600">The first to accept gets it, and everyone is offered the same pay. Distance is not worked out: compare the areas yourself.</p>
+        <p className="mt-1 text-sm text-slate-600">
+          {job.engineersRequired > 1
+            ? `This job needs ${job.engineersRequired} engineers. Each who accepts gets their own assignment at the same pay; offers close once enough have accepted.`
+            : "The first to accept gets it, and everyone is offered the same pay."} Distance is not worked out: compare the areas yourself.
+        </p>
       </div>
       {can.length === 0 ? (
         <p className="rounded-xl bg-amber-50 p-3 text-sm text-amber-900">{candidates.length === 0 ? "There are no approved engineers yet." : "No approved engineer can take this job. The reasons are below."}</p>
@@ -329,7 +345,7 @@ async function EditJob({ job }: { job: Job }) {
           initial={{
             title: job.title, description: job.description, requirements: job.requirements ?? "", terms: job.terms, town: job.town, postcode: job.postcodeDistrict,
             startsAt: londonInput(job.startsAt), hours: String(Math.floor(job.durationMinutes / 60)), minutes: String(job.durationMinutes % 60),
-            pay: penceToPounds(job.payPence), travel: job.travelPence ? penceToPounds(job.travelPence) : "",
+            pay: penceToPounds(job.payPence), travel: job.travelPence ? penceToPounds(job.travelPence) : "", engineersRequired: String(job.engineersRequired),
             customerName: job.customerName, siteAddress: job.siteAddress, contactName: job.contactName ?? "", contactPhone: job.contactPhone ?? "",
             instructions: job.instructions ?? "", internalNote: job.internalNote ?? "", skillIds: held,
           }}
@@ -339,9 +355,36 @@ async function EditJob({ job }: { job: Job }) {
   );
 }
 
+function Assignments({ job }: { job: Job }) {
+  return (
+    <section className={`${card} space-y-3`} aria-labelledby="assignments">
+      <div>
+        <h2 id="assignments" className={h2}>Engineers on this job</h2>
+        <p className="mt-1 text-sm text-slate-600">{job.Assignment.length} assignment{job.Assignment.length === 1 ? "" : "s"} for {job.engineersRequired} engineer{job.engineersRequired === 1 ? "" : "s"} needed. Each person has their own progress, report and pay.</p>
+      </div>
+      <ul className="divide-y divide-slate-100 text-sm">
+        {job.Assignment.map((a) => (
+          <li key={a.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
+            <span>
+              <span className="font-bold text-slate-800">{a.engineerName}</span>{" "}
+              <span className={`${pill} ${a.status === "completed" ? "bg-emerald-50 text-emerald-700" : HELD_STATUSES.includes(a.status) ? "bg-sky-50 text-sky-800" : "bg-slate-100 text-slate-700"}`}>{assignmentStatusLabel(a.status)}</span>
+              <span className="block text-xs text-slate-500">
+                Accepted {when(a.acceptedAt)} · {money(a.payPence + a.travelPence)}
+                {a.completedAt ? ` · completed ${when(a.completedAt)}` : ""}
+                {a.releasedAt ? ` · released ${when(a.releasedAt)}${a.releasedReason ? `: ${a.releasedReason}` : ""}` : ""}
+              </span>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function Details({ job }: { job: Job }) {
   const rows: [string, string | null][] = [
     ["Engineer", job.engineerName],
+    ["Engineers needed", String(job.engineersRequired)],
     ["The work", job.description],
     ["Tools, certificates and site needs", job.requirements],
     ["Expenses and cancellation", job.terms],
@@ -447,6 +490,26 @@ function Report({ r, photos, labels, jobId }: { r: Job["Report"][number]; photos
           <img src={r.signaturePng} alt={`Signature of ${r.acknowledgedBy ?? "customer"}`} className="mt-1 h-24 w-auto max-w-full rounded border border-slate-200 bg-white" />
         </div>
       )}
+      {(() => {
+        const signed = r.SigningLink.find((l) => l.signedAt && l.signerName && l.signaturePng);
+        if (signed?.signedAt && signed.signerName && signed.signaturePng) {
+          return (
+            <div>
+              <p className={label}>Customer signature (signing link)</p>
+              {/* eslint-disable-next-line @next/next/no-img-element -- inline signature PNG validated on signing */}
+              <img src={signed.signaturePng} alt={`Signature of ${signed.signerName}`} className="mt-1 h-24 w-auto max-w-full rounded border border-slate-200 bg-white" />
+              <p className="mt-1 text-xs text-slate-500">Signed by {signed.signerName} on {when(signed.signedAt)} through a single-use CYVRIX link.</p>
+            </div>
+          );
+        }
+        const latest = r.SigningLink[0];
+        return latest ? (
+          <p className="text-xs text-slate-500">
+            {signingLinkStatus(latest)} · {when(latest.createdAt)}
+            {" "}<Link href={`/admin/field-services/jobs/${jobId}/reports/${r.id}`} className={link}>Manage link</Link>
+          </p>
+        ) : null;
+      })()}
       {photos.length > 0 ? (
         <div className="space-y-2">
           <h3 className={label}>Photos</h3>
@@ -507,7 +570,8 @@ function Expenses({ job }: { job: Job }) {
 }
 
 function Review({ job, report, labels }: { job: Job; report: Job["Report"][number]; labels: Record<string, string> }) {
-  const offer = job.Offer.find((o) => o.status === "accepted");
+  const assignment = job.Assignment.find((a) => a.profileId === report.profileId && a.status === "report_submitted") ?? job.Assignment.find((a) => a.profileId === report.profileId);
+  const offer = job.Offer.find((o) => o.id === assignment?.offerId && o.status === "accepted");
   return (
     <section className={`${card} space-y-4 border-[#2691F0]`}>
       <Report r={report} photos={job.Photo.filter((p) => p.reportId === report.id)} labels={labels} jobId={job.id} />
@@ -515,10 +579,10 @@ function Review({ job, report, labels }: { job: Job; report: Job["Report"][numbe
         <JobId job={job} />
         <input type="hidden" name="reportId" value={report.id} />
         <div className="space-y-1">
-          <label htmlFor="note" className={label}>Message to the engineer (needed if you send it back)</label>
-          <textarea id="note" name="note" maxLength={2000} rows={3} className={field} />
+          <label htmlFor={`note-${report.id}`} className={label}>Message to the engineer (needed if you send it back)</label>
+          <textarea id={`note-${report.id}`} name="note" maxLength={2000} rows={3} className={field} />
         </div>
-        <p className="text-sm text-slate-600">Approving completes the job and records {offer ? money(offer.payPence + offer.travelPence) : "the agreed pay"} as owed. It does not pay anyone.</p>
+        <p className="text-sm text-slate-600">Approving completes this engineer&apos;s part and records {offer ? money(offer.payPence + offer.travelPence) : "the agreed pay"} as owed. The job completes when every engineer&apos;s part is done. It does not pay anyone.</p>
         <div className="flex flex-wrap gap-3">
           <button name="result" value="approve" className={primaryButton}>Approve report</button>
           <button name="result" value="return" className={secondaryButton}>Send back for changes</button>
@@ -532,7 +596,7 @@ function Site({ job }: { job: Job }) {
   return (
     <section className={`${card} space-y-3`}>
       <h2 className={h2}>Site details</h2>
-      <p className="text-sm text-slate-600">The engineer is emailed if you change anything they can see.</p>
+      <p className="text-sm text-slate-600">The engineers on the job are emailed if you change anything they can see.</p>
       <form action={updateSiteAction} className="space-y-3">
         <JobId job={job} />
         <div className="space-y-1">
@@ -561,13 +625,24 @@ function Site({ job }: { job: Job }) {
   );
 }
 
-function End({ job, held }: { job: Job; held: boolean }) {
+function End({ job, active }: { job: Job; active: Job["Assignment"] }) {
+  const held = active.length > 0;
+  const single = active.length === 1;
   return (
     <section className={`${card} space-y-3`}>
       <h2 className={h2}>{held ? "End it early" : "Cancel the job"}</h2>
       <form action={endJobAction} className="space-y-3">
         <JobId job={job} />
-        <input type="hidden" name="holderId" value={job.engineerId ?? ""} />
+        {single && <input type="hidden" name="holderId" value={active[0].profileId ?? ""} />}
+        {!single && active.length > 1 && (
+          <div className="space-y-1">
+            <label htmlFor="holderId" className={label}>Engineer</label>
+            <select id="holderId" name="holderId" required defaultValue={active[0]?.profileId ?? ""} className={field}>
+              {active.map((a) => <option key={a.id} value={a.profileId ?? ""}>{a.engineerName} · {assignmentStatusLabel(a.status)}</option>)}
+            </select>
+            <p className="text-xs text-slate-500">Take other engineers off before cancelling if more than one is still on the job.</p>
+          </div>
+        )}
         <div className="space-y-1">
           <label htmlFor="reason" className={label}>Reason</label>
           <textarea id="reason" name="reason" required minLength={10} maxLength={2000} rows={3} className={field} />
@@ -581,10 +656,10 @@ function End({ job, held }: { job: Job; held: boolean }) {
           </div>
         )}
         <div className="flex flex-wrap gap-3">
-          {held && <button name="how" value="release" className={secondaryButton}>Take the job back</button>}
+          {held && <button name="how" value="release" className={secondaryButton}>Take the engineer off</button>}
           <button name="how" value="cancel" className={secondaryButton}>Cancel the job</button>
         </div>
-        {held && <p className="text-xs text-slate-500">Taking it back lets you offer it to someone else. Cancelling ends it for good.</p>}
+        {held && <p className="text-xs text-slate-500">Taking them off lets you offer the place to someone else. Cancelling ends it for good.</p>}
       </form>
     </section>
   );

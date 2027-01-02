@@ -37,6 +37,33 @@ export const JOB_STATUS_LABEL: Record<JobStatus, string> = {
 };
 export const jobStatusLabel = (status: string) => (Object.hasOwn(JOB_STATUS_LABEL, status) ? JOB_STATUS_LABEL[status as JobStatus] : status);
 
+/** Per-engineer assignment statuses add the two ways an engineer leaves a job. */
+export const ASSIGNMENT_STATUS_LABEL: Record<string, string> = {
+  ...JOB_STATUS_LABEL,
+  released: "Taken off",
+  cancelled: "Cancelled with the job",
+};
+export const assignmentStatusLabel = (status: string) => ASSIGNMENT_STATUS_LABEL[status] ?? status;
+
+/**
+ * The job-level status from its engineer assignments and open offers.
+ * One assignment mirrors the old single-engineer status exactly. With several,
+ * the most advanced active stage is shown, and the job is complete only when
+ * every remaining assignment is complete.
+ */
+export function aggregateJobStatus(assignments: { status: string }[], openOfferCount: number, engineersRequired = 1): JobStatus {
+  const statuses = assignments.map((a) => a.status);
+  const active = statuses.filter((s) => HELD_STATUSES.includes(s));
+  const completed = statuses.filter((s) => s === "completed").length;
+  const required = Math.max(1, engineersRequired);
+  if (active.length === 0) {
+    if (completed >= required && completed > 0) return "completed";
+    return openOfferCount > 0 ? "offered" : "draft";
+  }
+  const order: JobStatus[] = ["rework_required", "report_submitted", "work_done", "on_hold", "in_progress", "on_site", "en_route", "accepted"];
+  return order.find((s) => active.includes(s)) ?? "accepted";
+}
+
 /** The visit is still to come or under way, so the engineer is not free at that time. */
 export const VISIT_STATUSES: readonly string[] = ["accepted", "en_route", "on_site", "in_progress", "on_hold"] satisfies JobStatus[];
 /** Waiting for the engineer to send a report, or send it again. */
@@ -293,7 +320,7 @@ export function expenseProblem(e: ExpenseInput, hasReceipt: boolean, today: stri
 
 export type EventKind =
   | "created" | "edited" | "offered" | "declined" | "withdrawn" | "expired" | "accepted" | "progress" | "released"
-  | "site_changed" | "report_submitted" | "report_returned" | "completed" | "cancelled" | "paid" | "payment_corrected"
+  | "site_changed" | "report_submitted" | "report_returned" | "completed" | "assignment_completed" | "cancelled" | "paid" | "payment_corrected"
   | "expense_claimed" | "expense_withdrawn" | "expense_approved" | "expense_refused";
 
 const EVENT_TEXT: Record<Exclude<EventKind, "progress" | "released">, string> = {
@@ -308,6 +335,7 @@ const EVENT_TEXT: Record<Exclude<EventKind, "progress" | "released">, string> = 
   report_submitted: "Report sent",
   report_returned: "Report sent back for changes",
   completed: "Report approved, job completed",
+  assignment_completed: "Report approved, engineer's part complete",
   cancelled: "Cancelled",
   paid: "Payment recorded",
   payment_corrected: "Payment record corrected",
@@ -325,6 +353,6 @@ export function eventText(e: { kind: string; toStatus: string; actorKind: string
 
 /** Who is emailed about what. What someone did themselves is not news to them. */
 export const tellsEngineer = (e: { kind: string; actorKind: ActorKind }) =>
-  e.actorKind === "staff" && ["released", "site_changed", "report_returned", "completed", "cancelled", "paid", "payment_corrected", "expense_approved", "expense_refused"].includes(e.kind);
+  e.actorKind === "staff" && ["released", "site_changed", "report_returned", "completed", "assignment_completed", "cancelled", "paid", "payment_corrected", "expense_approved", "expense_refused"].includes(e.kind);
 export const tellsStaff = (e: { kind: string; toStatus: string; actorKind: ActorKind }) =>
   e.actorKind === "engineer" && (["accepted", "declined", "released", "report_submitted", "expense_claimed"].includes(e.kind) || (e.kind === "progress" && e.toStatus === "on_hold"));

@@ -38,7 +38,14 @@ type Offer = { status: string; expiresAt: Date };
 export const canDiscuss = (offers: Offer[], now: Date) => offers.some((o) => TAKEN_STATUSES.includes(o.status) || offerIsOpen(o, now));
 
 /** Only for someone with the job in hand. Everyone else can wait for a reply. */
-export const canBeUrgent = (job: { engineerId: string | null; status: string } | null, profileId: string) => job !== null && job.engineerId === profileId && HELD_STATUSES.includes(job.status);
+export const canBeUrgent = (
+  job: { engineerId: string | null; status: string; Assignment?: { profileId: string | null; status: string }[] } | null,
+  profileId: string
+) => {
+  if (!job) return false;
+  if (job.Assignment && job.Assignment.length > 0) return job.Assignment.some((a) => a.profileId === profileId && HELD_STATUSES.includes(a.status));
+  return job.engineerId === profileId && HELD_STATUSES.includes(job.status);
+};
 
 /** One email is enough while nothing has been read, for this long. */
 export const NOTICE_GAP_MS = 12 * 3_600_000;

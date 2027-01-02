@@ -5,6 +5,7 @@ import { JobFacts, JobTag } from "@/components/engineer/JobCard";
 import { Expenses } from "@/components/engineer/Expenses";
 import { JobPhotos, Picture } from "@/components/engineer/JobPhotos";
 import { QueryNotice } from "@/components/engineer/QueryNotice";
+import { CreateSigningLink } from "@/components/field-services/CreateSigningLink";
 import { AppLoading, cardClass, Field, focusClass, inputClass, primaryClass, secondaryClass, Tag, textLinkClass } from "@/components/engineer/ui";
 import { acceptOfferAction, declineOfferAction, giveUpJobAction, moveJobAction } from "@/lib/field-services/job-actions";
 import { jobForEngineer } from "@/lib/field-services/job-views";
@@ -232,7 +233,10 @@ function After({ shown }: { shown: Mine }) {
         <section className={cardClass} aria-labelledby="reports">
           <h2 id="reports" className="text-lg font-bold">Your reports</h2>
           <ul className="mt-1 divide-y divide-white/10">
-            {shown.reports.map((r) => (
+            {shown.reports.map((r) => {
+              const latestLink = r.SigningLink[0];
+              const signedLink = latestLink?.signedAt ? latestLink : null;
+              return (
               <li key={r.id} className="py-3">
                 <details>
                   <summary className={`flex min-h-11 cursor-pointer items-center justify-between gap-3 rounded-xl text-base font-bold ${focusClass}`}>
@@ -255,10 +259,16 @@ function After({ shown }: { shown: Mine }) {
                       </ul>
                     )}
                     <Words title="Our reply" text={r.reviewNote} />
+                    {signedLink ? (
+                      <Words title="Customer signature" text={`${signedLink.signerName ?? "Customer"} signed this report version on ${jobWhen(signedLink.signedAt!)} using a signing link.`} />
+                    ) : (
+                      <CreateSigningLink reportId={r.id} dark buttonClass={`${secondaryClass} text-base`} />
+                    )}
                   </div>
                 </details>
               </li>
-            ))}
+              );
+            })}
           </ul>
         </section>
       )}

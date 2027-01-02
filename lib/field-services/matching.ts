@@ -64,15 +64,22 @@ export async function rankedCandidatesFor(job: MatchJob): Promise<{ weights: Mat
       expectedHourlyPence: true, expectedDailyPence: true,
       User: { select: { name: true, email: true, active: true } },
       Skill: { where: { verifiedAt: { not: null } }, select: { skillId: true, level: true } },
-      Job: { where: { status: { in: [...VISIT_STATUSES] } }, select: { startsAt: true, durationMinutes: true } },
+      Job: {
+        where: { status: { in: [...VISIT_STATUSES] } },
+        select: { startsAt: true, durationMinutes: true, Assignment: { select: { profileId: true, status: true } } },
+      },
+      Assignment: { where: { status: { in: [...VISIT_STATUSES] } }, select: { Job: { select: { startsAt: true, durationMinutes: true } } } },
     },
   });
   const ids = rows.map((r) => r.id);
-  const [completed, returned] = ids.length === 0 ? [[], []] : await Promise.all([
-    prisma.fieldJob.groupBy({ by: ["engineerId"], where: { engineerId: { in: ids }, status: "completed" }, _count: true }),
+  const [completedAssignments, legacyCompleted, returned] = ids.length === 0 ? [[], [], []] : await Promise.all([
+    prisma.fieldJobAssignment.groupBy({ by: ["profileId"], where: { profileId: { in: ids }, status: "completed" }, _count: true }),
+    prisma.fieldJob.groupBy({ by: ["engineerId"], where: { engineerId: { in: ids }, status: "completed", Assignment: { none: {} } }, _count: true }),
     prisma.fieldJobReport.groupBy({ by: ["profileId"], where: { profileId: { in: ids }, status: "returned" }, _count: true }),
   ]);
-  const completedMap = new Map(completed.map((c) => [c.engineerId, c._count]));
+  const completedMap = new Map<string, number>();
+  for (const c of completedAssignments) if (c.profileId) completedMap.set(c.profileId, (completedMap.get(c.profileId) ?? 0) + c._count);
+  for (const c of legacyCompleted) if (c.engineerId) completedMap.set(c.engineerId, (completedMap.get(c.engineerId) ?? 0) + c._count);
   const returnedMap = new Map(returned.map((r) => [r.profileId, r._count]));
   const area = (district: string | null) => /^[A-Z]+/.exec(district ?? "")?.[0] ?? null;
   const candidates: MatchCandidate[] = rows.map((r) => ({
@@ -84,7 +91,12 @@ export async function rankedCandidatesFor(job: MatchJob): Promise<{ weights: Mat
     verifiedSkillIds: r.Skill.map((s) => s.skillId),
     skillLevels: Object.fromEntries(r.Skill.map((s) => [s.skillId, s.level])),
     availability: r.availability,
-    visits: r.Job,
+    // Compatibility engineerId links only count when the job has no assignments;
+    // otherwise that engineer's active assignment supplies the visit slot.
+    visits: [
+      ...r.Job.filter((j) => j.Assignment.length === 0).map(({ startsAt, durationMinutes }) => ({ startsAt, durationMinutes })),
+      ...r.Assignment.map((a) => a.Job),
+    ],
     town: r.town,
     postcodeDistrict: r.postcodeDistrict,
     travelRadiusMiles: r.travelRadiusMiles,

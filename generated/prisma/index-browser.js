@@ -1825,6 +1825,66 @@ exports.Prisma.EngineerProfileScalarFieldEnum = {
   updatedAt: 'updatedAt'
 };
 
+exports.Prisma.EngineerReferenceScalarFieldEnum = {
+  id: 'id',
+  profileId: 'profileId',
+  name: 'name',
+  organisation: 'organisation',
+  relationship: 'relationship',
+  email: 'email',
+  phone: 'phone',
+  status: 'status',
+  checkedAt: 'checkedAt',
+  checkedById: 'checkedById',
+  checkedHow: 'checkedHow',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.EngineerAgreementScalarFieldEnum = {
+  id: 'id',
+  key: 'key',
+  title: 'title',
+  body: 'body',
+  version: 'version',
+  required: 'required',
+  status: 'status',
+  publishedAt: 'publishedAt',
+  retiredAt: 'retiredAt',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+};
+
+exports.Prisma.EngineerAgreementAcceptanceScalarFieldEnum = {
+  id: 'id',
+  profileId: 'profileId',
+  agreementId: 'agreementId',
+  agreementKey: 'agreementKey',
+  title: 'title',
+  version: 'version',
+  bodyHash: 'bodyHash',
+  acceptedByName: 'acceptedByName',
+  acceptedAt: 'acceptedAt'
+};
+
+exports.Prisma.EngineerInterviewScalarFieldEnum = {
+  id: 'id',
+  profileId: 'profileId',
+  startsAt: 'startsAt',
+  durationMinutes: 'durationMinutes',
+  mode: 'mode',
+  details: 'details',
+  status: 'status',
+  proposedById: 'proposedById',
+  proposedAt: 'proposedAt',
+  respondedAt: 'respondedAt',
+  cancelledAt: 'cancelledAt',
+  cancelReason: 'cancelReason',
+  completedAt: 'completedAt',
+  outcomeNote: 'outcomeNote',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.EngineerSkillScalarFieldEnum = {
   id: 'id',
   profileId: 'profileId',
@@ -1894,6 +1954,7 @@ exports.Prisma.FieldJobScalarFieldEnum = {
   durationMinutes: 'durationMinutes',
   payPence: 'payPence',
   travelPence: 'travelPence',
+  engineersRequired: 'engineersRequired',
   customerName: 'customerName',
   siteAddress: 'siteAddress',
   contactName: 'contactName',
@@ -1927,6 +1988,25 @@ exports.Prisma.FieldJobOfferScalarFieldEnum = {
   createdAt: 'createdAt'
 };
 
+exports.Prisma.FieldJobAssignmentScalarFieldEnum = {
+  id: 'id',
+  jobId: 'jobId',
+  profileId: 'profileId',
+  offerId: 'offerId',
+  engineerName: 'engineerName',
+  status: 'status',
+  payPence: 'payPence',
+  travelPence: 'travelPence',
+  acceptedAt: 'acceptedAt',
+  statusChangedAt: 'statusChangedAt',
+  completedAt: 'completedAt',
+  releasedAt: 'releasedAt',
+  releasedReason: 'releasedReason',
+  anonymisedAt: 'anonymisedAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+};
+
 exports.Prisma.FieldJobEventScalarFieldEnum = {
   id: 'id',
   jobId: 'jobId',
@@ -1946,6 +2026,7 @@ exports.Prisma.FieldJobReportScalarFieldEnum = {
   jobId: 'jobId',
   version: 'version',
   profileId: 'profileId',
+  assignmentId: 'assignmentId',
   engineerName: 'engineerName',
   outcome: 'outcome',
   workDone: 'workDone',
@@ -1963,6 +2044,22 @@ exports.Prisma.FieldJobReportScalarFieldEnum = {
   reviewedAt: 'reviewedAt',
   anonymisedAt: 'anonymisedAt',
   createdAt: 'createdAt'
+};
+
+exports.Prisma.FieldReportSigningLinkScalarFieldEnum = {
+  id: 'id',
+  reportId: 'reportId',
+  jobId: 'jobId',
+  tokenHash: 'tokenHash',
+  expiresAt: 'expiresAt',
+  createdById: 'createdById',
+  createdByKind: 'createdByKind',
+  createdAt: 'createdAt',
+  revokedAt: 'revokedAt',
+  signedAt: 'signedAt',
+  signerName: 'signerName',
+  signaturePng: 'signaturePng',
+  anonymisedAt: 'anonymisedAt'
 };
 
 exports.Prisma.FieldJobPhotoScalarFieldEnum = {
@@ -2379,6 +2476,7 @@ exports.Prisma.FieldMatchingSettingScalarFieldEnum = {
   availabilityWeightBp: 'availabilityWeightBp',
   qualityWeightBp: 'qualityWeightBp',
   commercialWeightBp: 'commercialWeightBp',
+  slaAlertUserIds: 'slaAlertUserIds',
   updatedById: 'updatedById',
   updatedAt: 'updatedAt'
 };
@@ -2871,6 +2969,10 @@ exports.Prisma.ModelName = {
   TenderRequirement: 'TenderRequirement',
   SkillCatalogueItem: 'SkillCatalogueItem',
   EngineerProfile: 'EngineerProfile',
+  EngineerReference: 'EngineerReference',
+  EngineerAgreement: 'EngineerAgreement',
+  EngineerAgreementAcceptance: 'EngineerAgreementAcceptance',
+  EngineerInterview: 'EngineerInterview',
   EngineerSkill: 'EngineerSkill',
   EngineerDocument: 'EngineerDocument',
   EngineerCertification: 'EngineerCertification',
@@ -2878,8 +2980,10 @@ exports.Prisma.ModelName = {
   FieldJob: 'FieldJob',
   FieldJobSkill: 'FieldJobSkill',
   FieldJobOffer: 'FieldJobOffer',
+  FieldJobAssignment: 'FieldJobAssignment',
   FieldJobEvent: 'FieldJobEvent',
   FieldJobReport: 'FieldJobReport',
+  FieldReportSigningLink: 'FieldReportSigningLink',
   FieldJobPhoto: 'FieldJobPhoto',
   FieldJobEarning: 'FieldJobEarning',
   FieldJobExpense: 'FieldJobExpense',

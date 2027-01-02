@@ -5,6 +5,7 @@ import { drainOutbox, type DrainResult } from "@/lib/field-services/outbox";
 import { getRetentionSettings, runRetention, type RetentionSummary } from "@/lib/field-services/retention";
 import { DEFAULT_RETENTION_SETTINGS } from "@/lib/field-services/retention-core";
 import { purgeFinished, purgeUnconfirmed } from "@/lib/field-services/service";
+import { scanSlaAlerts } from "@/lib/field-services/sla-alerts";
 import { fieldServicesEnabled } from "@/lib/field-services/switch";
 import { availableTransports } from "@/lib/send-email";
 
@@ -36,6 +37,7 @@ export async function GET(req: Request) {
   let finished: Awaited<ReturnType<typeof purgeFinished>> | null = null;
   let retention: RetentionSummary | null = null;
   let offersEnded = 0;
+  let slaAlerts: Awaited<ReturnType<typeof scanSlaAlerts>> | null = null;
   let settings = { ...DEFAULT_RETENTION_SETTINGS };
   try {
     settings = await getRetentionSettings();
@@ -85,6 +87,14 @@ export async function GET(req: Request) {
     const ok = problems.length === 0;
     return NextResponse.json({ ok, switchedOff: true, purged, finished, retention, offersEnded, problems }, { status: ok ? 200 : 500 });
   }
+  try {
+    // Keep the outbox budget: the scan must finish (or pause between pages)
+    // before the drain starts at about 25 seconds.
+    slaAlerts = await scanSlaAlerts(new Date(), { stopAt: startedAt + 22_000 });
+  } catch (error) {
+    problems.push("sla alerts");
+    console.error("[cron/field-services] SLA alert scan failed", error instanceof Error ? error.name : "error");
+  }
   if (availableTransports().length === 0) problems.push("no email transport");
   try {
     // One email can take 30 seconds (two transports, 15 each), so none starts
@@ -97,5 +107,5 @@ export async function GET(req: Request) {
   }
   // Counts only: no names or addresses in the cron log. 500 shows a failure in the platform's monitoring.
   const ok = problems.length === 0 && total.failed === 0;
-  return NextResponse.json({ ok, ...total, purged, finished, retention, offersEnded, problems }, { status: ok ? 200 : 500 });
+  return NextResponse.json({ ok, ...total, purged, finished, retention, offersEnded, slaAlerts, problems }, { status: ok ? 200 : 500 });
 }

@@ -4,8 +4,9 @@ import { ChevronRight, CircleCheck, CircleDashed } from "lucide-react";
 import { QueryNotice } from "@/components/engineer/QueryNotice";
 import { AppLoading, primaryClass } from "@/components/engineer/ui";
 import { submitApplicationAction } from "@/lib/field-services/actions";
-import { applicationSections, canEditApplication, canEditAvailability } from "@/lib/field-services/core";
+import { agreementFacts, applicationSections, canEditApplication, canEditAvailability } from "@/lib/field-services/core";
 import { requireEngineer } from "@/lib/field-services/session";
+import { prisma } from "@/lib/prisma";
 
 export const metadata = { title: "My application" };
 
@@ -19,7 +20,19 @@ export default function ApplicationPage() {
 
 async function Content() {
   const { profile } = await requireEngineer();
-  const sections = applicationSections({ ...profile, skills: profile.Skill, documents: profile.Document, certifications: profile.Certification });
+  const published = await prisma.engineerAgreement.findMany({
+    where: { status: "published" },
+    orderBy: { key: "asc" },
+    select: { id: true, key: true, title: true, version: true, required: true },
+  });
+  const sections = applicationSections({
+    ...profile,
+    skills: profile.Skill,
+    documents: profile.Document,
+    certifications: profile.Certification,
+    references: profile.Reference,
+    agreements: agreementFacts(published, profile.AgreementAcceptance.map((a) => a.agreementId)),
+  });
   const ready = sections.every((s) => s.missing.length === 0);
   const editing = canEditApplication(profile.status);
 
@@ -56,6 +69,13 @@ async function Content() {
           );
         })}
       </ol>
+      <Link href="/engineer-app/interviews" className="flex min-h-14 items-center justify-between gap-3 rounded-xl bg-[#17243a] px-5 py-3 hover:bg-white/5">
+        <span>
+          <span className="block text-base font-bold">Interviews</span>
+          <span className="block text-sm text-slate-300">See proposed times and book or decline one.</span>
+        </span>
+        <ChevronRight className="h-5 w-5 shrink-0 text-slate-400" aria-hidden="true" />
+      </Link>
       {editing && (
         <form action={submitApplicationAction} className="space-y-3">
           <button type="submit" disabled={!ready} className={`${primaryClass} disabled:cursor-not-allowed disabled:bg-white/10 disabled:text-slate-300`}>

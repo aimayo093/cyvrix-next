@@ -1,9 +1,13 @@
 "use server";
 
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { requireAdmin } from "@/lib/auth";
+import { canReviewEngineers } from "@/lib/roles";
 import { saveMatchingWeights } from "./matching";
+import { drainQuietly } from "./outbox";
 import { applySlaPolicy, saveSlaPolicy, setSlaPolicyActive } from "./sla";
+import { saveSlaAlertRecipients, scanSlaAlerts } from "./sla-alerts";
 import type { Staff } from "./jobs";
 
 const HOME = "/admin/field-services";
@@ -68,4 +72,26 @@ export async function applySlaPolicyAction(fd: FormData) {
   const result = await applySlaPolicy(staff, jobId, text(fd, "policyId", 64));
   if (!result.ok) return go(`${HOME}/jobs/${jobId}`, "error", result.reason);
   go(`${HOME}/jobs/${jobId}`, "success", "SLA policy applied.");
+}
+
+export async function saveSlaAlertRecipientsAction(fd: FormData) {
+  const staff = await staffMember();
+  const ids = fd.getAll("recipient").filter((x): x is string => typeof x === "string");
+  const result = await saveSlaAlertRecipients(staff, ids);
+  if (!result.ok) return go(`${HOME}?tab=dispatch`, "error", result.reason);
+  go(`${HOME}?tab=dispatch`, "success", ids.length ? "SLA alert recipients saved." : "SLA alert emails are off.");
+}
+
+export async function runSlaAlertCheckAction() {
+  const staff = await staffMember();
+  if (!canReviewEngineers(staff.role)) return go(`${HOME}?tab=dispatch`, "error", "Only an administrator can check SLA alerts.");
+  let message: string;
+  try {
+    const result = await scanSlaAlerts();
+    after(drainQuietly);
+    message = `SLA alert check finished: ${result.queued} email${result.queued === 1 ? "" : "s"} queued across ${result.checked} job${result.checked === 1 ? "" : "s"}.`;
+  } catch {
+    return go(`${HOME}?tab=dispatch`, "error", "The SLA alert check could not run. Try again.");
+  }
+  go(`${HOME}?tab=dispatch`, "success", message);
 }
