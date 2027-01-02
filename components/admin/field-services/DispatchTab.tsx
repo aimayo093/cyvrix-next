@@ -8,7 +8,7 @@ import { getMatchingWeights, rankedCandidatesFor } from "@/lib/field-services/ma
 import { SLA_DAYS, type SlaPolicyInput } from "@/lib/field-services/sla-core";
 import { slaStatusesForJobs } from "@/lib/field-services/sla";
 import { workOrderReference, workOrderStatusLabel } from "@/lib/field-services/partners-core";
-import { saveMatchingWeightsAction, saveSlaPolicyAction, setSlaPolicyActiveAction } from "@/lib/field-services/staff-dispatch-actions";
+import { runSlaAlertCheckAction, saveMatchingWeightsAction, saveSlaAlertRecipientsAction, saveSlaPolicyAction, setSlaPolicyActiveAction } from "@/lib/field-services/staff-dispatch-actions";
 import { prisma } from "@/lib/prisma";
 
 const h2 = "font-outfit text-lg font-black text-[#041635]";
@@ -85,7 +85,7 @@ const overallPill = (state: string | undefined) => {
 export async function DispatchTab({ view }: { view?: string }) {
   const now = new Date();
   const board = ["list", "kanban", "calendar", "timeline", "workload", "coverage", "partners"].includes(view ?? "") ? view! : "list";
-  const [jobs, partnerQueue, policies, weights, engineers, orgs] = await Promise.all([
+  const [jobs, partnerQueue, policies, weights, engineers, orgs, alertUsers, alertSetting] = await Promise.all([
     prisma.fieldJob.findMany({
       where: { OR: [{ status: { notIn: ["completed", "cancelled"] } }, { startsAt: { gte: new Date(now.getTime() - 7 * 86_400_000) } }] },
       orderBy: { startsAt: "asc" }, take: 120,
@@ -110,7 +110,10 @@ export async function DispatchTab({ view }: { view?: string }) {
       select: { id: true, town: true, postcodeDistrict: true, availability: true, User: { select: { name: true, email: true } }, Skill: { where: { verifiedAt: { not: null } }, include: { Skill: { select: { name: true } } } } },
     }),
     prisma.partnerOrganisation.findMany({ where: { status: { not: "closed" } }, orderBy: { name: "asc" }, select: { id: true, name: true } }),
+    prisma.user.findMany({ where: { active: true, role: { in: ["ADMIN", "SUPER_ADMIN"] } }, orderBy: [{ name: "asc" }, { email: "asc" }], select: { id: true, name: true, email: true } }),
+    prisma.fieldMatchingSetting.findUnique({ where: { id: "default" }, select: { slaAlertUserIds: true } }),
   ]);
+  const alertIds = new Set(alertSetting?.slaAlertUserIds ?? []);
   const slaMap = await slaStatusesForJobs(jobs.map((j) => j.id), now);
   const unassigned = jobs.filter((j) => ["draft", "offered"].includes(j.status) && !j.engineerId);
   const recommendations: { job: (typeof jobs)[number]; candidates: Awaited<ReturnType<typeof rankedCandidatesFor>>["candidates"] }[] = [];
@@ -176,6 +179,28 @@ export async function DispatchTab({ view }: { view?: string }) {
             <div className="flex items-end"><button type="submit" className={primaryButton}>Save weights</button></div>
           </form>
           <p className="text-xs text-slate-500">Defaults: {Object.values(DEFAULT_MATCHING_WEIGHTS).map((x) => `${x / 100}%`).join(", ")}. The total must be 100%.</p>
+        </section>
+
+        <section className={`${card} space-y-3`} aria-labelledby="sla-alerts">
+          <h2 id="sla-alerts" className={h2}>SLA alert emails</h2>
+          <p className="text-sm leading-relaxed text-slate-600">Choose the administrator accounts that receive an email when an SLA target is inside its warning lead time or has been breached. Nothing is sent while nobody is chosen. The daily field-services job checks alerts, and you can run the check now. On plans limited to daily crons a warning can arrive later than its lead time; a breach is still reported.</p>
+          <form action={saveSlaAlertRecipientsAction} className="space-y-2">
+            {alertUsers.length === 0 ? <p className="text-sm text-slate-600">There are no active administrator accounts.</p> : (
+              <div className="grid gap-1 sm:grid-cols-2">
+                {alertUsers.map((u) => (
+                  <label key={u.id} className="flex min-h-9 items-start gap-2 text-sm text-slate-800">
+                    <input type="checkbox" name="recipient" value={u.id} defaultChecked={alertIds.has(u.id)} className="mt-1 h-4 w-4 accent-[#0f5aab]" />
+                    <span>{u.name ?? u.email}<span className="block text-xs text-slate-500">{u.email}</span></span>
+                  </label>
+                ))}
+              </div>
+            )}
+            <button type="submit" className={primaryButton}>Save recipients</button>
+          </form>
+          <form action={runSlaAlertCheckAction} className="border-t border-slate-100 pt-3">
+            <button type="submit" className={secondaryButton}>Check SLA alerts now</button>
+            <p className="mt-1 text-xs text-slate-500">Queues the same alerts the daily job would, without waiting for tomorrow. Already-sent warnings are not repeated.</p>
+          </form>
         </section>
 
         <section className={`${card} space-y-3`} aria-labelledby="recommendations">

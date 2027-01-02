@@ -8,6 +8,7 @@ import fs from "node:fs";
 import vm from "node:vm";
 import sharp from "sharp";
 import {
+  agreementFacts,
   applicationSections,
   approvalProblems,
   canEditApplication,
@@ -30,15 +31,17 @@ import {
   deletionDue,
 } from "../lib/field-services/core";
 import {
-  checkStep, durationText, eligibilityProblems, eventText, expenseLabel, expenseProblem, JOB_STATUSES, jobNumberOf, jobReference, jobStatusLabel, leaveDuring, londonInput, londonMonthStart, londonToUtc, money, nextSteps, offerExpiry, offerIsOpen,
+  aggregateJobStatus, checkStep, durationText, eligibilityProblems, eventText, expenseLabel, expenseProblem, JOB_STATUSES, jobNumberOf, jobReference, jobStatusLabel, leaveDuring, londonInput, londonMonthStart, londonToUtc, money, nextSteps, offerExpiry, offerIsOpen,
   overlaps, partPaymentProblem, PHOTO_STATUSES, photoStageLabel, reportProblems, scheduleNotes, tellsEngineer, tellsStaff, type ReportInput,
 } from "../lib/field-services/jobs-core";
 import { preparePhoto } from "../lib/field-services/photo-image";
-import { accountExistsEmail, EMAILED_STATUSES, installReminderEmail, invoiceStaffEmail, invoiceUpdateEmail, jobOfferEmail, jobStaffEmail, jobUpdateEmail, messageEmail, messageStaffEmail, statusEmail, welcomeEmail } from "../lib/field-services/emails";
+import { accountExistsEmail, EMAILED_STATUSES, installReminderEmail, interviewEmail, invoiceStaffEmail, invoiceUpdateEmail, jobOfferEmail, jobStaffEmail, jobUpdateEmail, messageEmail, messageStaffEmail, statusEmail, welcomeEmail } from "../lib/field-services/emails";
 import { canInvoiceAs, cleanInvoice, cleanVatNumber, invoiceAddress, invoicePath, invoiceProblem, MAX_LINES, nextInvoiceNumber, ratePercent, staffInvoicePath, VAT_RATE_BP, vatOn } from "../lib/field-services/invoices-core";
 import { canBeUrgent, canDiscuss, cleanMessage, lengthNote, messageProblem, staffThreadPath, threadPath, worthTelling } from "../lib/field-services/messages-core";
 import { invoicePush, messagePush, offerPush, outboxLabel, pushCategoryFor, pushEndpointAllowed, pushKeys, pushKindFor, pushOf, pushPrefsFromEnabled, readPushPrefs, statusPush, updatePush, welcomePush } from "../lib/field-services/push-core";
 import { fieldServicesEnabled, installRemindersEnabled, privacyNoticeCoversEngineers } from "../lib/field-services/switch";
+import { slaAlertsFromStatuses, slaAlertStillApplies, slaAlertDedupeKey } from "../lib/field-services/sla-alerts-core";
+import { slaAlertEmail } from "../lib/field-services/emails";
 import { claimFindings } from "../lib/claim-rules";
 import { canReviewEngineers, homePathFor, isAdminRole } from "../lib/roles";
 
@@ -89,6 +92,18 @@ check("a submitted application cannot skip review", [checkMove("submitted", "app
 check("rejecting and suspending need a reason", [checkMove("under_review", "rejected", "staff").ok, checkMove("under_review", "rejected", "staff", "too short").ok, checkMove("under_review", "rejected", "staff", "No on-site experience yet.").ok, checkMove("approved", "suspended", "staff", "").ok], [false, false, true, false]);
 check("a rejection can be looked at again", checkMove("rejected", "under_review", "staff").ok, true);
 check("an unknown status is refused", checkMove("draft", "active", "engineer").ok, false);
+check("job status follows one assignment exactly as before", [
+  aggregateJobStatus([], 0), aggregateJobStatus([], 1), aggregateJobStatus([{ status: "accepted" }], 0),
+  aggregateJobStatus([{ status: "rework_required" }], 0), aggregateJobStatus([{ status: "completed" }], 0),
+  aggregateJobStatus([{ status: "released" }], 0),
+], ["draft", "offered", "accepted", "rework_required", "completed", "draft"]);
+check("several assignments aggregate: active stages win, completed only when all are done", [
+  aggregateJobStatus([{ status: "completed" }, { status: "work_done" }], 0),
+  aggregateJobStatus([{ status: "en_route" }, { status: "accepted" }], 0),
+  aggregateJobStatus([{ status: "completed" }, { status: "completed" }], 0),
+  aggregateJobStatus([{ status: "completed" }, { status: "released" }], 0),
+  aggregateJobStatus([{ status: "on_hold" }, { status: "in_progress" }], 0),
+], ["work_done", "en_route", "completed", "completed", "on_hold"]);
 {
   const reachable = new Set<string>(["email_pending"]);
   for (let grew = true; grew; ) {
@@ -107,22 +122,47 @@ check("availability stays editable while the record is live", ENGINEER_STATUSES.
 console.log("\n  Completeness and approval");
 const empty: ApplicationFacts = {
   professionalTitle: null, yearsExperience: null, summary: null, town: null, postcodeDistrict: null, travelRadiusMiles: null,
-  availability: {}, engagementPreference: null, skills: [], documents: [], certifications: [],
+  availability: {}, engagementPreference: null, skills: [], documents: [], certifications: [], references: [], agreements: [],
 };
 const full: ApplicationFacts = {
   professionalTitle: "Field engineer", yearsExperience: 0, summary: "Laptop and server work across offices in Swansea.", town: "Neath", postcodeDistrict: "SA11",
   travelRadiusMiles: 30, availability: { days: ["mon"], from: "08:00", to: "18:00" }, engagementPreference: "unsure",
   skills: [{ verifiedAt: null }], documents: [{ kind: "cv", status: "uploaded" }], certifications: [],
+  references: [{ status: "declared" }, { status: "declared" }], agreements: [],
 };
-check("an empty application is 0%", completionPercent(empty), 0);
+check("an empty application has only agreements complete when none are published", completionPercent(empty), 14);
 check("a full one is 100%, and no experience is an answer", [completionPercent(full), submissionProblems(full)], [100, []]);
 check("a rejected CV counts as missing", submissionProblems({ ...full, documents: [{ kind: "cv", status: "rejected" }] }), ["your CV"]);
-check("every section names what it lacks", applicationSections(empty).every((s) => s.missing.length > 0), true);
+check("two references are needed and unverified ones do not count", [submissionProblems({ ...full, references: [] }), submissionProblems({ ...full, references: [{ status: "verified" }, { status: "not_verified" }] })], [["2 references"], ["2 references"]]);
+{
+  const terms = { id: "a1", key: "terms", title: "Subcontractor terms", version: 1, required: true, accepted: false };
+  check("published agreements map to acceptance state", agreementFacts([{ id: "a1", key: "terms", title: "Subcontractor terms", version: 1, required: true }], []), [terms]);
+  check("an unaccepted required agreement blocks submission", submissionProblems({ ...full, agreements: [terms] }), ["acceptance of Subcontractor terms (version 1)"]);
+  const accepted = { ...terms, accepted: true };
+  check("accepting it clears the check", [submissionProblems({ ...full, agreements: [accepted] }), approvalProblems({ ...full, agreements: [accepted], skills: [{ verifiedAt: new Date() }], documents: [{ kind: "cv", status: "accepted" }], emailVerified: true, engagementClass: "independent_contractor" })], [[], []]);
+  check("optional agreements do not block", submissionProblems({ ...full, agreements: [{ ...terms, required: false }] }), []);
+}
+check("every section except agreements names what it lacks", applicationSections(empty).filter((s) => s.key !== "agreements").every((s) => s.missing.length > 0), true);
 const reviewed = { ...full, skills: [{ verifiedAt: new Date() }], documents: [{ kind: "cv", status: "accepted" }], emailVerified: true, engagementClass: "independent_contractor" };
 check("a checked application can be approved", approvalProblems(reviewed), []);
 check("uploads and declarations alone cannot", approvalProblems({ ...full, emailVerified: true, engagementClass: null }).length, 4);
 check("one unreviewed document stops it", approvalProblems({ ...reviewed, documents: [...reviewed.documents, { kind: "insurance", status: "uploaded" }] }), ["1 document is still waiting for review."]);
 check("no classification, no approval", approvalProblems({ ...reviewed, engagementClass: null }), ["The founder has not recorded an engagement classification."]);
+{
+  const due = new Date("2027-01-05T10:00:00Z");
+  const target = (key: "acknowledge" | "arrive", state: "met" | "on_track" | "due_soon" | "breached", metAt: Date | null = null) => ({ key, label: key === "acknowledge" ? "Acknowledgement" : "Arrival", dueAt: due, metAt, state, minutesLate: state === "breached" ? 4 : 0, minutesLeft: state === "due_soon" ? 12 : null });
+  const alerts = slaAlertsFromStatuses([target("acknowledge", "met", due), target("arrive", "due_soon"), target("acknowledge", "breached"), target("arrive", "on_track")]);
+  check("only unmet due-soon and breached targets alert", alerts.map((a) => `${a.targetKey}:${a.state}`), ["arrive:due_soon", "acknowledge:breached"]);
+  check("a warning that became a breach is skipped, not sent late", [slaAlertStillApplies("breached", "due_soon"), slaAlertStillApplies("breached", "breached"), slaAlertStillApplies("due_soon", "due_soon"), slaAlertStillApplies("met", "breached")], [false, true, true, false]);
+  check("the alert dedupe key is stable per job, target, state and recipient", slaAlertDedupeKey("j1", "arrive", "due_soon", "u1"), "sla_alert:j1:arrive:due_soon:u1");
+  const mail = slaAlertEmail({ site: "https://www.cyvrix.co.uk", jobId: "j1", reference: "CYV-FS-10001", title: "Switch swap", policy: "Standard", target: "Arrival", state: "breached", dueAt: "Tuesday 5 January, 10:00", minutesLate: 4 });
+  check("SLA alert email names the breach and links to the job", [mail.subject, mail.text.includes("breached by 4 minutes"), mail.text.includes("/admin/field-services/jobs/j1")], ["SLA breach: CYV-FS-10001 Arrival", true, true]);
+}
+check("interview emails are worded for each event", [
+  interviewEmail({ name: "Sam Jones", site: "https://www.cyvrix.co.uk", what: "proposed", when: "Monday 5 January, 10:00", reason: null })?.subject,
+  interviewEmail({ name: "Sam Jones", site: "https://www.cyvrix.co.uk", what: "scheduled", when: "Monday 5 January, 10:00", reason: null })?.subject,
+  interviewEmail({ name: "Sam Jones", site: "https://www.cyvrix.co.uk", what: "cancelled", when: "Monday 5 January, 10:00", reason: "Interviewer unavailable" })?.text.includes("Interviewer unavailable"),
+], ["Interview invitation: choose a time", "Interview confirmed", true]);
 
 console.log("\n  Input");
 check("only the outward postcode is kept", ["SA11 1AA", "sa111aa", "SA11", "W1A 1AA", "M1 1AE", "EC1A 1BB", "CF10 3AT"].map(postcodeDistrict), ["SA11", "SA11", "SA11", "W1A", "M1", "EC1A", "CF10"]);

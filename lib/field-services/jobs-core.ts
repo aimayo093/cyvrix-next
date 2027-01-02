@@ -37,6 +37,31 @@ export const JOB_STATUS_LABEL: Record<JobStatus, string> = {
 };
 export const jobStatusLabel = (status: string) => (Object.hasOwn(JOB_STATUS_LABEL, status) ? JOB_STATUS_LABEL[status as JobStatus] : status);
 
+/** Per-engineer assignment statuses add the two ways an engineer leaves a job. */
+export const ASSIGNMENT_STATUS_LABEL: Record<string, string> = {
+  ...JOB_STATUS_LABEL,
+  released: "Taken off",
+  cancelled: "Cancelled with the job",
+};
+export const assignmentStatusLabel = (status: string) => ASSIGNMENT_STATUS_LABEL[status] ?? status;
+
+/**
+ * The job-level status from its engineer assignments and open offers.
+ * One assignment mirrors the old single-engineer status exactly. With several,
+ * the most advanced active stage is shown, and the job is complete only when
+ * every remaining assignment is complete.
+ */
+export function aggregateJobStatus(assignments: { status: string }[], openOfferCount: number): JobStatus {
+  const statuses = assignments.map((a) => a.status);
+  const active = statuses.filter((s) => HELD_STATUSES.includes(s));
+  if (active.length === 0) {
+    if (statuses.some((s) => s === "completed")) return "completed";
+    return openOfferCount > 0 ? "offered" : "draft";
+  }
+  const order: JobStatus[] = ["rework_required", "report_submitted", "work_done", "on_hold", "in_progress", "on_site", "en_route", "accepted"];
+  return order.find((s) => active.includes(s)) ?? "accepted";
+}
+
 /** The visit is still to come or under way, so the engineer is not free at that time. */
 export const VISIT_STATUSES: readonly string[] = ["accepted", "en_route", "on_site", "in_progress", "on_hold"] satisfies JobStatus[];
 /** Waiting for the engineer to send a report, or send it again. */

@@ -170,6 +170,26 @@ export function messageEmail(i: { name: string | null; site: string; path: strin
   ]);
 }
 
+/** Interview invitations, confirmations and cancellations. Details stay in the app. */
+export function interviewEmail(i: { name: string | null; site: string; what: "proposed" | "scheduled" | "cancelled"; when: string; reason: string | null }): EmailContent | null {
+  const words =
+    i.what === "proposed"
+      ? { subject: "Interview invitation: choose a time", body: `We would like to talk through your experience. We have proposed an interview at ${i.when}. Open the app to accept or decline it.` }
+      : i.what === "scheduled"
+        ? { subject: "Interview confirmed", body: `Your interview is confirmed for ${i.when}. The details are in the app.` }
+        : i.what === "cancelled"
+          ? { subject: "Interview cancelled", body: "Your interview has been cancelled. We will contact you if we propose another time." }
+          : null;
+  if (!words) return null;
+  return render(words.subject, [
+    { p: `Dear ${firstName(i.name)},` },
+    { p: words.body },
+    ...(i.what === "cancelled" && i.reason ? [{ p: `What we said:\n${i.reason}` }] : []),
+    { button: { label: i.what === "cancelled" ? "Open the app" : "See interview times", url: `${i.site}/engineer-app/interviews` } },
+    { p: SIGN_OFF },
+  ]);
+}
+
 /** To whoever answers engineers. */
 export function messageStaffEmail(i: { site: string; path: string; reference: string | null; engineer: string; urgent: boolean }): EmailContent {
   const about = i.reference ? ` about ${i.reference}` : "";
@@ -205,6 +225,30 @@ export function invoiceStaffEmail(i: { site: string; path: string; number: strin
     { p: `${i.engineer} has sent an invoice, number ${i.number}. Check it, then accept it or send it back.` },
     { button: { label: "Open the invoice", url: `${i.site}${i.path}` } },
     { p: "The jobs on it were already recorded as owed. Sending it back does not change what we owe." },
+  ]);
+}
+
+/** To configured administrators when an SLA target is due soon or breached. */
+export function slaAlertEmail(i: {
+  site: string;
+  jobId: string;
+  reference: string;
+  title: string;
+  policy: string;
+  target: string;
+  state: "due_soon" | "breached";
+  dueAt: string;
+  minutesLate: number;
+}): EmailContent {
+  const breach = i.state === "breached";
+  const statusLine = breach
+    ? `This target is breached by ${i.minutesLate} minute${i.minutesLate === 1 ? "" : "s"}.`
+    : "This target is inside the warning lead time and is not met yet.";
+  return render(`${breach ? "SLA breach" : "SLA warning"}: ${i.reference} ${i.target}`, [
+    { p: `${i.reference}: ${i.title}` },
+    { p: `SLA policy: ${i.policy}\nTarget: ${i.target}\nDue: ${i.dueAt}\n${statusLine}` },
+    { button: { label: "Open the job", url: `${i.site}/admin/field-services/jobs/${i.jobId}` } },
+    { p: "This is an automated alert from CYVRIX Field services. Change who receives these in Dispatch." },
   ]);
 }
 

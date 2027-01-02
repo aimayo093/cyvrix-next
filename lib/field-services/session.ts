@@ -19,6 +19,8 @@ const load = (userId: string) =>
       Skill: { include: { Skill: true }, omit: { verifiedById: true, verifiedHow: true } },
       Document: { orderBy: { createdAt: "desc" }, omit: { reviewedById: true, storagePath: true, scan: true, sha256: true } },
       Certification: { orderBy: { createdAt: "asc" }, omit: { checkedById: true, checkedHow: true } },
+      Reference: { orderBy: { createdAt: "asc" }, omit: { checkedById: true, checkedHow: true } },
+      AgreementAcceptance: { orderBy: { acceptedAt: "desc" }, select: { agreementId: true, title: true, version: true, acceptedByName: true, acceptedAt: true } },
       // internalNote is left out on purpose: it is written for staff.
       History: {
         orderBy: { createdAt: "desc" },

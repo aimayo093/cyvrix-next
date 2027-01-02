@@ -7,6 +7,7 @@ import { ENGINEER_DOCUMENTS_BUCKET, removeDocument } from "@/lib/procurement/sto
 import { canReviewEngineers } from "@/lib/roles";
 import type { UserRole } from "@/generated/prisma";
 import {
+  agreementFacts,
   APPLICATION_RETENTION_MONTHS,
   approvalProblems,
   canEditApplication,
@@ -14,16 +15,20 @@ import {
   checkMove,
   CLOSED_STATUSES,
   deletionDue,
+  INTERVIEW_MODES,
   leaveProblems,
+  MAX_REFERENCES,
   readAvailability,
   STATUS_LABEL,
   submissionProblems,
   UNCONFIRMED_RETENTION_MS,
   UNFINISHED_STATUSES,
   type ActorKind,
+  type AgreementFact,
   type Availability,
   type DocumentKindKey,
   type EngineerStatus,
+  type InterviewMode,
   type LeavePeriod,
   type SkillLevel,
   type Verdict,
@@ -55,16 +60,33 @@ async function lockProfile(tx: Tx, where: { id: string } | { userId: string }) {
   return tx.engineerProfile.findUnique({
     where: "id" in where ? { id: where.id } : { userId: where.userId },
     include: {
-      User: { select: { id: true, email: true, emailVerified: true, active: true } },
+      User: { select: { id: true, email: true, name: true, emailVerified: true, active: true } },
       Skill: true,
       Document: true,
       Certification: true,
+      Reference: true,
+      AgreementAcceptance: { select: { agreementId: true } },
     },
   });
 }
 type Locked = NonNullable<Awaited<ReturnType<typeof lockProfile>>>;
 
-const facts = (p: Locked) => ({ ...p, skills: p.Skill, documents: p.Document, certifications: p.Certification });
+async function applicationFacts(tx: Tx, p: Locked) {
+  const published = await tx.engineerAgreement.findMany({
+    where: { status: "published" },
+    orderBy: [{ key: "asc" }, { version: "desc" }],
+    select: { id: true, key: true, title: true, version: true, required: true },
+  });
+  const agreements: AgreementFact[] = agreementFacts(published, p.AgreementAcceptance.map((a) => a.agreementId));
+  return {
+    ...p,
+    skills: p.Skill,
+    documents: p.Document,
+    certifications: p.Certification,
+    references: p.Reference,
+    agreements,
+  };
+}
 const NOT_FOUND: Verdict = { ok: false, reason: "That engineer record could not be found." };
 const CLOSED: Verdict = { ok: false, reason: "This part cannot be changed at the moment. If something is wrong, write to support@cyvrix.co.uk." };
 
@@ -217,6 +239,7 @@ export async function purgeFinished(
       User: { role: "ENGINEER" },
       Earning: { none: { status: "owed" } },
       Expense: { none: { status: "claimed" } },
+      Assignment: { none: { status: { in: [...HELD_STATUSES] } } },
       OR: [
         { status: { in: [...UNFINISHED_STATUSES] }, updatedAt: { lt: before } },
         { status: { in: [...CLOSED_STATUSES] }, History: { some: { toStatus: { in: [...CLOSED_STATUSES] }, createdAt: { lt: before } } } },
@@ -383,6 +406,236 @@ export const removeCertification = (userId: string, id: string) =>
     if (gone.count === 0) return { ok: false, reason: "That certification could not be found." };
   });
 
+// ── References ──────────────────────────────────────────────────────────────
+
+export type ReferenceInput = {
+  name: string;
+  organisation: string;
+  relationship: string;
+  email: string | null;
+  phone: string | null;
+};
+
+export const addReference = (userId: string, data: ReferenceInput) =>
+  editOwn(userId, canEditApplication, async (tx, p): Promise<Verdict | void> => {
+    if (p.Reference.length >= MAX_REFERENCES) return { ok: false, reason: `You can list up to ${MAX_REFERENCES} references.` };
+    await tx.engineerReference.create({ data: { id: crypto.randomUUID(), profileId: p.id, ...data } });
+    await audit(tx, userId, "engineer.reference_added", p.id, { organisation: data.organisation });
+  });
+
+export const removeReference = (userId: string, id: string) =>
+  editOwn(userId, canEditApplication, async (tx, p): Promise<Verdict | void> => {
+    const ref = p.Reference.find((r) => r.id === id);
+    if (!ref) return { ok: false, reason: "That reference could not be found." };
+    if (ref.status !== "declared") {
+      return { ok: false, reason: "References we have already checked stay on your record. Write to support@cyvrix.co.uk if one needs changing." };
+    }
+    await tx.engineerReference.delete({ where: { id } });
+    await audit(tx, userId, "engineer.reference_removed", p.id, { referenceId: id });
+  });
+
+// ── Agreements ──────────────────────────────────────────────────────────────
+
+export type AgreementDraftInput = { key: string; title: string; body: string; required: boolean };
+
+const agreementKey = (raw: string, title: string) => {
+  const given = raw.trim().toLowerCase();
+  if (given) return /^[a-z][a-z0-9_]{1,60}$/.test(given) ? given : null;
+  const derived = title.toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 60);
+  return /^[a-z][a-z0-9_]{1,60}$/.test(derived) ? derived : null;
+};
+
+export async function createAgreementDraft(reviewer: Reviewer, input: AgreementDraftInput): Promise<Verdict> {
+  if (!canReviewEngineers(reviewer.role)) return REFUSED;
+  const key = agreementKey(input.key, input.title);
+  const title = input.title.trim();
+  const body = input.body.trim();
+  if (!key) return { ok: false, reason: "Give the agreement a key of lowercase letters, numbers or underscores (2 to 61 characters), or a title that makes one." };
+  if (title.length < 3) return { ok: false, reason: "Give the agreement a title." };
+  if (body.length < 20) return { ok: false, reason: "The agreement wording is too short. Paste the full text (at least 20 characters)." };
+  return prisma.$transaction(async (tx): Promise<Verdict> => {
+    const latest = await tx.engineerAgreement.findFirst({ where: { key }, orderBy: { version: "desc" }, select: { version: true } });
+    const id = crypto.randomUUID();
+    await tx.engineerAgreement.create({
+      data: { id, key, title, body, version: (latest?.version ?? 0) + 1, required: input.required, createdById: reviewer.id },
+    });
+    await audit(tx, reviewer.id, "agreement.draft_created", id, { key, version: (latest?.version ?? 0) + 1, required: input.required }, "EngineerAgreement");
+    return { ok: true };
+  });
+}
+
+export async function updateAgreementDraft(reviewer: Reviewer, id: string, input: { title: string; body: string; required: boolean }): Promise<Verdict> {
+  if (!canReviewEngineers(reviewer.role)) return REFUSED;
+  const title = input.title.trim();
+  const body = input.body.trim();
+  if (title.length < 3) return { ok: false, reason: "Give the agreement a title." };
+  if (body.length < 20) return { ok: false, reason: "The agreement wording is too short. Paste the full text (at least 20 characters)." };
+  return prisma.$transaction(async (tx): Promise<Verdict> => {
+    const agreement = await tx.engineerAgreement.findFirst({ where: { id, status: "draft" }, select: { id: true } });
+    if (!agreement) return { ok: false, reason: "Only draft agreements can be edited. Create a new version instead." };
+    await tx.engineerAgreement.update({ where: { id }, data: { title, body, required: input.required } });
+    await audit(tx, reviewer.id, "agreement.draft_updated", id, { required: input.required }, "EngineerAgreement");
+    return { ok: true };
+  });
+}
+
+export async function publishAgreement(reviewer: Reviewer, id: string): Promise<Verdict> {
+  if (!canReviewEngineers(reviewer.role)) return REFUSED;
+  return prisma.$transaction(async (tx): Promise<Verdict> => {
+    const agreement = await tx.engineerAgreement.findFirst({ where: { id }, select: { id: true, key: true, status: true, title: true, body: true } });
+    if (!agreement) return { ok: false, reason: "That agreement could not be found." };
+    if (agreement.status !== "draft") return { ok: false, reason: "Only a draft can be published." };
+    if (agreement.title.trim().length < 3 || agreement.body.trim().length < 20) return { ok: false, reason: "Finish the title and wording before publishing." };
+    const now = new Date();
+    await tx.engineerAgreement.updateMany({ where: { key: agreement.key, status: "published", id: { not: id } }, data: { status: "retired", retiredAt: now } });
+    await tx.engineerAgreement.update({ where: { id }, data: { status: "published", publishedAt: now } });
+    await audit(tx, reviewer.id, "agreement.published", id, { key: agreement.key }, "EngineerAgreement");
+    return { ok: true };
+  });
+}
+
+export async function retireAgreement(reviewer: Reviewer, id: string): Promise<Verdict> {
+  if (!canReviewEngineers(reviewer.role)) return REFUSED;
+  return prisma.$transaction(async (tx): Promise<Verdict> => {
+    const agreement = await tx.engineerAgreement.findFirst({ where: { id, status: "published" }, select: { id: true } });
+    if (!agreement) return { ok: false, reason: "That published agreement could not be found." };
+    await tx.engineerAgreement.update({ where: { id }, data: { status: "retired", retiredAt: new Date() } });
+    await audit(tx, reviewer.id, "agreement.retired", id, {}, "EngineerAgreement");
+    return { ok: true };
+  });
+}
+
+export async function acceptAgreement(userId: string, agreementId: string): Promise<Verdict> {
+  return prisma.$transaction(async (tx): Promise<Verdict> => {
+    const p = await lockProfile(tx, { userId });
+    if (!p) return NOT_FOUND;
+    if (!canEditAvailability(p.status)) return CLOSED;
+    const agreement = await tx.engineerAgreement.findFirst({
+      where: { id: agreementId, status: "published" },
+      select: { id: true, key: true, title: true, version: true, body: true },
+    });
+    if (!agreement) return { ok: false, reason: "That agreement is no longer open for acceptance. Reload the page." };
+    const already = await tx.engineerAgreementAcceptance.findFirst({ where: { profileId: p.id, agreementId }, select: { id: true } });
+    if (already) return { ok: true };
+    const acceptedByName = (p.User.name ?? "").trim() || p.User.email;
+    await tx.engineerAgreementAcceptance.create({
+      data: {
+        id: crypto.randomUUID(),
+        profileId: p.id,
+        agreementId: agreement.id,
+        agreementKey: agreement.key,
+        title: agreement.title,
+        version: agreement.version,
+        bodyHash: crypto.createHash("sha256").update(agreement.body.trim()).digest("hex"),
+        acceptedByName,
+      },
+    });
+    await tx.engineerProfile.update({ where: { id: p.id }, data: { updatedAt: new Date() } });
+    await audit(tx, userId, "engineer.agreement_accepted", p.id, { agreementId: agreement.id, key: agreement.key, version: agreement.version });
+    return { ok: true };
+  });
+}
+
+// ── Interviews ──────────────────────────────────────────────────────────────
+
+export type InterviewInput = { startsAt: Date; durationMinutes: number; mode: string; details: string | null };
+
+export async function proposeInterview(reviewer: Reviewer, profileId: string, input: InterviewInput): Promise<Verdict> {
+  if (!canReviewEngineers(reviewer.role)) return REFUSED;
+  if (Number.isNaN(input.startsAt.getTime()) || input.startsAt.getTime() <= Date.now()) {
+    return { ok: false, reason: "Choose an interview time in the future." };
+  }
+  if (!Number.isInteger(input.durationMinutes) || input.durationMinutes < 15 || input.durationMinutes > 240) {
+    return { ok: false, reason: "The interview can last between 15 and 240 minutes." };
+  }
+  if (!Object.hasOwn(INTERVIEW_MODES, input.mode)) return { ok: false, reason: "Choose phone, video or in person." };
+  return prisma.$transaction(async (tx): Promise<Verdict> => {
+    const p = await lockProfile(tx, { id: profileId });
+    if (!p) return NOT_FOUND;
+    if (!canEditAvailability(p.status)) return { ok: false, reason: "That application is closed or not open yet." };
+    const id = crypto.randomUUID();
+    await tx.engineerInterview.create({
+      data: {
+        id,
+        profileId: p.id,
+        startsAt: input.startsAt,
+        durationMinutes: input.durationMinutes,
+        mode: input.mode as InterviewMode,
+        details: input.details?.trim() || null,
+        proposedById: reviewer.id,
+      },
+    });
+    await queueEmail(tx, { dedupeKey: `interview_proposed:${id}`, kind: "interview_proposed", userId: p.userId, payload: { interviewId: id } });
+    await audit(tx, reviewer.id, "engineer.interview_proposed", p.id, { interviewId: id, startsAt: input.startsAt.toISOString(), mode: input.mode });
+    return { ok: true };
+  });
+}
+
+export async function respondInterview(userId: string, interviewId: string, accept: boolean): Promise<Verdict> {
+  return prisma.$transaction(async (tx): Promise<Verdict> => {
+    const p = await lockProfile(tx, { userId });
+    if (!p) return NOT_FOUND;
+    const interview = await tx.engineerInterview.findFirst({ where: { id: interviewId, profileId: p.id } });
+    if (!interview) return { ok: false, reason: "That interview could not be found." };
+    if (interview.status !== "proposed") return { ok: false, reason: "That interview has already been answered or cancelled." };
+    const now = new Date();
+    if (accept && interview.startsAt.getTime() <= now.getTime()) {
+      return { ok: false, reason: "That time has passed. Decline it and ask us for another time." };
+    }
+    if (accept) {
+      await tx.engineerInterview.updateMany({
+        where: { profileId: p.id, status: "proposed", id: { not: interview.id } },
+        data: { status: "cancelled", cancelledAt: now, cancelReason: "Another time was chosen.", respondedAt: now },
+      });
+      await tx.engineerInterview.update({ where: { id: interview.id }, data: { status: "scheduled", respondedAt: now } });
+      await queueEmail(tx, { dedupeKey: `interview_scheduled:${interview.id}`, kind: "interview_update", userId: p.userId, payload: { interviewId: interview.id, what: "scheduled" } });
+    } else {
+      await tx.engineerInterview.update({ where: { id: interview.id }, data: { status: "declined", respondedAt: now } });
+    }
+    await tx.engineerProfile.update({ where: { id: p.id }, data: { updatedAt: now } });
+    await audit(tx, userId, accept ? "engineer.interview_accepted" : "engineer.interview_declined", p.id, { interviewId: interview.id });
+    return { ok: true };
+  });
+}
+
+export async function cancelInterview(reviewer: Reviewer, profileId: string, interviewId: string, reason: string | null): Promise<Verdict> {
+  if (!canReviewEngineers(reviewer.role)) return REFUSED;
+  if ((reason ?? "").trim().length < 5) return { ok: false, reason: "Say why the interview is cancelled. The engineer will see it." };
+  return prisma.$transaction(async (tx): Promise<Verdict> => {
+    const p = await lockProfile(tx, { id: profileId });
+    if (!p) return NOT_FOUND;
+    const interview = await tx.engineerInterview.findFirst({ where: { id: interviewId, profileId: p.id } });
+    if (!interview) return { ok: false, reason: "That interview could not be found." };
+    if (interview.status !== "proposed" && interview.status !== "scheduled") {
+      return { ok: false, reason: "Only a proposed or scheduled interview can be cancelled." };
+    }
+    await tx.engineerInterview.update({
+      where: { id: interview.id },
+      data: { status: "cancelled", cancelledAt: new Date(), cancelReason: reason!.trim() },
+    });
+    await queueEmail(tx, { dedupeKey: `interview_cancelled:${interview.id}`, kind: "interview_update", userId: p.userId, payload: { interviewId: interview.id, what: "cancelled" } });
+    await audit(tx, reviewer.id, "engineer.interview_cancelled", p.id, { interviewId: interview.id });
+    return { ok: true };
+  });
+}
+
+export async function completeInterview(reviewer: Reviewer, profileId: string, interviewId: string, note: string): Promise<Verdict> {
+  if (!canReviewEngineers(reviewer.role)) return REFUSED;
+  if (note.trim().length < 5) return { ok: false, reason: "Record a short outcome note for the interview." };
+  return prisma.$transaction(async (tx): Promise<Verdict> => {
+    const p = await lockProfile(tx, { id: profileId });
+    if (!p) return NOT_FOUND;
+    const interview = await tx.engineerInterview.findFirst({ where: { id: interviewId, profileId: p.id, status: "scheduled" } });
+    if (!interview) return { ok: false, reason: "Only a scheduled interview can be marked complete." };
+    await tx.engineerInterview.update({
+      where: { id: interview.id },
+      data: { status: "completed", completedAt: new Date(), outcomeNote: note.trim() },
+    });
+    await audit(tx, reviewer.id, "engineer.interview_completed", p.id, { interviewId: interview.id });
+    return { ok: true };
+  });
+}
+
 export type DocumentInput = {
   id: string;
   kind: DocumentKindKey;
@@ -431,7 +684,7 @@ export async function submitApplication(userId: string): Promise<Verdict> {
     if (!p) return NOT_FOUND;
     const move = checkMove(p.status, "submitted", "engineer");
     if (!move.ok) return move;
-    const missing = submissionProblems(facts(p));
+    const missing = submissionProblems(await applicationFacts(tx, p));
     if (missing.length) return { ok: false, reason: `Before you submit, add ${missing.join(", ")}.` };
     await recordMove(tx, p, "submitted", "engineer", userId);
     return { ok: true };
@@ -496,11 +749,19 @@ export const changeStatus = (reviewer: Reviewer, profileId: string, to: string, 
     }
     // Closing a record ends in its deletion, so nobody can be part way through a job. Suspending is always possible.
     if (CLOSED_STATUSES.includes(to)) {
-      const jobs = await tx.fieldJob.findMany({ where: { engineerId: p.id, status: { in: [...HELD_STATUSES] } }, select: { number: true } });
+      const jobs = await tx.fieldJob.findMany({
+        where: {
+          OR: [
+            { Assignment: { some: { profileId: p.id, status: { in: [...HELD_STATUSES] } } } },
+            { engineerId: p.id, status: { in: [...HELD_STATUSES] }, Assignment: { none: {} } },
+          ],
+        },
+        select: { number: true },
+      });
       if (jobs.length) return { ok: false, reason: `This engineer still holds ${jobs.map((j) => jobReference(j.number)).join(", ")}. Take the job back or cancel it first.` };
     }
     if (to === "approved" || to === "conditionally_approved") {
-      const problems = approvalProblems({ ...facts(p), emailVerified: Boolean(p.User.emailVerified) });
+      const problems = approvalProblems({ ...(await applicationFacts(tx, p)), emailVerified: Boolean(p.User.emailVerified) });
       // A conditional approval is for what is still outstanding; only a full one needs everything.
       if (to === "approved" && problems.length) return { ok: false, reason: `Not approved. ${problems.join(" ")}` };
       if (!p.User.active) return { ok: false, reason: "This account is closed." };
@@ -542,6 +803,15 @@ export const checkCertification = (reviewer: Reviewer, profileId: string, id: st
     if (problem) return problem;
     await tx.engineerCertification.update({ where: { id }, data: { status, checkedAt: new Date(), checkedById: reviewer.id, checkedHow: how.trim() } });
     await audit(tx, reviewer.id, "engineer.certification_checked", p.id, { certificationId: id, status });
+  });
+
+export const checkReference = (reviewer: Reviewer, profileId: string, id: string, status: "verified" | "not_verified", how: string) =>
+  review(reviewer, profileId, async (tx, p): Promise<Verdict | void> => {
+    if (!p.Reference.some((r) => r.id === id)) return { ok: false, reason: "That reference is no longer on the record." };
+    const problem = howProblem(how);
+    if (problem) return problem;
+    await tx.engineerReference.update({ where: { id }, data: { status, checkedAt: new Date(), checkedById: reviewer.id, checkedHow: how.trim() } });
+    await audit(tx, reviewer.id, "engineer.reference_checked", p.id, { referenceId: id, status });
   });
 
 export const reviewDocument = (reviewer: Reviewer, profileId: string, id: string, status: "accepted" | "rejected", note: string | null) =>

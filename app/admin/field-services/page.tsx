@@ -3,6 +3,7 @@ import Link from "next/link";
 import { forbidden } from "next/navigation";
 import { connection } from "next/server";
 import { AdminStatusNotice } from "@/components/admin/AdminStatusNotice";
+import { AgreementsTab } from "@/components/admin/field-services/AgreementsTab";
 import { BillingTab } from "@/components/admin/field-services/BillingTab";
 import { Earnings, jobFigures, Jobs } from "@/components/admin/field-services/JobTabs";
 import { Messages } from "@/components/admin/field-services/MessagesTab";
@@ -44,6 +45,7 @@ const TABS = [
   { key: "messages", label: "Messages" },
   { key: "partners", label: "Partners" },
   { key: "services", label: "Services" },
+  { key: "agreements", label: "Agreements" },
   { key: "rates", label: "Rates & margins" },
   { key: "retention", label: "Retention" },
   { key: "skills", label: "Skills catalogue" },
@@ -102,6 +104,7 @@ async function Content({ searchParams }: Props) {
       {tab === "messages" && <Messages view={sp.view} q={sp.q} />}
       {tab === "partners" && <PartnersTab />}
       {tab === "services" && <ServicesTab />}
+      {tab === "agreements" && <AgreementsTab />}
       {tab === "rates" && <RatesTab />}
       {tab === "retention" && <RetentionTab staff={{ id: user.id, role: user.role }} />}
       {tab === "skills" && <Skills />}

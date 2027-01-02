@@ -21,6 +21,8 @@ const sla = await import("../lib/field-services/sla");
 const jobs = await import("../lib/field-services/jobs");
 const commercial = await import("../lib/field-services/commercial");
 const partners = await import("../lib/field-services/partners");
+const slaAlerts = await import("../lib/field-services/sla-alerts");
+const outbox = await import("../lib/field-services/outbox");
 
 let passed = 0;
 let failed = 0;
@@ -213,6 +215,27 @@ console.log("\n  SLA policies, snapshots and pauses");
     WHERE n.nspname = 'public' AND c.relname IN ('FieldMatchingSetting', 'FieldSlaPolicy', 'FieldJobSla')
       AND (NOT c.relrowsecurity OR has_table_privilege('anon', c.oid, 'SELECT') OR has_table_privilege('authenticated', c.oid, 'SELECT'))`;
   check("no matching or SLA table can be read through the public API", openTables, []);
+
+  console.log("\n  External SLA alerts");
+  check("support cannot choose alert recipients", (await slaAlerts.saveSlaAlertRecipients(support, [support.id])).ok, false);
+  check("non-administrators cannot receive SLA alerts", (await slaAlerts.saveSlaAlertRecipients(admin, [support.id])).ok, false);
+  check("no recipients means no alerts are queued", [await slaAlerts.scanSlaAlerts(new Date()), (await slaAlerts.saveSlaAlertRecipients(admin, [admin.id])).ok], [{ checked: 0, queued: 0 }, true]);
+  const soon = new Date(Date.now() + 10 * 60_000);
+  const laterPast = new Date(Date.now() - 5 * 60_000);
+  await prisma.fieldJobSla.update({ where: { jobId: draft.id }, data: { restoreDueAt: soon } });
+  const firstScan = await slaAlerts.scanSlaAlerts(new Date());
+  check("a target inside the warning lead time queues one email to each recipient", [firstScan.queued, await prisma.outboxEmail.count({ where: { kind: "sla_alert", userId: admin.id, status: "pending" } })], [1, 1]);
+  check("running the check again does not repeat the warning", (await slaAlerts.scanSlaAlerts(new Date())).queued, 0);
+  const delivered: { to: string | string[]; subject: string; text: string }[] = [];
+  const deliverAlert = async (m: { to: string | string[]; subject: string; text: string }) => { delivered.push(m); return { sent: true as const, transport: "smtp" as const }; };
+  await outbox.drainOutbox({ send: deliverAlert, limit: 50 });
+  check("the warning email names the job and target", delivered.filter((m) => m.to === `${admin.id}@example.com` && m.subject.startsWith("SLA warning")).map((m) => m.subject.includes("Restoration")), [true]);
+  await prisma.fieldJobSla.update({ where: { jobId: draft.id }, data: { restoreDueAt: laterPast } });
+  check("a later breach queues its own email after the warning", (await slaAlerts.scanSlaAlerts(new Date())).queued, 1);
+  delivered.length = 0;
+  await outbox.drainOutbox({ send: deliverAlert, limit: 50 });
+  check("the breach is emailed as a breach", delivered.map((m) => m.subject).filter((s) => s.startsWith("SLA breach") && s.includes("Restoration")).length, 1);
+  check("a met target or paused job does not alert", [await prisma.fieldJobSla.update({ where: { jobId: draft.id }, data: { restoreDueAt: new Date(Date.now() + 86_400_000) } }).then(() => slaAlerts.scanSlaAlerts(new Date())).then((r) => r.queued), (await slaAlerts.saveSlaAlertRecipients(admin, [])).ok], [0, true]);
 }
 
 console.log(`\n  ${passed} passed, ${failed} failed\n`);

@@ -511,12 +511,30 @@ export async function respondToCompletion(actor: PartnerActor, workOrderId: stri
       const job = await tx.fieldJob.findUnique({ where: { id: order.jobId }, select: { id: true, createdById: true, status: true, engineerId: true } });
       if (job && job.status === "completed") {
         await tx.fieldJob.update({ where: { id: job.id }, data: { status: "rework_required" } });
-        const engineer = job.engineerId ? await holder(tx, job.engineerId) : null;
-        const eventId = await record(tx, job, {
-          kind: "report_returned", toStatus: "rework_required", by: "system", actorId: actor.userId, engineer,
-          note: `Partner requested rework: ${note.trim()}`,
-        }, { partnerRequest: 1 });
-        if (engineer) await queueEmail(tx, { dedupeKey: `job:${eventId}`, kind: "job_update", userId: engineer.userId, payload: { eventId } });
+        const completedAssignments = await tx.fieldJobAssignment.findMany({
+          where: { jobId: job.id, status: "completed" },
+          orderBy: { acceptedAt: "asc" },
+          select: { id: true, profileId: true },
+        });
+        if (completedAssignments.length === 0) {
+          const engineer = job.engineerId ? await holder(tx, job.engineerId) : null;
+          const eventId = await record(tx, job, {
+            kind: "report_returned", toStatus: "rework_required", by: "system", actorId: actor.userId, engineer,
+            note: `Partner requested rework: ${note.trim()}`,
+          }, { partnerRequest: 1 });
+          if (engineer) await queueEmail(tx, { dedupeKey: `job:${eventId}`, kind: "job_update", userId: engineer.userId, payload: { eventId } });
+        } else {
+          for (const assignment of completedAssignments) {
+            await tx.fieldJobAssignment.update({ where: { id: assignment.id }, data: { status: "rework_required", statusChangedAt: new Date() } });
+            if (!assignment.profileId) continue;
+            const engineer = await holder(tx, assignment.profileId);
+            const eventId = await record(tx, job, {
+              kind: "report_returned", toStatus: "rework_required", by: "system", actorId: actor.userId, engineer,
+              note: `Partner requested rework: ${note.trim()}`,
+            }, { partnerRequest: 1 });
+            await queueEmail(tx, { dedupeKey: `job:${eventId}`, kind: "job_update", userId: engineer.userId, payload: { eventId } });
+          }
+        }
       }
     }
     await audit(tx, actor.userId, accept ? "completion_accepted" : "rework_requested", workOrderId, { organisationId: actor.organisationId });

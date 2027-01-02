@@ -13,9 +13,10 @@ type PhotoDoc = { id: string; stage: string; note: string | null; width: number;
 const when = (d: Date) => new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/London" }).format(d);
 
 /** Print-ready report version. Browsers can Save as PDF from the print dialogue. */
-export function ReportDocument({ report, job, photos, labels, brandName, reportTemplate, partnerName, photoBase = "/api/engineer/photos/" }: {
+export function ReportDocument({ report, job, photos, labels, brandName, reportTemplate, partnerName, photoBase = "/api/engineer/photos/", showPhotos = true, customerSignature = null }: {
   report: ReportDoc; job: JobDoc; photos: PhotoDoc[]; labels: Record<string, string>;
   brandName?: string | null; reportTemplate?: string | null; partnerName?: string | null; photoBase?: string;
+  showPhotos?: boolean; customerSignature?: { signerName: string; signaturePng: string; signedAt: Date } | null;
 }) {
   const answers = reportAnswerEntries(report.answers);
   const answerRows = Object.entries(answers).map(([key, value]) => [labels[key] ?? key, typeof value === "boolean" ? (value ? "Yes" : "No") : value] as const).filter(([, value]) => value !== "");
@@ -87,7 +88,17 @@ export function ReportDocument({ report, job, photos, labels, brandName, reportT
         </div>
       </section>
 
-      {photos.length > 0 ? (
+      {customerSignature && (
+        <section className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+          <h2 className="font-outfit text-lg font-black text-[#041635]">Customer signature</h2>
+          <p className="mt-1 text-sm font-bold">{customerSignature.signerName}</p>
+          {/* eslint-disable-next-line @next/next/no-img-element -- inline signature PNG validated on signing */}
+          <img src={customerSignature.signaturePng} alt={`Signature of ${customerSignature.signerName}`} className="mt-2 h-24 w-auto max-w-full rounded border border-slate-200 bg-white" />
+          <p className="mt-1 text-xs text-slate-500">Signed through a single-use CYVRIX signing link on {when(customerSignature.signedAt)}. This records what the signer drew and typed; it is not a verified digital certificate.</p>
+        </section>
+      )}
+
+      {showPhotos && (photos.length > 0 ? (
         <section>
           <h2 className="font-outfit text-lg font-black text-[#041635]">Photographic evidence</h2>
           <ul className="mt-2 grid grid-cols-2 gap-4 sm:grid-cols-3">
@@ -100,7 +111,7 @@ export function ReportDocument({ report, job, photos, labels, brandName, reportT
             ))}
           </ul>
         </section>
-      ) : <p className="text-xs text-slate-500">No photos were included with this report version.</p>}
+      ) : <p className="text-xs text-slate-500">No photos were included with this report version.</p>)}
 
       <footer className="border-t border-slate-300 pt-3 text-xs text-slate-500">Generated from the CYVRIX Field Services record. Report versions are immutable; a correction is a new version.</footer>
     </article>

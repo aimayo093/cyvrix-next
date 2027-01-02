@@ -93,10 +93,21 @@ export const removePhoto = (staff: Staff, jobId: string, photoId: string, reason
 export async function photoPathFor(user: { id: string; role: Staff["role"] }, photoId: string): Promise<string | null> {
   const photo = await prisma.fieldJobPhoto.findUnique({
     where: { id: photoId },
-    select: { storagePath: true, removedAt: true, profileId: true, Profile: { select: { userId: true, status: true } }, Job: { select: { engineerId: true, status: true } } },
+    select: {
+      storagePath: true, removedAt: true, profileId: true,
+      Profile: { select: { userId: true, status: true } },
+      Job: {
+        select: {
+          engineerId: true, status: true,
+          Assignment: { select: { profileId: true, status: true } },
+        },
+      },
+    },
   });
   if (!photo || photo.removedAt) return null;
   if (canReviewEngineers(user.role)) return photo.storagePath;
-  const theirs = photo.Profile?.userId === user.id && photo.Profile.status === "approved" && photo.Job.engineerId === photo.profileId && HELD_STATUSES.includes(photo.Job.status);
+  const active = photo.Job.Assignment.some((a) => a.profileId === photo.profileId && HELD_STATUSES.includes(a.status));
+  const legacy = photo.Job.Assignment.length === 0 && photo.Job.engineerId === photo.profileId && HELD_STATUSES.includes(photo.Job.status);
+  const theirs = photo.Profile?.userId === user.id && photo.Profile.status === "approved" && (active || legacy);
   return theirs ? photo.storagePath : null;
 }

@@ -73,6 +73,11 @@ export function JobForm({ jobId, workOrderId, initial, skills }: { jobId?: strin
             <label htmlFor="travel" className={label}>Travel allowance (£, optional)</label>
             <input id="travel" name="travel" inputMode="decimal" maxLength={12} defaultValue={v.travel} className={field} />
           </div>
+          <div className="space-y-1">
+            <label htmlFor="engineersRequired" className={label}>Engineers needed</label>
+            <input id="engineersRequired" name="engineersRequired" type="number" min={1} max={20} required defaultValue={v.engineersRequired ?? "1"} className={field} aria-describedby="engineers-hint" />
+            <p id="engineers-hint" className={hint}>Each accepted engineer has their own progress, report and pay at this job&apos;s pay.</p>
+          </div>
         </div>
         <div className="space-y-1">
           <label htmlFor="terms" className={label}>Expenses and cancellation</label>

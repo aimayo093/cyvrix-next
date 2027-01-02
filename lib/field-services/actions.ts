@@ -26,12 +26,16 @@ import { forgetPushOnSignOut } from "./push";
 import { drainQuietly } from "./outbox";
 import { londonToUtc } from "./jobs-core";
 import {
+  acceptAgreement,
   addCertification,
   addLeave,
+  addReference,
   recordAppEvent,
   registerEngineer,
   removeCertification,
   removeLeave,
+  removeReference,
+  respondInterview,
   saveCoverage,
   saveProfessional,
   savePushPrefs,
@@ -210,6 +214,52 @@ export async function removeCertificationAction(fd: FormData) {
   const { user } = await requireEngineer();
   const result = await removeCertification(user.id, text(fd, "id"));
   go(section("skills"), result.ok ? "success" : "error", result.ok ? "Certification removed." : result.reason);
+}
+
+export async function addReferenceAction(fd: FormData) {
+  const { user } = await requireEngineer();
+  const fail = (m: string) => go(section("references"), "error", m);
+  const parsed = z
+    .object({
+      name: plain(120).pipe(z.string().min(2, "Enter the referee's name.")),
+      organisation: plain(160).pipe(z.string().min(2, "Enter where they work.")),
+      relationship: plain(80).pipe(z.string().min(2, "Say how they know your work.")),
+    })
+    .safeParse({ name: text(fd, "name"), organisation: text(fd, "organisation"), relationship: text(fd, "relationship") });
+  if (!parsed.success) return fail(firstIssue(parsed.error));
+  const rawEmail = text(fd, "email");
+  const rawPhone = text(fd, "phone");
+  const email = rawEmail ? z.string().trim().toLowerCase().max(254).pipe(z.email("Enter a valid email address, or leave it blank.")).safeParse(rawEmail) : null;
+  if (email && !email.success) return fail(firstIssue(email.error));
+  const phone = rawPhone ? normalisePhone(rawPhone) : null;
+  if (rawPhone && !phone) return fail("Enter a valid phone number, or leave it blank.");
+  if (!email?.success && !phone) return fail("Give an email address or a phone number for the reference.");
+  const result = await addReference(user.id, {
+    ...parsed.data,
+    email: email?.success ? email.data : null,
+    phone,
+  });
+  go(section("references"), result.ok ? "success" : "error", result.ok ? "Reference added. It shows as not checked yet." : result.reason);
+}
+
+export async function removeReferenceAction(fd: FormData) {
+  const { user } = await requireEngineer();
+  const result = await removeReference(user.id, text(fd, "id"));
+  go(section("references"), result.ok ? "success" : "error", result.ok ? "Reference removed." : result.reason);
+}
+
+export async function acceptAgreementAction(fd: FormData) {
+  const { user } = await requireEngineer();
+  if (!on(fd, "agree")) return go(section("agreements"), "error", "Tick the box to confirm you have read and accept the agreement.");
+  const result = await acceptAgreement(user.id, text(fd, "agreementId"));
+  go(section("agreements"), result.ok ? "success" : "error", result.ok ? "Agreement accepted. A record of this is kept on your application." : result.reason);
+}
+
+export async function respondInterviewAction(fd: FormData) {
+  const { user } = await requireEngineer();
+  const accept = text(fd, "answer") === "accept";
+  const result = await respondInterview(user.id, text(fd, "id"), accept);
+  go("/engineer-app/interviews", result.ok ? "success" : "error", result.ok ? (accept ? "Interview confirmed. It is now booked." : "Interview declined.") : result.reason);
 }
 
 export async function saveCoverageAction(fd: FormData) {

@@ -5,10 +5,13 @@ import { ChevronLeft } from "lucide-react";
 import { QueryNotice } from "@/components/engineer/QueryNotice";
 import { AppLoading, cardClass, Check, Field, inputClass, labelClass, hintClass, primaryClass, secondaryClass, Tag, textLinkClass } from "@/components/engineer/ui";
 import {
+  acceptAgreementAction,
   addCertificationAction,
   addLeaveAction,
+  addReferenceAction,
   removeCertificationAction,
   removeLeaveAction,
+  removeReferenceAction,
   saveCoverageAction,
   saveProfessionalAction,
   saveSkillsAction,
@@ -16,6 +19,7 @@ import {
   withdrawDocumentAction,
 } from "@/lib/field-services/actions";
 import {
+  agreementFacts,
   canEditApplication,
   canEditAvailability,
   DAYS,
@@ -23,6 +27,7 @@ import {
   ENGAGEMENT_PREFERENCES,
   penceToPounds,
   readAvailability,
+  REFERENCE_STATUS_LABEL,
   SKILL_LEVELS,
   type DocumentKindKey,
   type SectionKey,
@@ -36,6 +41,8 @@ const TITLES: Record<SectionKey, string> = {
   coverage: "Where and when you work",
   terms: "How you want to work",
   documents: "Documents",
+  references: "References",
+  agreements: "Agreements",
 };
 
 type Props = { params: Promise<{ section: string }> };
@@ -58,7 +65,14 @@ async function Content({ params }: Props) {
   if (!Object.hasOwn(TITLES, section)) notFound();
   const key = section as SectionKey;
   const { profile } = await requireEngineer();
-  const editable = key === "coverage" ? canEditAvailability(profile.status) : canEditApplication(profile.status);
+  const editable = key === "coverage" || key === "agreements" ? canEditAvailability(profile.status) : canEditApplication(profile.status);
+  const publishedAgreements = key === "agreements"
+    ? await prisma.engineerAgreement.findMany({
+        where: { status: "published" },
+        orderBy: { key: "asc" },
+        select: { id: true, key: true, title: true, version: true, required: true, body: true },
+      })
+    : [];
 
   return (
     <div className="space-y-6">
@@ -76,6 +90,8 @@ async function Content({ params }: Props) {
         {key === "coverage" && <Coverage p={profile} />}
         {key === "terms" && <Terms p={profile} />}
         {key === "documents" && <Documents p={profile} />}
+        {key === "references" && <References p={profile} />}
+        {key === "agreements" && <Agreements p={profile} published={publishedAgreements} />}
       </fieldset>
     </div>
   );
@@ -284,6 +300,117 @@ function Terms({ p }: { p: EngineerRecord }) {
       <Check name="vatRegistered" label="I am registered for VAT" defaultChecked={p.vatRegistered} />
       <Save />
     </form>
+  );
+}
+
+function References({ p }: { p: EngineerRecord }) {
+  return (
+    <>
+      <section className={`${cardClass} space-y-4`} aria-labelledby="refs">
+        <div>
+          <h2 id="refs" className="text-lg font-bold">Your references</h2>
+          <p className={hintClass}>Two people who can speak about your work. We check them ourselves and will not ask them to fill in a form. We keep their name, organisation, relationship and contact details only for your application.</p>
+        </div>
+        {p.Reference.length === 0 ? (
+          <p className={hintClass}>None added yet. You need two before you can submit.</p>
+        ) : (
+          <ul className="divide-y divide-white/10">
+            {p.Reference.map((r) => (
+              <li key={r.id} className="space-y-2 py-4 first:pt-0">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-base font-bold">{r.name}</span>
+                  <Tag tone={r.status === "verified" ? "good" : r.status === "not_verified" ? "bad" : "plain"}>
+                    {REFERENCE_STATUS_LABEL[r.status as keyof typeof REFERENCE_STATUS_LABEL] ?? r.status}
+                  </Tag>
+                </div>
+                <p className={hintClass}>{[r.organisation, r.relationship, r.email, r.phone].filter(Boolean).join(" · ")}</p>
+                {r.status === "declared" && (
+                  <form action={removeReferenceAction}>
+                    <input type="hidden" name="id" value={r.id} />
+                    <button type="submit" className="min-h-11 text-sm font-bold text-rose-300 underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-300">
+                      Remove <span className="sr-only">{r.name}</span>
+                    </button>
+                  </form>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
+        {p.Reference.length < 5 && (
+          <form action={addReferenceAction} className="space-y-5 border-t border-white/10 pt-5">
+            <h3 className="text-base font-bold">Add a reference</h3>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Field id="ref-name" label="Name"><input id="ref-name" name="name" required maxLength={120} className={inputClass} /></Field>
+              <Field id="ref-org" label="Organisation"><input id="ref-org" name="organisation" required maxLength={160} className={inputClass} /></Field>
+            </div>
+            <Field id="ref-relationship" label="How they know your work" hint="For example: line manager at a previous contract, or client site lead.">
+              <input id="ref-relationship" name="relationship" required maxLength={80} aria-describedby="ref-relationship-hint" className={inputClass} />
+            </Field>
+            <div className="grid gap-5 sm:grid-cols-2">
+              <Field id="ref-email" label="Their email (or phone below)"><input id="ref-email" name="email" type="email" maxLength={254} className={inputClass} /></Field>
+              <Field id="ref-phone" label="Their phone (or email above)"><input id="ref-phone" name="phone" type="tel" maxLength={40} className={inputClass} /></Field>
+            </div>
+            <button type="submit" className={`${secondaryClass} disabled:opacity-50`}>Add reference</button>
+          </form>
+        )}
+      </section>
+    </>
+  );
+}
+
+function Agreements({
+  p,
+  published,
+}: {
+  p: EngineerRecord;
+  published: { id: string; key: string; title: string; version: number; required: boolean; body: string }[];
+}) {
+  const facts = agreementFacts(published, p.AgreementAcceptance.map((a) => a.agreementId));
+  const accepted = new Map(p.AgreementAcceptance.map((a) => [a.agreementId, a]));
+  return (
+    <div className="space-y-6">
+      <section className={`${cardClass} space-y-4`} aria-labelledby="agreements">
+        <div>
+          <h2 id="agreements" className="text-lg font-bold">Agreements</h2>
+          <p className={hintClass}>Read each agreement and accept it if you agree. Accepting records your name, the version and the time. Required agreements must be accepted before your application can be approved.</p>
+        </div>
+        {facts.length === 0 ? (
+          <p className={hintClass}>There are no agreements to accept at the moment.</p>
+        ) : (
+          <ul className="space-y-4">
+            {facts.map((a) => {
+              const body = published.find((x) => x.id === a.id)?.body ?? "";
+              const record = accepted.get(a.id);
+              return (
+                <li key={a.id} className="rounded-2xl border border-white/10 p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-base font-bold">{a.title} <span className="font-normal text-slate-300">version {a.version}</span></h3>
+                    <Tag tone={record ? "good" : a.required ? "wait" : "plain"}>{record ? "Accepted" : a.required ? "Required" : "Optional"}</Tag>
+                  </div>
+                  {record && (
+                    <p className={`${hintClass} mt-2`}>Accepted by {record.acceptedByName} on {leaveTime.format(record.acceptedAt)} (version {record.version}).</p>
+                  )}
+                  <details className="mt-3">
+                    <summary className="min-h-11 cursor-pointer text-sm font-bold text-[#7ab8f4] underline-offset-4 hover:underline">Read the wording</summary>
+                    <div className="mt-3 max-h-96 overflow-y-auto whitespace-pre-line rounded-xl bg-black/20 p-4 text-base leading-relaxed text-slate-200">{body}</div>
+                  </details>
+                  {!record && (
+                    <form action={acceptAgreementAction} className="mt-4 space-y-3 border-t border-white/10 pt-4">
+                      <input type="hidden" name="agreementId" value={a.id} />
+                      <label className="flex items-start gap-3 text-base leading-relaxed text-slate-200">
+                        <input type="checkbox" name="agree" required className="mt-1 h-5 w-5 shrink-0 accent-[#2691F0]" />
+                        I have read and accept {a.title} version {a.version}.
+                      </label>
+                      <button type="submit" className={`${secondaryClass} disabled:opacity-50`}>Accept</button>
+                    </form>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </section>
+    </div>
   );
 }
 

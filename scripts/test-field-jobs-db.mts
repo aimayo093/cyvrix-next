@@ -165,7 +165,7 @@ const held = await prisma.fieldJob.findUniqueOrThrow({ where: { id: j1 } });
 const [winner, loser] = held.engineerId === ann.id ? [ann, bob] : [bob, ann];
 check("nor who holds it", await refused(() => prisma.fieldJob.update({ where: { id: j1 }, data: { engineerId: loser.id, engineerName: "Someone else" } }), /Take the job back before/), true);
 check("pressing accept again does no harm", [(await jobs.acceptOffer(winner.userId, j1)).ok, await prisma.fieldJobEvent.count({ where: { jobId: j1, kind: "accepted" } })], [true, 1]);
-check("the database allows one accepted offer", await refused(() => prisma.$executeRaw`INSERT INTO "FieldJobOffer" ("id","jobId","profileId","status","payPence","travelPence","expiresAt","offeredById") VALUES ('dup', ${j1}, ${loser.id}, 'accepted', 1, 0, now(), 'x')`, /FieldJobOffer_one_accepted|23505/), true);
+check("the database allows one accepted offer per engineer on a job", await refused(() => prisma.$executeRaw`INSERT INTO "FieldJobOffer" ("id","jobId","profileId","status","payPence","travelPence","expiresAt","offeredById") VALUES ('dup', ${j1}, ${winner.id}, 'accepted', 1, 0, now(), 'x')`, /FieldJobOffer_one_accepted_profile|23505/), true);
 check("what was agreed cannot change", await refused(() => prisma.fieldJob.update({ where: { id: j1 }, data: { payPence: 100 } }), /terms an engineer accepted/), true);
 {
   const mine = JSON.stringify(await views.jobForEngineer(winner, j1));
@@ -945,6 +945,49 @@ console.log("\n  The queue");
   await drainOutbox({ send: deliver, limit: 1 });
   check("one is taken at a time, even from a table Postgres thinks is empty", [inbox.length, await prisma.outboxEmail.count({ where: { status: "sending" } }), (await post()).length], [1, 0, 1]);
   await jobs.withdrawOffers(admin, id);
+}
+
+console.log("\n  Multi-engineer jobs");
+{
+  const megan = await engineer("Megan");
+  const nia = await engineer("Nia");
+  const id = await make({ startsAt: new Date(Date.now() + 20000 * HOUR), engineersRequired: 2 });
+  check("a job can need two engineers", (await prisma.fieldJob.findUniqueOrThrow({ where: { id } })).engineersRequired, 2);
+  check("both offers can be open at once", reason(await jobs.offerJob(admin, id, [megan.id, nia.id], 24)), "ok");
+  check("the first acceptance fills one of two places and leaves the other offer open", [(await jobs.acceptOffer(megan.userId, id)).ok, await status(id), await prisma.fieldJobOffer.findFirstOrThrow({ where: { jobId: id, profileId: nia.id } }).then((o) => o.status)], [true, "accepted", "open"]);
+  check("the second engineer can still accept", (await jobs.acceptOffer(nia.userId, id)).ok, true);
+  check("both assignments are recorded", (await prisma.fieldJobAssignment.findMany({ where: { jobId: id }, orderBy: { acceptedAt: "asc" }, select: { engineerName: true, status: true } })).map((a) => a.engineerName), ["Megan", "Nia"]);
+  check("no third offer is accepted once full", (await jobs.offerJob(admin, id, [ann.id], 24)).ok, false);
+  check("one engineer can move without moving the other", [(await jobs.moveJob(megan.userId, id, "en_route", "")).ok, await status(id), await prisma.fieldJobAssignment.findFirstOrThrow({ where: { jobId: id, profileId: nia.id } }).then((a) => a.status)], [true, "en_route", "accepted"]);
+  const meganView = await views.jobForEngineer(megan, id);
+  const niaView = await views.jobForEngineer(nia, id);
+  check("each engineer sees their own status and the site", [
+    meganView?.view === "mine" ? meganView.job.status : null,
+    niaView?.view === "mine" ? niaView.job.status : null,
+    JSON.stringify(meganView).includes("Hidden Way"),
+    JSON.stringify(niaView).includes("Hidden Way"),
+  ], ["en_route", "accepted", true, true]);
+  await jobs.moveJob(megan.userId, id, "on_site", "");
+  await jobs.moveJob(megan.userId, id, "in_progress", "");
+  await jobs.moveJob(megan.userId, id, "work_done", "");
+  await toReport(nia, id);
+  await jobs.submitReport(megan.userId, id, report);
+  check("one engineer can send their report before the other finishes", [await status(id), await prisma.fieldJobAssignment.findFirstOrThrow({ where: { jobId: id, profileId: megan.id } }).then((a) => a.status), await prisma.fieldJobAssignment.findFirstOrThrow({ where: { jobId: id, profileId: nia.id } }).then((a) => a.status)], ["report_submitted", "report_submitted", "work_done"]);
+  const meganReport = await prisma.fieldJobReport.findFirstOrThrow({ where: { jobId: id, profileId: megan.id } });
+  check("approving one report completes one assignment and owes that engineer only", [(await jobs.reviewReport(admin, id, meganReport.id, true, "")).ok, await status(id), await prisma.fieldJobEarning.findMany({ where: { jobId: id }, select: { engineerName: true, payPence: true, travelPence: true } })], [true, "work_done", [{ engineerName: "Megan", payPence: 15000, travelPence: 2000 }]]);
+  await jobs.submitReport(nia.userId, id, report);
+  const niaReport = await prisma.fieldJobReport.findFirstOrThrow({ where: { jobId: id, profileId: nia.id } });
+  check("the second approval completes the job and owes the second engineer", [(await jobs.reviewReport(admin, id, niaReport.id, true, "")).ok, await status(id), (await prisma.fieldJobEarning.findMany({ where: { jobId: id }, orderBy: { engineerName: "asc" }, select: { engineerName: true, payPence: true } }))], [true, "completed", [{ engineerName: "Megan", payPence: 15000 }, { engineerName: "Nia", payPence: 15000 }]]);
+  check("each report version is kept and attributed", (await prisma.fieldJobReport.findMany({ where: { jobId: id }, orderBy: { version: "asc" }, select: { version: true, engineerName: true, profileId: true } })).map((r) => [r.version, r.engineerName, Boolean(r.profileId)]), [[1, "Megan", true], [2, "Nia", true]]);
+
+  const second = await make({ startsAt: new Date(Date.now() + 21000 * HOUR), engineersRequired: 2 });
+  await jobs.offerJob(admin, second, [megan.id, nia.id], 24);
+  await jobs.acceptOffer(megan.userId, second);
+  await jobs.acceptOffer(nia.userId, second);
+  check("taking one engineer off leaves the other on the job and promotes the record", [reason(await jobs.releaseJob(admin, second, "Megan is no longer available.", 0, megan.id)), await status(second), (await prisma.fieldJob.findUniqueOrThrow({ where: { id: second } })).engineerName, (await views.jobForEngineer(megan, second))?.view, (await views.jobForEngineer(nia, second))?.view], ["ok", "accepted", "Nia", "offer", "mine"]);
+  check("cancelling with one engineer left records their part and closes the job", [reason(await jobs.cancelJob(admin, second, "Customer moved the date again.", 5000, nia.id)), await status(second), (await prisma.fieldJobEarning.findMany({ where: { jobId: second }, select: { engineerName: true, kind: true, payPence: true } }))], ["ok", "cancelled", [{ engineerName: "Nia", kind: "part", payPence: 5000 }]]);
+  const niaAssignment = await prisma.fieldJobAssignment.findFirstOrThrow({ where: { jobId: second, profileId: nia.id } });
+  check("a cancelled assignment cannot be changed", await refused(() => prisma.fieldJobAssignment.update({ where: { id: niaAssignment.id }, data: { status: "accepted" } }), /assignment has ended/), true);
 }
 
 console.log("\n  Records");

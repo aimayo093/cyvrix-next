@@ -104,6 +104,14 @@ await prisma.fieldJobReport.create({
     signaturePng: "data:image/png;base64,AAAA", answers: { detail: "Secret answer" }, status: "submitted", createdAt: closedAt,
   },
 });
+const signingLinkId = crypto.randomUUID();
+await prisma.fieldReportSigningLink.create({
+  data: {
+    id: signingLinkId, reportId, jobId: mainJob, tokenHash: "c".repeat(64), expiresAt: new Date("2022-01-17T10:00:00Z"),
+    createdById: adminId, createdByKind: "staff", createdAt: closedAt, signedAt: closedAt,
+    signerName: "Delyth Morgan", signaturePng: "data:image/png;base64,AAAA",
+  },
+});
 const photoId = crypto.randomUUID();
 await prisma.fieldJobPhoto.create({
   data: {
@@ -248,6 +256,8 @@ console.log("\n  Applying retention");
   check("essential job record is irreversibly anonymised after six years", [job.anonymisedAt !== null, job.customerName, job.siteAddress, job.contactName, job.contactPhone, job.instructions, job.internalNote, job.engineerName, job.description, job.terms], [true, "[redacted]", "[redacted]", null, null, null, null, "Anonymised engineer", "[redacted]", "[redacted]"]);
   const report = await prisma.fieldJobReport.findUniqueOrThrow({ where: { id: reportId } });
   check("completion report and acknowledgement are anonymised", [report.anonymisedAt !== null, report.workDone, report.findings, report.acknowledgedBy, report.signaturePng, report.answers, report.engineerName], [true, "[redacted]", null, null, null, {}, "Anonymised engineer"]);
+const signingLink = await prisma.fieldReportSigningLink.findUniqueOrThrow({ where: { id: signingLinkId } });
+check("customer signing record is anonymised with the work record", [signingLink.anonymisedAt !== null, signingLink.signerName, signingLink.signaturePng, signingLink.revokedAt !== null, signingLink.signedAt !== null], [true, null, null, true, true]);
   const photos = await prisma.fieldJobPhoto.findMany({ where: { jobId: mainJob }, select: { removedAt: true, removeReason: true, note: true, anonymisedAt: true, engineerName: true } });
   check("photo tombstone records removal and is anonymised with the job", [photos[0].removedAt !== null, photos[0].removeReason, photos[0].note, photos[0].anonymisedAt !== null, photos[0].engineerName], [true, "Retention period expired", null, true, "Anonymised engineer"]);
   const conversation = await prisma.engineerConversation.findUniqueOrThrow({ where: { id: conversationId }, include: { Message: { orderBy: { createdAt: "asc" } } } });

@@ -271,6 +271,7 @@ type JobCandidate = Prisma.FieldJobGetPayload<{
     Earning: { select: { id: true, status: true, anonymisedAt: true, paidOn: true, createdAt: true } };
     CustomerInvoice: { select: { id: true, status: true, issuedOn: true, createdAt: true, totalPence: true, anonymisedAt: true, Dispute: { select: { id: true } }, Payment: { select: { amountPence: true } } } };
     WorkOrder: { select: { id: true, organisationId: true } };
+    Assignment: { select: { profileId: true } };
   };
 }>;
 
@@ -340,6 +341,7 @@ export async function runRetention(options: {
             },
           },
           WorkOrder: { select: { id: true, organisationId: true } },
+          Assignment: { select: { profileId: true } },
         },
         orderBy: { id: "asc" },
         take: 200,
@@ -355,10 +357,11 @@ export async function runRetention(options: {
       const autoOutstanding = job.CustomerInvoice.some((inv) => inv.status === "issued" && invoiceBalance(inv) > 0)
         || job.Earning.some((e) => e.status === "owed")
         || job.Expense.some((e) => e.status === "claimed");
-      const held = activeLegalHoldMatches(holds, {
+      const engineerIds = [...new Set([job.engineerId, ...job.Assignment.map((a) => a.profileId)].filter((id): id is string => Boolean(id)))];
+      const held = engineerIds.some((engineerId) => activeLegalHoldMatches(holds, {
         jobId: job.id, workOrderId: job.WorkOrder?.id, partnerId: job.WorkOrder?.organisationId,
-        engineerId: job.engineerId, invoiceIds,
-      }) || autoDispute || autoOutstanding;
+        engineerId, invoiceIds,
+      })) || autoDispute || autoOutstanding;
       const photoDueAt = photoRetentionDue(closedAt, settings);
       const workDue = workRetentionDue(closedAt, settings);
       const hasDue =
@@ -418,6 +421,14 @@ export async function runRetention(options: {
               const events = await tx.fieldJobEvent.updateMany({
                 where: { jobId: job.id, anonymisedAt: null },
                 data: { anonymisedAt: now, note: null, internalNote: null, actorId: null, profileId: null },
+              });
+              await tx.fieldReportSigningLink.updateMany({
+                where: { jobId: job.id, anonymisedAt: null },
+                data: { anonymisedAt: now, signerName: null, signaturePng: null, revokedAt: now },
+              });
+              await tx.fieldJobAssignment.updateMany({
+                where: { jobId: job.id, anonymisedAt: null },
+                data: { anonymisedAt: now, engineerName: "Anonymised engineer", profileId: null },
               });
               const conversations = await tx.engineerConversation.updateMany({
                 where: { jobId: job.id, anonymisedAt: null },
