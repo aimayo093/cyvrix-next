@@ -61,6 +61,22 @@ function visit(dir: string) {
 }
 
 visit(path.join(ROOT, "node_modules"));
+
+// Compatibility holds that are not expressible as an installed peer range.
+// Prisma 8 is a new CLI/ORM architecture: it does not use @prisma/client, whose
+// latest release is still 7.10.1 and which this app is built on. Moving to
+// Prisma 8 needs the separate ORM migration, so Prisma 7 remains the current
+// supported line for this codebase until that work is scheduled.
+const manualHolds: Record<string, Hold[]> = {
+  prisma: [{ by: "@prisma/client", range: "Prisma 8 removes @prisma/client", maxMajor: 7 }],
+};
+for (const [name, list] of Object.entries(manualHolds)) {
+  const target = (holds[name] ??= []);
+  for (const hold of list) {
+    if (!target.some((entry) => entry.by === hold.by && entry.range === hold.range)) target.push(hold);
+  }
+}
+
 for (const list of Object.values(holds)) list.sort((a, b) => a.maxMajor - b.maxMajor || a.by.localeCompare(b.by));
 
 const out = path.join(ROOT, "lib", "generated", "dependency-holds.json");

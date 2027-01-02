@@ -1,77 +1,23 @@
 {
-  "$comment": "Advisories CI accepts for a limited time, each for named packages only. Read by scripts/audit-gate.mts. Every entry needs a reason a reviewer can check and a reviewBy date; an expired entry fails CI. See docs/DECISIONS.md, 'An advisory with no fix'. Approved by the founder on 23 December 2026 for advisories published on 21-22 December 2026 with no compatible fixed release (review by 22 January 2027), and on 2 January 2027 for the glob/minimatch advisories reached through Sentry build tooling (review by 1 February 2027).",
+  "$comment": "Advisories CI accepts for a limited time, each for named packages only. Read by scripts/audit-gate.mts. Every entry needs a reason a reviewer can check and a reviewBy date; an expired entry fails CI. See docs/DECISIONS.md, 'An advisory with no fix'. Approved by the founder on 2 January 2027 for the remaining glob advisory reached through Sentry build tooling and the Prisma CLI's MySQL driver (app uses PostgreSQL); review by 1 February 2027. Entries for mailparser/domutils and minimatch were removed on 2 January 2027 after the dependency update made npm audit stop reporting them.",
   "exceptions": [
-    {
-      "advisory": "GHSA-42h4-gpjh-8xhf",
-      "packages": ["domutils", "html-to-text", "htmlparser2", "mailparser"],
-      "reviewBy": "2027-01-22",
-      "reason": "Published 22 Dec 2026. mailparser 3.15.9 (latest) pins htmlparser2 10.1.0, which depends on domutils ^3.2.2; the fix is in domutils 4.1.0, outside htmlparser2 10's range. No fixed mailparser release exists yet. Founder approved this dated exception on 23 Dec 2026."
-    },
-    {
-      "advisory": "GHSA-qx47-vpjg-465w",
-      "packages": ["domutils", "html-to-text", "htmlparser2", "mailparser"],
-      "reviewBy": "2027-01-22",
-      "reason": "Published 22 Dec 2026. Reached through mailparser 3.15.9 -> htmlparser2 10.1.0 -> domutils 3.2.2. The fix is in domutils 4.1.0, outside htmlparser2 10's dependency range; no fixed mailparser release exists yet. Founder approved on 23 Dec 2026."
-    },
-    {
-      "advisory": "GHSA-f3vc-4w2g-4762",
-      "packages": ["domutils", "html-to-text", "htmlparser2", "mailparser"],
-      "reviewBy": "2027-01-22",
-      "reason": "Published 22 Dec 2026. Reached through mailparser 3.15.9 -> htmlparser2 10.1.0 -> domutils 3.2.2. The fix is in domutils 4.1.0, outside htmlparser2 10's dependency range; no fixed mailparser release exists yet. Founder approved on 23 Dec 2026."
-    },
-    {
-      "advisory": "GHSA-5pwf-qwq7-cwxj",
-      "packages": ["domutils", "html-to-text", "htmlparser2", "mailparser"],
-      "reviewBy": "2027-01-22",
-      "reason": "Published 22 Dec 2026. Reached through mailparser 3.15.9 -> htmlparser2 10.1.0 -> domutils 3.2.2. The fix is in domutils 4.1.0, outside htmlparser2 10's dependency range; no fixed mailparser release exists yet. Founder approved on 23 Dec 2026."
-    },
-    {
-      "advisory": "GHSA-pvqx-4ghw-x6gp",
-      "packages": ["domutils", "html-to-text", "htmlparser2", "mailparser"],
-      "reviewBy": "2027-01-22",
-      "reason": "Published 22 Dec 2026. Reached through mailparser 3.15.9 -> htmlparser2 10.1.0 -> domutils 3.2.2. The fix is in domutils 4.1.0, outside htmlparser2 10's dependency range; no fixed mailparser release exists yet. Founder approved on 23 Dec 2026."
-    },
-    {
-      "advisory": "GHSA-67qx-9g9r-35qr",
-      "packages": ["domutils", "html-to-text", "htmlparser2", "mailparser"],
-      "reviewBy": "2027-01-22",
-      "reason": "Published 22 Dec 2026. Reached through mailparser 3.15.9 -> htmlparser2 10.1.0 -> domutils 3.2.2. The fix is in domutils 4.1.0, outside htmlparser2 10's dependency range; no fixed mailparser release exists yet. Founder approved on 23 Dec 2026."
-    },
-    {
-      "advisory": "GHSA-f763-mv98-7rv9",
-      "packages": ["mysql2", "prisma"],
-      "reviewBy": "2027-01-22",
-      "reason": "Published 21 Dec 2026. mysql2 3.24.4 is pinned by Prisma CLI 7.10.1; the CYVRIX app connects only to PostgreSQL, and the fixed mysql2 release requires a Prisma 8 major upgrade. Founder approved this dated exception on 23 Dec 2026; revisit with the Prisma upgrade."
-    },
-    {
-      "advisory": "GHSA-69rp-mmxg-f33g",
-      "packages": ["@isaacs/nonrecursive-glob-match", "minimatch"],
-      "reviewBy": "2027-02-01",
-      "reason": "Published around 1 Jan 2027. The lockfile resolves @isaacs/nonrecursive-glob-match 1.1.0 and nested minimatch 11.0.13 under glob 14.0.9 in the Sentry build-tooling chain; both are in the affected range and npm audit fix --dry-run still leaves 20 vulnerabilities, so a wider tooling upgrade is needed. Founder approved this dated exception on 2 January 2027; review by 1 February 2027."
-    },
-    {
-      "advisory": "GHSA-p9q2-3w37-w9wr",
-      "packages": ["minimatch"],
-      "reviewBy": "2027-02-01",
-      "reason": "Published around 1 Jan 2027. The lockfile resolves minimatch 11.0.13 (nested under glob 14.0.9) in the Sentry build-tooling chain, inside the affected 11.0.0-11.0.24 range; upgrading needs the wider Sentry/tooling update tracked under the dated exception. Founder approved this dated exception on 2 January 2027; review by 1 February 2027."
-    },
-    {
-      "advisory": "GHSA-x3pc-7mcg-p4r2",
-      "packages": ["minimatch"],
-      "reviewBy": "2027-02-01",
-      "reason": "Published around 1 Jan 2027. The lockfile resolves minimatch 11.0.13 nested under glob 14.0.9 in the Sentry build-tooling chain; the fixed releases are outside the currently installed range and audit fix dry-run still leaves other advisories. Founder approved this dated exception on 2 January 2027; review by 1 February 2027."
-    },
     {
       "advisory": "GHSA-ph72-6qx5-m2gq",
       "packages": ["@sentry/bundler-plugins", "@sentry/cloudflare", "@sentry/nextjs", "@sentry/node", "glob"],
       "reviewBy": "2027-02-01",
-      "reason": "Published around 1 Jan 2027. The lockfile resolves glob 14.0.9 (with nested minimatch 11.0.13) reached through Sentry build tooling (@sentry/nextjs and its bundler/cloudflare/node packages); fixed glob is outside the currently installed tooling range. Founder approved this dated exception on 2 January 2027; review by 1 February 2027."
+      "reason": "Published around 1 Jan 2027. glob 14.0.9 reached through Sentry build tooling (@sentry/nextjs and its bundler/cloudflare/node packages); fixed glob is outside the currently installed tooling range. Founder approved this dated exception on 2 January 2027; review by 1 February 2027."
     },
     {
       "advisory": "GHSA-w4g8-mp59-hhc3",
       "packages": ["@sentry/bundler-plugins", "@sentry/cloudflare", "@sentry/nextjs", "@sentry/node", "glob"],
       "reviewBy": "2027-02-01",
       "reason": "Published around 1 Jan 2027. Low-severity glob advisory reached through Sentry build tooling with lockfile glob 14.0.9; audit gate blocks moderate or worse package severity, so this transitive advisory needs the same dated exception until tooling updates. Founder approved on 2 January 2027; review by 1 February 2027."
+    },
+    {
+      "advisory": "GHSA-f763-mv98-7rv9",
+      "packages": ["mysql2", "prisma"],
+      "reviewBy": "2027-02-01",
+      "reason": "Published 21 Dec 2026. mysql2 is pinned by the Prisma 7 CLI; the CYVRIX app connects only to PostgreSQL, and the fixed mysql2 release requires moving off Prisma 7's @prisma/client architecture. Founder approved this dated exception on 23 Dec 2026 and renewed the review date to 1 February 2027."
     }
   ]
 }
