@@ -1273,3 +1273,58 @@ turned on, and a new function must still `REVOKE ... FROM PUBLIC`.
 
 **Would change it:** browser code reading the database through Supabase. Grant
 that one table to the role it needs, with a policy, not the whole schema.
+
+## 23. Field services additions: references, interviews, agreements, SLA alerts, signing links and multi-engineer jobs
+
+Decided and built on 2 January 2027; all remain gated by the field-services
+switch and the privacy-policy coverage checks.
+
+- **References and interviews complete the unblocked Phase 2 steps.**
+  Applicants give two to five referees with contact details and two are required
+  before submission; staff record how a reference was checked and a checked
+  reference cannot be removed by the applicant. Staff propose interview slots
+  (future UK time, 15–240 minutes, phone/video/in person) and the engineer
+  accepts one or declines; accepting cancels other proposed slots. Interview
+  emails go through the outbox and carry no details beyond the time. Phone
+  verification remains unbuilt because no SMS provider is configured.
+- **Agreements are versioned admin wording with immutable acceptances.** Drafts
+  can be edited; publishing freezes the wording by database trigger and retires
+  the previous published version for the same key. `EngineerAgreementAcceptance`
+  records profile, version, title, body SHA-256, typed name and timestamp, and
+  cannot be rewritten. Required published versions gate submission and approval.
+  The system never writes or legally approves the wording; reviewed wording is
+  the user's to supply. Retiring a version keeps acceptances.
+- **External SLA alerts are outbox emails to configured active administrator
+  accounts.** Recipients are chosen in Dispatch (empty means off). One email per
+  job, target, warning/breach state and recipient is queued; a warning that has
+  become a breach before sending is skipped in favour of the breach email. The
+  daily field-services cron and a Check now button run the scan. On Vercel Hobby
+  crons are daily, so warnings can arrive late; this is not paging or SMS.
+- **Customer signing links are single-use capabilities stored hashed.** Staff or
+  the approved engineer who submitted that report version can create a
+  seven-day link; only the SHA-256 hash is stored, and creating a new link
+  revokes unused ones. The public `/report-sign/<token>` page shows the report
+  text without photos, customer contact or staff notes, validates the signer's
+  name and PNG signature server-side and rate limits attempts. The signed
+  record lives in `FieldReportSigningLink` (frozen by trigger once signed) so the
+  report version stays immutable; it is shown on staff/print pages. It is a
+  drawn signature recorded by CYVRIX, not a verified digital certificate.
+  Retention anonymises signer name and signature with the work record.
+- **A job can require several engineers.** `FieldJob.engineersRequired` (1–20,
+  default 1) creates that many places. Each accepted offer creates a
+  `FieldJobAssignment` with its own status, report(s), photos, expenses and pay;
+  offers remain open while places remain and close when full. Job-level status
+  is derived from active assignments (single-assignment jobs behave identically
+  to before; the job completes only when every remaining assignment is complete
+  or released). Primary `engineerId`/`engineerName` fields are kept for
+  compatibility and promotion is guarded by trigger. Releasing or cancelling an
+  engineer records that person's part; cancelling a job with several active
+  engineers is refused until they are taken off individually. The database
+  keeps one accepted offer per engineer per job, freezes assignment terms,
+  blocks deleting an engineer holding an active assignment, and retention
+  anonymises assignment names with the job. Single-engineer tests are unchanged
+  in behaviour and multi-engineer coverage was added.
+
+**Would change it:** adding SMS/paging for SLA alerts; productising customer
+signing into a full customer portal account; per-assignment SLA targets rather
+than the job-level SLA clock.

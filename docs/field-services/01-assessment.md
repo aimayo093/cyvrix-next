@@ -13,12 +13,15 @@ it, accepting it, doing it, reporting on it, claiming expenses, engineers'
 invoices and recording what is owed. Phase 3 adds the partner portal and work
 orders; Phase 4 adds the configurable service catalogue, separate customer and
 engineer rate cards, quotations, commercial snapshots and margin controls
-(section 3b); Phase 5 adds the explainable matching engine, dispatch board views
-and SLA policies, snapshots and countdowns (section 3c); Phase 6 adds
-configurable service report forms, customer signature capture and print-ready
-report versions (section 3d); Phase 7 adds customer invoices, payment terms,
-receipts, disputes, aged-debt reporting, a manual accounting CSV export and
-FreeAgent OAuth Draft invoice sync (section 3e). Per-service minimum report
+(section 3b); Phase 5 adds the explainable matching engine, dispatch board views,
+SLA policies, snapshots and countdowns, external SLA alert emails and
+multi-engineer assignments (section 3c); Phase 6 adds configurable service
+report forms, customer signature capture, print-ready report versions and a
+customer-facing signing link (section 3d); Phase 7 adds customer invoices,
+payment terms, receipts, disputes, aged-debt reporting, a manual accounting CSV
+export and FreeAgent OAuth Draft invoice sync (section 3e). References,
+interview scheduling and versioned agreement acceptances add the unblocked
+Phase 2 application steps (section 3f). Per-service minimum report
 photo counts are enforced in Phase 6. The public marketing pages
 `/field-services`, `/partner-registration` and `/engineer-network` are
 readable while field services is off, and are linked from the home/services
@@ -28,8 +31,9 @@ Registration, the partner portal, the engineer app and emails stay gated by
 stays closed until the privacy policy covers engineers (and partner
 registration until it covers partner organisations and their people).
 Self-billing and credit notes are deferred pending the accountant's decision;
-the rest of Phases 2 and 8 to 9 is a plan, not a feature. Section 5 gives the
-state of each phase.
+phone verification, maps/routing, automatic allocation, separate partner finance
+documents, message attachments, offline reporting, the rest of Phases 2 and 8 to
+9 are a plan, not a feature. Section 5 gives the state of each phase.
 
 ## 1. What already exists, and what is reused
 
@@ -112,8 +116,20 @@ job and its pay. Partners and rate cards can fill the same record later.
   cannot be outweighed: approved, every skill checked by a person, switched to
   available, and free at that time. Usual days and hours are shown, not enforced.
   Distance is not calculated: there is no mapping provider.
-- **One engineer per job is kept by the database** (a partial unique index) as
-  well as by locking the job. Jobs for several engineers are not built.
+- **A job can need more than one engineer** (2 January 2027). Each accepted
+  offer creates a `FieldJobAssignment` with its own progress, report, photos and
+  pay; `engineersRequired` (1 to 20, default 1) controls how many places are
+  filled. Offers stay open while places remain and close once enough have
+  accepted. One accepted offer per engineer per job is kept by a partial unique
+  index. The job-level status is derived from its active assignments: with one
+  assignment it behaves exactly as before; with several it shows the furthest
+  active stage, and the job completes only when every remaining assignment is
+  complete (or released). The primary `engineerId`/`engineerName` fields follow
+  the first active or completed assignment for compatibility; permissions,
+  engineer views, photos, messages and reports use the assignment. Releasing or
+  cancelling one engineer records that person's part separately. Cancelling a
+  job with several active engineers is refused until they are taken off one at a
+  time so each person's pay is recorded separately.
 - **The agreed pay, terms and time cannot change after acceptance** (trigger).
   To change them, take the job back and offer it again.
 - **Times come from the engineer pressing a button.** No location is read.
@@ -301,8 +317,18 @@ job and its pay. Partners and rate cards can fill the same record later.
 - **Dispatch views are real data only.** List, Kanban, calendar, timeline,
   engineer workload, coverage and partner-queue views show existing jobs and
   partner work orders; there are no simulated engineers or invented SLAs.
-  Automatic allocation, multi-engineer assignments, customer-specific board
-  filters and maps remain unbuilt.
+  Automatic allocation, customer-specific board filters and maps remain unbuilt.
+- **External SLA alerts are emails to configured administrator accounts**
+  (2 January 2027). In Dispatch, administrators choose up to 20 active
+  `ADMIN`/`SUPER_ADMIN` accounts; leaving the list empty turns alerts off. When
+  an unmet target is inside its warning lead time or breached, one email per
+  job, target, state and recipient is queued through the outbox. The outbox
+  dedupe key prevents repeats, a warning that becomes a breach is not sent late
+  (the breach email takes over), and paused, draft, completed or cancelled jobs
+  do not alert. The daily field-services cron runs the scan and there is a
+  Check SLA alerts now button in Dispatch. Vercel Hobby only runs daily crons, so
+  a warning can arrive after its lead time on that plan; a breach is still
+  reported. This is not a paging or SMS service.
 - **SLA policies are configurable and snapshotted.** Policies set working days,
   working hours, holidays and targets for acknowledgement, engineer acceptance,
   arrival, restoration and resolution after the scheduled start. Deadlines use
@@ -352,9 +378,22 @@ job and its pay. Partners and rate cards can fill the same record later.
   engineer's report page shows the requirement and `submitReport` refuses a
   report until enough of that engineer's unsent photos are attached (they are
   then frozen with the report version).
+- **Customers can sign through a separate single-use link** (2 January 2027).
+  An administrator or the approved engineer who submitted the report version
+  can create a seven-day signing link from the report page or the engineer's job
+  page. Only a SHA-256 hash of the token is stored. The public page at
+  `/report-sign/<token>` shows the report text (not photos, site contact or
+  internal notes) and records the signer's typed name, drawn PNG signature and
+  time, validated on the server and rate limited. Creating a new link revokes any
+  unused one; signing is single-use and immutable under database trigger. The
+  signature is stored separately in `FieldReportSigningLink` so the report text
+  stays frozen; it is displayed on staff report pages and print pages, and the
+  signing page states it is a drawn signature, not a verified digital
+  certificate. Retention anonymises the signer name and signature with the work
+  record after the proposed six-year period.
 - **Still missing from Phase 6:** offline report capture (deliberately not added
-  without a privacy assessment) and a separate customer-facing portal signature
-  ceremony. The engineer's device browser is the signing surface.
+  without a privacy assessment). The engineer's device browser remains a signing
+  surface too; the link is an alternative, not a customer portal account.
 
 ## 3e. Decisions made for customer invoices, payment terms and disputes
 
@@ -410,6 +449,34 @@ job and its pay. Partners and rate cards can fill the same record later.
   payment details are frozen into each issued invoice so later environment
   changes do not rewrite history.
 
+## 3f. Decisions made for references, interviews and agreements
+
+- **References are collected in the application** (2 January 2027). An
+  applicant lists two to five referees (name, organisation, relationship, and an
+  email address or phone number). Two are required before submitting. Staff
+  record a check with how it was verified; a checked reference stays on the
+  record and the applicant cannot remove it. No email is sent to referees; staff
+  check them directly. References are deleted with the application under the
+  12-month rule.
+- **Interviews are staff-proposed slots the engineer accepts or declines.**
+  Staff propose a future UK-time slot (15 to 240 minutes, phone, video or in
+  person, optional details) from the engineer's admin page; the engineer sees
+  proposed and booked interviews in the app and can accept one proposed time.
+  Accepting cancels any other proposed slots. Staff can cancel with a reason or
+  mark a scheduled interview complete with an outcome note. Email notifications
+  go through the outbox; details are read in the app, not in the email.
+- **Agreements are admin-managed, versioned wording; legal text is user-side.**
+  `EngineerAgreement` holds drafts and immutable published/retired versions
+  keyed by a stable key; publishing a version freezes its wording by database
+  trigger and retires the previous published version for the same key.
+  Engineers accept each published version in the app; `EngineerAgreementAcceptance`
+  records the profile, version, title, SHA-256 of the wording, typed name and
+  timestamp and can never be rewritten. A required published version blocks
+  submission and approval until accepted. The system does not write or legally
+  review agreements; the reviewed wording still has to be supplied in
+  Admin → Field services → Agreements. Retiring a version keeps existing
+  acceptances.
+
 ## 4. Email
 
 | Email | When | Stops when |
@@ -424,6 +491,8 @@ job and its pay. Partners and rate cards can fill the same record later.
 | New invoice, to staff | An engineer sends one. It goes to every administrator | It was withdrawn or dealt with first |
 | New message, to the engineer | An administrator writes, and nothing from us is already waiting unread | It has been read in the app, or the engineer can no longer discuss the job |
 | New message, to staff | An engineer writes, and nothing from them is already waiting unread. An urgent one is sent even so, but at most every 10 minutes while unread | It has been read |
+| Interview invitation, confirmation or cancellation | Staff propose, engineer books, staff cancel | The interview has changed since |
+| SLA warning or breach | An unmet target is in the lead time or breached, to configured administrators | The job is over, paused, or the SLA state changed; deduped per job/target/state/recipient |
 | "You already have an account" | Someone registers with a used address | At most one a day |
 
 Each is a row written with the event that owes it, so a mail outage loses
@@ -447,31 +516,34 @@ what the browser reports. A link click is never counted.
 | Phase | Scope | State |
 | --- | --- | --- |
 | 0 | Assessment, security model, plan | Done: this document |
-| 1 | Recruitment pages, registration, profile, documents, approval, invitation | Built, switched off except the public `/engineer-network` page and the admin. Not built: agreements (stage 9), references, interview scheduling, phone verification, photo uploads |
-| 2 | Engineer app | Part built with Phase 1: identity, install page, home, application, availability, jobs, messages, earnings, notifications, recorded leave/time off that blocks offers during those periods, and per-category phone notification choices. Not built: phone verification, agreements, references and interview scheduling |
+| 1 | Recruitment pages, registration, profile, documents, approval, invitation | Built, switched off except the public `/engineer-network` page and the admin. Includes references, staff-proposed interviews and versioned agreement acceptances (2 January 2027). Not built: phone verification, photo uploads |
+| 2 | Engineer app | Part built with Phase 1: identity, install page, home, application, availability, jobs, messages, earnings, notifications, recorded leave/time off that blocks offers during those periods, per-category phone notification choices, references, interviews and agreement acceptance. Not built: phone verification |
 | 3 | Partner portal | Built, switched off with field services: registration and approval, organisation team roles, sites, work orders, quotations and approval, bulk CSV request import, completion acceptance/rework, work-order and general messages, white-label settings, admin partner pages. Not built: separate finance documents/invoices UI; message attachments |
 | 4 | Service catalogue, rate cards, quotations, margins | Built: service catalogue, customer and engineer rate cards with versioning and effective dates, deterministic resolution, margin controls, job commercial snapshots, accepted quotations, admin pages. Not built: using an accepted quotation to generate a customer invoice (Phase 7); multicurrency accounting/exchange-rate records beyond storing a currency code |
-| 5 | Matching, dispatch, offers, SLA | Built: eligibility rules, explainable weighted matching, dispatch views (list, Kanban, calendar, timeline, workload, coverage, partner queue), configurable SLA policies, per-job SLA snapshots, pause/resume on hold, warnings and lateness. Not built: maps/routing distances, automatic offers/allocation, several engineers on one job, external SLA alert messages, customer-specific board permissions beyond existing partner scoping |
-| 6 | On-site work, evidence, reports | Built: progress, holds with reasons, written report versions, photos, enforced per-service minimum photo counts, configurable service/category report fields, optional customer signature capture, print-ready report versions with PDF via browser print, partner-authorised approved photo access. Not built: customer-facing portal signing ceremony, offline reporting |
+| 5 | Matching, dispatch, offers, SLA | Built: eligibility rules, explainable weighted matching, dispatch views (list, Kanban, calendar, timeline, workload, coverage, partner queue), configurable SLA policies, per-job SLA snapshots, pause/resume on hold, warnings and lateness, multi-engineer assignments with per-engineer offers/progress/reports/pay, and external SLA alert emails to configured administrators (2 January 2027). Not built: maps/routing distances, automatic offers/allocation, customer-specific board permissions beyond existing partner scoping |
+| 6 | On-site work, evidence, reports | Built: progress, holds with reasons, written report versions, photos, enforced per-service minimum photo counts, configurable service/category report fields, optional customer signature capture, print-ready report versions with PDF via browser print, partner-authorised approved photo access, and a separate single-use customer signing link (2 January 2027). Not built: offline reporting |
 | 7 | Quality, earnings, expenses, invoicing | Built: report review and rework, amounts owed, expense claims, engineers' invoices, payments recorded by the founder, customer invoices from accepted quotations or completed jobs, partner payment terms and due dates, receipts and reversals, partner disputes, aged-debt view, CSV register, and FreeAgent OAuth connection with Draft invoice sync. Not built: self-billing, credit notes/refunds and multi-currency accounting; FreeAgent needs app credentials and a connected account |
 | 8 | Nexus and AI agents | Not started. No Nexus contract exists here. Engineer data must not reach the DeepSeek agents (`DECISIONS.md` §20, D4) |
 | 9 | Hardening and launch | Not started |
 
-Build order from here: still settle the reviewed agreements, the proposed
-retention policy and the privacy policy sections with the adviser, configure the
-transaction pooler (section 7) before live dispatch/SLA use, and give the
-accountant the payment terms, VAT and self-billing decisions. Create a FreeAgent
-developer app, set its environment variables and connect it in Customer billing;
-the manual CSV register remains available as a fallback. Phase 8 Nexus
+Build order from here: still settle the reviewed agreement wording (the
+acceptance framework is built), the proposed retention policy and the privacy
+policy sections with the adviser, configure the transaction pooler (section 7)
+before live dispatch/SLA use, and give the accountant the payment terms, VAT and
+self-billing decisions. Create a FreeAgent developer app, set its environment
+variables and connect it in Customer billing; the manual CSV register remains
+available as a fallback. Configure agreement drafts, interview times and SLA
+alert recipients in Admin → Field services, and check that the privacy notice
+covers the signing link's signer name and signature. Phase 8 Nexus
 reporting/agents remains blocked because no Nexus contract exists; keep engineer
-data away from the DeepSeek agents. The remaining gaps are the Phase 2 items
-(agreements, references, interviews, phone verification), Phase 5/6 refinements
-(maps/routing, automatic allocation, multi-engineer jobs, external SLA alerts,
-customer-facing signing), Phase 9 hardening and real-device testing. Phases 3
-to 7 are ready for setup and testing now, but field services and partner
-registration remain switched off until the launch steps in the runbook are
-completed, and destructive retention deletion remains off until a reviewed dry
-run is enabled.
+data away from the DeepSeek agents. The remaining gaps are phone verification,
+maps/routing distances, automatic allocation, customer-specific dispatch board
+permissions, separate partner finance documents, message attachments, offline
+reporting, self-billing/credit notes/multi-currency accounting, Phase 9
+hardening and real-device testing. Phases 3 to 7 are ready for setup and
+testing now, but field services and partner registration remain switched off
+until the launch steps in the runbook are completed, and destructive retention
+deletion remains off until a reviewed dry run is enabled.
 
 ## 6. To settle before switching on
 
@@ -483,7 +555,9 @@ records the outcomes; it does not make the arrangement compliant.
    employment business under the 2003 Conduct Regulations.
 2. **Contracts.** A reviewed subcontractor agreement, confidentiality terms, code
    of conduct, and payment and expense terms. None has been written or
-   generated. The app has nowhere to accept one until they exist.
+   generated. The versioned acceptance framework is built in Admin → Field
+   services → Agreements; the wording still has to be supplied and reviewed, and
+   nothing is shown to engineers until a version is published.
 3. **Insurance.** What CYVRIX's own policies cover when a subcontractor is on a
    client's site, and what each engineer must hold.
 4. **Right to work, and health and safety**, for anyone sent to a site.
