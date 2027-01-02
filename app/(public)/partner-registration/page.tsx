@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { connection } from "next/server";
 import { PartnerApplicationForm } from "@/components/partner/PartnerApplicationForm";
+import { getPublishedPrivacyPolicyForRegistration } from "@/lib/field-services/privacy-gate";
 import { fieldServicesEnabled, privacyNoticeCoversPartners } from "@/lib/field-services/switch";
-import { prisma } from "@/lib/prisma";
 
 export const metadata: Metadata = {
   title: "Partner registration",
@@ -35,7 +35,7 @@ export default function PartnerRegistrationPage() {
 
 async function RegistrationArea() {
   await connection();
-  const policy = await prisma.legalPage.findUnique({ where: { slug: "privacy-policy" }, select: { status: true, body: true } }).catch(() => null);
+  const policy = await getPublishedPrivacyPolicyForRegistration().catch(() => null);
   const open = fieldServicesEnabled() && privacyNoticeCoversPartners(policy);
   if (open) return <PartnerApplicationForm />;
   return (

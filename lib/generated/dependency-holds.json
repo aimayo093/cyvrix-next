@@ -260,6 +260,13 @@
         "range": "^3.25.0 || ^4.0.0",
         "maxMajor": 4
       }
+    ],
+    "prisma": [
+      {
+        "by": "@prisma/client",
+        "range": "Prisma 8 removes @prisma/client",
+        "maxMajor": 7
+      }
     ]
   }
 }

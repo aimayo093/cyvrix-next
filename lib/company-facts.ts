@@ -73,7 +73,9 @@ export const companyFacts = {
  * lapsed registration is never presented as an active credential.
  */
 export function isIcoRegistrationCurrent(now: Date = new Date()): boolean {
-  return new Date(companyFacts.icoRegistrationExpiresIso).getTime() > now.getTime();
+  // The expiry is a date, not an instant: the registration is current through
+  // the whole of the expiry date (UTC) and lapses at the start of the next day.
+  return now.toISOString().slice(0, 10) <= companyFacts.icoRegistrationExpiresIso;
 }
 
 /** Days until the ICO registration expires. Negative once it has lapsed. */
@@ -125,12 +127,15 @@ export const unverifiedDetails = [
  * company is registered in and the company number, and states the trading
  * location instead of the filed address.
  */
-export function registeredCompanyLine(registeredOffice?: string): string {
+export function registeredCompanyLine(registeredOffice?: string, now: Date = new Date()): string {
   // The address is passed in by server code only (lib/company-registered-office.ts);
   // client callers never have it, so they always state the location.
   const office = companyFacts.publishRegisteredOffice && registeredOffice
     ? `, with its registered office at ${registeredOffice}`
     : `, based in ${companyFacts.registeredLocation}`;
+  const ico = companyFacts.icoRegistered && isIcoRegistrationCurrent(now)
+    ? `, ICO registration number ${companyFacts.icoRegistrationNumber}`
+    : "";
 
-  return `${companyFacts.registeredName} is a ${companyFacts.companyType.toLowerCase()} registered in ${companyFacts.registeredIn}, company number ${companyFacts.companyNumber}${office}.`;
+  return `${companyFacts.registeredName} is a ${companyFacts.companyType.toLowerCase()} registered in ${companyFacts.registeredIn}, company number ${companyFacts.companyNumber}${ico}${office}.`;
 }
