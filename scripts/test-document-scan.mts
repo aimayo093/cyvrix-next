@@ -104,6 +104,7 @@ console.log("\n  External malware scanner (Verisys Antivirus API)");
 
     setEnv("https://eu1.api.av.ionxsolutions.com/v1/malware/scan/file", "test-key");
     calls.length = 0;
+    stub(() => { throw new Error("unapproved scanner endpoint should not be called"); });
     const unapproved = await scanDocument({ buffer: cleanPdf, filename: "cv.pdf" });
     check("only the approved UK-region endpoint is accepted", [
       malwareScannerConfigured(), unapproved.accepted, unapproved.externallyScanned, calls.length,
@@ -117,11 +118,11 @@ console.log("\n  External malware scanner (Verisys Antivirus API)");
     const headers = new Headers(request.init.headers);
     const form = request.init.body;
     const sent = form instanceof FormData ? form.get("file") : null;
-    check("calls Verisys with original multipart filename and X-API-Key", [
+    check("calls Verisys with original multipart filename, X-API-Key and redirects refused", [
       String(request.url), request.init.method, headers.get("X-API-Key"), headers.get("Authorization"),
-      form instanceof FormData, sent instanceof File ? sent.name : null,
+      request.init.redirect, form instanceof FormData, sent instanceof File ? sent.name : null,
       sent instanceof File ? Buffer.from(await sent.arrayBuffer()).equals(cleanPdf) : false,
-    ], [endpoint, "POST", "test-key", null, true, "CV – Zoë (final).pdf", true]);
+    ], [endpoint, "POST", "test-key", null, "error", true, "CV – Zoë (final).pdf", true]);
     check("clean result is accepted and externally scanned", [clean.accepted, clean.externallyScanned, clean.reasons], [true, true, []]);
 
     calls.length = 0;

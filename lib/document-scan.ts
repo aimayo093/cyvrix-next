@@ -94,6 +94,7 @@ async function scanWithExternalEngine(
       method: "POST",
       headers: { "X-API-Key": apiKey, Accept: "application/json" },
       body: form,
+      redirect: "error",
       signal: AbortSignal.timeout(20_000),
     });
     if (!response.ok) {
