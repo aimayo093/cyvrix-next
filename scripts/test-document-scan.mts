@@ -102,6 +102,13 @@ console.log("\n  External malware scanner (Verisys Antivirus API)");
     setEnv("   ", "  ");
     check("blank scanner settings count as unconfigured", malwareScannerConfigured(), false);
 
+    setEnv("https://eu1.api.av.ionxsolutions.com/v1/malware/scan/file", "test-key");
+    calls.length = 0;
+    const unapproved = await scanDocument({ buffer: cleanPdf, filename: "cv.pdf" });
+    check("only the approved UK-region endpoint is accepted", [
+      malwareScannerConfigured(), unapproved.accepted, unapproved.externallyScanned, calls.length,
+    ], [false, true, false, 0]);
+
     setEnv(endpoint, "test-key");
     calls.length = 0;
     stub(() => json({ status: "clean", content_length: cleanPdf.length }));

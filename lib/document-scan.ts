@@ -47,16 +47,43 @@ export function verisysResult(body: unknown): { clean: boolean; detail: string }
   return { clean: false, detail: "The file was rejected by the scanning service." };
 }
 
+const APPROVED_SCANNER_HOST = "gb1.api.av.ionxsolutions.com";
+const APPROVED_SCANNER_PATH = "/v1/malware/scan/file";
+
+/** Only the approved UK-region Verisys endpoint is accepted, so uploads do not leave the UK. */
+function approvedScannerEndpoint(raw: string | undefined): string | null {
+  const value = raw?.trim();
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    if (
+      url.protocol !== "https:" ||
+      url.username ||
+      url.password ||
+      url.port ||
+      url.hostname !== APPROVED_SCANNER_HOST ||
+      url.pathname !== APPROVED_SCANNER_PATH ||
+      url.search ||
+      url.hash
+    ) {
+      return null;
+    }
+    return url.toString();
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Calls the managed malware-scanning API (Verisys Antivirus API) with the file
- * as multipart/form-data. Returns `null` when no engine is configured, which
- * is reported honestly rather than treated as a clean result.
+ * Calls the managed malware-scanning API (Verisys Antivirus API, UK region)
+ * with the file as multipart/form-data. Returns `null` when no approved engine
+ * is configured, which is reported honestly rather than treated as a clean result.
  */
 async function scanWithExternalEngine(
   buffer: Buffer,
   filename: string
 ): Promise<{ clean: boolean; detail: string } | null> {
-  const endpoint = process.env.MALWARE_SCAN_URL?.trim();
+  const endpoint = approvedScannerEndpoint(process.env.MALWARE_SCAN_URL);
   const apiKey = process.env.MALWARE_SCAN_API_KEY?.trim();
   if (!endpoint || !apiKey) return null;
 
@@ -83,9 +110,9 @@ async function scanWithExternalEngine(
   }
 }
 
-/** Whether a virus scanner is set up. Without one, files get structural checks only. */
+/** Whether the approved UK virus scanner is set up. Without one, files get structural checks only. */
 export const malwareScannerConfigured = () =>
-  Boolean(process.env.MALWARE_SCAN_URL?.trim() && process.env.MALWARE_SCAN_API_KEY?.trim());
+  Boolean(approvedScannerEndpoint(process.env.MALWARE_SCAN_URL) && process.env.MALWARE_SCAN_API_KEY?.trim());
 
 /**
  * Scans a document and returns a verdict. The caller must not persist the file
