@@ -5,7 +5,6 @@ import { redirect } from "next/navigation";
 import { after } from "next/server";
 import { enforcePublicSubmissionRateLimit, RateLimitError } from "@/lib/rate-limit";
 import { sendPasswordResetIfAccount } from "@/lib/password-reset";
-import { prisma } from "@/lib/prisma";
 import { londonToUtc } from "./jobs-core";
 import { requirePartnerUser } from "./partner-session";
 import {
@@ -14,6 +13,7 @@ import {
   submitWorkOrder, removePartnerSite,
 } from "./partners";
 import { fieldServicesEnabled, privacyNoticeCoversPartners } from "./switch";
+import { getPublishedPrivacyPolicyForRegistration } from "./privacy-gate";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? "https://cyvrix.co.uk";
 
@@ -40,7 +40,7 @@ export async function submitPartnerApplicationAction(_previous: PartnerApplicati
   const purchaseOrderRequired = ["on", "1", "yes"].includes(String(fd.get("purchaseOrderRequired") ?? ""));
   const keep = (error: string): PartnerApplicationFormState => ({ error, sent: false, values: { ...values, purchaseOrderRequired: purchaseOrderRequired ? "yes" : "" }, serviceCategories });
   if (!fieldServicesEnabled()) return keep("Partner registration is not open yet.");
-  const policy = await prisma.legalPage.findUnique({ where: { slug: "privacy-policy" }, select: { status: true, body: true } });
+  const policy = await getPublishedPrivacyPolicyForRegistration();
   if (!privacyNoticeCoversPartners(policy)) return keep("Partner registration is not open yet: the published privacy policy does not yet cover partner organisations. The wording to add is in docs/field-services/privacy-notice-draft.md.");
   try {
     await enforcePublicSubmissionRateLimit("partner-application", values.businessContactEmail || "unknown", await headers(), { ipLimit: 10, emailLimit: 3 });

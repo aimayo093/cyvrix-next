@@ -48,6 +48,7 @@ jobs:
           npm run test:dashboard
           npm run test:appsec
           npm run test:public-logos
+          npm run test:company-facts
           npm run test:enquiry-source
           npm run test:email-history
           npm run test:legal-notices
