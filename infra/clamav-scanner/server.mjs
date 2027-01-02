@@ -38,13 +38,14 @@ if (!Number.isFinite(MAX_BYTES) || MAX_BYTES <= 0) {
   process.exit(1);
 }
 
-const keyHash = crypto.createHash("sha256").update(API_KEY).digest();
+const keyBuffer = Buffer.from(API_KEY, "utf8");
 
 function authorised(req) {
   const provided = req.headers["x-api-key"];
   if (typeof provided !== "string") return false;
-  const expected = crypto.createHash("sha256").update(provided).digest();
-  return crypto.timingSafeEqual(expected, keyHash);
+  const candidate = Buffer.from(provided, "utf8");
+  if (candidate.length !== keyBuffer.length) return false;
+  return crypto.timingSafeEqual(candidate, keyBuffer);
 }
 
 function clamdRequest(command, body, timeoutMs = CLAMD_TIMEOUT_MS) {
