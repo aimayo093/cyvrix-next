@@ -73,7 +73,9 @@ export const companyFacts = {
  * lapsed registration is never presented as an active credential.
  */
 export function isIcoRegistrationCurrent(now: Date = new Date()): boolean {
-  return new Date(companyFacts.icoRegistrationExpiresIso).getTime() > now.getTime();
+  // The expiry is a date, not an instant: the registration is current through
+  // the whole of the expiry date (UTC) and lapses at the start of the next day.
+  return now.toISOString().slice(0, 10) <= companyFacts.icoRegistrationExpiresIso;
 }
 
 /** Days until the ICO registration expires. Negative once it has lapsed. */

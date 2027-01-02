@@ -14,8 +14,10 @@ function check(name: string, actual: unknown, expected: unknown) {
 }
 
 const current = new Date("2027-01-02T00:00:00Z");
+const expiryDay = new Date("2027-01-06T12:00:00Z");
 const expired = new Date("2027-01-07T00:00:00Z");
 check("company line carries the ICO registration alongside the company number", registeredCompanyLine(undefined, current), "CYVRIX LIMITED is a private limited company registered in England and Wales, company number 15902542, ICO registration number ZC075683, based in Neath, Wales.");
+check("registration remains current through the whole expiry date", [isIcoRegistrationCurrent(expiryDay), registeredCompanyLine(undefined, expiryDay).includes("ZC075683")], [true, true]);
 check("ICO number is omitted once the registration expiry has passed", [isIcoRegistrationCurrent(current), isIcoRegistrationCurrent(expired), registeredCompanyLine(undefined, expired)], [true, false, "CYVRIX LIMITED is a private limited company registered in England and Wales, company number 15902542, based in Neath, Wales."]);
 check("withheld registered office is still not printed", registeredCompanyLine("1 Private Road", current).includes("Private Road"), false);
 

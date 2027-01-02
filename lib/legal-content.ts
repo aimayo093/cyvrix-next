@@ -40,7 +40,7 @@ export const defaultPrivacyPolicy: PublicLegalDocument = {
         registeredCompanyLine(),
         `We are the data controller for personal information collected through this website and the CYVRIX client portal. In this policy, "we", "us" and "our" mean ${companyFacts.registeredName}, trading as ${companyFacts.tradingName}.`,
         companyFacts.icoRegistered && isIcoRegistrationCurrent()
-          ? `We are registered with the Information Commissioner's Office as a data protection fee payer, registration reference ${companyFacts.icoRegistrationNumber}. The registration runs to ${companyFacts.icoRegistrationExpires} and is renewed annually.`
+          ? `We are registered with the Information Commissioner's Office as a data protection fee payer. The registration runs to ${companyFacts.icoRegistrationExpires} and is renewed annually.`
           : "",
         `Our Data Protection Officer can be contacted at ${companyFacts.dataProtectionOfficerEmail}. Please use that address for any question about how your information is handled, or to exercise any of the rights set out below. You can also reach us through the contact page on this website.`,
       ],
