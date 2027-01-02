@@ -68,6 +68,7 @@ console.log("\n  External malware scanner (Verisys Antivirus API)");
   const realFetch = globalThis.fetch;
   const oldUrl = process.env.MALWARE_SCAN_URL;
   const oldKey = process.env.MALWARE_SCAN_API_KEY;
+  const realTimeout = AbortSignal.timeout;
   const setEnv = (url?: string, key?: string) => {
     if (url === undefined) delete process.env.MALWARE_SCAN_URL;
     else process.env.MALWARE_SCAN_URL = url;
@@ -104,17 +105,26 @@ console.log("\n  External malware scanner (Verisys Antivirus API)");
     setEnv(endpoint, "test-key");
     calls.length = 0;
     stub(() => json({ status: "clean", content_length: cleanPdf.length }));
-    const clean = await scanDocument({ buffer: cleanPdf, filename: "cv.pdf" });
+    const clean = await scanDocument({ buffer: cleanPdf, filename: "CV – Zoë (final).pdf" });
     const request = calls[0];
     const headers = new Headers(request.init.headers);
     const form = request.init.body;
     const sent = form instanceof FormData ? form.get("file") : null;
-    check("calls Verisys with multipart file and X-API-Key", [
+    check("calls Verisys with original multipart filename and X-API-Key", [
       String(request.url), request.init.method, headers.get("X-API-Key"), headers.get("Authorization"),
       form instanceof FormData, sent instanceof File ? sent.name : null,
       sent instanceof File ? Buffer.from(await sent.arrayBuffer()).equals(cleanPdf) : false,
-    ], [endpoint, "POST", "test-key", null, true, "cv.pdf", true]);
+    ], [endpoint, "POST", "test-key", null, true, "CV – Zoë (final).pdf", true]);
     check("clean result is accepted and externally scanned", [clean.accepted, clean.externallyScanned, clean.reasons], [true, true, []]);
+
+    calls.length = 0;
+    stub(() => { throw new Error("external scanner should not be called"); });
+    const rejectedPdf = Buffer.from("%PDF-1.7\n/JavaScript (evil)\n%%EOF");
+    const structurallyRejected = await scanDocument({ buffer: rejectedPdf, filename: "evil.pdf" });
+    check("structurally rejected file is not sent to external scanner", [
+      structurallyRejected.accepted, structurallyRejected.externallyScanned,
+      structurallyRejected.reasons[0], calls.length,
+    ], [false, false, "The PDF contains embedded JavaScript.", 0]);
 
     stub(() => json({ status: "threat", signals: ["Virus:EICAR_Test_File"] }));
     const threat = await scanDocument({ buffer: cleanPdf, filename: "cv.pdf" });
@@ -148,14 +158,38 @@ console.log("\n  External malware scanner (Verisys Antivirus API)");
     const offline = await scanDocument({ buffer: cleanPdf, filename: "cv.pdf" });
     check("unreachable scanner is rejected", [offline.accepted, offline.reasons], [false, ["The scanning service was unavailable."]]);
 
+    const controller = new AbortController();
+    AbortSignal.timeout = (() => controller.signal) as typeof AbortSignal.timeout;
+    stub((_url, init) => new Promise<Response>((_resolve, reject) => {
+      const signal = init.signal;
+      if (!signal) { reject(new Error("no abort signal")); return; }
+      signal.addEventListener("abort", () => reject(signal.reason ?? new Error("aborted")), { once: true });
+    }));
+    const pendingScan = scanDocument({ buffer: cleanPdf, filename: "cv.pdf" });
+    controller.abort(new DOMException("The operation timed out.", "TimeoutError"));
+    const timedOut = await pendingScan;
+    check("scanner timeout/abort is rejected as unavailable", [timedOut.accepted, timedOut.reasons], [false, ["The scanning service was unavailable."]]);
+
     check("parser refuses anything but an explicit clean status", [
-      verisysResult({ status: "clean" }), verisysResult({ clean: true }), verisysResult(null), verisysResult({ status: "threat", signals: [] }),
+      verisysResult({ status: "clean" }),
+      verisysResult({ status: "clean", signals: [] }),
+      verisysResult({ status: "clean", signals: ["Virus:Contradiction"] }),
+      verisysResult({ status: "clean", signals: "malformed" }),
+      verisysResult({ clean: true }),
+      verisysResult(null),
+      verisysResult({ status: "threat", signals: [] }),
     ], [
-      { clean: true, detail: "" }, { clean: false, detail: "The file was rejected by the scanning service." },
-      { clean: false, detail: "The scanning service returned an unrecognised result." }, { clean: false, detail: "The file was rejected by the scanning service." },
+      { clean: true, detail: "" },
+      { clean: true, detail: "" },
+      { clean: false, detail: "The scanning service returned an unrecognised result." },
+      { clean: false, detail: "The scanning service returned an unrecognised result." },
+      { clean: false, detail: "The file was rejected by the scanning service." },
+      { clean: false, detail: "The scanning service returned an unrecognised result." },
+      { clean: false, detail: "The file was rejected by the scanning service." },
     ]);
   } finally {
     globalThis.fetch = realFetch;
+    AbortSignal.timeout = realTimeout;
     setEnv(oldUrl, oldKey);
   }
 }

@@ -2,7 +2,6 @@ import "server-only";
 
 import {
   inspectDocument,
-  MAX_DOCUMENT_BYTES,
   type DocumentKind,
 } from "@/lib/document-scan-checks";
 
@@ -33,7 +32,12 @@ export function verisysResult(body: unknown): { clean: boolean; detail: string }
     return { clean: false, detail: "The scanning service returned an unrecognised result." };
   }
   const result = body as { status?: unknown; signals?: unknown };
-  if (result.status === "clean") return { clean: true, detail: "" };
+  if (result.status === "clean") {
+    if (result.signals === undefined || (Array.isArray(result.signals) && result.signals.length === 0)) {
+      return { clean: true, detail: "" };
+    }
+    return { clean: false, detail: "The scanning service returned an unrecognised result." };
+  }
   const signals = Array.isArray(result.signals)
     ? result.signals.filter((entry): entry is string => typeof entry === "string" && entry.trim() !== "")
     : [];
@@ -58,8 +62,7 @@ async function scanWithExternalEngine(
 
   try {
     const form = new FormData();
-    const safeName = filename.replace(/[^\w.\- ]+/g, "_").slice(0, 120) || "document";
-    form.append("file", new Blob([new Uint8Array(buffer)], { type: "application/octet-stream" }), safeName);
+    form.append("file", new Blob([new Uint8Array(buffer)], { type: "application/octet-stream" }), filename || "document");
     const response = await fetch(endpoint, {
       method: "POST",
       headers: { "X-API-Key": apiKey, Accept: "application/json" },
@@ -96,8 +99,9 @@ export async function scanDocument(input: {
   const reasons = [...structural.reasons];
   const notes = [...structural.notes];
 
-  // Size and emptiness are fatal; do not spend an external scan on them.
-  if (reasons.length === 0 || structural.sizeBytes <= MAX_DOCUMENT_BYTES) {
+  // Structural failures, including size and emptiness, are fatal; do not spend
+  // an external scan on a file that is already rejected.
+  if (reasons.length === 0) {
     const external = await scanWithExternalEngine(input.buffer, input.filename);
     if (external && !external.clean) {
       reasons.push(external.detail || "The file was rejected by the scanning service.");
