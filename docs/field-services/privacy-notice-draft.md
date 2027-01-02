@@ -82,10 +82,9 @@ completion reports and customer acknowledgements, and the status history and job
 messages about it. We keep accounting records, including customer invoices,
 payments, disputes, expenses and references, for six years from the end of the
 relevant financial year, or longer where the law requires. Non-essential
-photographs of the work are kept for six years after final closure, and routine
-location fields on closed applications are kept with the application until
-deletion after six years. After the retention period we irreversibly anonymise
-personal details in the business record. A legal hold pauses automatic deletion or anonymisation where there is
+photographs of the work are kept for six years after final closure. After the
+retention period we irreversibly anonymise personal details in the business
+record. A legal hold pauses automatic deletion or anonymisation where there is
 an unresolved dispute, investigation, insurance claim, litigation, regulatory
 requirement or outstanding financial obligation. You can ask us to correct or
 delete information using the contact details in this policy; we may need to keep

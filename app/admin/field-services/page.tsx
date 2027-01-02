@@ -15,7 +15,7 @@ import { ServicesTab } from "@/components/admin/field-services/ServicesTab";
 import { card, field, label, pill, primaryButton, secondaryButton, when } from "@/components/admin/procurement/ui";
 import { PrivateRouteFallback } from "@/components/shared/PrivateRouteFallback";
 import { requireAdmin } from "@/lib/auth";
-import { ENGINEER_STATUSES, installState, STATUS_LABEL, type EngineerStatus } from "@/lib/field-services/core";
+import { APPLICATION_RETENTION_MONTHS, ENGINEER_STATUSES, installState, STATUS_LABEL, type EngineerStatus } from "@/lib/field-services/core";
 import { customerInvoiceIssuer } from "@/lib/field-services/billing-core";
 import { invoiceAddress } from "@/lib/field-services/invoices-core";
 import { money } from "@/lib/field-services/jobs-core";
@@ -144,8 +144,8 @@ const STAGES: { status: EngineerStatus; who: "Us" | "Them" | "Nobody"; means: st
   { status: "conditionally_approved", who: "Us", means: "Approved subject to the conditions you wrote. Approve fully once they are met." },
   { status: "approved", who: "Nobody", means: "Can be offered jobs." },
   { status: "suspended", who: "Us", means: "Stopped for now, with the reason you gave. Cannot see or accept jobs." },
-  { status: "rejected", who: "Nobody", means: "Told why, and can ask for it to be looked at again. Deleted after 12 months." },
-  { status: "archived", who: "Nobody", means: "Withdrawn or closed. Deleted after 12 months." },
+  { status: "rejected", who: "Nobody", means: `Told why, and can ask for it to be looked at again. Deleted after the configured application period (${APPLICATION_RETENTION_MONTHS} months by default).` },
+  { status: "archived", who: "Nobody", means: `Withdrawn or closed. Deleted after the configured application period (${APPLICATION_RETENTION_MONTHS} months by default).` },
 ];
 
 const APPROVAL = [

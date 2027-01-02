@@ -185,7 +185,7 @@ job and its pay. Partners and rate cards can fill the same record later.
   question for the accountant (section 6).
 - **No bank details are asked for or stored**, and no due date is shown, because
   no payment terms have been agreed. The admin shows how long each has waited.
-- **A claim waiting for an answer holds up the 12-month deletion**, like money owed.
+- **A claim waiting for an answer holds up the application-retention deletion**, like money owed.
 - **Notifications are per phone and off until the engineer turns them on.** The
   browser asks for permission only when they press the button, and the first
   notification proves it works. Signing out stops them on that phone; being signed
@@ -221,8 +221,8 @@ job and its pay. Partners and rate cards can fill the same record later.
 - **Job emails carry no customer, address or amount**, nor the reasons and
   messages people type, which might name one. Those are read in the app. Staff updates go to
   whoever created the job.
-- **Deleting an engineer keeps the work, including job messages.** The 12-month
-  deletion removes the account; the job, report, payment and messages about the
+- **Deleting an engineer keeps the work, including job messages.** The
+  application-retention deletion removes the account; the job, report, payment and messages about the
   job stay with the name on them. Each conversation snapshots the engineer's name
   when it opens. The general conversation goes with the account. Staff can read
   the kept messages on the job page after the account is gone. An account still
@@ -462,7 +462,7 @@ job and its pay. Partners and rate cards can fill the same record later.
   record a check with how it was verified; a checked reference stays on the
   record and the applicant cannot remove it. No email is sent to referees; staff
   check them directly. References are deleted with the application under the
-  12-month rule.
+  configured application retention period (six years by default).
 - **Interviews are staff-proposed slots the engineer accepts or declines.**
   Staff propose a future UK-time slot (15 to 240 minutes, phone, video or in
   person, optional details) from the engineer's admin page; the engineer sees

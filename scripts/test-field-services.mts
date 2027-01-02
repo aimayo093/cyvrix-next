@@ -387,6 +387,7 @@ for (const page of ["field-services", "engineer-network", "partner-registration"
   check("/field-services is public and links to partner registration", [fieldServices.includes("notFound"), fieldServices.includes('href="/partner-registration"')], [false, true]);
   const engineerNetwork = fs.readFileSync("app/(public)/engineer-network/page.tsx", "utf8");
   check("/engineer-network can be read while switched off", engineerNetwork.includes("notFound"), false);
+  check("/engineer-network states the six-year retention defaults", [engineerNetwork.includes("Non-essential photographs are kept for six years after closure"), engineerNetwork.includes("cleared sooner"), engineerNetwork.includes("deleted 12 months")], [true, false, false]);
   const footer = fs.readFileSync("components/nav-main/Footer.tsx", "utf8");
   check("footer links to field services, partner registration and staff sign in", ["/field-services", "/partner-registration", "/login?next=%2Fadmin%2Ffield-services"].map((href) => footer.includes(href)), [true, true, true]);
   const engines = fs.readFileSync("lib/service-engines.ts", "utf8");
