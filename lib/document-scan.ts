@@ -15,42 +15,40 @@ export type ScanVerdict = {
   sizeBytes: number;
   reasons: string[];
   notes: string[];
-  /** Whether an external anti-malware engine verified the file. */
+  /** Whether the self-hosted ClamAV scanner verified the file. */
   externallyScanned: boolean;
 };
 
 /**
- * Verisys Antivirus API result parser (Ionx Solutions). The UK-region endpoint
- * is https://gb1.api.av.ionxsolutions.com/v1/malware/scan/file; EU, US and AP
- * regions use the same path on their own host.
- *
+ * Result parser for the self-hosted ClamAV HTTP wrapper.
  * Anything other than an explicit clean result is rejected. A malformed or
  * unexpected response is never treated as a pass.
  */
-export function verisysResult(body: unknown): { clean: boolean; detail: string } {
+export function scanServiceResult(body: unknown): { clean: boolean; detail: string } {
   if (!body || typeof body !== "object") {
     return { clean: false, detail: "The scanning service returned an unrecognised result." };
   }
-  const result = body as { status?: unknown; signals?: unknown };
-  if (result.status === "clean") {
-    if (result.signals === undefined || (Array.isArray(result.signals) && result.signals.length === 0)) {
-      return { clean: true, detail: "" };
-    }
+  const result = body as { clean?: unknown; detail?: unknown };
+  if (result.clean === true) {
+    if (result.detail === undefined || result.detail === "") return { clean: true, detail: "" };
     return { clean: false, detail: "The scanning service returned an unrecognised result." };
   }
-  const signals = Array.isArray(result.signals)
-    ? result.signals.filter((entry): entry is string => typeof entry === "string" && entry.trim() !== "")
-    : [];
-  if (signals.length > 0) {
-    return { clean: false, detail: `The scanning service detected: ${signals.slice(0, 3).join(", ")}.` };
+  if (result.clean === false) {
+    if (typeof result.detail !== "string" || !result.detail.trim()) {
+      return { clean: false, detail: "The file was rejected by the scanning service." };
+    }
+    return { clean: false, detail: result.detail.trim().slice(0, 250) };
   }
-  return { clean: false, detail: "The file was rejected by the scanning service." };
+  return { clean: false, detail: "The scanning service returned an unrecognised result." };
 }
 
-const APPROVED_SCANNER_HOST = "gb1.api.av.ionxsolutions.com";
-const APPROVED_SCANNER_PATH = "/v1/malware/scan/file";
+/** Trusted hosts for the self-hosted ClamAV wrapper (Caddy TLS on the worker VPS). */
+const APPROVED_SCANNER_HOSTS = new Set(["169-58-243-190.sslip.io", "scanner.cyvrix.co.uk"]);
 
-/** Only the approved UK-region Verisys endpoint is accepted, so uploads do not leave the UK. */
+/**
+ * Only a plain HTTPS /scan endpoint on an approved scanner host is accepted,
+ * so documents and the API key are never sent to another host.
+ */
 function approvedScannerEndpoint(raw: string | undefined): string | null {
   const value = raw?.trim();
   if (!value) return null;
@@ -61,8 +59,8 @@ function approvedScannerEndpoint(raw: string | undefined): string | null {
       url.username ||
       url.password ||
       url.port ||
-      url.hostname !== APPROVED_SCANNER_HOST ||
-      url.pathname !== APPROVED_SCANNER_PATH ||
+      !APPROVED_SCANNER_HOSTS.has(url.hostname) ||
+      url.pathname !== "/scan" ||
       url.search ||
       url.hash
     ) {
@@ -75,25 +73,22 @@ function approvedScannerEndpoint(raw: string | undefined): string | null {
 }
 
 /**
- * Calls the managed malware-scanning API (Verisys Antivirus API, UK region)
- * with the file as multipart/form-data. Returns `null` when no approved engine
- * is configured, which is reported honestly rather than treated as a clean result.
+ * Calls the self-hosted ClamAV scanner wrapper with the raw file bytes. Returns
+ * `null` when no approved scanner endpoint/key is configured, which is reported
+ * honestly rather than treated as a clean result.
  */
 async function scanWithExternalEngine(
-  buffer: Buffer,
-  filename: string
+  buffer: Buffer
 ): Promise<{ clean: boolean; detail: string } | null> {
   const endpoint = approvedScannerEndpoint(process.env.MALWARE_SCAN_URL);
   const apiKey = process.env.MALWARE_SCAN_API_KEY?.trim();
   if (!endpoint || !apiKey) return null;
 
   try {
-    const form = new FormData();
-    form.append("file", new Blob([new Uint8Array(buffer)], { type: "application/octet-stream" }), filename || "document");
     const response = await fetch(endpoint, {
       method: "POST",
-      headers: { "X-API-Key": apiKey, Accept: "application/json" },
-      body: form,
+      headers: { "X-API-Key": apiKey, "Content-Type": "application/octet-stream", Accept: "application/json" },
+      body: new Uint8Array(buffer),
       redirect: "error",
       signal: AbortSignal.timeout(20_000),
     });
@@ -104,14 +99,14 @@ async function scanWithExternalEngine(
     }
 
     const result = await response.json().catch(() => null);
-    return verisysResult(result);
+    return scanServiceResult(result);
   } catch {
     // A scanner that cannot be reached must not be treated as a pass.
     return { clean: false, detail: "The scanning service was unavailable." };
   }
 }
 
-/** Whether the approved UK virus scanner is set up. Without one, files get structural checks only. */
+/** Whether the self-hosted virus scanner is set up. Without one, files get structural checks only. */
 export const malwareScannerConfigured = () =>
   Boolean(approvedScannerEndpoint(process.env.MALWARE_SCAN_URL) && process.env.MALWARE_SCAN_API_KEY?.trim());
 
@@ -130,7 +125,7 @@ export async function scanDocument(input: {
   // Structural failures, including size and emptiness, are fatal; do not spend
   // an external scan on a file that is already rejected.
   if (reasons.length === 0) {
-    const external = await scanWithExternalEngine(input.buffer, input.filename);
+    const external = await scanWithExternalEngine(input.buffer);
     if (external && !external.clean) {
       reasons.push(external.detail || "The file was rejected by the scanning service.");
     }

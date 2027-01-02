@@ -1,0 +1,75 @@
+# Self-hosted ClamAV scanner for CYVRIX Field Services and procurement uploads.
+# Deploy on the existing worker VPS under /opt/cyvrix-scanner.
+# Secrets live in /opt/cyvrix-scanner/scanner.env (mode 600), never in this file.
+
+services:
+  clamav:
+    image: clamav/clamav:1.4@sha256:b7357e2c1c59480628839df301b0d27923561389b36cf341911e1dd9e02cdd05
+    restart: unless-stopped
+    volumes:
+      - clamav-signatures:/var/lib/clamav
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/clamdcheck.sh"]
+      interval: 60s
+      timeout: 10s
+      start_period: 300s
+    networks: [scanner]
+    security_opt:
+      - no-new-privileges:true
+
+  scanner:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      clamav:
+        condition: service_healthy
+    environment:
+      SCANNER_API_KEY: ${SCANNER_API_KEY:?set SCANNER_API_KEY}
+      CLAMD_HOST: clamav
+      CLAMD_PORT: "3310"
+      PORT: "3311"
+      MAX_BYTES: "6291456"
+      MAX_CONCURRENT_SCANS: "4"
+    networks: [scanner]
+    expose:
+      - "3311"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3311/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+
+  caddy:
+    image: caddy:2.8-alpine@sha256:af32e97399febea808609119bb21544d0265c58a02836576e32a2d082c262c17
+    restart: unless-stopped
+    depends_on:
+      scanner:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      SCANNER_HOSTNAME: ${SCANNER_HOSTNAME:?set SCANNER_HOSTNAME}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [scanner]
+    security_opt:
+      - no-new-privileges:true
+
+networks:
+  scanner:
+
+volumes:
+  clamav-signatures:
+  caddy_data:
+  caddy_config:

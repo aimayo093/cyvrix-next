@@ -578,10 +578,9 @@ records the outcomes; it does not make the arrangement compliant.
    deletion is off by default and needs a clean dry run after the latest settings
    change before it can be enabled.
 6. **Virus scanning.** Uploads from the public are now possible. They get the
-   site's structural checks; a real Verisys Antivirus scan runs only if
-   `MALWARE_SCAN_URL` and `MALWARE_SCAN_API_KEY` are set (UK endpoint:
-   `https://gb1.api.av.ionxsolutions.com/v1/malware/scan/file`). Set one before
-   opening registration.
+   site's structural checks; a real ClamAV scan runs only if `MALWARE_SCAN_URL`
+   and `MALWARE_SCAN_API_KEY` are set for the self-hosted scanner wrapper on the
+   worker VPS (`infra/clamav-scanner/`). Set one before opening registration.
 
 7. **Tax on what engineers are paid.** Ask an accountant: whether the Construction
    Industry Scheme or its VAT reverse charge covers any of the work, how expenses

@@ -132,7 +132,7 @@ still runs a dry run while destructive deletion is off.
 | `FIELD_SERVICES_CUSTOMER_PAYMENT_DETAILS` | Optional payment instructions printed on issued customer invoices; frozen at issue | No payment instructions block is printed |
 | `FREEAGENT_CLIENT_ID`, `FREEAGENT_CLIENT_SECRET`, `FREEAGENT_REDIRECT_URI` | FreeAgent OAuth app credentials and the exact callback URL registered in FreeAgent | FreeAgent connection card says not configured; manual CSV still works |
 | `FREEAGENT_SANDBOX` | `true`, `1` or `on` uses `api.sandbox.freeagent.com` instead of production FreeAgent | Production FreeAgent API |
-| `MALWARE_SCAN_URL`, `MALWARE_SCAN_API_KEY` | Verisys Antivirus API endpoint and API key. The UK-region scan endpoint is `https://gb1.api.av.ionxsolutions.com/v1/malware/scan/file` (EU/US/AP have their own region hosts); the key is sent as `X-API-Key` | Files get structural checks only, not an external malware scan |
+| `MALWARE_SCAN_URL`, `MALWARE_SCAN_API_KEY` | Self-hosted ClamAV scanner wrapper on the worker VPS (see `infra/clamav-scanner/`): an HTTPS endpoint ending `/scan`, with its API key sent as `X-API-Key` | Files get structural checks only, not an external malware scan |
 
 It also uses `CRON_SECRET`, the email settings, `NEXT_PUBLIC_SUPABASE_URL` and
 `SUPABASE_SERVICE_ROLE_KEY`.

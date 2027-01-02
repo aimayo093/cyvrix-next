@@ -7,7 +7,7 @@
  * of staff opening the file, so a regression here is a security regression.
  */
 import { inspectDocument, MAX_DOCUMENT_BYTES } from "../lib/document-scan-checks";
-import { malwareScannerConfigured, scanDocument, verisysResult } from "../lib/document-scan";
+import { malwareScannerConfigured, scanDocument, scanServiceResult } from "../lib/document-scan";
 
 type ZipEntry = { name: string; compressed?: number; uncompressed?: number };
 
@@ -61,10 +61,11 @@ for (const c of cases) {
     `kind=${String(v.kind ?? "-").padEnd(5)} ${v.reasons[0] ? "| " + v.reasons[0].slice(0, 58) : ""}`
   );
 }
-console.log("\n  External malware scanner (Verisys Antivirus API)");
+
+console.log("\n  External malware scanner (self-hosted ClamAV wrapper)");
 {
   const cleanPdf = Buffer.from("%PDF-1.7\nplain cv content\n%%EOF");
-  const endpoint = "https://gb1.api.av.ionxsolutions.com/v1/malware/scan/file";
+  const endpoint = "https://scanner.cyvrix.co.uk/scan";
   const realFetch = globalThis.fetch;
   const oldUrl = process.env.MALWARE_SCAN_URL;
   const oldKey = process.env.MALWARE_SCAN_API_KEY;
@@ -88,7 +89,7 @@ console.log("\n  External malware scanner (Verisys Antivirus API)");
       return handler(input, requestInit);
     }) as typeof fetch;
   };
-  const json = (body: unknown, status = 201) =>
+  const json = (body: unknown, status = 200) =>
     new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
   try {
@@ -102,27 +103,36 @@ console.log("\n  External malware scanner (Verisys Antivirus API)");
     setEnv("   ", "  ");
     check("blank scanner settings count as unconfigured", malwareScannerConfigured(), false);
 
-    setEnv("https://eu1.api.av.ionxsolutions.com/v1/malware/scan/file", "test-key");
+    setEnv("http://scanner.cyvrix.co.uk/scan", "test-key");
+    check("plain HTTP scanner endpoint is ignored", malwareScannerConfigured(), false);
+    setEnv("https://scanner.cyvrix.co.uk/not-scan", "test-key");
+    check("non-/scan path is ignored", malwareScannerConfigured(), false);
+    setEnv("https://scanner.cyvrix.co.uk/scan?x=1", "test-key");
+    check("scanner query strings are ignored", malwareScannerConfigured(), false);
+    setEnv("https://evil.example/scan", "test-key");
+    check("unapproved scanner host is ignored", malwareScannerConfigured(), false);
+    setEnv("https://169-58-243-190.sslip.io/scan", "test-key");
+    check("deployed sslip scanner host is accepted", malwareScannerConfigured(), true);
+
+    setEnv("https://evil.example/scan", "test-key");
     calls.length = 0;
     stub(() => { throw new Error("unapproved scanner endpoint should not be called"); });
     const unapproved = await scanDocument({ buffer: cleanPdf, filename: "cv.pdf" });
-    check("only the approved UK-region endpoint is accepted", [
-      malwareScannerConfigured(), unapproved.accepted, unapproved.externallyScanned, calls.length,
-    ], [false, true, false, 0]);
+    check("unapproved scanner endpoint is never requested", [
+      unapproved.accepted, unapproved.externallyScanned, calls.length,
+    ], [true, false, 0]);
 
     setEnv(endpoint, "test-key");
     calls.length = 0;
-    stub(() => json({ status: "clean", content_length: cleanPdf.length }));
+    stub(() => json({ clean: true }));
     const clean = await scanDocument({ buffer: cleanPdf, filename: "CV – Zoë (final).pdf" });
     const request = calls[0];
     const headers = new Headers(request.init.headers);
-    const form = request.init.body;
-    const sent = form instanceof FormData ? form.get("file") : null;
-    check("calls Verisys with original multipart filename, X-API-Key and redirects refused", [
+    const sent = request.init.body instanceof Uint8Array ? Buffer.from(request.init.body) : null;
+    check("calls ClamAV wrapper with raw bytes, API key and redirects refused", [
       String(request.url), request.init.method, headers.get("X-API-Key"), headers.get("Authorization"),
-      request.init.redirect, form instanceof FormData, sent instanceof File ? sent.name : null,
-      sent instanceof File ? Buffer.from(await sent.arrayBuffer()).equals(cleanPdf) : false,
-    ], [endpoint, "POST", "test-key", null, "error", true, "CV – Zoë (final).pdf", true]);
+      headers.get("Content-Type"), request.init.redirect, sent?.equals(cleanPdf) ?? false,
+    ], [endpoint, "POST", "test-key", null, "application/octet-stream", "error", true]);
     check("clean result is accepted and externally scanned", [clean.accepted, clean.externallyScanned, clean.reasons], [true, true, []]);
 
     calls.length = 0;
@@ -134,21 +144,21 @@ console.log("\n  External malware scanner (Verisys Antivirus API)");
       structurallyRejected.reasons[0], calls.length,
     ], [false, false, "The PDF contains embedded JavaScript.", 0]);
 
-    stub(() => json({ status: "threat", signals: ["Virus:EICAR_Test_File"] }));
+    stub(() => json({ clean: false, detail: "The scanning service detected: Eicar-Test-Signature." }));
     const threat = await scanDocument({ buffer: cleanPdf, filename: "cv.pdf" });
-    check("threat result is rejected with its signal", [threat.accepted, threat.externallyScanned, threat.reasons], [false, true, ["The scanning service detected: Virus:EICAR_Test_File."]]);
+    check("threat result is rejected with its detail", [threat.accepted, threat.externallyScanned, threat.reasons], [false, true, ["The scanning service detected: Eicar-Test-Signature."]]);
 
-    stub(() => json({ status: "pending" }));
+    stub(() => json({ clean: "yes" }));
     const pending = await scanDocument({ buffer: cleanPdf, filename: "cv.pdf" });
-    check("unexpected scan status is rejected", [pending.accepted, pending.reasons], [false, ["The file was rejected by the scanning service."]]);
+    check("unexpected clean value is rejected", [pending.accepted, pending.reasons], [false, ["The scanning service returned an unrecognised result."]]);
 
-    stub(() => new Response("not json", { status: 201 }));
+    stub(() => new Response("not json", { status: 200 }));
     const malformed = await scanDocument({ buffer: cleanPdf, filename: "cv.pdf" });
     check("malformed scanner response is rejected", [malformed.accepted, malformed.reasons], [false, ["The scanning service returned an unrecognised result."]]);
 
-    stub(() => json({ status: "threat" }, 200));
-    const threatNoSignal = await scanDocument({ buffer: cleanPdf, filename: "cv.pdf" });
-    check("threat without a signal is still rejected", [threatNoSignal.accepted, threatNoSignal.reasons], [false, ["The file was rejected by the scanning service."]]);
+    stub(() => json({ clean: false }));
+    const threatNoDetail = await scanDocument({ buffer: cleanPdf, filename: "cv.pdf" });
+    check("threat without a detail is still rejected", [threatNoDetail.accepted, threatNoDetail.reasons], [false, ["The file was rejected by the scanning service."]]);
 
     stub(() => new Response("error", { status: 413 }));
     const tooLarge = await scanDocument({ buffer: cleanPdf, filename: "cv.pdf" });
@@ -178,22 +188,22 @@ console.log("\n  External malware scanner (Verisys Antivirus API)");
     const timedOut = await pendingScan;
     check("scanner timeout/abort is rejected as unavailable", [timedOut.accepted, timedOut.reasons], [false, ["The scanning service was unavailable."]]);
 
-    check("parser refuses anything but an explicit clean status", [
-      verisysResult({ status: "clean" }),
-      verisysResult({ status: "clean", signals: [] }),
-      verisysResult({ status: "clean", signals: ["Virus:Contradiction"] }),
-      verisysResult({ status: "clean", signals: "malformed" }),
-      verisysResult({ clean: true }),
-      verisysResult(null),
-      verisysResult({ status: "threat", signals: [] }),
+    check("parser refuses anything but an explicit clean result", [
+      scanServiceResult({ clean: true }),
+      scanServiceResult({ clean: true, detail: "" }),
+      scanServiceResult({ clean: true, detail: "unexpected" }),
+      scanServiceResult({ clean: false, detail: "Virus found." }),
+      scanServiceResult({ clean: false, detail: "   " }),
+      scanServiceResult({ status: "clean" }),
+      scanServiceResult(null),
     ], [
       { clean: true, detail: "" },
       { clean: true, detail: "" },
       { clean: false, detail: "The scanning service returned an unrecognised result." },
-      { clean: false, detail: "The scanning service returned an unrecognised result." },
+      { clean: false, detail: "Virus found." },
       { clean: false, detail: "The file was rejected by the scanning service." },
       { clean: false, detail: "The scanning service returned an unrecognised result." },
-      { clean: false, detail: "The file was rejected by the scanning service." },
+      { clean: false, detail: "The scanning service returned an unrecognised result." },
     ]);
   } finally {
     globalThis.fetch = realFetch;
