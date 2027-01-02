@@ -286,9 +286,9 @@ console.log("\n  Deleting what has been kept long enough");
   const paths = (await prisma.engineerDocument.findMany({ where: { profileId: sam.id } })).map((d) => `engineer-documents/${d.storagePath}`).sort();
   const files = paths.length;
   check("there is a file to delete", files > 0, true);
-  check("nothing goes early", [await service.purgeFinished({ now: inMonths(11), remove }), removed.length, await people()], [{ deleted: 0, failed: 0 }, 0, 2]);
-  check("if a file cannot be deleted the record stays", [await service.purgeFinished({ now: inMonths(12), remove: async () => false }), await people()], [{ deleted: 0, failed: 1 }, 2]);
-  check("at 12 months the closed one goes and the one in review stays", [await service.purgeFinished({ now: inMonths(12), remove }), [...removed].sort(), (await prisma.user.findMany({ where: { role: "ENGINEER" } })).map((u) => u.id)], [{ deleted: 1, failed: 0 }, paths, [race.userId]]);
+  check("nothing goes early", [await service.purgeFinished({ now: inMonths(71), remove }), removed.length, await people()], [{ deleted: 0, failed: 0 }, 0, 2]);
+  check("if a file cannot be deleted the record stays", [await service.purgeFinished({ now: inMonths(72), remove: async () => false }), await people()], [{ deleted: 0, failed: 1 }, 2]);
+  check("at six years the closed one goes and the one in review stays", [await service.purgeFinished({ now: inMonths(72), remove }), [...removed].sort(), (await prisma.user.findMany({ where: { role: "ENGINEER" } })).map((u) => u.id)], [{ deleted: 1, failed: 0 }, paths, [race.userId]]);
   check("with its history, skills, documents and emails", await Promise.all([
     prisma.engineerStatusHistory.count({ where: { profileId: sam.id } }),
     prisma.engineerSkill.count({ where: { profileId: sam.id } }),
@@ -297,7 +297,8 @@ console.log("\n  Deleting what has been kept long enough");
   ]), [0, 0, 0, 0]);
   check("the audit log says so, without a name", (await prisma.auditLog.findMany({ where: { action: "engineer.deleted_after_retention" }, select: { userId: true, entityId: true, metadata: true } })), [{ userId: null, entityId: sam.id, metadata: { status: "archived", documents: files } }]);
 
-  const old = new Date(Date.now() - 400 * 24 * HOUR);
+  const old = new Date();
+  old.setUTCMonth(old.getUTCMonth() - 73);
   await prisma.engineerProfile.update({ where: { id: race.id }, data: { status: "draft", updatedAt: old } });
   await service.saveSkills(race.userId, []);
   check("changing skills counts as a change", await service.purgeFinished({ remove }), { deleted: 0, failed: 0 });

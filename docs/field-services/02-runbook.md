@@ -21,8 +21,9 @@
    `20261223170000_field_services_retention_review_fixes`,
    `20270102120000_field_services_references_interviews_agreements`,
    `20270102130000_field_services_sla_alerts`,
-   `20270102140000_field_services_report_signing` and
-   `20270102150000_field_services_multi_engineer_jobs`
+   `20270102140000_field_services_report_signing`,
+   `20270102150000_field_services_multi_engineer_jobs` and
+   `20270102160000_field_services_six_year_retention`
    (dry run first, then apply, with the founder's approval, as for every production
    migration). Apply each **before** deploying the code that uses it, and do not
    promote a branch in Vercel: Admin → Field services and the daily job read the
@@ -111,9 +112,10 @@ database refuses overlapping versions at the same precedence and scope.
 Admin → Field services → Retention holds the proposed management retention
 configuration, legal holds, dry-run control and run history. Defaults are six
 years for completed-work records after final job/work-order closure, six years
-from the financial year end (default 31 March) for accounting records, 12 months
-for non-essential job photos and 30 days for routine location fields on closed
-applications. Destructive deletion starts disabled. Save the settings, run a dry
+from the financial year end (default 31 March) for accounting records, and six
+years for closed applications and their documents, non-essential job photos and
+routine location fields on closed applications. Unconfirmed registrations delete
+after 30 days. Destructive deletion starts disabled. Save the settings, run a dry
 run, review the counts, then type `ENABLE DESTRUCTIVE RETENTION` to enable; a
 settings change disables destructive deletion again until a fresh clean dry run.
 Place a legal hold before any unresolved dispute, investigation, insurance claim,
@@ -178,7 +180,7 @@ the `ENGINEER` role; end their sessions first.
 | An invoice is wrong | Nobody can change it, not even the engineer | Open it, then Send it back with the reason. They send another, and what is owed stays the same |
 | A payment on an invoice was recorded by mistake | It is undone for the whole invoice, not one job | Open the invoice, then Recorded by mistake? |
 | An engineer charges VAT but was paid for the job without an invoice | A job recorded as paid cannot go on one | Put it back to owed under Earnings → Paid, ask them to invoice, then record the whole payment on the invoice |
-| An account is past 12 months and still there | We owe that engineer money | Pay it and record it; the next daily run deletes the account |
+| An account is past six years and still there | We owe that engineer money | Pay it and record it; the next daily run deletes the account |
 | Someone asks for their data or its deletion | — | Use the privacy request process. Deleting the `User` row removes the profile, skills, documents' records, history and emails; delete the files in the `engineer-documents` bucket first. Job photos stay with the job's record: remove any that show the person from the job's page |
 
 ## Testing

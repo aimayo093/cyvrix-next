@@ -28,22 +28,23 @@ function check(name: string, actual: unknown, expected: unknown) {
 }
 
 console.log("\n  Proposed defaults and validation");
-check("default policy is six years work and accounting, 12 months photos, 30 days location", [
+check("default policy is six years for work, accounting, photos, applications and location", [
   PROPOSED_WORK_RECORD_YEARS, PROPOSED_ACCOUNTING_YEARS, PROPOSED_PHOTO_MONTHS, PROPOSED_LOCATION_DAYS,
   DEFAULT_RETENTION_SETTINGS.workRecordsYears, DEFAULT_RETENTION_SETTINGS.accountingYears,
   DEFAULT_RETENTION_SETTINGS.photoMonths, DEFAULT_RETENTION_SETTINGS.locationDays,
-], [6, 6, 12, 30, 6, 6, 12, 30]);
+  DEFAULT_RETENTION_SETTINGS.applicationMonths,
+], [6, 6, 72, 2192, 6, 6, 72, 2192, 72]);
 check("default settings are valid and destructive deletion is off", [retentionSettingProblems(DEFAULT_RETENTION_SETTINGS), DEFAULT_RETENTION_SETTINGS.destructiveDeletionEnabled], [[], false]);
 check("rejects invalid financial year end and ranges", retentionSettingProblems({
   ...DEFAULT_RETENTION_SETTINGS, workRecordsYears: 0, accountingYears: 21, accountingYearEndMonth: 2, accountingYearEndDay: 30,
-  photoMonths: 999, locationDays: 0, applicationMonths: 37, unconfirmedDays: 91,
+  photoMonths: 999, locationDays: 0, applicationMonths: 241, unconfirmedDays: 91,
 }), [
   "Essential work-record retention must be between 1 and 20 years.",
   "Accounting retention must be between 1 and 20 years.",
   "Accounting year end day is not valid for that month.",
   "Photo retention must be between 1 and 240 months.",
-  "Routine location retention must be between 1 and 730 days.",
-  "Closed-application retention must be between 1 and 36 months.",
+  "Routine location retention must be between 1 and 2200 days.",
+  "Closed-application retention must be between 1 and 240 months.",
   "Unconfirmed registration retention must be between 1 and 90 days.",
 ]);
 check("photo retention cannot exceed the work-record period", retentionSettingProblems({ ...DEFAULT_RETENTION_SETTINGS, workRecordsYears: 1, photoMonths: 13 }), ["Photo retention cannot exceed the essential work-record period."]);
@@ -57,8 +58,8 @@ check("a date after year end moves to 31 March the next year", financialYearEndF
 check("financial year end is configurable", financialYearEndFor(new Date("2026-06-01T00:00:00Z"), { accountingYearEndMonth: 12, accountingYearEndDay: 31 }).toISOString(), "2026-12-31T23:59:59.999Z");
 check("accounting records are kept six years from the relevant financial year end", accountingRetentionDue(afterEnd, DEFAULT_RETENTION_SETTINGS).toISOString(), "2033-03-31T23:59:59.999Z");
 check("essential work records are kept six years from final closure", workRetentionDue(beforeEnd, DEFAULT_RETENTION_SETTINGS).toISOString(), "2032-02-15T12:00:00.000Z");
-check("photos are kept 12 months from final closure", photoRetentionDue(beforeEnd, DEFAULT_RETENTION_SETTINGS).toISOString(), "2027-02-15T12:00:00.000Z");
-check("routine location fields are kept 30 days from closure", locationRetentionDue(beforeEnd, DEFAULT_RETENTION_SETTINGS).toISOString(), "2026-03-17T12:00:00.000Z");
+check("photos are kept six years from final closure", photoRetentionDue(beforeEnd, DEFAULT_RETENTION_SETTINGS).toISOString(), "2032-02-15T12:00:00.000Z");
+check("routine location fields are kept at least six years from closure", locationRetentionDue(beforeEnd, DEFAULT_RETENTION_SETTINGS).toISOString(), "2032-02-16T12:00:00.000Z");
 check("job retention waits for the later of work and accounting periods", jobRetentionDue(beforeEnd, [accountingRetentionDue(beforeEnd, DEFAULT_RETENTION_SETTINGS)], DEFAULT_RETENTION_SETTINGS).toISOString(), "2032-03-31T23:59:59.999Z");
 check("date helpers do not mutate the input date", beforeEnd.toISOString(), "2026-02-15T12:00:00.000Z");
 
