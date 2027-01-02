@@ -12,7 +12,7 @@
     "prisma:studio": "prisma studio",
     "seed": "tsx prisma/seed.ts",
     "test:routes": "node scripts/smoke-routes.mjs",
-    "test:scan": "tsx scripts/test-document-scan.mts",
+    "test:scan": "node --conditions=react-server --import tsx scripts/test-document-scan.mts",
     "check:env": "tsx scripts/check-env.mts",
     "check:claims": "tsx scripts/check-claims.mts",
     "check:cms": "tsx scripts/check-cms.mts",

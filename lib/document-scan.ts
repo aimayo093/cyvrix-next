@@ -21,30 +21,59 @@ export type ScanVerdict = {
 };
 
 /**
- * Integration point for an anti-malware engine.
+ * Verisys Antivirus API result parser (Ionx Solutions). The UK-region endpoint
+ * is https://gb1.api.av.ionxsolutions.com/v1/malware/scan/file; EU, US and AP
+ * regions use the same path on their own host.
  *
- * Returns `null` when no engine is configured, which is reported honestly
- * rather than treated as a clean result. Wire an approved engine here (for
- * example a ClamAV daemon or a cloud scanning API) and return its verdict.
+ * Anything other than an explicit clean result is rejected. A malformed or
+ * unexpected response is never treated as a pass.
+ */
+export function verisysResult(body: unknown): { clean: boolean; detail: string } {
+  if (!body || typeof body !== "object") {
+    return { clean: false, detail: "The scanning service returned an unrecognised result." };
+  }
+  const result = body as { status?: unknown; signals?: unknown };
+  if (result.status === "clean") return { clean: true, detail: "" };
+  const signals = Array.isArray(result.signals)
+    ? result.signals.filter((entry): entry is string => typeof entry === "string" && entry.trim() !== "")
+    : [];
+  if (signals.length > 0) {
+    return { clean: false, detail: `The scanning service detected: ${signals.slice(0, 3).join(", ")}.` };
+  }
+  return { clean: false, detail: "The file was rejected by the scanning service." };
+}
+
+/**
+ * Calls the managed malware-scanning API (Verisys Antivirus API) with the file
+ * as multipart/form-data. Returns `null` when no engine is configured, which
+ * is reported honestly rather than treated as a clean result.
  */
 async function scanWithExternalEngine(
-  _buffer: Buffer
+  buffer: Buffer,
+  filename: string
 ): Promise<{ clean: boolean; detail: string } | null> {
-  const endpoint = process.env.MALWARE_SCAN_URL;
-  const apiKey = process.env.MALWARE_SCAN_API_KEY;
+  const endpoint = process.env.MALWARE_SCAN_URL?.trim();
+  const apiKey = process.env.MALWARE_SCAN_API_KEY?.trim();
   if (!endpoint || !apiKey) return null;
 
   try {
+    const form = new FormData();
+    const safeName = filename.replace(/[^\w.\- ]+/g, "_").slice(0, 120) || "document";
+    form.append("file", new Blob([new Uint8Array(buffer)], { type: "application/octet-stream" }), safeName);
     const response = await fetch(endpoint, {
       method: "POST",
-      headers: { "Content-Type": "application/octet-stream", Authorization: `Bearer ${apiKey}` },
-      body: new Uint8Array(_buffer),
+      headers: { "X-API-Key": apiKey, Accept: "application/json" },
+      body: form,
       signal: AbortSignal.timeout(20_000),
     });
-    if (!response.ok) return { clean: false, detail: "The scanning service could not verify this file." };
+    if (!response.ok) {
+      if (response.status === 413) return { clean: false, detail: "The file is too large for the scanning service." };
+      if (response.status === 429) return { clean: false, detail: "The scanning service is busy. Try again." };
+      return { clean: false, detail: "The scanning service could not verify this file." };
+    }
 
-    const result = (await response.json()) as { clean?: boolean; detail?: string };
-    return { clean: result.clean === true, detail: result.detail ?? "" };
+    const result = await response.json().catch(() => null);
+    return verisysResult(result);
   } catch {
     // A scanner that cannot be reached must not be treated as a pass.
     return { clean: false, detail: "The scanning service was unavailable." };
@@ -52,7 +81,8 @@ async function scanWithExternalEngine(
 }
 
 /** Whether a virus scanner is set up. Without one, files get structural checks only. */
-export const malwareScannerConfigured = () => Boolean(process.env.MALWARE_SCAN_URL && process.env.MALWARE_SCAN_API_KEY);
+export const malwareScannerConfigured = () =>
+  Boolean(process.env.MALWARE_SCAN_URL?.trim() && process.env.MALWARE_SCAN_API_KEY?.trim());
 
 /**
  * Scans a document and returns a verdict. The caller must not persist the file
@@ -68,7 +98,7 @@ export async function scanDocument(input: {
 
   // Size and emptiness are fatal; do not spend an external scan on them.
   if (reasons.length === 0 || structural.sizeBytes <= MAX_DOCUMENT_BYTES) {
-    const external = await scanWithExternalEngine(input.buffer);
+    const external = await scanWithExternalEngine(input.buffer, input.filename);
     if (external && !external.clean) {
       reasons.push(external.detail || "The file was rejected by the scanning service.");
     }
