@@ -227,13 +227,16 @@ job and its pay. Partners and rate cards can fill the same record later.
   when it opens. The general conversation goes with the account. Staff can read
   the kept messages on the job page after the account is gone. An account still
   owed money, or holding a job, cannot be deleted (database constraint).
-- **Completed work records now have a proposed six-year retention policy**
-  (founder, 23 December 2026), pending final legal and data protection review:
-  six years from final job/work-order closure for essential work orders,
-  completion reports, customer acknowledgements and contractual delivery records;
-  six years from the relevant financial year end for accounting records, or
-  longer where required; shorter photo and routine-location periods; configurable
-  by administrators with legal holds, dry-run and audit. See
+- **Records now have a proposed six-year retention policy** (founder, 23
+  December 2026; extended to applications, photos and routine-location fields on
+  2 January 2027), pending final legal and data protection review: six years
+  from final job/work-order closure for essential work orders, completion
+  reports, customer acknowledgements and contractual delivery records; six years
+  from the relevant financial year end for accounting records, or longer where
+  required; six years for closed applications, CVs and documents, non-essential
+  job photographs and routine-location fields kept with the application;
+  unconfirmed registrations still delete after 30 days. All configurable by
+  administrators with legal holds, dry-run and audit. See
   `03-retention-policy.md`. No legal approval is recorded.
 
 ## 3b. Decisions made for partners and the commercial engine
@@ -565,10 +568,11 @@ records the outcomes; it does not make the arrangement compliant.
 4. **Right to work, and health and safety**, for anyone sent to a site.
 5. **Privacy and retention.** The policy wording in `privacy-notice-draft.md`
    and the proposed management retention policy in `03-retention-policy.md`.
-   Closed and abandoned applications are kept for 12 months (founder, 16 December
-   2026) and unconfirmed registrations for 30 days; the daily job deletes both.
-   The proposed six-year completed-work and accounting retention periods, shorter
-   photo/location periods, configurable admin settings and legal holds were
+   Closed and abandoned applications are kept for six years (extended from 12
+   months on 2 January 2027) and unconfirmed registrations for 30 days; the
+   daily job deletes both. The proposed six-year completed-work, accounting,
+   application, photo and location retention periods, configurable admin
+   settings and legal holds were
    adopted as management policy on 23 December 2026 subject to final legal and
    data protection review; do not describe them as legally approved. Destructive
    deletion is off by default and needs a clean dry run after the latest settings

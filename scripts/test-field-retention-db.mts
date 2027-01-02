@@ -82,7 +82,7 @@ async function createClosedJob(title: string, over: Record<string, unknown> = {}
 console.log("\n  Settings and dry-run safety");
 {
   check("defaults are the proposed policy and destructive deletion is off", [await retention.getRetentionSettings()], [
-    { workRecordsYears: 6, accountingYears: 6, accountingYearEndMonth: 3, accountingYearEndDay: 31, photoMonths: 12, locationDays: 30, applicationMonths: 12, unconfirmedDays: 30, destructiveDeletionEnabled: false },
+    { workRecordsYears: 6, accountingYears: 6, accountingYearEndMonth: 3, accountingYearEndDay: 31, photoMonths: 72, locationDays: 2192, applicationMonths: 72, unconfirmedDays: 30, destructiveDeletionEnabled: false },
   ]);
   check("authorised administrator can save settings", (await retention.saveRetentionSettings(admin, { ...DEFAULT_RETENTION_SETTINGS })).ok, true);
   check("invalid settings are refused", await retention.saveRetentionSettings(admin, { ...DEFAULT_RETENTION_SETTINGS, workRecordsYears: 0 }), { ok: false, reason: "Essential work-record retention must be between 1 and 20 years." });
@@ -221,7 +221,7 @@ await prisma.engineerProfile.create({
     status: "rejected", town: "Swansea", postcodeDistrict: "SA1", travelRadiusMiles: 20, overnightTravel: true, availability: {},
   },
 });
-await prisma.engineerStatusHistory.create({ data: { id: crypto.randomUUID(), profileId: closedProfileId, toStatus: "rejected", actorKind: "staff", createdAt: new Date("2029-12-01T10:00:00Z") } });
+await prisma.engineerStatusHistory.create({ data: { id: crypto.randomUUID(), profileId: closedProfileId, toStatus: "rejected", actorKind: "staff", createdAt: new Date("2023-12-01T10:00:00Z") } });
 
 console.log("\n  Legal holds and dry run");
 {
@@ -276,7 +276,7 @@ check("customer signing record is anonymised with the work record", [signingLink
   const wo = await prisma.partnerWorkOrder.findUniqueOrThrow({ where: { id: workOrderId }, include: { Event: true } });
   check("partner work order and history are anonymised after six years", [wo.anonymisedAt !== null, wo.title, wo.description, wo.externalReference, wo.createdByName, wo.Event[0].note, wo.Event[0].actorId, wo.Event[0].anonymisedAt !== null], [true, "Anonymised work order", "[redacted]", null, "Anonymised", null, null, true]);
   const closed = await prisma.engineerProfile.findUniqueOrThrow({ where: { id: closedProfileId } });
-  check("routine location fields on closed applications clear after 30 days", [closed.locationClearedAt !== null, closed.town, closed.postcodeDistrict, closed.travelRadiusMiles, closed.overnightTravel], [true, null, null, null, false]);
+  check("routine location fields on closed applications clear after six years", [closed.locationClearedAt !== null, closed.town, closed.postcodeDistrict, closed.travelRadiusMiles, closed.overnightTravel], [true, null, null, null, false]);
   check("held job and automatic outstanding-financial job stay untouched", [
     (await prisma.fieldJob.findUniqueOrThrow({ where: { id: heldJob } })).anonymisedAt,
     (await prisma.fieldJob.findUniqueOrThrow({ where: { id: outstandingJob } })).anonymisedAt,

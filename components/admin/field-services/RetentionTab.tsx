@@ -77,10 +77,10 @@ export async function RetentionTab({ staff }: { staff: { id: string; role: strin
       <section className={`${card} space-y-3 border-amber-200 bg-amber-50`}>
         <h2 className={h2}>Retention policy — proposed management policy</h2>
         <p className="max-w-4xl text-sm leading-relaxed text-amber-950">
-          This is the proposed management retention policy pending final legal and data protection review. Nothing on this page records or implies professional legal approval. The six-year work-record and accounting periods, shorter photo and routine-location periods, legal holds, dry-run and switch are the management proposal only until the adviser confirms the final policy.
+          This is the proposed management retention policy pending final legal and data protection review. Nothing on this page records or implies professional legal approval. The six-year work-record, accounting, application and photograph periods, legal holds, dry-run and switch are the management proposal only until the adviser confirms the final policy.
         </p>
         <p className="max-w-4xl text-sm leading-relaxed text-slate-700">
-          Essential completed work orders, completion reports, customer acknowledgements and contractual service delivery records are proposed for six years after final job closure. Accounting records are proposed for six years after the end of the relevant financial year, or longer where legally required. Non-essential job photographs are proposed for {settings.photoMonths} month(s) after closure; routine location fields on closed applications are proposed to clear after {settings.locationDays} day(s). Legal holds pause automatic processing for matching records.
+          Essential completed work orders, completion reports, customer acknowledgements and contractual service delivery records are proposed for six years after final job closure. Accounting records are proposed for six years after the end of the relevant financial year, or longer where legally required. Non-essential job photographs are proposed for {settings.photoMonths} month(s) after closure; closed applications and their documents for {settings.applicationMonths} month(s); routine location fields on closed applications after {settings.locationDays} day(s). Legal holds pause automatic processing for matching records.
         </p>
         <p className="text-sm text-slate-700">
           Full policy: <code>docs/field-services/03-retention-policy.md</code>. Changes apply to the daily retention job and admin wording together.
@@ -115,11 +115,11 @@ export async function RetentionTab({ staff }: { staff: { id: string; role: strin
           </div>
           <div className="space-y-1">
             <label className={label} htmlFor="locationDays">Routine location fields (days)</label>
-            <input id="locationDays" name="locationDays" type="number" min={1} max={730} required defaultValue={settings.locationDays} className={field} disabled={!canManage} />
+            <input id="locationDays" name="locationDays" type="number" min={1} max={2200} required defaultValue={settings.locationDays} className={field} disabled={!canManage} />
           </div>
           <div className="space-y-1">
             <label className={label} htmlFor="applicationMonths">Closed applications (months)</label>
-            <input id="applicationMonths" name="applicationMonths" type="number" min={1} max={36} required defaultValue={settings.applicationMonths} className={field} disabled={!canManage} />
+            <input id="applicationMonths" name="applicationMonths" type="number" min={1} max={240} required defaultValue={settings.applicationMonths} className={field} disabled={!canManage} />
           </div>
           <div className="space-y-1">
             <label className={label} htmlFor="unconfirmedDays">Unconfirmed registrations (days)</label>

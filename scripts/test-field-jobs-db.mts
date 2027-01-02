@@ -1004,7 +1004,8 @@ check("the audit log holds no names, sites or reasons", /Hidden|Secret|locked|se
 {
   await prisma.engineerProfile.update({ where: { id: bob.id }, data: { status: "archived" } });
   await prisma.engineerStatusHistory.create({ data: { id: crypto.randomUUID(), profileId: bob.id, toStatus: "archived", actorKind: "staff" } });
-  const later = new Date(Date.now() + 400 * 24 * HOUR);
+  const later = new Date();
+  later.setUTCMonth(later.getUTCMonth() + 73);
   const purge = async () => (await service.purgeFinished({ now: later, remove: async () => true })).deleted;
   check("nor while a claim is waiting for an answer", [await purge(), (await prisma.fieldJobExpense.count({ where: { profileId: bob.id, status: "claimed" } })) > 0], [0, true]);
   for (const c of await prisma.fieldJobExpense.findMany({ where: { profileId: bob.id, status: "claimed" } })) await expenses.decideExpense(admin, c.jobId, c.id, false, "Closed with the account, as agreed.");

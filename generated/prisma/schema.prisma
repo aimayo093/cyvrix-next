@@ -3905,9 +3905,9 @@ model FieldRetentionSetting {
   accountingYears            Int      @default(6)
   accountingYearEndMonth     Int      @default(3)
   accountingYearEndDay       Int      @default(31)
-  photoMonths                Int      @default(12)
-  locationDays               Int      @default(30)
-  applicationMonths          Int      @default(12)
+  photoMonths                Int      @default(72)
+  locationDays               Int      @default(2192)
+  applicationMonths          Int      @default(72)
   unconfirmedDays            Int      @default(30)
   destructiveDeletionEnabled Boolean  @default(false)
   /// Incremented when period settings change; a dry run must match this revision before enabling deletion.

@@ -1074,7 +1074,7 @@ specification. Full reasoning, coverage and what is missing:
 - **Emails go through `OutboxEmail`**, written in the same transaction as the event.
   One per event; an interrupted send is marked failed, not repeated.
 - **The registration form always gives the same answer**, like password reset (§18).
-- **Ended or abandoned applications are deleted after 12 months** (founder, 16
+- **Ended or abandoned applications are deleted after six years** (extended from 12 months on 2 January 2027; originally founder, 16
   December 2026), files first. This runs even with the service switched off,
   because the privacy policy promises it.
 
@@ -1167,9 +1167,11 @@ specification. Full reasoning, coverage and what is missing:
   (work orders, completion reports, customer acknowledgements, contractual
   service delivery records and job messages); six years from the end of the
   relevant financial year for accounting records, or longer where legally
-  required (default financial year end 31 March, configurable); 12 months for
-  non-essential job photographs; 30 days for routine location fields on closed
-  applications. Periods are configurable by administrators in Admin → Field
+  required (default financial year end 31 March, configurable); six years for
+  closed applications and their documents, non-essential job photographs and
+  routine location fields on closed applications (extended from 12 months /
+  30 days on 2 January 2027); unconfirmed registrations are still deleted after
+  30 days. Periods are configurable by administrators in Admin → Field
   services → Retention. Legal holds (dispute, investigation, insurance claim,
   litigation, regulatory, outstanding financial, other) plus automatic blockers
   for open disputes, unpaid issued invoices, owed pay and claimed expenses pause

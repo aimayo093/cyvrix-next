@@ -397,10 +397,11 @@ export function installState(p: { appInstalledAt: Date | null; appStandaloneSeen
 export const UNCONFIRMED_RETENTION_MS = 30 * 24 * HOUR;
 
 /**
- * How long other applications are kept once over (founder's decision, 16
- * December 2026). The privacy policy states it: change both together.
+ * How long other applications are kept once over. Six years from 2 January
+ * 2027 (extended from 12 months, founder's original decision 16 December 2026).
+ * The privacy policy states it: change both together.
  */
-export const APPLICATION_RETENTION_MONTHS = 12;
+export const APPLICATION_RETENTION_MONTHS = 72;
 export const CLOSED_STATUSES: readonly string[] = ["rejected", "archived"] satisfies EngineerStatus[];
 /** Waiting on the engineer, so one left untouched has been abandoned. */
 export const UNFINISHED_STATUSES: readonly string[] = ["draft", "info_requested"] satisfies EngineerStatus[];

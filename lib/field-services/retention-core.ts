@@ -25,9 +25,9 @@ export const DEFAULT_RETENTION_SETTINGS: RetentionSettingsFacts = {
   accountingYears: 6,
   accountingYearEndMonth: 3,
   accountingYearEndDay: 31,
-  photoMonths: 12,
-  locationDays: 30,
-  applicationMonths: 12,
+  photoMonths: 72,
+  locationDays: 2192,
+  applicationMonths: 72,
   unconfirmedDays: 30,
   destructiveDeletionEnabled: false,
 };
@@ -35,8 +35,8 @@ export const DEFAULT_RETENTION_SETTINGS: RetentionSettingsFacts = {
 /** The proposed default period stated in the privacy notice and public page. */
 export const PROPOSED_WORK_RECORD_YEARS = 6;
 export const PROPOSED_ACCOUNTING_YEARS = 6;
-export const PROPOSED_PHOTO_MONTHS = 12;
-export const PROPOSED_LOCATION_DAYS = 30;
+export const PROPOSED_PHOTO_MONTHS = 72;
+export const PROPOSED_LOCATION_DAYS = 2192;
 
 export const RETENTION_SCOPES = ["global", "job", "work_order", "invoice", "partner", "engineer"] as const;
 export type RetentionScope = (typeof RETENTION_SCOPES)[number];
@@ -85,8 +85,8 @@ export function retentionSettingProblems(s: RetentionSettingsFacts): RetentionSe
   }
   if (!isInt(s.photoMonths) || s.photoMonths < 1 || s.photoMonths > 240) problems.push("Photo retention must be between 1 and 240 months.");
   else if (isInt(s.workRecordsYears) && s.photoMonths > s.workRecordsYears * 12) problems.push("Photo retention cannot exceed the essential work-record period.");
-  if (!isInt(s.locationDays) || s.locationDays < 1 || s.locationDays > 730) problems.push("Routine location retention must be between 1 and 730 days.");
-  if (!isInt(s.applicationMonths) || s.applicationMonths < 1 || s.applicationMonths > 36) problems.push("Closed-application retention must be between 1 and 36 months.");
+  if (!isInt(s.locationDays) || s.locationDays < 1 || s.locationDays > 2200) problems.push("Routine location retention must be between 1 and 2200 days.");
+  if (!isInt(s.applicationMonths) || s.applicationMonths < 1 || s.applicationMonths > 240) problems.push("Closed-application retention must be between 1 and 240 months.");
   if (!isInt(s.unconfirmedDays) || s.unconfirmedDays < 1 || s.unconfirmedDays > 90) problems.push("Unconfirmed registration retention must be between 1 and 90 days.");
   return problems;
 }

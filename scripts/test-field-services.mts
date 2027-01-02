@@ -61,16 +61,16 @@ check("reminders are on unless switched off", [installRemindersEnabled({}), inst
 const draft = fs.readFileSync("docs/field-services/privacy-notice-draft.md", "utf8");
 check("the drafted privacy section opens registration once published", privacyNoticeCoversEngineers({ status: "PUBLISHED", body: draft }), true);
 check("published with a note to the founder still in, it does not", privacyNoticeCoversEngineers({ status: "PUBLISHED", body: `${draft}\n[FOUNDER TO CONFIRM: a period]` }), false);
-check("the wording gives the period the software uses", draft.replace(/\s+/g, " ").includes(`documents ${APPLICATION_RETENTION_MONTHS} months after that`), true);
+check("the wording gives the period the software uses", [APPLICATION_RETENTION_MONTHS, draft.replace(/\s+/g, " ").includes("documents six years after that")], [72, true]);
 {
   const day = (s: string) => new Date(`${s}T09:00:00Z`);
   const due = (status: string, ...moves: [string, string][]) =>
     deletionDue({ status, updatedAt: day("2026-05-01"), history: moves.map(([toStatus, at]) => ({ toStatus, createdAt: day(at) })) })?.toISOString().slice(0, 10) ?? null;
-  check("a refused application goes 12 months on", due("rejected", ["under_review", "2026-01-01"], ["rejected", "2026-02-01"]), "2027-02-01");
-  check("29 February goes on the 28th", due("rejected", ["rejected", "2028-02-29"]), "2029-02-28");
-  check("archiving it later does not restart the clock", due("archived", ["under_review", "2026-01-01"], ["rejected", "2026-02-01"], ["archived", "2026-08-01"]), "2027-02-01");
-  check("reopening it does", due("archived", ["rejected", "2025-02-01"], ["under_review", "2025-03-01"], ["archived", "2026-08-01"]), "2027-08-01");
-  check("an unfinished one goes 12 months after its last change", [due("draft"), due("info_requested")], ["2027-05-01", "2027-05-01"]);
+  check("a refused application goes six years on", due("rejected", ["under_review", "2026-01-01"], ["rejected", "2026-02-01"]), "2032-02-01");
+  check("29 February goes on the 28th", due("rejected", ["rejected", "2028-02-29"]), "2034-02-28");
+  check("archiving it later does not restart the clock", due("archived", ["under_review", "2026-01-01"], ["rejected", "2026-02-01"], ["archived", "2026-08-01"]), "2032-02-01");
+  check("reopening it does", due("archived", ["rejected", "2025-02-01"], ["under_review", "2025-03-01"], ["archived", "2026-08-01"]), "2032-08-01");
+  check("an unfinished one goes six years after its last change", [due("draft"), due("info_requested")], ["2032-05-01", "2032-05-01"]);
   check("a live one is never due", ["submitted", "under_review", "assessment_required", "conditionally_approved", "approved", "suspended"].map((s) => due(s, ["rejected", "2020-01-01"], [s, "2020-02-01"])), Array(6).fill(null));
 }
 check("a heading may be numbered or marked up", ["## 5. Engineers who register with us\n", "<h2>Engineers who register with us</h2>"].map((h) => privacyNoticeCoversEngineers({ status: "PUBLISHED", body: h + "What we hold and why. ".repeat(12) })), [true, true]);
