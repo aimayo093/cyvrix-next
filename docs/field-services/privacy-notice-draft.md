@@ -25,7 +25,7 @@ If a customer signs a report through a single-use CYVRIX signing link, we hold t
 
 What we do not ask for at this stage: your full address, identity or right-to-work documents, or bank details. The app does not track your location: it records the time when you press a button, not where you are. When you add a photo of your work or a receipt, we remove the location your phone may have stored in it.
 
-When malware scanning is enabled, an uploaded CV, certificate, insurance document or other accepted document is sent to our malware-scanning provider, Verisys Antivirus API (Ionx Solutions), using its UK-region service. It is used only to check the file for malware, and the provider deletes its copy immediately after the scan under its current terms. Photographs of work and expense receipts are handled separately.
+When malware scanning is enabled, an uploaded CV, certificate, insurance document or other accepted document is sent over an encrypted connection to our self-hosted ClamAV scanner on our server in the European Union (France). It is used only to check the file for malware, and the scanner does not keep a copy of the document after the scan. Photographs of work and expense receipts are handled separately.
 
 Why, and our lawful basis: to take steps at your request before we agree to work together, and our legitimate interest in checking that the people we send to our clients are suitable. We may confirm a certification with whoever issued it and contact the references you give us.
 
