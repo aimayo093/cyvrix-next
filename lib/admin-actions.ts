@@ -1057,14 +1057,30 @@ export async function updateSiteSetting(formData: FormData) {
     }
   }
 
-  await prisma.siteSetting.upsert({
-    where: { key },
-    update: { value: value as Prisma.InputJsonValue, updatedAt: new Date() },
-    create: { key, value: value as Prisma.InputJsonValue, updatedAt: new Date() },
-  });
-
-  await prisma.auditLog.create({
-    data: { id: crypto.randomUUID(), userId: administrator.id, action: "site_setting_updated", entityType: "SiteSetting", metadata: { key } },
+  await prisma.$transaction(async (tx) => {
+    await tx.siteSetting.upsert({
+      where: { key },
+      update: { value: value as Prisma.InputJsonValue, updatedAt: new Date() },
+      create: { key, value: value as Prisma.InputJsonValue, updatedAt: new Date() },
+    });
+    // Uploading a logo in Settings → Brand & Logo updates the primary Brand Asset too,
+    // keeping the public header and the Brand Assets admin screen in agreement.
+    if (key === "brand" && formData.has("value.logoUrl") && value && typeof value === "object" && !Array.isArray(value)) {
+      const record = value as Record<string, unknown>;
+      const logoUrl = typeof record.logoUrl === "string" ? record.logoUrl.trim() : "";
+      const logoAlt = typeof record.logoAlt === "string" ? record.logoAlt.trim() : "";
+      await tx.brandAsset.updateMany({
+        where: { assetKey: "logo_default" },
+        data: {
+          mediaUrl: logoUrl,
+          ...(formData.has("value.logoAlt") && logoAlt ? { altText: logoAlt.slice(0, 160) } : {}),
+          updatedAt: new Date(),
+        },
+      });
+    }
+    await tx.auditLog.create({
+      data: { id: crypto.randomUUID(), userId: administrator.id, action: "site_setting_updated", entityType: "SiteSetting", metadata: { key } },
+    });
   });
 
   revalidatePath("/admin/settings");
@@ -1365,21 +1381,35 @@ export async function updateBrandAsset(formData: FormData) {
   const altText = sanitize(formData.get("altText") as string || "").slice(0, 160);
   const usageContext = sanitize(formData.get("usageContext") as string || "");
   const isActive = formData.get("isActive") === "true";
+  const existingAsset = await prisma.brandAsset.findUnique({ where: { id }, select: { assetKey: true } });
 
-  await prisma.brandAsset.update({
-    where: { id },
-    data: {
-      name,
-      mediaUrl,
-      altText,
-      usageContext,
-      isActive,
-      updatedAt: new Date(),
-    },
-  });
-
-  await prisma.auditLog.create({
-    data: { id: crypto.randomUUID(), action: "brand_asset_updated", entityType: "BrandAsset", entityId: id, metadata: { name } },
+  await prisma.$transaction(async (tx) => {
+    await tx.brandAsset.update({
+      where: { id },
+      data: {
+        name,
+        mediaUrl,
+        altText,
+        usageContext,
+        isActive,
+        updatedAt: new Date(),
+      },
+    });
+    // Keep the legacy Settings → Brand & Logo field in step with the primary logo,
+    // so uploading the logo on either admin screen gives the public site the same image.
+    if (existingAsset?.assetKey === "logo_default") {
+      const setting = await tx.siteSetting.findUnique({ where: { key: "brand" } });
+      const current = (setting?.value as Record<string, string>) ?? {};
+      const next = { ...current, logoUrl: mediaUrl, ...(altText ? { logoAlt: altText } : {}) };
+      await tx.siteSetting.upsert({
+        where: { key: "brand" },
+        update: { value: next, updatedAt: new Date() },
+        create: { key: "brand", value: next, updatedAt: new Date() },
+      });
+    }
+    await tx.auditLog.create({
+      data: { id: crypto.randomUUID(), action: "brand_asset_updated", entityType: "BrandAsset", entityId: id, metadata: { name } },
+    });
   });
 
   revalidatePath("/admin/brand-assets");

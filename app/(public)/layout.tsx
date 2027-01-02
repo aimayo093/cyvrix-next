@@ -5,6 +5,7 @@ import { CookieConsent } from "@/components/shared/CookieConsent";
 import { AttributionRecorder } from "@/components/shared/attribution-recorder";
 import { JsonLd } from "@/components/public/JsonLd";
 import { getPublicShellData } from "@/lib/public-cache";
+import { resolvePublicLogos } from "@/lib/public-logo";
 import { organisationSchema, webSiteSchema } from "@/lib/structured-data";
 
 /**
@@ -111,21 +112,9 @@ async function getPublicChromeData() {
   const companyData = (companySettings?.value as Record<string, string>) ?? {};
   const contactData = (contactSettings?.value as Record<string, string>) ?? {};
 
-  // Brand Assets in the CMS win; these defaults keep the correct logo variant on
-  // each background so the header never falls back to the text placeholder.
-  const brandLogo = {
-    colour: "/brand/cyvrix-logo-color.png",
-    white: "/brand/cyvrix-logo-white.png",
-    black: "/brand/cyvrix-logo-black.png",
-  } as const;
-
-  const logoDefault = brandAssets.find((asset) => asset.assetKey === "logo_default")?.mediaUrl || brandData.logoUrl || brandLogo.colour;
-  const logoWhite = brandAssets.find((asset) => asset.assetKey === "logo_white")?.mediaUrl || brandLogo.white;
-  const logoDark = brandAssets.find((asset) => asset.assetKey === "logo_dark")?.mediaUrl || brandLogo.colour;
-  const logoFooter = brandAssets.find((asset) => asset.assetKey === "logo_footer")?.mediaUrl || brandLogo.white;
-  const logoSticky = brandAssets.find((asset) => asset.assetKey === "logo_sticky")?.mediaUrl || brandLogo.white;
-
-  const logoAlt = brandData.logoAlt || "CYVRIX Technologies";
+  // Brand Assets in the CMS win, with blank variants ignored so they cannot
+  // shadow the uploaded primary/white logo with a bundled fallback.
+  const { logoDefault, logoWhite, logoDark, logoFooter, logoSticky, logoAlt } = resolvePublicLogos(brandAssets, brandData);
   const companyDesc = publicValue(brandData.footerDescription);
   const phone = publicValue(companyData.phone) ?? publicValue(contactData.phone);
   const email = publicValue(companyData.supportEmail) ?? publicValue(contactData.supportEmail);
