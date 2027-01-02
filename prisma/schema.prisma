@@ -2878,6 +2878,7 @@ model FieldJobAssignment {
   Job              FieldJob         @relation(fields: [jobId], references: [id], onDelete: Restrict)
   Profile          EngineerProfile? @relation(fields: [profileId], references: [id], onDelete: SetNull)
   Offer            FieldJobOffer?   @relation(fields: [offerId], references: [id], onDelete: SetNull)
+  Report           FieldJobReport[]
 
   @@index([jobId, status])
   @@index([profileId, status])
@@ -2912,6 +2913,8 @@ model FieldJobReport {
   jobId          String
   version        Int
   profileId      String?
+  /// The assignment this report belongs to (null on legacy rows or after deletion).
+  assignmentId   String?
   engineerName   String
   outcome        String
   workDone       String
@@ -2934,11 +2937,13 @@ model FieldJobReport {
   createdAt      DateTime         @default(now())
   Job            FieldJob         @relation(fields: [jobId], references: [id], onDelete: Restrict)
   Profile        EngineerProfile? @relation(fields: [profileId], references: [id], onDelete: SetNull)
+  Assignment     FieldJobAssignment? @relation(fields: [assignmentId], references: [id], onDelete: SetNull)
   Photo          FieldJobPhoto[]
   SigningLink    FieldReportSigningLink[]
 
   @@unique([jobId, version])
   @@index([profileId])
+  @@index([assignmentId])
   @@schema("public")
 }
 

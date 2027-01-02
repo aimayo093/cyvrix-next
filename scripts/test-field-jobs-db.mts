@@ -956,7 +956,7 @@ console.log("\n  Multi-engineer jobs");
   check("both offers can be open at once", reason(await jobs.offerJob(admin, id, [megan.id, nia.id], 24)), "ok");
   check("the first acceptance fills one of two places and leaves the other offer open", [(await jobs.acceptOffer(megan.userId, id)).ok, await status(id), await prisma.fieldJobOffer.findFirstOrThrow({ where: { jobId: id, profileId: nia.id } }).then((o) => o.status)], [true, "accepted", "open"]);
   check("the second engineer can still accept", (await jobs.acceptOffer(nia.userId, id)).ok, true);
-  check("both assignments are recorded", (await prisma.fieldJobAssignment.findMany({ where: { jobId: id }, orderBy: { acceptedAt: "asc" }, select: { engineerName: true, status: true } })).map((a) => a.engineerName), ["Megan", "Nia"]);
+  check("both assignments are recorded", (await prisma.fieldJobAssignment.findMany({ where: { jobId: id }, select: { engineerName: true, status: true } })).map((a) => a.engineerName).sort(), ["Megan", "Nia"]);
   check("no third offer is accepted once full", (await jobs.offerJob(admin, id, [ann.id], 24)).ok, false);
   check("one engineer can move without moving the other", [(await jobs.moveJob(megan.userId, id, "en_route", "")).ok, await status(id), await prisma.fieldJobAssignment.findFirstOrThrow({ where: { jobId: id, profileId: nia.id } }).then((a) => a.status)], [true, "en_route", "accepted"]);
   const meganView = await views.jobForEngineer(megan, id);

@@ -143,7 +143,8 @@ const baseField = { key: "serial_numbers", label: "Serial numbers", kind: "text"
   check("a signed link cannot be altered", await refused(() => prisma.fieldReportSigningLink.update({ where: { id: signed.id }, data: { signerName: "Someone Else" } }), /signed report link cannot be changed/), true);
   check("a signed report cannot get another signing link", (await signing.createReportSigningLink({ id: admin.id, role: admin.role }, report.id)).ok, false);
   check("the public page now reports it signed", signing.signingLinkState((await signing.getSigningLinkByToken(second.token))!), "signed");
-  check("the audit log records signing without the name", /Customer Signer/.test(JSON.stringify(await prisma.auditLog.findMany({ where: { action: { startsWith: "field_signing." } }, select: { metadata: true } }))), false);
+  const signingAudit = await prisma.auditLog.findMany({ where: { action: "field_signing.customer_signed", entityId: report.id }, select: { metadata: true } });
+  check("the audit log records signing without the name", [signingAudit.length, /Customer Signer/.test(JSON.stringify(signingAudit))], [1, false]);
   const linkTable = await prisma.$queryRaw<{ t: string }[]>`
     SELECT c.relname AS t FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
     WHERE n.nspname = 'public' AND c.relname = 'FieldReportSigningLink'

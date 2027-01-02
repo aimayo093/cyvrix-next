@@ -136,6 +136,7 @@ const JOB_UPDATE: Record<string, { subject: string; body: string }> = {
   site_changed: { subject: "site details changed", body: "The site details for this job have changed. Please read them before you travel." },
   report_returned: { subject: "your report needs changes", body: "We have read your report and need something more before we can approve it. Open the job to see what." },
   completed: { subject: "report approved", body: "Your report is approved and the job is complete. What we owe you for it is now under Earnings in the app." },
+  assignment_completed: { subject: "report approved", body: "Your report is approved and your part in this job is complete. What we owe you for it is now under Earnings in the app." },
   cancelled: { subject: "job cancelled", body: "This job has been cancelled, so please do not attend. The reason is in the app." },
   paid: { subject: "payment recorded", body: "We have recorded a payment to you for this job. The details are under Earnings in the app. If it has not reached you, please tell us." },
   payment_corrected: { subject: "payment record corrected", body: "We recorded a payment to you for this job by mistake, and have put the record right. It shows as owed until we pay you." },
@@ -149,7 +150,7 @@ export const hasUpdateEmail = (kind: string) => Object.hasOwn(JOB_UPDATE, kind);
 export function jobUpdateEmail(i: { name: string | null; site: string; jobId: string; reference: string; kind: string; supportEmail: string }): EmailContent | null {
   const words = JOB_UPDATE[i.kind];
   if (!words) return null;
-  const money = ["completed", "paid", "payment_corrected", "expense_approved"].includes(i.kind);
+  const money = ["completed", "assignment_completed", "paid", "payment_corrected", "expense_approved"].includes(i.kind);
   return render(`${i.reference}: ${words.subject}`, [
     { p: `Dear ${firstName(i.name)},` },
     { p: words.body },

@@ -36,8 +36,27 @@ CREATE TABLE IF NOT EXISTS "public"."FieldReportSigningLink" (
   )
 );
 CREATE UNIQUE INDEX IF NOT EXISTS "FieldReportSigningLink_tokenHash_key" ON "public"."FieldReportSigningLink" ("tokenHash");
+CREATE UNIQUE INDEX IF NOT EXISTS "FieldReportSigningLink_one_signed_per_report" ON "public"."FieldReportSigningLink" ("reportId") WHERE "signedAt" IS NOT NULL;
 CREATE INDEX IF NOT EXISTS "FieldReportSigningLink_reportId_idx" ON "public"."FieldReportSigningLink" ("reportId");
 CREATE INDEX IF NOT EXISTS "FieldReportSigningLink_jobId_idx" ON "public"."FieldReportSigningLink" ("jobId");
+
+-- A signing link must point at a report belonging to the same job, so retention
+-- and scoped queries always reach it through the job.
+CREATE OR REPLACE FUNCTION "public"."field_signing_link_scope"() RETURNS trigger
+LANGUAGE plpgsql SET search_path = '' AS $$
+BEGIN
+  IF NOT EXISTS (
+    SELECT 1 FROM "public"."FieldJobReport" r WHERE r."id" = NEW."reportId" AND r."jobId" = NEW."jobId"
+  ) THEN
+    RAISE EXCEPTION 'A signing link must point at a report on the same job.';
+  END IF;
+  RETURN NEW;
+END
+$$;
+DROP TRIGGER IF EXISTS "FieldReportSigningLink_scope" ON "public"."FieldReportSigningLink";
+CREATE TRIGGER "FieldReportSigningLink_scope"
+BEFORE INSERT OR UPDATE OF "reportId", "jobId" ON "public"."FieldReportSigningLink"
+FOR EACH ROW EXECUTE FUNCTION "public"."field_signing_link_scope"();
 
 CREATE OR REPLACE FUNCTION "public"."field_signing_link_guard"() RETURNS trigger
 LANGUAGE plpgsql SET search_path = '' AS $$
@@ -73,13 +92,15 @@ FOR EACH ROW EXECUTE FUNCTION "public"."field_signing_link_guard"();
 DO $$
 DECLARE role_name TEXT;
 BEGIN
+  ALTER TABLE "public"."FieldReportSigningLink" ENABLE ROW LEVEL SECURITY;
   FOREACH role_name IN ARRAY ARRAY['anon', 'authenticated'] LOOP
     IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = role_name) THEN
-      ALTER TABLE "public"."FieldReportSigningLink" ENABLE ROW LEVEL SECURITY;
       EXECUTE format('REVOKE ALL ON TABLE "public"."FieldReportSigningLink" FROM %I', role_name);
       EXECUTE format('REVOKE ALL ON FUNCTION "public"."field_signing_link_guard"() FROM %I', role_name);
+      EXECUTE format('REVOKE ALL ON FUNCTION "public"."field_signing_link_scope"() FROM %I', role_name);
     END IF;
   END LOOP;
   REVOKE ALL ON FUNCTION "public"."field_signing_link_guard"() FROM PUBLIC;
+  REVOKE ALL ON FUNCTION "public"."field_signing_link_scope"() FROM PUBLIC;
 END
 $$;

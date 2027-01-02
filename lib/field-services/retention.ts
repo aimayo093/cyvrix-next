@@ -271,7 +271,8 @@ type JobCandidate = Prisma.FieldJobGetPayload<{
     Earning: { select: { id: true, status: true, anonymisedAt: true, paidOn: true, createdAt: true } };
     CustomerInvoice: { select: { id: true, status: true, issuedOn: true, createdAt: true, totalPence: true, anonymisedAt: true, Dispute: { select: { id: true } }, Payment: { select: { amountPence: true } } } };
     WorkOrder: { select: { id: true, organisationId: true } };
-    Assignment: { select: { profileId: true } };
+    Assignment: { select: { profileId: true, anonymisedAt: true } };
+    SigningLink: { select: { id: true, anonymisedAt: true } };
   };
 }>;
 
@@ -326,6 +327,8 @@ export async function runRetention(options: {
             { Expense: { some: { anonymisedAt: null } } },
             { Earning: { some: { anonymisedAt: null } } },
             { CustomerInvoice: { some: { anonymisedAt: null, status: { in: ["issued", "void"] } } } },
+            { Assignment: { some: { anonymisedAt: null } } },
+            { SigningLink: { some: { anonymisedAt: null } } },
           ],
         },
         include: {
@@ -341,7 +344,8 @@ export async function runRetention(options: {
             },
           },
           WorkOrder: { select: { id: true, organisationId: true } },
-          Assignment: { select: { profileId: true } },
+          Assignment: { select: { profileId: true, anonymisedAt: true } },
+          SigningLink: { select: { id: true, anonymisedAt: true } },
         },
         orderBy: { id: "asc" },
         take: 200,
@@ -358,20 +362,44 @@ export async function runRetention(options: {
         || job.Earning.some((e) => e.status === "owed")
         || job.Expense.some((e) => e.status === "claimed");
       const engineerIds = [...new Set([job.engineerId, ...job.Assignment.map((a) => a.profileId)].filter((id): id is string => Boolean(id)))];
-      const held = engineerIds.some((engineerId) => activeLegalHoldMatches(holds, {
-        jobId: job.id, workOrderId: job.WorkOrder?.id, partnerId: job.WorkOrder?.organisationId,
-        engineerId, invoiceIds,
-      })) || autoDispute || autoOutstanding;
+      const holdTargets = { jobId: job.id, workOrderId: job.WorkOrder?.id, partnerId: job.WorkOrder?.organisationId, invoiceIds };
+      const held = activeLegalHoldMatches(holds, holdTargets)
+        || engineerIds.some((engineerId) => activeLegalHoldMatches(holds, { ...holdTargets, engineerId }))
+        || autoDispute || autoOutstanding;
       const photoDueAt = photoRetentionDue(closedAt, settings);
       const workDue = workRetentionDue(closedAt, settings);
+      const pendingAssignments = job.Assignment.some((a) => a.anonymisedAt === null);
+      const pendingSigningLinks = job.SigningLink.some((l) => l.anonymisedAt === null);
       const hasDue =
         (job.anonymisedAt === null && workDue <= now) ||
+        pendingAssignments || pendingSigningLinks ||
         (job.Photo.some((p) => p.removedAt === null) && photoDueAt <= now) ||
         job.CustomerInvoice.some((inv) => ["issued", "void"].includes(inv.status) && inv.anonymisedAt === null && accountingRetentionDue(inv.issuedOn ?? inv.createdAt, settings) <= now) ||
         job.Expense.some((x) => x.anonymisedAt === null && accountingRetentionDue(x.spentOn ?? x.createdAt, settings) <= now) ||
         job.Earning.some((e) => e.anonymisedAt === null && accountingRetentionDue(e.paidOn ?? e.createdAt, settings) <= now);
       if (!hasDue) continue;
       if (held) { summary.jobsHeld += 1; continue; }
+
+      // Catch personal fields in assignments or signing records added after the job itself was anonymised.
+      if (job.anonymisedAt !== null && (pendingAssignments || pendingSigningLinks)) {
+        if (mode === "apply") {
+          try {
+            await prisma.$transaction(async (tx) => {
+              await tx.fieldJobAssignment.updateMany({
+                where: { jobId: job.id, anonymisedAt: null },
+                data: { anonymisedAt: now, engineerName: "Anonymised engineer", profileId: null },
+              });
+              await tx.fieldReportSigningLink.updateMany({
+                where: { jobId: job.id, anonymisedAt: null },
+                data: { anonymisedAt: now, signerName: null, signaturePng: null, revokedAt: now },
+              });
+              await audit(tx, actorId, "field_retention.job_children_anonymised", "FieldJob", job.id, {});
+            });
+          } catch (error) {
+            failed(error);
+          }
+        }
+      }
 
       // 1. Non-essential photo files are removed after the shorter photo period.
       let photoFailure = false;

@@ -43,6 +43,7 @@ async function Content({ params }: Props) {
   const labels = await reportAnswerLabels(Object.keys(reportAnswerEntries(report.answers)), await reportContextForJob(report.Job.id));
   const partner = report.Job.WorkOrder?.Organisation;
   const signedLink = report.SigningLink.find((l) => l.signedAt && l.signerName && l.signaturePng);
+  const hasSignedLink = report.SigningLink.some((l) => l.signedAt !== null);
   const customerSignature = signedLink?.signedAt && signedLink.signerName && signedLink.signaturePng
     ? { signerName: signedLink.signerName, signaturePng: signedLink.signaturePng, signedAt: signedLink.signedAt }
     : null;
@@ -51,8 +52,8 @@ async function Content({ params }: Props) {
       <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
         <Link href={`/admin/field-services/jobs/${report.Job.id}`} className="text-sm font-bold text-[#0f5aab] hover:underline">← Back to job</Link>
         <div className="flex flex-wrap items-start gap-3">
-          {!customerSignature && <CreateSigningLink reportId={report.id} buttonClass={secondaryButton} />}
-          {customerSignature && <p className="text-sm font-semibold text-emerald-700">Customer signed as {customerSignature.signerName}</p>}
+          {!hasSignedLink && <CreateSigningLink reportId={report.id} buttonClass={secondaryButton} />}
+          {hasSignedLink && <p className="text-sm font-semibold text-emerald-700">{customerSignature ? `Customer signed as ${customerSignature.signerName}` : "Customer signature retained (anonymised)"}</p>}
           <PrintButton className={secondaryButton} />
         </div>
       </div>

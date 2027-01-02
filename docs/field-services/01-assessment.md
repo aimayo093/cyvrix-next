@@ -341,8 +341,10 @@ job and its pay. Partners and rate cards can fill the same record later.
 - **Holds pause the clock.** Moving a job on hold records the pause; resuming
   shifts outstanding deadlines by the paused time. Breach and warning states
   are calculated from real job events, with due-soon warnings configured in
-  minutes. No external alert message is sent for an SLA warning yet; it is
-  visible on the job and dispatch views.
+  minutes. Warnings and breaches are shown on the job and dispatch views and
+  are also emailed to configured administrators through the outbox (section
+  3c); without recipients, or before the daily cron/manual check runs, the
+  warning remains visible in the app only.
 - **Dispatch is not to be switched on before the transaction pooler.**
   `DATABASE_URL` still uses the session pooler with 15 connections (section 7);
   configure the transaction pooler before running live dispatch/SLA traffic.

@@ -6,7 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { canReviewEngineers } from "@/lib/roles";
 import type { Verdict } from "./core";
 import { manage, offerTextProblem, onJobIDiscuss, type Staff } from "./jobs";
-import { HELD_STATUSES, jobNumberOf } from "./jobs-core";
+import { jobNumberOf, TAKEN_STATUSES } from "./jobs-core";
 import { canBeUrgent, canDiscuss, messageProblem, worthTelling } from "./messages-core";
 import { queueEmail } from "./outbox";
 import { fieldServicesEnabled } from "./switch";
@@ -129,7 +129,9 @@ export async function writeToEngineer(staff: Staff, profileId: string, jobId: st
     if (!canDiscuss(job.Offer.filter((o) => o.profileId === to.id), now)) return no("This engineer is not on the job and has no open offer for it. Write in their general conversation instead.");
     // The same rule as the offer itself: the customer and the site stay private until they accept.
     const hidden = { customerName: job.customerName, siteAddress: job.siteAddress, contactName: job.contactName, contactPhone: job.contactPhone, town: job.town };
-    const holdsJob = job.Assignment.some((a) => a.profileId === to.id && HELD_STATUSES.includes(a.status)) || (job.Assignment.length === 0 && job.engineerId === to.id && HELD_STATUSES.includes(job.status));
+    const holdsJob = job.Assignment.some((a) => a.profileId === to.id)
+      || job.Offer.some((o) => o.profileId === to.id && TAKEN_STATUSES.includes(o.status))
+      || (job.Assignment.length === 0 && job.engineerId === to.id);
     if (!holdsJob && offerTextProblem({ title: m.body, description: "", requirements: null, terms: "", ...hidden })) {
       return no("This engineer does not have the job, and your message names the customer, the site or the contact. Take that out.");
     }

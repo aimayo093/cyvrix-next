@@ -41,17 +41,30 @@ CREATE UNIQUE INDEX IF NOT EXISTS "FieldJobAssignment_offerId_key" ON "public"."
 CREATE INDEX IF NOT EXISTS "FieldJobAssignment_jobId_status_idx" ON "public"."FieldJobAssignment" ("jobId", "status");
 CREATE INDEX IF NOT EXISTS "FieldJobAssignment_profileId_status_idx" ON "public"."FieldJobAssignment" ("profileId", "status");
 
+ALTER TABLE "public"."FieldJobReport"
+  ADD COLUMN IF NOT EXISTS "assignmentId" TEXT;
+ALTER TABLE "public"."FieldJobReport"
+  DROP CONSTRAINT IF EXISTS "FieldJobReport_assignmentId_fkey";
+ALTER TABLE "public"."FieldJobReport"
+  ADD CONSTRAINT "FieldJobReport_assignmentId_fkey" FOREIGN KEY ("assignmentId") REFERENCES "public"."FieldJobAssignment" ("id") ON DELETE SET NULL ON UPDATE CASCADE;
+CREATE INDEX IF NOT EXISTS "FieldJobReport_assignmentId_idx" ON "public"."FieldJobReport" ("assignmentId");
+
 -- Backfill accepted and released offers so existing jobs keep their history.
+-- Jobs already anonymised by retention must not regain personal fields.
 INSERT INTO "public"."FieldJobAssignment" (
   "id", "jobId", "profileId", "offerId", "engineerName", "status", "payPence", "travelPence",
-  "acceptedAt", "statusChangedAt", "completedAt", "releasedAt", "releasedReason", "createdAt", "updatedAt"
+  "acceptedAt", "statusChangedAt", "completedAt", "releasedAt", "releasedReason", "anonymisedAt", "createdAt", "updatedAt"
 )
 SELECT
   gen_random_uuid()::text,
   o."jobId",
-  o."profileId",
+  CASE WHEN j."anonymisedAt" IS NOT NULL THEN NULL ELSE o."profileId" END,
   o."id",
-  COALESCE(NULLIF(btrim(u."name"), ''), u."email", 'Engineer'),
+  CASE
+    WHEN j."anonymisedAt" IS NOT NULL THEN 'Anonymised engineer'
+    WHEN o."status" = 'accepted' AND o."profileId" = j."engineerId" AND NULLIF(btrim(j."engineerName"), '') IS NOT NULL THEN j."engineerName"
+    ELSE COALESCE(NULLIF(btrim(u."name"), ''), u."email", 'Engineer')
+  END,
   CASE
     WHEN o."status" = 'released' THEN 'released'
     WHEN j."status" IN ('accepted', 'en_route', 'on_site', 'in_progress', 'on_hold', 'work_done', 'report_submitted', 'rework_required', 'completed') THEN j."status"
@@ -64,6 +77,7 @@ SELECT
   CASE WHEN o."status" = 'accepted' AND j."status" = 'completed' THEN j."updatedAt" ELSE NULL END,
   CASE WHEN o."status" = 'released' THEN COALESCE(o."respondedAt", o."createdAt") ELSE NULL END,
   CASE WHEN o."status" = 'released' AND j."status" = 'cancelled' THEN 'The job was cancelled.' ELSE NULL END,
+  j."anonymisedAt",
   o."createdAt",
   COALESCE(o."respondedAt", o."createdAt")
 FROM "public"."FieldJobOffer" o
@@ -73,9 +87,23 @@ JOIN "public"."User" u ON u."id" = p."userId"
 WHERE o."status" IN ('accepted', 'released')
 ON CONFLICT ("offerId") DO NOTHING;
 
+UPDATE "public"."FieldJobReport" r
+SET "assignmentId" = (
+  SELECT a."id" FROM "public"."FieldJobAssignment" a
+  WHERE a."jobId" = r."jobId" AND a."profileId" = r."profileId"
+  ORDER BY a."acceptedAt" DESC LIMIT 1
+)
+WHERE r."assignmentId" IS NULL AND r."profileId" IS NOT NULL;
+
 -- One accepted offer per engineer per job; a job may now have several accepted engineers.
 DROP INDEX IF EXISTS "public"."FieldJobOffer_one_accepted";
 CREATE UNIQUE INDEX IF NOT EXISTS "FieldJobOffer_one_accepted_profile" ON "public"."FieldJobOffer" ("jobId", "profileId") WHERE "status" = 'accepted';
+
+-- A report approval while other engineers are still working is not the end of the job.
+ALTER TABLE "public"."FieldJobEvent" DROP CONSTRAINT IF EXISTS "FieldJobEvent_kind_check";
+ALTER TABLE "public"."FieldJobEvent" ADD CONSTRAINT "FieldJobEvent_kind_check" CHECK ("kind" IN ('created', 'edited', 'offered', 'declined', 'withdrawn',
+  'expired', 'accepted', 'progress', 'released', 'site_changed', 'report_submitted', 'report_returned', 'completed', 'assignment_completed',
+  'cancelled', 'paid', 'payment_corrected', 'expense_claimed', 'expense_withdrawn', 'expense_approved', 'expense_refused'));
 
 -- Keep the job-level guard, allowing primary engineer promotion once the old
 -- primary's offer is released, and preserving anonymisation from retention.
@@ -103,8 +131,8 @@ BEGIN
   END IF;
   -- The primary link may move when the old primary's accepted offer is released,
   -- and may be cleared when an account is deleted.
-  IF OLD."engineerName" IS NOT NULL AND NEW."engineerName" IS NOT NULL AND NEW."engineerId" IS NOT NULL
-     AND (NEW."engineerName" IS DISTINCT FROM OLD."engineerName" OR NEW."engineerId" IS DISTINCT FROM OLD."engineerId")
+  IF OLD."engineerName" IS NOT NULL AND NEW."engineerName" IS NOT NULL
+     AND (NEW."engineerName" IS DISTINCT FROM OLD."engineerName" OR (NEW."engineerId" IS NOT NULL AND NEW."engineerId" IS DISTINCT FROM OLD."engineerId"))
      AND EXISTS (
        SELECT 1 FROM "public"."FieldJobOffer" o
        WHERE o."jobId" = OLD."id" AND o."profileId" = OLD."engineerId" AND o."status" = 'accepted'
@@ -117,6 +145,34 @@ $$;
 DROP TRIGGER IF EXISTS "FieldJob_guard" ON "public"."FieldJob";
 CREATE TRIGGER "FieldJob_guard" BEFORE UPDATE OR DELETE ON "public"."FieldJob"
   FOR EACH ROW EXECUTE FUNCTION "public"."field_job_guard"();
+
+-- Keep the report guard current with assignment ownership and retention anonymisation.
+CREATE OR REPLACE FUNCTION "public"."field_job_report_guard"() RETURNS trigger
+LANGUAGE plpgsql SET search_path = '' AS $$
+BEGIN
+  IF TG_OP = 'DELETE' THEN
+    RAISE EXCEPTION 'A submitted report cannot be deleted.';
+  END IF;
+  IF OLD."anonymisedAt" IS NOT NULL THEN
+    RAISE EXCEPTION 'A submitted report cannot be changed. Send a new version.';
+  END IF;
+  IF NEW."anonymisedAt" IS NOT NULL THEN
+    RETURN NEW;
+  END IF;
+  IF (NEW."profileId" IS DISTINCT FROM OLD."profileId" AND NEW."profileId" IS NOT NULL)
+     OR (NEW."assignmentId" IS DISTINCT FROM OLD."assignmentId" AND NEW."assignmentId" IS NOT NULL)
+     OR ROW(NEW."jobId", NEW."version", NEW."engineerName", NEW."outcome", NEW."workDone", NEW."findings", NEW."equipment",
+            NEW."materials", NEW."testing", NEW."outstanding", NEW."acknowledgedBy", NEW."signaturePng", NEW."answers", NEW."createdAt")
+        IS DISTINCT FROM
+        ROW(OLD."jobId", OLD."version", OLD."engineerName", OLD."outcome", OLD."workDone", OLD."findings", OLD."equipment",
+            OLD."materials", OLD."testing", OLD."outstanding", OLD."acknowledgedBy", OLD."signaturePng", OLD."answers", OLD."createdAt")
+     OR (OLD."status" <> 'submitted' AND ROW(NEW."status", NEW."reviewNote", NEW."reviewedById", NEW."reviewedAt")
+         IS DISTINCT FROM ROW(OLD."status", OLD."reviewNote", OLD."reviewedById", OLD."reviewedAt")) THEN
+    RAISE EXCEPTION 'A submitted report cannot be changed. Send a new version.';
+  END IF;
+  RETURN NEW;
+END
+$$;
 
 -- Assignment terms stay fixed; status changes are allowed while active, and
 -- retention may anonymise the row once. An active engineer cannot be deleted.

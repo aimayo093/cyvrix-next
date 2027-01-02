@@ -454,12 +454,15 @@ export async function createAgreementDraft(reviewer: Reviewer, input: AgreementD
   if (title.length < 3) return { ok: false, reason: "Give the agreement a title." };
   if (body.length < 20) return { ok: false, reason: "The agreement wording is too short. Paste the full text (at least 20 characters)." };
   return prisma.$transaction(async (tx): Promise<Verdict> => {
+    // Serialise version allocation per agreement key across concurrent drafts.
+    await tx.$queryRaw`SELECT 1 FROM (SELECT pg_advisory_xact_lock(hashtext(${key}))) AS _lock`;
     const latest = await tx.engineerAgreement.findFirst({ where: { key }, orderBy: { version: "desc" }, select: { version: true } });
+    const version = (latest?.version ?? 0) + 1;
     const id = crypto.randomUUID();
     await tx.engineerAgreement.create({
-      data: { id, key, title, body, version: (latest?.version ?? 0) + 1, required: input.required, createdById: reviewer.id },
+      data: { id, key, title, body, version, required: input.required, createdById: reviewer.id },
     });
-    await audit(tx, reviewer.id, "agreement.draft_created", id, { key, version: (latest?.version ?? 0) + 1, required: input.required }, "EngineerAgreement");
+    await audit(tx, reviewer.id, "agreement.draft_created", id, { key, version, required: input.required }, "EngineerAgreement");
     return { ok: true };
   });
 }
@@ -486,6 +489,11 @@ export async function publishAgreement(reviewer: Reviewer, id: string): Promise<
     if (!agreement) return { ok: false, reason: "That agreement could not be found." };
     if (agreement.status !== "draft") return { ok: false, reason: "Only a draft can be published." };
     if (agreement.title.trim().length < 3 || agreement.body.trim().length < 20) return { ok: false, reason: "Finish the title and wording before publishing." };
+    await tx.$queryRaw`SELECT 1 FROM (SELECT pg_advisory_xact_lock(hashtext(${agreement.key}))) AS _lock`;
+    const latest = await tx.engineerAgreement.findFirst({ where: { key: agreement.key }, orderBy: { version: "desc" }, select: { version: true } });
+    if (latest && latest.version !== (await tx.engineerAgreement.findFirstOrThrow({ where: { id }, select: { version: true } })).version) {
+      return { ok: false, reason: "A newer version exists for this agreement key. Publish the latest version instead." };
+    }
     const now = new Date();
     await tx.engineerAgreement.updateMany({ where: { key: agreement.key, status: "published", id: { not: id } }, data: { status: "retired", retiredAt: now } });
     await tx.engineerAgreement.update({ where: { id }, data: { status: "published", publishedAt: now } });
@@ -575,6 +583,7 @@ export async function respondInterview(userId: string, interviewId: string, acce
   return prisma.$transaction(async (tx): Promise<Verdict> => {
     const p = await lockProfile(tx, { userId });
     if (!p) return NOT_FOUND;
+    if (!canEditAvailability(p.status)) return CLOSED;
     const interview = await tx.engineerInterview.findFirst({ where: { id: interviewId, profileId: p.id } });
     if (!interview) return { ok: false, reason: "That interview could not be found." };
     if (interview.status !== "proposed") return { ok: false, reason: "That interview has already been answered or cancelled." };

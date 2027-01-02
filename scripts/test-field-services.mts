@@ -104,6 +104,12 @@ check("several assignments aggregate: active stages win, completed only when all
   aggregateJobStatus([{ status: "completed" }, { status: "released" }], 0),
   aggregateJobStatus([{ status: "on_hold" }, { status: "in_progress" }], 0),
 ], ["work_done", "en_route", "completed", "completed", "on_hold"]);
+check("a multi-engineer job needs every required place finished before it completes", [
+  aggregateJobStatus([{ status: "completed" }, { status: "released" }], 0, 2),
+  aggregateJobStatus([{ status: "completed" }], 0, 2),
+  aggregateJobStatus([{ status: "completed" }, { status: "completed" }], 0, 2),
+  aggregateJobStatus([{ status: "completed" }], 0, 1),
+], ["draft", "draft", "completed", "completed"]);
 {
   const reachable = new Set<string>(["email_pending"]);
   for (let grew = true; grew; ) {

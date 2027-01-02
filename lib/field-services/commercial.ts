@@ -335,7 +335,7 @@ function postcodeArea(district: string | null): string | null {
   return /^[A-Z]+/.exec(district ?? "")?.[0] ?? null;
 }
 
-type LockedJob = { id: string; status: string; payPence: number; travelPence: number; postcodeDistrict: string; durationMinutes: number; startsAt: Date };
+type LockedJob = { id: string; status: string; payPence: number; travelPence: number; engineersRequired: number; postcodeDistrict: string; durationMinutes: number; startsAt: Date };
 
 export async function saveJobCommercialTx(tx: Tx, staff: Staff, job: LockedJob, input: JobCommercialInput): Promise<Verdict> {
   if (job.status !== "draft") return no("Commercial details are fixed once the job is offered.");
@@ -385,12 +385,13 @@ export async function saveJobCommercialTx(tx: Tx, staff: Staff, job: LockedJob, 
   }
 
   const settings = await getCommercialSettings(tx);
+  const staffingPence = (payPence + job.travelPence) * Math.max(1, job.engineersRequired);
   const problem = commercialProblems(
-    { revenuePence: customerChargePence, payPence, travelPence: job.travelPence, otherDirectCostPence: input.otherDirectCostPence, vatRateBp: input.vatRateBp },
+    { revenuePence: customerChargePence, payPence: staffingPence, travelPence: 0, otherDirectCostPence: input.otherDirectCostPence, vatRateBp: input.vatRateBp },
     settings, staff.role, exceptionReason
   );
   if (problem) return no(problem);
-  const belowMin = marginSummary({ revenuePence: customerChargePence, payPence, travelPence: job.travelPence, otherDirectCostPence: input.otherDirectCostPence, vatRateBp: input.vatRateBp }, settings).belowMinimum;
+  const belowMin = marginSummary({ revenuePence: customerChargePence, payPence: staffingPence, travelPence: 0, otherDirectCostPence: input.otherDirectCostPence, vatRateBp: input.vatRateBp }, settings).belowMinimum;
   if (belowMin) exceptionNeeded = true;
 
   if (payPence !== job.payPence) {
@@ -417,7 +418,7 @@ export async function saveJobCommercial(staff: Staff, jobId: string, input: JobC
   if (!canManageCommercial(staff.role)) return REFUSED;
   return prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT 1 FROM "public"."FieldJob" WHERE "id" = ${jobId} FOR UPDATE`;
-    const job = await tx.fieldJob.findUnique({ where: { id: jobId }, select: { id: true, status: true, payPence: true, travelPence: true, postcodeDistrict: true, durationMinutes: true, startsAt: true } });
+    const job = await tx.fieldJob.findUnique({ where: { id: jobId }, select: { id: true, status: true, payPence: true, travelPence: true, engineersRequired: true, postcodeDistrict: true, durationMinutes: true, startsAt: true } });
     if (!job) return no("That job could not be found.");
     return saveJobCommercialTx(tx, staff, job, input);
   });
@@ -427,7 +428,7 @@ export async function jobMargin(jobId: string) {
   const job = await prisma.fieldJob.findUnique({
     where: { id: jobId },
     select: {
-      id: true, status: true, payPence: true, travelPence: true,
+      id: true, status: true, payPence: true, travelPence: true, engineersRequired: true,
       Commercial: { include: { CustomerRateVersion: { include: { RateCard: true } }, EngineerRateVersion: { include: { RateCard: true } }, Organisation: { select: { name: true } }, Service: { select: { name: true } } } },
     },
   });
@@ -435,18 +436,19 @@ export async function jobMargin(jobId: string) {
   const settings = await getCommercialSettings();
   const expenses = await prisma.fieldJobExpense.aggregate({ where: { jobId, status: "approved" }, _sum: { amountPence: true } });
   const approvedExpensesPence = expenses._sum.amountPence ?? 0;
+  const staffingPence = (job.payPence + job.travelPence) * Math.max(1, job.engineersRequired);
   const margin = marginSummary({
-    revenuePence: job.Commercial.customerChargePence, payPence: job.payPence, travelPence: job.travelPence,
+    revenuePence: job.Commercial.customerChargePence, payPence: staffingPence, travelPence: 0,
     otherDirectCostPence: job.Commercial.otherDirectCostPence + approvedExpensesPence, vatRateBp: job.Commercial.vatRateBp,
   }, settings);
-  return { commercial: job.Commercial, margin, settings, approvedExpensesPence, payPence: job.payPence, travelPence: job.travelPence, canView: true as const };
+  return { commercial: job.Commercial, margin, settings, approvedExpensesPence, payPence: job.payPence, travelPence: job.travelPence, engineersRequired: job.engineersRequired, canView: true as const };
 }
 
 export function canViewJobMargins(role: Staff["role"]) {
   return canViewCommercial(role);
 }
 
-export type JobCommercialFields = { payPence: number; travelPence: number; startsAt: Date; durationMinutes: number; postcodeDistrict: string };
+export type JobCommercialFields = { payPence: number; travelPence: number; engineersRequired: number; startsAt: Date; durationMinutes: number; postcodeDistrict: string };
 
 /**
  * Re-check the commercial snapshot before a draft job edit changes pay, time
@@ -457,7 +459,7 @@ export type JobCommercialFields = { payPence: number; travelPence: number; start
 export async function checkCommercialOnJobEdit(tx: Tx, jobId: string, before: JobCommercialFields, next: JobCommercialFields): Promise<{ ok: true; update?: { engineerRateVersionId?: string | null; engineerPaySource?: string } } | { ok: false; reason: string }> {
   const c = await tx.fieldJobCommercial.findUnique({ where: { jobId } });
   if (!c) return { ok: true };
-  const changed = (["payPence", "travelPence", "startsAt", "durationMinutes", "postcodeDistrict"] as const).some((k) => {
+  const changed = (["payPence", "travelPence", "engineersRequired", "startsAt", "durationMinutes", "postcodeDistrict"] as const).some((k) => {
     const a = before[k], b = next[k];
     return a instanceof Date && b instanceof Date ? a.getTime() !== b.getTime() : a !== b;
   });
@@ -485,8 +487,9 @@ export async function checkCommercialOnJobEdit(tx: Tx, jobId: string, before: Jo
     }
   }
   const settings = await getCommercialSettings(tx);
+  const staffingPence = (next.payPence + next.travelPence) * Math.max(1, next.engineersRequired);
   const margin = marginSummary({
-    revenuePence: c.customerChargePence, payPence: next.payPence, travelPence: next.travelPence,
+    revenuePence: c.customerChargePence, payPence: staffingPence, travelPence: 0,
     otherDirectCostPence: c.otherDirectCostPence, vatRateBp: c.vatRateBp,
   }, settings);
   if (margin.belowMinimum) return no("That change takes the contribution margin below the minimum. Adjust the customer charge or other direct costs in the Commercial panel first.");
@@ -498,7 +501,7 @@ export async function commercialOfferProblem(tx: Tx, jobId: string): Promise<str
   const job = await tx.fieldJob.findUnique({
     where: { id: jobId },
     select: {
-      id: true, payPence: true, travelPence: true, postcodeDistrict: true, durationMinutes: true, startsAt: true,
+      id: true, payPence: true, travelPence: true, engineersRequired: true, postcodeDistrict: true, durationMinutes: true, startsAt: true,
       Commercial: { select: { customerChargePence: true, vatRateBp: true, otherDirectCostPence: true, approvedById: true, exceptionReason: true, engineerRateVersionId: true, partnerOrganisationId: true, serviceId: true } },
     },
   });
@@ -506,8 +509,9 @@ export async function commercialOfferProblem(tx: Tx, jobId: string): Promise<str
   const c = job.Commercial;
   const settings = await getCommercialSettings(tx);
   const expenses = await tx.fieldJobExpense.aggregate({ where: { jobId, status: "approved" }, _sum: { amountPence: true } });
+  const staffingPence = (job.payPence + job.travelPence) * Math.max(1, job.engineersRequired);
   const margin = marginSummary({
-    revenuePence: c.customerChargePence, payPence: job.payPence, travelPence: job.travelPence,
+    revenuePence: c.customerChargePence, payPence: staffingPence, travelPence: 0,
     otherDirectCostPence: c.otherDirectCostPence + (expenses._sum.amountPence ?? 0), vatRateBp: c.vatRateBp,
   }, settings);
   if (margin.belowMinimum && !(c.approvedById && (c.exceptionReason ?? "").trim().length >= 10)) {

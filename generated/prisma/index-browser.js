@@ -2026,6 +2026,7 @@ exports.Prisma.FieldJobReportScalarFieldEnum = {
   jobId: 'jobId',
   version: 'version',
   profileId: 'profileId',
+  assignmentId: 'assignmentId',
   engineerName: 'engineerName',
   outcome: 'outcome',
   workDone: 'workDone',

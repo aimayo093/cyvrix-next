@@ -64,7 +64,10 @@ export async function rankedCandidatesFor(job: MatchJob): Promise<{ weights: Mat
       expectedHourlyPence: true, expectedDailyPence: true,
       User: { select: { name: true, email: true, active: true } },
       Skill: { where: { verifiedAt: { not: null } }, select: { skillId: true, level: true } },
-      Job: { where: { status: { in: [...VISIT_STATUSES] } }, select: { startsAt: true, durationMinutes: true } },
+      Job: {
+        where: { status: { in: [...VISIT_STATUSES] } },
+        select: { startsAt: true, durationMinutes: true, Assignment: { select: { profileId: true, status: true } } },
+      },
       Assignment: { where: { status: { in: [...VISIT_STATUSES] } }, select: { Job: { select: { startsAt: true, durationMinutes: true } } } },
     },
   });
@@ -88,7 +91,12 @@ export async function rankedCandidatesFor(job: MatchJob): Promise<{ weights: Mat
     verifiedSkillIds: r.Skill.map((s) => s.skillId),
     skillLevels: Object.fromEntries(r.Skill.map((s) => [s.skillId, s.level])),
     availability: r.availability,
-    visits: [...r.Job, ...r.Assignment.map((a) => a.Job)],
+    // Compatibility engineerId links only count when the job has no assignments;
+    // otherwise that engineer's active assignment supplies the visit slot.
+    visits: [
+      ...r.Job.filter((j) => j.Assignment.length === 0).map(({ startsAt, durationMinutes }) => ({ startsAt, durationMinutes })),
+      ...r.Assignment.map((a) => a.Job),
+    ],
     town: r.town,
     postcodeDistrict: r.postcodeDistrict,
     travelRadiusMiles: r.travelRadiusMiles,

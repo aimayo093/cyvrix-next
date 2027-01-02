@@ -98,6 +98,7 @@ async function Content({ params, searchParams }: Props) {
   const held = HELD_STATUSES.includes(status);
   const over = status === "completed" || status === "cancelled";
   const activeAssignments = job.Assignment.filter((a) => HELD_STATUSES.includes(a.status));
+  const occupiedAssignments = job.Assignment.filter((a) => !["released", "cancelled"].includes(a.status));
   const waiting = job.Report.filter((r) => r.status === "submitted");
   // With those an administrator removed, for the reason. One the engineer took back before sending is left out.
   const unsent = job.Photo.filter((p) => !p.reportId && (!p.removedAt || p.removeReason));
@@ -128,7 +129,7 @@ async function Content({ params, searchParams }: Props) {
       <div className="grid items-start gap-6 xl:grid-cols-[1fr_24rem]">
         <div className="space-y-6">
           {waiting.map((report) => <Review key={report.id} job={job} report={report} labels={answerLabels} />)}
-          {!over && activeAssignments.length < job.engineersRequired && <OfferForm job={job} />}
+          {!over && occupiedAssignments.length < job.engineersRequired && <OfferForm job={job} />}
           {job.Offer.length > 0 && <Offers job={job} now={now} canWithdraw={open.length > 0} />}
           {job.Assignment.length > 0 && <Assignments job={job} />}
           {status === "draft" ? (
@@ -578,8 +579,8 @@ function Review({ job, report, labels }: { job: Job; report: Job["Report"][numbe
         <JobId job={job} />
         <input type="hidden" name="reportId" value={report.id} />
         <div className="space-y-1">
-          <label htmlFor="note" className={label}>Message to the engineer (needed if you send it back)</label>
-          <textarea id="note" name="note" maxLength={2000} rows={3} className={field} />
+          <label htmlFor={`note-${report.id}`} className={label}>Message to the engineer (needed if you send it back)</label>
+          <textarea id={`note-${report.id}`} name="note" maxLength={2000} rows={3} className={field} />
         </div>
         <p className="text-sm text-slate-600">Approving completes this engineer&apos;s part and records {offer ? money(offer.payPence + offer.travelPence) : "the agreed pay"} as owed. The job completes when every engineer&apos;s part is done. It does not pay anyone.</p>
         <div className="flex flex-wrap gap-3">

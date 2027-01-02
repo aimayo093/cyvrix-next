@@ -65,6 +65,7 @@ async function lockJob(tx: Tx, id: string, now: Date) {
 type Job = NonNullable<Awaited<ReturnType<typeof lockJob>>>;
 
 const activeAssignments = <T extends { status: string }>(job: { Assignment: T[] }): T[] => job.Assignment.filter((a) => HELD_STATUSES.includes(a.status));
+const occupiedAssignments = <T extends { status: string }>(job: { Assignment: T[] }): T[] => job.Assignment.filter((a) => !["released", "cancelled"].includes(a.status));
 
 /**
  * Recomputes the job-level status and the primary engineer fields from the
@@ -74,7 +75,7 @@ async function syncJobStatus(tx: Tx, jobId: string): Promise<JobStatus> {
   const job = await tx.fieldJob.findUnique({
     where: { id: jobId },
     select: {
-      status: true, engineerId: true,
+      status: true, engineerId: true, engineersRequired: true,
       Assignment: { orderBy: { acceptedAt: "asc" }, select: { profileId: true, engineerName: true, status: true, acceptedAt: true } },
     },
   });
@@ -82,11 +83,13 @@ async function syncJobStatus(tx: Tx, jobId: string): Promise<JobStatus> {
   if (job.status === "cancelled") return "cancelled";
   const now = new Date();
   const openOffers = await tx.fieldJobOffer.count({ where: { jobId, status: "open", expiresAt: { gt: now } } });
-  const derived = aggregateJobStatus(job.Assignment, openOffers);
+  const derived = aggregateJobStatus(job.Assignment, openOffers, job.engineersRequired);
   const current = job.Assignment.find((a) => a.profileId === job.engineerId && (HELD_STATUSES.includes(a.status) || a.status === "completed"));
   const active = job.Assignment.filter((a) => HELD_STATUSES.includes(a.status));
   const completed = job.Assignment.filter((a) => a.status === "completed");
-  const primary = current ?? active[0] ?? completed[0] ?? null;
+  const primary = derived === "draft" || derived === "offered" || derived === "cancelled"
+    ? null
+    : (current ?? active[0] ?? completed[0] ?? null);
   await tx.fieldJob.update({
     where: { id: jobId },
     data: { status: derived, engineerId: primary?.profileId ?? null, engineerName: primary?.engineerName ?? null },
@@ -109,7 +112,10 @@ const candidateSelect = {
   availability: true,
   User: { select: { name: true, email: true, active: true } },
   Skill: { where: { verifiedAt: { not: null } }, select: { skillId: true } },
-  Job: { where: { status: { in: [...VISIT_STATUSES] } }, select: { startsAt: true, durationMinutes: true } },
+  Job: {
+    where: { status: { in: [...VISIT_STATUSES] } },
+    select: { startsAt: true, durationMinutes: true, Assignment: { select: { profileId: true, status: true } } },
+  },
   Assignment: { where: { status: { in: [...VISIT_STATUSES] } }, select: { Job: { select: { startsAt: true, durationMinutes: true } } } },
 } satisfies Prisma.EngineerProfileSelect;
 
@@ -127,7 +133,10 @@ const asCandidate = (e: Engineer) => {
     active: e.User.active,
     accepting: availability.accepting,
     verifiedSkillIds: e.Skill.map((s) => s.skillId),
-    visits: [...e.Job, ...e.Assignment.map((a) => a.Job)],
+    visits: [
+      ...e.Job.filter((j) => j.Assignment.length === 0).map(({ startsAt, durationMinutes }) => ({ startsAt, durationMinutes })),
+      ...e.Assignment.map((a) => a.Job),
+    ],
     leave: availability.leave,
   };
 };
@@ -299,8 +308,8 @@ export const updateJob = (staff: Staff, jobId: string, input: JobInput) =>
     const problem = offerTextProblem(input) ?? engineersRequiredProblem(engineersRequired) ?? (await skillsProblem(tx, skillIds, job.Skill.map((s) => s.skillId)));
     if (problem) return no(problem);
     const commercial = await checkCommercialOnJobEdit(tx, jobId,
-      { payPence: job.payPence, travelPence: job.travelPence, startsAt: job.startsAt, durationMinutes: job.durationMinutes, postcodeDistrict: job.postcodeDistrict },
-      { payPence: data.payPence, travelPence: data.travelPence, startsAt: data.startsAt, durationMinutes: data.durationMinutes, postcodeDistrict: data.postcodeDistrict });
+      { payPence: job.payPence, travelPence: job.travelPence, engineersRequired: job.engineersRequired, startsAt: job.startsAt, durationMinutes: job.durationMinutes, postcodeDistrict: job.postcodeDistrict },
+      { payPence: data.payPence, travelPence: data.travelPence, engineersRequired: engineersRequired ?? job.engineersRequired, startsAt: data.startsAt, durationMinutes: data.durationMinutes, postcodeDistrict: data.postcodeDistrict });
     if (!commercial.ok) return no(commercial.reason);
     await tx.fieldJobSkill.deleteMany({ where: { jobId } });
     const updated = await tx.fieldJob.update({
@@ -339,7 +348,7 @@ export const offerJob = (staff: Staff, jobId: string, profileIds: string[], hour
   manage(staff, jobId, async (tx, job, now) => {
     if (!fieldServicesEnabled()) return no("Field services is switched off, so engineers could not see or answer an offer.");
     if (job.status === "completed" || job.status === "cancelled") return no("This job already has an engineer, or is over.");
-    const held = activeAssignments(job).length;
+    const held = occupiedAssignments(job).length;
     if (held >= job.engineersRequired) return no("This job already has enough engineers.");
     if (job.startsAt <= now) return no("The start time has passed. Change it first.");
     if (!(OFFER_HOURS as readonly number[]).includes(hours)) return no("Choose how long they have to answer.");
@@ -353,6 +362,7 @@ export const offerJob = (staff: Staff, jobId: string, profileIds: string[], hour
       const e = await lockEngineer(tx, { id });
       if (!e) return no("One of those engineers could not be found.");
       if (job.Offer.some((o) => o.profileId === id && o.status === "open")) return no(`${nameOf(e)} already has this offer.`);
+      if (job.Assignment.some((a) => a.profileId === id && !["released", "cancelled"].includes(a.status))) return no(`${nameOf(e)} is already on this job.`);
       const problems = eligibilityProblems(needs(job), asCandidate(e), "offering");
       if (problems.length) return no(`Nobody was offered the job. ${nameOf(e)}: ${problems.join(" ")}`);
       engineers.push(e);
@@ -402,7 +412,10 @@ async function letGo(
   if (!wanted.offerId) return "This engineer's offer is no longer on record, so the job cannot be ended from here.";
   const engineer = await holder(tx, wanted.profileId);
   await tx.fieldJobReport.updateMany({
-    where: { jobId: job.id, profileId: wanted.profileId, status: "submitted" },
+    where: {
+      jobId: job.id, status: "submitted",
+      OR: [{ assignmentId: wanted.id }, { assignmentId: null, profileId: wanted.profileId }],
+    },
     data: { status: "returned", reviewNote: "The job ended before this report was approved.", reviewedById: staffId, reviewedAt: now },
   });
   await tx.fieldJobOffer.updateMany({ where: { id: wanted.offerId, status: "accepted" }, data: { status: "released" } });
@@ -459,9 +472,11 @@ export const reviewReport = (staff: Staff, jobId: string, reportId: string, appr
   manage(staff, jobId, async (tx, job, now) => {
     const report = await tx.fieldJobReport.findFirst({ where: { id: reportId, jobId, status: "submitted" } });
     const assignment = report
-      ? job.Assignment.find((a) => a.profileId === report.profileId && a.status === "report_submitted")
+      ? (report.assignmentId
+          ? job.Assignment.find((a) => a.id === report.assignmentId)
+          : job.Assignment.find((a) => a.profileId === report.profileId && a.status === "report_submitted"))
       : undefined;
-    if (!report || !assignment) return no("That report has already been dealt with. Reload the page.");
+    if (!report || !assignment || assignment.status !== "report_submitted") return no("That report has already been dealt with. Reload the page.");
     if (!approve && note.trim().length < 10) return no("Say what needs changing, in at least 10 characters. The engineer will see it.");
     await tx.fieldJobReport.update({
       where: { id: reportId },
@@ -486,7 +501,8 @@ export const reviewReport = (staff: Staff, jobId: string, reportId: string, appr
     }
     const derived = await syncJobStatus(tx, jobId);
     const engineer = assignment.profileId ? await holder(tx, assignment.profileId) : null;
-    await record(tx, job, { kind: approve ? "completed" : "report_returned", toStatus: derived, by: "staff", actorId: staff.id, engineer, note }, { version: report.version });
+    const kind = approve ? (derived === "completed" ? "completed" : "assignment_completed") : "report_returned";
+    await record(tx, job, { kind, toStatus: derived, by: "staff", actorId: staff.id, engineer, note }, { version: report.version });
     return OK;
   });
 
@@ -555,7 +571,10 @@ export async function acceptOffer(userId: string, jobId: string): Promise<Verdic
     if (mine.status === "accepted" && job.Assignment.some((a) => a.offerId === mine.id)) return OK;
     if (!offerIsOpen(mine, now)) return no(offerEndedReason(mine.status));
     if (job.status === "completed" || job.status === "cancelled") return no("This job is no longer open.");
-    if (activeAssignments(job).length >= job.engineersRequired) return no(offerEndedReason("closed"));
+    if (job.Assignment.some((a) => a.profileId === me.id && a.offerId !== mine.id && !["released", "cancelled"].includes(a.status))) {
+      return no("You are already on this job.");
+    }
+    if (occupiedAssignments(job).length >= job.engineersRequired) return no(offerEndedReason("closed"));
     if (me.status !== "approved") return no("Your account is not approved for work at the moment.");
     const problems = eligibilityProblems(needs(job), asCandidate(me), "accepting");
     if (problems.length) return no(`You cannot take this job. ${problems.join(" ")} Write to support@cyvrix.co.uk if that is wrong.`);
@@ -566,7 +585,7 @@ export async function acceptOffer(userId: string, jobId: string): Promise<Verdic
         payPence: mine.payPence, travelPence: mine.travelPence, acceptedAt: now, statusChangedAt: now,
       },
     });
-    const acceptedCount = activeAssignments(job).length + 1;
+    const acceptedCount = occupiedAssignments(job).length + 1;
     if (acceptedCount >= job.engineersRequired) {
       await tx.fieldJobOffer.updateMany({ where: { jobId, status: "open", id: { not: mine.id } }, data: { status: "closed" } });
     }
@@ -693,7 +712,7 @@ export const submitReport = (userId: string, jobId: string, input: ReportInput) 
     const id = crypto.randomUUID();
     await tx.fieldJobReport.create({
       data: {
-        id, jobId, version, profileId: me.id, engineerName: mine.engineerName || nameOf(me),
+        id, jobId, version, profileId: me.id, assignmentId: mine.id, engineerName: mine.engineerName || nameOf(me),
         outcome: input.outcome, workDone: input.workDone, findings: input.findings, equipment: input.equipment,
         materials: input.materials, testing: input.testing, outstanding: input.outstanding, acknowledgedBy: input.acknowledgedBy,
         answers: cleaned.answers as Prisma.InputJsonValue, signaturePng,

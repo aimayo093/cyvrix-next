@@ -15,9 +15,9 @@ const when = new Intl.DateTimeFormat("en-GB", { dateStyle: "full", timeStyle: "s
 function splitInterviews<T extends { status: string; startsAt: Date }>(interviews: T[]) {
   const now = Date.now();
   const upcoming = interviews
-    .filter((i) => i.status === "proposed" || i.status === "scheduled")
+    .filter((i) => i.status === "proposed" || (i.status === "scheduled" && i.startsAt.getTime() > now))
     .sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
-  const past = interviews.filter((i) => !["proposed", "scheduled"].includes(i.status));
+  const past = interviews.filter((i) => i.status !== "proposed" && (i.status !== "scheduled" || i.startsAt.getTime() <= now));
   return { now, upcoming, past };
 }
 
@@ -91,8 +91,8 @@ async function Content() {
               <li key={i.id} className="space-y-1 py-3 first:pt-2 last:pb-0">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="text-base font-bold">{when.format(i.startsAt)}</p>
-                  <Tag tone={i.status === "completed" ? "good" : i.status === "declined" ? "plain" : "bad"}>
-                    {INTERVIEW_STATUS_LABEL[i.status as keyof typeof INTERVIEW_STATUS_LABEL] ?? i.status}
+                  <Tag tone={i.status === "completed" ? "good" : i.status === "declined" || i.status === "scheduled" ? "plain" : "bad"}>
+                    {i.status === "scheduled" ? "Scheduled (time passed)" : INTERVIEW_STATUS_LABEL[i.status as keyof typeof INTERVIEW_STATUS_LABEL] ?? i.status}
                   </Tag>
                 </div>
                 <p className={hintClass}>

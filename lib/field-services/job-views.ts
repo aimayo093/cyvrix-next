@@ -83,10 +83,10 @@ export const leftJobs = (me: Viewer, now = new Date()) =>
   prisma.fieldJob.findMany({
     where: {
       AND: [
-        { Assignment: { none: { profileId: me.id, status: { in: [...HELD_STATUSES, "completed"] } } } },
+        { Assignment: { none: { profileId: me.id, status: { in: [...HELD_STATUSES, "completed", "cancelled"] } } } },
         { Offer: { some: { profileId: me.id, status: { in: [...TAKEN_STATUSES] } } } },
         { Offer: { none: { profileId: me.id, status: "open", expiresAt: { gt: now } } } },
-        { OR: [{ engineerId: null }, { engineerId: { not: me.id } }, { Assignment: { some: { profileId: me.id, status: { in: ["released", "cancelled"] } } } }] },
+        { OR: [{ engineerId: null }, { engineerId: { not: me.id } }, { Assignment: { some: { profileId: me.id, status: "released" } } }] },
       ],
     },
     orderBy: { startsAt: "desc" },

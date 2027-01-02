@@ -40,32 +40,38 @@ export async function createReportSigningLink(
   if (!(await canCreateForReport(actor, { profileId: report.profileId, job: report.Job }))) {
     return { ok: false, reason: "You cannot create a signing link for this report." };
   }
-  if (report.SigningLink.some((l) => l.signedAt !== null)) {
-    return { ok: false, reason: "This report has already been signed by the customer." };
-  }
   const token = crypto.randomBytes(32).toString("base64url");
   const tokenHash = signingTokenHash(token);
   const expiresAt = new Date(now.getTime() + SIGNING_LINK_DAYS * 86_400_000);
   const kind = actor.role === "ENGINEER" ? "engineer" : "staff";
-  await prisma.$transaction(async (tx) => {
+  return prisma.$transaction(async (tx) => {
+    // Serialise link creation and signing per report, so only one live link
+    // exists and a report can never collect two customer signatures.
+    await tx.$queryRaw`SELECT 1 FROM "public"."FieldJobReport" WHERE "id" = ${reportId} FOR UPDATE`;
+    const fresh = await tx.fieldJobReport.findUnique({
+      where: { id: reportId },
+      select: { id: true, jobId: true, anonymisedAt: true, Job: { select: { anonymisedAt: true } }, SigningLink: { select: { signedAt: true } } },
+    });
+    if (!fresh || fresh.anonymisedAt || fresh.Job.anonymisedAt) return { ok: false as const, reason: "That report could not be found." };
+    if (fresh.SigningLink.some((l) => l.signedAt !== null)) return { ok: false as const, reason: "This report has already been signed by the customer." };
     await tx.fieldReportSigningLink.updateMany({
       where: { reportId, signedAt: null, revokedAt: null, anonymisedAt: null },
       data: { revokedAt: now },
     });
     await tx.fieldReportSigningLink.create({
       data: {
-        id: crypto.randomUUID(), reportId, jobId: report.jobId, tokenHash, expiresAt,
+        id: crypto.randomUUID(), reportId, jobId: fresh.jobId, tokenHash, expiresAt,
         createdById: actor.id, createdByKind: kind,
       },
     });
     await tx.auditLog.create({
       data: {
         id: crypto.randomUUID(), userId: actor.id, action: "field_signing.link_created", entityType: "FieldJobReport", entityId: reportId,
-        metadata: { jobId: report.jobId, by: kind, expiresAt: expiresAt.toISOString() },
+        metadata: { jobId: fresh.jobId, by: kind, expiresAt: expiresAt.toISOString() },
       },
     });
+    return { ok: true as const, token, expiresAt };
   });
-  return { ok: true, token, expiresAt };
 }
 
 export async function getSigningLinkByToken(token: string) {
@@ -121,10 +127,20 @@ export async function submitCustomerSignature(
     if (!link || link.anonymisedAt || link.Report.anonymisedAt || link.Report.Job.anonymisedAt) {
       return { ok: false, reason: "This signing link is not valid or has expired." };
     }
-    if (link.signedAt) return { ok: false, reason: "This report has already been signed." };
-    if (link.revokedAt || link.expiresAt.getTime() <= now.getTime()) {
+    // The same report-row lock as link creation makes signing single-use even
+    // when two links for one report are submitted at the same moment.
+    await tx.$queryRaw`SELECT 1 FROM "public"."FieldJobReport" WHERE "id" = ${link.reportId} FOR UPDATE`;
+    const fresh = await tx.fieldReportSigningLink.findUnique({
+      where: { id: link.id },
+      select: { signedAt: true, revokedAt: true, expiresAt: true, anonymisedAt: true },
+    });
+    if (!fresh || fresh.anonymisedAt) return { ok: false, reason: "This signing link is not valid or has expired." };
+    if (fresh.signedAt) return { ok: false, reason: "This report has already been signed." };
+    if (fresh.revokedAt || fresh.expiresAt.getTime() <= now.getTime()) {
       return { ok: false, reason: "This signing link is not valid or has expired." };
     }
+    const signedOther = await tx.fieldReportSigningLink.count({ where: { reportId: link.reportId, signedAt: { not: null }, id: { not: link.id } } });
+    if (signedOther > 0) return { ok: false, reason: "This report has already been signed." };
     const saved = await tx.fieldReportSigningLink.updateMany({
       where: { id: link.id, signedAt: null, revokedAt: null, anonymisedAt: null, expiresAt: { gt: now } },
       data: { signedAt: now, signerName: name, signaturePng: png },

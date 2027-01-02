@@ -66,7 +66,7 @@ async function Content({ params }: { params: Promise<{ token: string }> }) {
           </p>
         )}
         <ReportDocument
-          report={{ ...report, answers: report.answers }}
+          report={{ ...report, answers: report.answers, acknowledgedBy: null, signaturePng: null }}
           job={report.Job}
           photos={[]}
           labels={labels}

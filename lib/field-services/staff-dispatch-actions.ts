@@ -85,11 +85,13 @@ export async function saveSlaAlertRecipientsAction(fd: FormData) {
 export async function runSlaAlertCheckAction() {
   const staff = await staffMember();
   if (!canReviewEngineers(staff.role)) return go(`${HOME}?tab=dispatch`, "error", "Only an administrator can check SLA alerts.");
+  let message: string;
   try {
     const result = await scanSlaAlerts();
     after(drainQuietly);
-    go(`${HOME}?tab=dispatch`, "success", `SLA alert check finished: ${result.queued} email${result.queued === 1 ? "" : "s"} queued across ${result.checked} job${result.checked === 1 ? "" : "s"}.`);
+    message = `SLA alert check finished: ${result.queued} email${result.queued === 1 ? "" : "s"} queued across ${result.checked} job${result.checked === 1 ? "" : "s"}.`;
   } catch {
-    go(`${HOME}?tab=dispatch`, "error", "The SLA alert check could not run. Try again.");
+    return go(`${HOME}?tab=dispatch`, "error", "The SLA alert check could not run. Try again.");
   }
+  go(`${HOME}?tab=dispatch`, "success", message);
 }

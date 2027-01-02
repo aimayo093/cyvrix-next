@@ -20,7 +20,11 @@ CREATE TABLE IF NOT EXISTS "public"."EngineerReference" (
   CONSTRAINT "EngineerReference_name_check" CHECK (btrim("name") <> ''),
   CONSTRAINT "EngineerReference_organisation_check" CHECK (btrim("organisation") <> ''),
   CONSTRAINT "EngineerReference_relationship_check" CHECK (btrim("relationship") <> ''),
-  CONSTRAINT "EngineerReference_contact_check" CHECK (COALESCE(btrim("email"), '') <> '' OR COALESCE(btrim("phone"), '') <> '')
+  CONSTRAINT "EngineerReference_contact_check" CHECK (COALESCE(btrim("email"), '') <> '' OR COALESCE(btrim("phone"), '') <> ''),
+  CONSTRAINT "EngineerReference_checked_check" CHECK (
+    ("status" = 'declared' AND "checkedAt" IS NULL AND "checkedById" IS NULL AND "checkedHow" IS NULL)
+    OR ("status" IN ('verified', 'not_verified') AND "checkedAt" IS NOT NULL AND "checkedById" IS NOT NULL AND btrim("checkedHow") <> '')
+  )
 );
 CREATE INDEX IF NOT EXISTS "EngineerReference_profileId_idx" ON "public"."EngineerReference" ("profileId");
 
@@ -115,9 +119,9 @@ BEGIN
     RAISE EXCEPTION 'A retired agreement cannot be changed.';
   END IF;
   IF OLD."status" <> 'draft' AND
-     ROW(NEW."key", NEW."title", NEW."body", NEW."version", NEW."required", NEW."createdById", NEW."createdAt")
+     ROW(NEW."id", NEW."key", NEW."title", NEW."body", NEW."version", NEW."required", NEW."createdById", NEW."createdAt", NEW."publishedAt")
      IS DISTINCT FROM
-     ROW(OLD."key", OLD."title", OLD."body", OLD."version", OLD."required", OLD."createdById", OLD."createdAt") THEN
+     ROW(OLD."id", OLD."key", OLD."title", OLD."body", OLD."version", OLD."required", OLD."createdById", OLD."createdAt", OLD."publishedAt") THEN
     RAISE EXCEPTION 'Published agreement wording cannot be changed. Create a new version.';
   END IF;
   RETURN NEW;
@@ -129,28 +133,45 @@ BEFORE UPDATE OR DELETE ON "public"."EngineerAgreement"
 FOR EACH ROW EXECUTE FUNCTION "public"."field_agreement_guard"();
 
 -- What an engineer accepted is evidence: the row can be removed only when the
--- profile is deleted (cascade), never rewritten.
+-- profile is deleted (cascade), never rewritten or deleted directly.
 CREATE OR REPLACE FUNCTION "public"."field_agreement_acceptance_guard"() RETURNS trigger
 LANGUAGE plpgsql SET search_path = '' AS $$
 BEGIN
+  IF TG_OP = 'DELETE' THEN
+    IF EXISTS (SELECT 1 FROM "public"."EngineerProfile" p WHERE p."id" = OLD."profileId") THEN
+      RAISE EXCEPTION 'An agreement acceptance cannot be deleted.';
+    END IF;
+    RETURN OLD;
+  END IF;
+  IF TG_OP = 'TRUNCATE' THEN
+    RAISE EXCEPTION 'Agreement acceptances cannot be truncated.';
+  END IF;
   RAISE EXCEPTION 'An agreement acceptance cannot be changed.';
 END
 $$;
 DROP TRIGGER IF EXISTS "EngineerAgreementAcceptance_guard" ON "public"."EngineerAgreementAcceptance";
 CREATE TRIGGER "EngineerAgreementAcceptance_guard"
-BEFORE UPDATE ON "public"."EngineerAgreementAcceptance"
+BEFORE UPDATE OR DELETE ON "public"."EngineerAgreementAcceptance"
 FOR EACH ROW EXECUTE FUNCTION "public"."field_agreement_acceptance_guard"();
+DROP TRIGGER IF EXISTS "EngineerAgreementAcceptance_truncate" ON "public"."EngineerAgreementAcceptance";
+CREATE TRIGGER "EngineerAgreementAcceptance_truncate"
+BEFORE TRUNCATE ON "public"."EngineerAgreementAcceptance"
+FOR EACH STATEMENT EXECUTE FUNCTION "public"."field_agreement_acceptance_guard"();
 
 DO $$
 DECLARE role_name TEXT;
         table_name TEXT;
 BEGIN
+  FOREACH table_name IN ARRAY ARRAY['EngineerReference', 'EngineerAgreement', 'EngineerAgreementAcceptance', 'EngineerInterview'] LOOP
+    EXECUTE format('ALTER TABLE "public".%I ENABLE ROW LEVEL SECURITY', table_name);
+    FOREACH role_name IN ARRAY ARRAY['anon', 'authenticated'] LOOP
+      IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = role_name) THEN
+        EXECUTE format('REVOKE ALL ON TABLE "public".%I FROM %I', table_name, role_name);
+      END IF;
+    END LOOP;
+  END LOOP;
   FOREACH role_name IN ARRAY ARRAY['anon', 'authenticated'] LOOP
     IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = role_name) THEN
-      FOREACH table_name IN ARRAY ARRAY['EngineerReference', 'EngineerAgreement', 'EngineerAgreementAcceptance', 'EngineerInterview'] LOOP
-        EXECUTE format('ALTER TABLE "public".%I ENABLE ROW LEVEL SECURITY', table_name);
-        EXECUTE format('REVOKE ALL ON TABLE "public".%I FROM %I', table_name, role_name);
-      END LOOP;
       EXECUTE format('REVOKE ALL ON FUNCTION "public"."field_agreement_guard"() FROM %I', role_name);
       EXECUTE format('REVOKE ALL ON FUNCTION "public"."field_agreement_acceptance_guard"() FROM %I', role_name);
     END IF;

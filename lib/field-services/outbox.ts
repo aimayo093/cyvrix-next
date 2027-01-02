@@ -9,7 +9,7 @@ import { SITE_URL } from "@/lib/structured-data";
 import { isReminder, MAX_ATTEMPTS, REMINDERS, reminderSkipReason, retryDelayMs, type EngineerStatus } from "./core";
 import { accountExistsEmail, installReminderEmail, interviewEmail, invoiceStaffEmail, invoiceUpdateEmail, jobOfferEmail, jobStaffEmail, jobUpdateEmail, messageEmail, messageStaffEmail, slaAlertEmail, statusEmail, welcomeEmail, type EmailContent } from "./emails";
 import { slaStatusForRow } from "./sla";
-import { slaAlertStillApplies, type SlaAlertState } from "./sla-alerts-core";
+import { slaAlertDedupeKey, slaAlertStillApplies, type SlaAlertState } from "./sla-alerts-core";
 import { invoicePath, staffInvoicePath } from "./invoices-core";
 import { durationText, eventText, HELD_STATUSES, jobReference, jobWhen, offerIsOpen } from "./jobs-core";
 import { canDiscuss, staffThreadPath, threadPath } from "./messages-core";
@@ -108,14 +108,20 @@ async function composeJob(row: Claimed, user: { email: string; name: string | nu
   const event = await prisma.fieldJobEvent.findUnique({ where: { id: eventId }, include: { Job: { select: { number: true, status: true, engineerId: true } } } });
   if (!event || event.profileId !== profile.id) return { skip: "The job update could not be found." };
   const activeAssignment = await prisma.fieldJobAssignment.count({ where: { jobId: event.jobId, profileId: profile.id, status: { in: [...HELD_STATUSES] } } });
+  const activeAfterEvent = await prisma.fieldJobAssignment.count({
+    where: { jobId: event.jobId, profileId: profile.id, acceptedAt: { gt: event.createdAt } },
+  });
   const legacyHolder = event.Job.engineerId === profile.id && HELD_STATUSES.includes(event.Job.status);
   if (event.kind === "site_changed" && activeAssignment === 0 && !legacyHolder) return { skip: "The engineer is no longer on the job." };
   if (event.kind === "report_returned") {
+    if (activeAfterEvent > 0) return { skip: "The job has moved on since." };
     const returned = await prisma.fieldJobAssignment.count({ where: { jobId: event.jobId, profileId: profile.id, status: "rework_required" } });
     if (returned === 0 && !(event.Job.engineerId === profile.id && event.Job.status === "rework_required")) return { skip: "The job has moved on since." };
   }
   // Taken off and then given the job again: "please do not attend" would now be wrong.
-  if (event.kind === "released" && (activeAssignment > 0 || (event.Job.engineerId === profile.id && HELD_STATUSES.includes(event.Job.status)))) return { skip: "The engineer has the job again." };
+  if (event.kind === "released" && (activeAfterEvent > 0 || activeAssignment > 0 || (event.Job.engineerId === profile.id && HELD_STATUSES.includes(event.Job.status)))) {
+    return { skip: "The engineer has the job again." };
+  }
   if (event.kind === "paid" && !(await prisma.fieldJobEarning.count({ where: { jobId: event.jobId, profileId: profile.id, status: "paid" } }))) return { skip: "The payment record was corrected." };
   const send = jobUpdateEmail({ name: user.name, site: SITE_URL, jobId: event.jobId, reference: jobReference(event.Job.number), kind: event.kind, supportEmail: SUPPORT_EMAIL });
   return send
@@ -204,7 +210,24 @@ async function compose(row: Claimed): Promise<Composed> {
     const events = await prisma.fieldJobEvent.findMany({ where: { jobId }, orderBy: { createdAt: "asc" }, select: { kind: true, toStatus: true, createdAt: true } });
     const current = slaStatusForRow(snapshot, events, new Date());
     const target = current.targets.find((t) => t.key === targetKey);
-    if (!target || !slaAlertStillApplies(target.state, state as SlaAlertState)) return { skip: "The SLA state has changed since." };
+    if (!target) return { skip: "The SLA state has changed since." };
+    if (state === "due_soon" && target.state === "breached") {
+      // The warning crossed its deadline while waiting: create the breach row
+      // and cancel this warning so the administrator gets the correct alert.
+      await prisma.outboxEmail.createMany({
+        data: [{
+          id: crypto.randomUUID(),
+          dedupeKey: slaAlertDedupeKey(jobId, targetKey, "breached", user.id),
+          kind: "sla_alert",
+          userId: user.id,
+          payload: { jobId, targetKey, state: "breached" },
+          dueAt: new Date(),
+        }],
+        skipDuplicates: true,
+      });
+      return { skip: "The SLA target is now breached; a breach alert takes over." };
+    }
+    if (!slaAlertStillApplies(target.state, state as SlaAlertState)) return { skip: "The SLA state has changed since." };
     return {
       to: user.email,
       send: slaAlertEmail({

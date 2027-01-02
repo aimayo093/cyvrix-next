@@ -14,6 +14,7 @@ export function CustomerSignForm({ token }: { token: string }) {
   const drawing = React.useRef(false);
   const last = React.useRef<{ x: number; y: number } | null>(null);
   const [signature, setSignature] = React.useState("");
+  const [signerName, setSignerName] = React.useState("");
 
   React.useEffect(() => {
     if (state.ok) router.refresh();
@@ -69,6 +70,20 @@ export function CustomerSignForm({ token }: { token: string }) {
     }
     setSignature("");
   };
+  const drawTyped = () => {
+    const name = signerName.trim();
+    const canvas = canvasRef.current;
+    if (!canvas || name.length < 2) return;
+    const ctx = canvas.getContext("2d")!;
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "italic 56px Georgia, serif";
+    ctx.textBaseline = "middle";
+    const maxWidth = canvas.width - 40;
+    ctx.fillText(name.slice(0, 120), 20, canvas.height / 2, maxWidth);
+    setSignature(canvas.toDataURL("image/png"));
+  };
   React.useEffect(() => {
     const canvas = canvasRef.current;
     const ctx = canvas?.getContext("2d");
@@ -87,11 +102,11 @@ export function CustomerSignForm({ token }: { token: string }) {
       </div>
       <div>
         <label htmlFor="signerName" className="block text-sm font-bold text-slate-800">Full name</label>
-        <input id="signerName" name="signerName" required minLength={2} maxLength={120} autoComplete="name" disabled={pending} className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-base text-slate-900" />
+        <input id="signerName" name="signerName" required minLength={2} maxLength={120} autoComplete="name" disabled={pending} value={signerName} onChange={(e) => setSignerName(e.target.value)} className="mt-1 min-h-11 w-full rounded-xl border border-slate-300 px-3 text-base text-slate-900" />
       </div>
       <div>
         <p className="text-sm font-bold text-slate-800">Signature</p>
-        <p id="sign-hint" className="mt-1 text-xs leading-relaxed text-slate-600">Sign with a finger, stylus or mouse. Do not sign if you do not agree with the report.</p>
+        <p id="sign-hint" className="mt-1 text-xs leading-relaxed text-slate-600">Sign with a finger, stylus or mouse. If you cannot draw a signature, use the button below to turn your typed name into a signature image. Do not sign if you do not agree with the report.</p>
         <canvas
           ref={canvasRef}
           width={600}
@@ -108,6 +123,7 @@ export function CustomerSignForm({ token }: { token: string }) {
         />
         <div className="mt-2 flex flex-wrap items-center gap-3">
           <button type="button" onClick={clear} disabled={pending || !signature} className="min-h-10 rounded-lg border border-slate-300 px-4 text-sm font-bold text-slate-700 disabled:opacity-50">Clear signature</button>
+          <button type="button" onClick={drawTyped} disabled={pending || signerName.trim().length < 2} className="min-h-10 rounded-lg border border-slate-300 px-4 text-sm font-bold text-slate-700 disabled:opacity-50">Use my typed name as signature</button>
           <span className="text-sm text-slate-600">{signature ? "Signature captured." : "No signature drawn yet."}</span>
         </div>
       </div>

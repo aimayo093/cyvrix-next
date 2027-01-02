@@ -147,24 +147,29 @@ await service.setCatalogueSkillActive(admin, skills[2].id, false);
 check("a retired skill cannot be added", (await service.saveSkills(sam.userId, [{ skillId: skills[2].id, level: "expert" }])).ok, false);
 check("and the refused change altered nothing", await prisma.engineerSkill.count({ where: { profileId: sam.id } }), 2);
 {
-  check("one reference is not enough to submit", (await service.addReference(sam.userId, { name: "Alex Referee", organisation: "Northwind", relationship: "Former line manager", email: "alex@example.com", phone: null })).ok, true);
+  check("the first reference is added", (await service.addReference(sam.userId, { name: "Alex Referee", organisation: "Northwind", relationship: "Former line manager", email: "alex@example.com", phone: null })).ok, true);
+  const oneRef = await service.submitApplication(sam.userId);
+  check("one reference is not enough to submit", [oneRef.ok, !oneRef.ok && oneRef.reason.includes("2 references")], [false, true]);
   await service.addReference(sam.userId, { name: "Blake Referee", organisation: "Contoso", relationship: "Client site lead", email: null, phone: "07700900124" });
-  check("two references are kept as not checked yet", (await prisma.engineerReference.findMany({ where: { profileId: sam.id }, select: { status: true, email: true, phone: true } })).map((r) => [r.status, r.email, r.phone]), [["declared", "alex@example.com", null], ["declared", null, "07700900124"]]);
+  check("two references are kept as not checked yet", (await prisma.engineerReference.findMany({ where: { profileId: sam.id }, select: { status: true, email: true, phone: true } })).map((r) => [r.status, r.email, r.phone]).sort((a, b) => String(a[1] ?? a[2]).localeCompare(String(b[1] ?? b[2]))), [["declared", null, "07700900124"], ["declared", "alex@example.com", null]]);
   const firstRef = await prisma.engineerReference.findFirstOrThrow({ where: { profileId: sam.id, email: "alex@example.com" } });
   check("a checked reference stays on the record", [(await service.checkReference(admin, sam.id, firstRef.id, "verified", "Spoke to them by phone")).ok, (await service.removeReference(sam.userId, firstRef.id)).ok], [true, false]);
-  check("agreement drafts can be created and published by administrators", (await service.createAgreementDraft(admin, { key: "subcontractor_terms", title: "Subcontractor terms", body: "These are the proposed terms for engagement with CYVRIX and need review before use.", required: true })).ok, true);
+  const v1Body = "These are the proposed terms for engagement with CYVRIX and need review before use.";
+  check("agreement drafts can be created and published by administrators", (await service.createAgreementDraft(admin, { key: "subcontractor_terms", title: "Subcontractor terms", body: v1Body, required: true })).ok, true);
   const agreement = await prisma.engineerAgreement.findFirstOrThrow({ where: { key: "subcontractor_terms", status: "draft" } });
   check("publishing freezes the wording", [(await service.publishAgreement(admin, agreement.id)).ok, await refused(() => prisma.engineerAgreement.update({ where: { id: agreement.id }, data: { body: "Changed wording that should not be allowed." } }), /Published agreement wording cannot be changed/)], [true, true]);
   const blocked = await service.submitApplication(sam.userId);
   check("submission waits for the required agreement", [blocked.ok, !blocked.ok && blocked.reason.includes("acceptance of Subcontractor terms (version 1)")], [false, true]);
   check("an engineer accepts the published version", (await service.acceptAgreement(sam.userId, agreement.id)).ok, true);
-  check("acceptance records who, hash and version", await prisma.engineerAgreementAcceptance.findFirstOrThrow({ where: { profileId: sam.id, agreementId: agreement.id }, select: { title: true, version: true, acceptedByName: true } }).then((a) => [a.title, a.version, a.acceptedByName]), ["Subcontractor terms", 1, "Sam Jones"]);
-  check("acceptance cannot be rewritten", await refused(() => prisma.engineerAgreementAcceptance.updateMany({ where: { profileId: sam.id }, data: { title: "Changed" } }), /agreement acceptance cannot be changed/), true);
+  check("acceptance records who, hash and version", await prisma.engineerAgreementAcceptance.findFirstOrThrow({ where: { profileId: sam.id, agreementId: agreement.id }, select: { title: true, version: true, acceptedByName: true, bodyHash: true } }).then((a) => [a.title, a.version, a.acceptedByName, a.bodyHash]), ["Subcontractor terms", 1, "Sam Jones", crypto.createHash("sha256").update(v1Body).digest("hex")]);
+  check("acceptance cannot be rewritten or deleted directly", [await refused(() => prisma.engineerAgreementAcceptance.updateMany({ where: { profileId: sam.id }, data: { title: "Changed" } }), /agreement acceptance cannot be changed/), await refused(() => prisma.engineerAgreementAcceptance.deleteMany({ where: { profileId: sam.id } }), /agreement acceptance cannot be deleted/)], [true, true]);
   check("a new version retires the old published one", (await service.createAgreementDraft(admin, { key: "subcontractor_terms", title: "Subcontractor terms", body: "Updated proposed terms for engagement with CYVRIX, still needing review before use.", required: true })).ok, true);
   const v2 = await prisma.engineerAgreement.findFirstOrThrow({ where: { key: "subcontractor_terms", version: 2 } });
   check("version two publishes and replaces version one", [(await service.publishAgreement(admin, v2.id)).ok, (await prisma.engineerAgreement.findUniqueOrThrow({ where: { id: agreement.id } })).status], [true, "retired"]);
   check("version one acceptance is kept", await prisma.engineerAgreementAcceptance.count({ where: { profileId: sam.id, agreementId: agreement.id } }), 1);
-  check("version two is accepted before submission", [(await service.submitApplication(sam.userId)).ok, (await service.acceptAgreement(sam.userId, v2.id)).ok], [false, true]);
+  const v2Blocked = await service.submitApplication(sam.userId);
+  check("version two must be accepted before submission", [v2Blocked.ok, !v2Blocked.ok && v2Blocked.reason.includes("acceptance of Subcontractor terms (version 2)")], [false, true]);
+  check("version two is accepted", (await service.acceptAgreement(sam.userId, v2.id)).ok, true);
 }
 {
   const results = await Promise.all([service.submitApplication(sam.userId), service.submitApplication(sam.userId)]);
@@ -229,6 +234,8 @@ check("one submitted before goes to review, not back to a draft", [(await servic
 
 console.log("\n  Interviews");
 {
+  // The race above may legitimately leave sam rejected; interviews need a live application.
+  await prisma.engineerProfile.update({ where: { id: sam.id }, data: { status: "under_review" } });
   const when = new Date(Date.now() + 2 * 24 * HOUR);
   check("a time in the past is refused", (await service.proposeInterview(admin, sam.id, { startsAt: new Date(Date.now() - HOUR), durationMinutes: 30, mode: "phone", details: null })).ok, false);
   check("staff propose a future time", (await service.proposeInterview(admin, sam.id, { startsAt: when, durationMinutes: 30, mode: "phone", details: "Call the office" })).ok, true);
@@ -236,11 +243,12 @@ console.log("\n  Interviews");
   inbox = [];
   await drainOutbox({ send: deliver, limit: 50 });
   check("the engineer is invited once", inbox.filter((m) => m.to === "sam@example.com" && m.subject === "Interview invitation: choose a time").length, 1);
+  check("a proposed interview cannot be marked complete before it is booked", (await service.completeInterview(admin, sam.id, interview.id, "Too early to record.")).ok, false);
   check("the engineer accepts the proposed time", (await service.respondInterview(sam.userId, interview.id, true)).ok, true);
   inbox = [];
   await drainOutbox({ send: deliver, limit: 50 });
   check("booking confirms it once", [await prisma.engineerInterview.findUniqueOrThrow({ where: { id: interview.id } }).then((i) => i.status), inbox.filter((m) => m.subject === "Interview confirmed").length], ["scheduled", 1]);
-  check("only a scheduled interview can be completed", (await service.completeInterview(admin, sam.id, interview.id, "Good technical discussion.")).ok, true);
+  check("a scheduled interview can be completed", (await service.completeInterview(admin, sam.id, interview.id, "Good technical discussion.")).ok, true);
   check("completing records the note", (await prisma.engineerInterview.findUniqueOrThrow({ where: { id: interview.id } })).outcomeNote, "Good technical discussion.");
 }
 

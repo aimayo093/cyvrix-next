@@ -61,7 +61,7 @@ function readJob(v: Record<(typeof JOB_FIELDS)[number], string>, skillIds: strin
   if (v.siteAddress.length < 8) return "Enter the full site address.";
   const contactPhone = v.contactPhone ? normalisePhone(v.contactPhone) : null;
   if (v.contactPhone && !contactPhone) return "Check the site contact's phone number.";
-  const engineersRequired = Number(v.engineersRequired || "1");
+  const engineersRequired = v.engineersRequired.trim() ? Number(v.engineersRequired) : Number.NaN;
   if (!Number.isInteger(engineersRequired) || engineersRequired < 1 || engineersRequired > 20) return "Enter how many engineers the job needs, between 1 and 20.";
   return {
     title: v.title, description: v.description, requirements: v.requirements || null, terms: v.terms, town: v.town, postcodeDistrict: district, startsAt, durationMinutes,

@@ -1298,7 +1298,8 @@ switch and the privacy-policy coverage checks.
   accounts.** Recipients are chosen in Dispatch (empty means off). One email per
   job, target, warning/breach state and recipient is queued; a warning that has
   become a breach before sending is skipped in favour of the breach email. The
-  daily field-services cron and a Check now button run the scan. On Vercel Hobby
+  daily field-services cron (paged through every active snapshot and stopped
+  before the outbox budget) and a Check now button run the scan. On Vercel Hobby
   crons are daily, so warnings can arrive late; this is not paging or SMS.
 - **Customer signing links are single-use capabilities stored hashed.** Staff or
   the approved engineer who submitted that report version can create a

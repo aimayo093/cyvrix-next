@@ -622,7 +622,7 @@ export async function createJobFromWorkOrder(staff: Staff, workOrderId: string, 
     const verdict = checkWorkOrderMove(order.status, "awaiting_dispatch", "staff");
     if (!verdict.ok) return no("Approve the work order before arranging a job for it.");
     const quote = await tx.workOrderQuotation.findFirst({ where: { workOrderId, status: "accepted" }, orderBy: { version: "desc" }, select: { netPence: true, vatRateBp: true } });
-    const created = await tx.fieldJob.findUniqueOrThrow({ where: { id: job.id }, select: { id: true, status: true, payPence: true, travelPence: true, postcodeDistrict: true, durationMinutes: true, startsAt: true, createdAt: true } });
+    const created = await tx.fieldJob.findUniqueOrThrow({ where: { id: job.id }, select: { id: true, status: true, payPence: true, travelPence: true, engineersRequired: true, postcodeDistrict: true, durationMinutes: true, startsAt: true, createdAt: true } });
     const commercial = await saveJobCommercialTx(tx, staff, created, {
       partnerOrganisationId: order.organisationId, serviceId: order.serviceId, contractRef: null,
       customerChargePence: quote?.netPence ?? null, otherDirectCostPence: 0, vatRateBp: quote?.vatRateBp ?? 2000,

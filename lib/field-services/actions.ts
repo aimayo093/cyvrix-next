@@ -257,8 +257,11 @@ export async function acceptAgreementAction(fd: FormData) {
 
 export async function respondInterviewAction(fd: FormData) {
   const { user } = await requireEngineer();
-  const accept = text(fd, "answer") === "accept";
+  const answer = text(fd, "answer");
+  if (answer !== "accept" && answer !== "decline") return go("/engineer-app/interviews", "error", "Choose whether to accept or decline the interview.");
+  const accept = answer === "accept";
   const result = await respondInterview(user.id, text(fd, "id"), accept);
+  if (result.ok) after(drainQuietly);
   go("/engineer-app/interviews", result.ok ? "success" : "error", result.ok ? (accept ? "Interview confirmed. It is now booked." : "Interview declined.") : result.reason);
 }
 

@@ -88,7 +88,9 @@ export async function GET(req: Request) {
     return NextResponse.json({ ok, switchedOff: true, purged, finished, retention, offersEnded, problems }, { status: ok ? 200 : 500 });
   }
   try {
-    slaAlerts = await scanSlaAlerts();
+    // Keep the outbox budget: the scan must finish (or pause between pages)
+    // before the drain starts at about 25 seconds.
+    slaAlerts = await scanSlaAlerts(new Date(), { stopAt: startedAt + 22_000 });
   } catch (error) {
     problems.push("sla alerts");
     console.error("[cron/field-services] SLA alert scan failed", error instanceof Error ? error.name : "error");

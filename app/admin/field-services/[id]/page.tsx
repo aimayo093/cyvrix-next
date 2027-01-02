@@ -80,7 +80,7 @@ async function Content({ params, searchParams }: Props) {
       History: { orderBy: { createdAt: "desc" } },
       Reference: { orderBy: { createdAt: "asc" } },
       AgreementAcceptance: { orderBy: { acceptedAt: "desc" } },
-      Interview: { orderBy: { startsAt: "desc" }, take: 20 },
+      Interview: { orderBy: { startsAt: "desc" } },
       Job: { orderBy: { startsAt: "desc" }, take: 20, select: { id: true, number: true, title: true, status: true, startsAt: true } },
     },
   });
