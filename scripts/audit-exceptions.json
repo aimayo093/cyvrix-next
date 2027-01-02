@@ -1,5 +1,5 @@
 {
-  "$comment": "Advisories CI accepts for a limited time, each for named packages only. Read by scripts/audit-gate.mts. Every entry needs a reason a reviewer can check and a reviewBy date; an expired entry fails CI. See docs/DECISIONS.md, 'An advisory with no fix'. Approved by the founder on 23 December 2026 for advisories published on 21-22 December 2026 with no compatible fixed release; review by 22 January 2027.",
+  "$comment": "Advisories CI accepts for a limited time, each for named packages only. Read by scripts/audit-gate.mts. Every entry needs a reason a reviewer can check and a reviewBy date; an expired entry fails CI. See docs/DECISIONS.md, 'An advisory with no fix'. Approved by the founder on 23 December 2026 for advisories published on 21-22 December 2026 with no compatible fixed release (review by 22 January 2027), and on 2 January 2027 for the glob/minimatch advisories reached through Sentry build tooling (review by 1 February 2027).",
   "exceptions": [
     {
       "advisory": "GHSA-42h4-gpjh-8xhf",
@@ -42,6 +42,36 @@
       "packages": ["mysql2", "prisma"],
       "reviewBy": "2027-01-22",
       "reason": "Published 21 Dec 2026. mysql2 3.24.4 is pinned by Prisma CLI 7.10.1; the CYVRIX app connects only to PostgreSQL, and the fixed mysql2 release requires a Prisma 8 major upgrade. Founder approved this dated exception on 23 Dec 2026; revisit with the Prisma upgrade."
+    },
+    {
+      "advisory": "GHSA-69rp-mmxg-f33g",
+      "packages": ["@isaacs/nonrecursive-glob-match", "minimatch"],
+      "reviewBy": "2027-02-01",
+      "reason": "Published around 1 Jan 2027. The lockfile resolves @isaacs/nonrecursive-glob-match 1.1.0 and nested minimatch 11.0.13 under glob 14.0.9 in the Sentry build-tooling chain; both are in the affected range and npm audit fix --dry-run still leaves 20 vulnerabilities, so a wider tooling upgrade is needed. Founder approved this dated exception on 2 January 2027; review by 1 February 2027."
+    },
+    {
+      "advisory": "GHSA-p9q2-3w37-w9wr",
+      "packages": ["minimatch"],
+      "reviewBy": "2027-02-01",
+      "reason": "Published around 1 Jan 2027. The lockfile resolves minimatch 11.0.13 (nested under glob 14.0.9) in the Sentry build-tooling chain, inside the affected 11.0.0-11.0.24 range; upgrading needs the wider Sentry/tooling update tracked under the dated exception. Founder approved this dated exception on 2 January 2027; review by 1 February 2027."
+    },
+    {
+      "advisory": "GHSA-x3pc-7mcg-p4r2",
+      "packages": ["minimatch"],
+      "reviewBy": "2027-02-01",
+      "reason": "Published around 1 Jan 2027. The lockfile resolves minimatch 11.0.13 nested under glob 14.0.9 in the Sentry build-tooling chain; the fixed releases are outside the currently installed range and audit fix dry-run still leaves other advisories. Founder approved this dated exception on 2 January 2027; review by 1 February 2027."
+    },
+    {
+      "advisory": "GHSA-ph72-6qx5-m2gq",
+      "packages": ["@sentry/bundler-plugins", "@sentry/cloudflare", "@sentry/nextjs", "@sentry/node", "glob"],
+      "reviewBy": "2027-02-01",
+      "reason": "Published around 1 Jan 2027. The lockfile resolves glob 14.0.9 (with nested minimatch 11.0.13) reached through Sentry build tooling (@sentry/nextjs and its bundler/cloudflare/node packages); fixed glob is outside the currently installed tooling range. Founder approved this dated exception on 2 January 2027; review by 1 February 2027."
+    },
+    {
+      "advisory": "GHSA-w4g8-mp59-hhc3",
+      "packages": ["@sentry/bundler-plugins", "@sentry/cloudflare", "@sentry/nextjs", "@sentry/node", "glob"],
+      "reviewBy": "2027-02-01",
+      "reason": "Published around 1 Jan 2027. Low-severity glob advisory reached through Sentry build tooling with lockfile glob 14.0.9; audit gate blocks moderate or worse package severity, so this transitive advisory needs the same dated exception until tooling updates. Founder approved on 2 January 2027; review by 1 February 2027."
     }
   ]
 }
