@@ -1400,7 +1400,9 @@ export async function updateBrandAsset(formData: FormData) {
     if (existingAsset?.assetKey === "logo_default") {
       const setting = await tx.siteSetting.findUnique({ where: { key: "brand" } });
       const current = (setting?.value as Record<string, string>) ?? {};
-      const next = { ...current, logoUrl: mediaUrl, ...(altText ? { logoAlt: altText } : {}) };
+      // Disabling or clearing the primary asset also clears the mirrored fallback;
+      // an inactive asset is excluded from public shell data and must stay hidden.
+      const next = { ...current, logoUrl: isActive ? mediaUrl : "", ...(altText ? { logoAlt: altText } : {}) };
       await tx.siteSetting.upsert({
         where: { key: "brand" },
         update: { value: next, updatedAt: new Date() },

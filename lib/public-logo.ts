@@ -22,13 +22,15 @@ function usable(value?: string | null): string | undefined {
 export function resolvePublicLogos(brandAssets: BrandAssetLike[], brandData: BrandSettingsLike) {
   const asset = (key: string) => usable(brandAssets.find((entry) => entry.assetKey === key)?.mediaUrl);
   const settingLogo = usable(brandData.logoUrl);
-  const logoDefault = asset("logo_default") ?? settingLogo ?? BUNDLED_BRAND_LOGOS.colour;
-  const logoWhite = asset("logo_white") ?? BUNDLED_BRAND_LOGOS.white;
+  const uploadedPrimary = asset("logo_default") ?? settingLogo;
+  const uploadedWhite = asset("logo_white");
+  const logoDefault = uploadedPrimary ?? BUNDLED_BRAND_LOGOS.colour;
+  const logoWhite = uploadedWhite ?? BUNDLED_BRAND_LOGOS.white;
   // A blank logo_dark must fall back to the uploaded primary logo, not the bundled one.
-  const logoDark = asset("logo_dark") ?? asset("logo_default") ?? settingLogo ?? BUNDLED_BRAND_LOGOS.colour;
-  const logoFooter = asset("logo_footer") ?? logoWhite ?? logoDefault;
-  // Empty sticky means Navbar/Logo falls back to logo_white; never pin it to the bundled white.
-  const logoSticky = asset("logo_sticky") ?? "";
+  const logoDark = asset("logo_dark") ?? uploadedPrimary ?? BUNDLED_BRAND_LOGOS.colour;
+  const logoFooter = asset("logo_footer") ?? uploadedWhite ?? uploadedPrimary ?? BUNDLED_BRAND_LOGOS.white;
+  // A custom sticky logo wins; otherwise use an uploaded white/primary logo before bundled white.
+  const logoSticky = asset("logo_sticky") ?? uploadedWhite ?? uploadedPrimary ?? "";
   const logoAlt = brandData.logoAlt?.trim() || "CYVRIX Technologies";
   return { logoDefault, logoWhite, logoDark, logoFooter, logoSticky, logoAlt };
 }

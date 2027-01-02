@@ -31,7 +31,7 @@ const productionLike = resolvePublicLogos(
   { logoUrl: uploadedDefault, logoAlt: "CYVRIX" }
 );
 check("empty logo_dark falls back to the uploaded primary logo, not the bundled one", productionLike.logoDark, uploadedDefault);
-check("empty logo_sticky does not pin the header to the bundled white logo", [productionLike.logoSticky, productionLike.logoWhite], ["", uploadedWhite]);
+check("empty logo_sticky resolves through the uploaded white logo, not bundled white", [productionLike.logoSticky, productionLike.logoWhite], [uploadedWhite, uploadedWhite]);
 check("default and footer use their uploaded variants", [productionLike.logoDefault, productionLike.logoFooter, productionLike.logoAlt], [uploadedDefault, uploadedFooter, "CYVRIX"]);
 
 const customVariants = resolvePublicLogos(
@@ -48,7 +48,18 @@ check("uploaded dark and sticky variants are used when present", [customVariants
 const settingsOnly = resolvePublicLogos([], { logoUrl: uploadedDefault });
 check("legacy settings logo is used when no brand asset is uploaded", [settingsOnly.logoDefault, settingsOnly.logoDark], [uploadedDefault, uploadedDefault]);
 check("white falls back to the bundled white when no white asset exists", settingsOnly.logoWhite, BUNDLED_BRAND_LOGOS.white);
-check("footer falls back through white to default", resolvePublicLogos([{ assetKey: "logo_white", mediaUrl: uploadedWhite }], {}).logoFooter, uploadedWhite);
+check("footer and sticky fall back through white to primary before bundled white", [resolvePublicLogos([{ assetKey: "logo_white", mediaUrl: uploadedWhite }], {}).logoFooter, resolvePublicLogos([{ assetKey: "logo_default", mediaUrl: uploadedDefault }], {}).logoFooter, resolvePublicLogos([{ assetKey: "logo_default", mediaUrl: uploadedDefault }], {}).logoSticky], [uploadedWhite, uploadedDefault, uploadedDefault]);
+
+const placeholderVariants = resolvePublicLogos(
+  [
+    { assetKey: "logo_default", mediaUrl: uploadedDefault },
+    { assetKey: "logo_white", mediaUrl: uploadedWhite },
+    { assetKey: "logo_dark", mediaUrl: "set in admin" },
+    { assetKey: "logo_sticky", mediaUrl: "placeholder" },
+  ],
+  {}
+);
+check("placeholder dark/sticky variants do not shadow uploaded logos", [placeholderVariants.logoDark, placeholderVariants.logoSticky], [uploadedDefault, uploadedWhite]);
 
 const placeholders = resolvePublicLogos(
   [
